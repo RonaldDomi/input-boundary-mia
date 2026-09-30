@@ -12,7 +12,7 @@ from huggingface_hub import hf_hub_download, snapshot_download
 
 from data import DATASETS, download, load
 
-MODELS = ["EleutherAI/pythia-70m", "EleutherAI/pythia-1.4b"]
+MODELS = ["EleutherAI/pythia-70m", "EleutherAI/pythia-410m", "EleutherAI/pythia-1.4b"]
 # files used outside the datasets: gsm8k train holds the Fig. 1 texts (the smoke test checks them)
 EXTRA_FILES = [("openai/gsm8k", "main/train-00000-of-00001.parquet")]
 
