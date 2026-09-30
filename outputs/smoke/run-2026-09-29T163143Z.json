@@ -1,0 +1,141 @@
+{
+  "status": "failed",
+  "started_at": "2026-09-29T16:31:43+00:00",
+  "ended_at": "2026-09-29T16:32:01+00:00",
+  "duration_s": 18.1,
+  "script": "src/smoke.py",
+  "working_dir": "/home/coder/codec-ts",
+  "config": {
+    "model": "EleutherAI/pythia-1.4b",
+    "batch_tokens": 65536,
+    "per_dataset": 8,
+    "separator": "\n\n",
+    "conditions": [
+      [
+        "examples",
+        1
+      ],
+      [
+        "examples",
+        2
+      ],
+      [
+        "examples",
+        3
+      ],
+      [
+        "examples",
+        4
+      ],
+      [
+        "chars",
+        128
+      ],
+      [
+        "chars",
+        512
+      ],
+      [
+        "chars",
+        2048
+      ],
+      [
+        "chars",
+        8192
+      ]
+    ]
+  },
+  "code": {
+    "commit": "5c9c778b80c79a284bea4a2c6afd67796de177a4",
+    "branch": "master",
+    "uncommitted_changes": true,
+    "changed_files": [
+      "M CLAUDE.md",
+      " M README.md",
+      " M src/run_record.py",
+      "?? jobs/",
+      "?? notebooks/fig8a.ipynb",
+      "?? notebooks/fig9_poc.ipynb",
+      "?? notebooks/figures/fig8a_pythia-1.4b.png",
+      "?? src/codec.py",
+      "?? src/data.py",
+      "?? src/prefetch.py",
+      "?? src/smoke.py"
+    ]
+  },
+  "software": {
+    "python": "3.12.14",
+    "packages": {
+      "torch": "2.14.0",
+      "transformers": "5.17.0",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6",
+      "pyarrow": "25.0.1",
+      "huggingface-hub": "1.33.0"
+    },
+    "uv_lock_sha256": "fd0bdca5d55c08077f1c4f16740abaf8cc6e37a5ce20eaffc289b9e238831478"
+  },
+  "hardware": {
+    "hostname": "3617fdfb3727",
+    "user": "coder",
+    "platform": "Linux-7.0.0-31-generic-x86_64-with-glibc2.41",
+    "device": "cuda",
+    "gpus": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "cuda": "13.0",
+    "driver": "595.91.07"
+  },
+  "job_environment": {
+    "CUDA_VISIBLE_DEVICES": "0"
+  },
+  "data": {
+    "hackernews": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--iamgroot42--mimir/snapshots/02500d3b7cece0cb7628e939ba9fc93fdb6362ae/cache_100_200_1000_512/train/hackernews_ngram_13_0.8.jsonl",
+      "revision": "02500d3b7cece0cb7628e939ba9fc93fdb6362ae",
+      "bytes": 1239887
+    },
+    "wikipedia": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--iamgroot42--mimir/snapshots/02500d3b7cece0cb7628e939ba9fc93fdb6362ae/cache_100_200_1000_512/train/wikipedia_(en)_ngram_13_0.8.jsonl",
+      "revision": "02500d3b7cece0cb7628e939ba9fc93fdb6362ae",
+      "bytes": 1208591
+    },
+    "github": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--iamgroot42--mimir/snapshots/02500d3b7cece0cb7628e939ba9fc93fdb6362ae/cache_100_200_1000_512/train/github_ngram_13_0.8.jsonl",
+      "revision": "02500d3b7cece0cb7628e939ba9fc93fdb6362ae",
+      "bytes": 1391908
+    },
+    "arxiv": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--iamgroot42--mimir/snapshots/02500d3b7cece0cb7628e939ba9fc93fdb6362ae/cache_100_200_1000_512/train/arxiv_ngram_13_0.8.jsonl",
+      "revision": "02500d3b7cece0cb7628e939ba9fc93fdb6362ae",
+      "bytes": 1419801
+    },
+    "full_pile": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--iamgroot42--mimir/snapshots/02500d3b7cece0cb7628e939ba9fc93fdb6362ae/cache_100_200_10000_512/train/full_pile.jsonl",
+      "revision": "02500d3b7cece0cb7628e939ba9fc93fdb6362ae",
+      "bytes": 12309704
+    },
+    "colonial_memories": {
+      "path": "/home/coder/codec-ts/data/pg75806.txt",
+      "revision": null,
+      "bytes": 447431
+    },
+    "global_news": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--NickyNicky--global-news-dataset/snapshots/28b8cc18fc69bf9af9187675e8d8dbced5c33f0a/data/train-00000-of-00001.parquet",
+      "revision": "28b8cc18fc69bf9af9187675e8d8dbced5c33f0a",
+      "bytes": 186302974
+    },
+    "gsm8k": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--openai--gsm8k/snapshots/740312add88f781978c0658806c59bc2815b9866/main/test-00000-of-00001.parquet",
+      "revision": "740312add88f781978c0658806c59bc2815b9866",
+      "bytes": 419088
+    },
+    "amazon_reviews": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--McAuley-Lab--Amazon-Reviews-2023/snapshots/2b6d039ed471f2ba5fd2acb718bf33b0a7e5598e/raw/review_categories/Subscription_Boxes.jsonl",
+      "revision": "2b6d039ed471f2ba5fd2acb718bf33b0a7e5598e",
+      "bytes": 8953020
+    }
+  },
+  "notes": {},
+  "error": "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/torch/_native/registry.py\", line 935, in _dispatch\n    return getattr(torch.ops._native, impl_name)(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/torch/_ops.py\", line 1350, in __call__\n    return self._op(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/torch/_native/ops/bmm_outer_product/triton_impl.py\", line 27, in _bmm_outer_product_impl\n    return bmm_outer_product(a, b)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/torch/_native/ops/bmm_outer_product/triton_kernels.py\", line 87, in bmm_outer_product\n    _bmm_outer_product_kernel[(B * triton.cdiv(M, BLOCK_M) * triton.cdiv(N, BLOCK_N),)](\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/torch/_native/instrumentation.py\", line 208, in wrapper\n    return fn(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/triton/runtime/jit.py\", line 374, in <lambda>\n    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/triton/runtime/jit.py\", line 731, in run\n    device = driver.active.get_current_device()\n             ^^^^^^^^^^^^^\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/triton/runtime/driver.py\", line 39, in active\n    self._active = self.default\n                   ^^^^^^^^^^^^\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/triton/runtime/driver.py\", line 33, in default\n    self._default = _create_driver()\n                    ^^^^^^^^^^^^^^^^\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/triton/runtime/driver.py\", line 21, in _create_driver\n    return active_drivers[0]()\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/triton/backends/nvidia/driver.py\", line 342, in __init__\n    self.utils = CudaUtils()  # TODO: make static\n                 ^^^^^^^^^^^\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/triton/backends/nvidia/driver.py\", line 101, in __init__\n    mod = compile_module_from_file(\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/triton/runtime/build.py\", line 196, in compile_module_from_file\n    return _compile_so_from_file(src_path, name, library_dirs, include_dirs, libraries, ccflags, load_module=True)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/triton/runtime/build.py\", line 165, in _compile_so_from_file\n    return _compile_so(src=src, src_path=src_path, name=name, library_dirs=library_dirs, include_dirs=include_dirs,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/triton/runtime/build.py\", line 149, in _compile_so\n    so = _build(name, src_path, tmpdir, library_dirs or [], include_dirs or [], libraries or [], ccflags or [],\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/triton/runtime/build.py\", line 66, in _build\n    cc = _find_compiler(language)\n         ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/triton/runtime/build.py\", line 32, in _find_compiler\n    raise RuntimeError(\nRuntimeError: Failed to find C compiler. Please specify via CC environment variable or set triton.knobs.build.impl.\n"
+}

@@ -1,0 +1,139 @@
+{
+  "status": "failed",
+  "started_at": "2026-09-29T15:03:10+00:00",
+  "ended_at": "2026-09-29T15:03:16+00:00",
+  "duration_s": 5.9,
+  "script": "src/smoke.py",
+  "working_dir": "/home/coder/codec-ts",
+  "config": {
+    "model": "EleutherAI/pythia-1.4b",
+    "batch_tokens": 65536,
+    "per_dataset": 8,
+    "separator": "\n\n",
+    "conditions": [
+      [
+        "examples",
+        1
+      ],
+      [
+        "examples",
+        2
+      ],
+      [
+        "examples",
+        3
+      ],
+      [
+        "examples",
+        4
+      ],
+      [
+        "chars",
+        128
+      ],
+      [
+        "chars",
+        512
+      ],
+      [
+        "chars",
+        2048
+      ],
+      [
+        "chars",
+        8192
+      ]
+    ]
+  },
+  "code": {
+    "commit": "5c9c778b80c79a284bea4a2c6afd67796de177a4",
+    "branch": "master",
+    "uncommitted_changes": true,
+    "changed_files": [
+      "M CLAUDE.md",
+      " M README.md",
+      " M src/run_record.py",
+      "?? jobs/",
+      "?? notebooks/fig9_poc.ipynb",
+      "?? src/codec.py",
+      "?? src/data.py",
+      "?? src/prefetch.py",
+      "?? src/smoke.py"
+    ]
+  },
+  "software": {
+    "python": "3.12.13",
+    "packages": {
+      "torch": "2.14.0",
+      "transformers": "5.17.0",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6",
+      "pyarrow": "25.0.1",
+      "huggingface-hub": "1.33.0"
+    },
+    "uv_lock_sha256": "fd0bdca5d55c08077f1c4f16740abaf8cc6e37a5ce20eaffc289b9e238831478"
+  },
+  "hardware": {
+    "hostname": "2e863fa6ab97",
+    "user": "coder",
+    "platform": "Linux-7.0.0-31-generic-x86_64-with-glibc2.41",
+    "device": "cuda",
+    "gpus": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "cuda": "13.0",
+    "driver": "595.91.07"
+  },
+  "job_environment": {
+    "CUDA_VISIBLE_DEVICES": "0"
+  },
+  "data": {
+    "hackernews": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--iamgroot42--mimir/snapshots/02500d3b7cece0cb7628e939ba9fc93fdb6362ae/cache_100_200_1000_512/train/hackernews_ngram_13_0.8.jsonl",
+      "revision": "02500d3b7cece0cb7628e939ba9fc93fdb6362ae",
+      "bytes": 1239887
+    },
+    "wikipedia": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--iamgroot42--mimir/snapshots/02500d3b7cece0cb7628e939ba9fc93fdb6362ae/cache_100_200_1000_512/train/wikipedia_(en)_ngram_13_0.8.jsonl",
+      "revision": "02500d3b7cece0cb7628e939ba9fc93fdb6362ae",
+      "bytes": 1208591
+    },
+    "github": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--iamgroot42--mimir/snapshots/02500d3b7cece0cb7628e939ba9fc93fdb6362ae/cache_100_200_1000_512/train/github_ngram_13_0.8.jsonl",
+      "revision": "02500d3b7cece0cb7628e939ba9fc93fdb6362ae",
+      "bytes": 1391908
+    },
+    "arxiv": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--iamgroot42--mimir/snapshots/02500d3b7cece0cb7628e939ba9fc93fdb6362ae/cache_100_200_1000_512/train/arxiv_ngram_13_0.8.jsonl",
+      "revision": "02500d3b7cece0cb7628e939ba9fc93fdb6362ae",
+      "bytes": 1419801
+    },
+    "full_pile": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--iamgroot42--mimir/snapshots/02500d3b7cece0cb7628e939ba9fc93fdb6362ae/cache_100_200_10000_512/train/full_pile.jsonl",
+      "revision": "02500d3b7cece0cb7628e939ba9fc93fdb6362ae",
+      "bytes": 12309704
+    },
+    "colonial_memories": {
+      "path": "/home/coder/codec-ts/data/pg75806.txt",
+      "revision": null,
+      "bytes": 447431
+    },
+    "global_news": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--NickyNicky--global-news-dataset/snapshots/28b8cc18fc69bf9af9187675e8d8dbced5c33f0a/data/train-00000-of-00001.parquet",
+      "revision": "28b8cc18fc69bf9af9187675e8d8dbced5c33f0a",
+      "bytes": 186302974
+    },
+    "gsm8k": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--openai--gsm8k/snapshots/740312add88f781978c0658806c59bc2815b9866/main/test-00000-of-00001.parquet",
+      "revision": "740312add88f781978c0658806c59bc2815b9866",
+      "bytes": 419088
+    },
+    "amazon_reviews": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--McAuley-Lab--Amazon-Reviews-2023/snapshots/2b6d039ed471f2ba5fd2acb718bf33b0a7e5598e/raw/review_categories/Subscription_Boxes.jsonl",
+      "revision": "2b6d039ed471f2ba5fd2acb718bf33b0a7e5598e",
+      "bytes": 8953020
+    }
+  },
+  "notes": {},
+  "error": "huggingface_hub.errors.OfflineModeIsEnabled: Cannot reach https://huggingface.co/datasets/openai/gsm8k/resolve/main/main/train-00000-of-00001.parquet: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/home/coder/codec-ts/src/smoke.py\", line 66, in main\n    q = pd.read_parquet(hf_hub_download(\"openai/gsm8k\", \"main/train-00000-of-00001.parquet\",\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/huggingface_hub/utils/_validators.py\", line 89, in _inner_fn\n    return fn(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/huggingface_hub/utils/_http.py\", line 266, in _inner\n    return fn(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/huggingface_hub/file_download.py\", line 1047, in hf_hub_download\n    return _hf_hub_download_to_cache_dir(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/huggingface_hub/file_download.py\", line 1194, in _hf_hub_download_to_cache_dir\n    _raise_on_head_call_error(head_call_error, force_download, local_files_only)\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/huggingface_hub/file_download.py\", line 1961, in _raise_on_head_call_error\n    raise LocalEntryNotFoundError(\nhuggingface_hub.errors.LocalEntryNotFoundError: An error happened while trying to locate the file on the Hub and we cannot find the requested files in the local cache. Please check your connection and try again or make sure your Internet connection is on.\n"
+}

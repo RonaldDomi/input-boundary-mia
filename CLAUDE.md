@@ -41,18 +41,18 @@ Master's thesis project (Ronald, UZH, in the Agentic Systems Lab at ETH): adapt 
 - Read the **`wrun` skill** before any GPU work. Summary: GPU work only as submitted jobs; jobs get **no arguments and no forwarded environment** (settings via `export` in `run.sh` or a config file); pre-fetch data and models in the workspace (jobs may be offline); `--time` is a kill deadline (`0:30` = 30 min, `30` = 30 h); `submit` succeeding only means queued, always check final status and logs; never `wrun shell`; no reservations unless asked.
 - Access: `ssh coder.rodomi` → Coder workspace, user `coder`, home `/home/coder`, 1.3 TB free. `wrun` and `uv` are in `~/.local/bin`, which non-interactive ssh does not put on `PATH`: use `ssh coder.rodomi 'bash -lc "wrun gpus"'`. Logged in to wrun as of 2026-09-29. The Coder CLI on the Mac is older than the server (harmless warning).
 - Hardware: Ronald has **2 GPU slots (0 and 3)**, NVIDIA **RTX PRO 6000 Blackwell** (96 GB each). Our code uses one GPU, so run **two jobs in parallel** (one GPU each) rather than one job with `--gpus 2`.
+- The workspace's `.venv` must use a **uv-managed Python** (`uv python install 3.12`, `uv venv --managed-python`, lives in `~/.local/share/uv/python` on the shared volume). The system Python is at different paths in the workspace (`/usr/bin`) and the job image (`/usr/local/bin`), so a `.venv` on either one gets rebuilt every time the other side runs.
+- Jobs set `TORCH_DISABLE_NATIVE_JIT=1`: torch 2.14 compiles some ops (e.g. Pythia's rotary embedding) with Triton at runtime, which needs a C compiler the job image lacks ("Failed to find C compiler").
+- Before a job: `ws uv run python src/prefetch.py` (datasets, extra files and models into the workspace cache); jobs set `HF_HUB_OFFLINE=1`.
 - On the GPU, raise `BATCH_TOKENS` (e.g. 65536); bf16 is ~2× faster than fp32 but changes near-zero Δ slightly: report which dtype was used.
 - Templates from the admins: `../gpu-burn` (smoke test, also in `/home/coder/gpu-burn` with a synced `.venv`) and `../train-demo` (config in, checkpoints out, resumable).
 
-## Code ↔ workspace sync (outdated: to be redone for the new structure)
+## Code ↔ workspace sync
 
-The Mac is the source of truth for code; the workspace only runs jobs. Code goes up with rsync, results come back with rsync. Never edit code on the workspace.
+The Mac is the source of truth for code; the workspace (`~/codec-ts` on `coder.rodomi`) only runs jobs. Never edit code on the workspace. Ronald's `~/.zsh_aliases` defines three functions, used from inside the repo on the Mac:
 
-```sh
-# code → workspace (from codec-ts/ on the Mac)
-rsync -av --delete --exclude .venv --exclude results --exclude data --exclude .ipynb_checkpoints ./ coder.rodomi:~/codec-ts/
-# once on the workspace, and after dependency changes
-ssh coder.rodomi 'bash -lc "cd ~/codec-ts && uv sync"'
-# results → Mac
-rsync -av coder.rodomi:~/codec-ts/results/ ./results/
-```
+- `wpush`: code Mac → workspace. rsync mirror (`--delete`) of the repo including `.git`, excluding `.venv`, `data`, `outputs`, `__pycache__`, `.ipynb_checkpoints` (excluded folders are never deleted on the workspace). `wpush -n` = dry run.
+- `wpull`: `outputs/` workspace → Mac, never deletes anything locally. `outputs/` is kept in git: pull, then commit the results on the Mac.
+- `ws <cmd>`: runs `<cmd>` in `~/codec-ts` on the workspace with a login shell (so `wrun`/`uv` are found), e.g. `ws wrun gpus`, `ws uv sync`, `ws wrun submit --gpus 1 --time 0:30 jobs/<name>.sh`.
+
+After a dependency change: `wpush` then `ws uv sync` (never inside a job). In non-interactive shells (agents), call them via `zsh -ic 'wpush'`, or use the underlying `rsync`/`ssh coder.rodomi 'bash -lc "…"'`.

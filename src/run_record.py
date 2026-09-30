@@ -51,7 +51,8 @@ def _git(*args):
 
 
 def code_version():
-    changed = _git("status", "--porcelain")
+    # outputs/ is in git too, but results waiting to be committed are not code changes
+    changed = _git("status", "--porcelain", "--", ".", ":(exclude)outputs")
     return {
         "commit": _git("rev-parse", "HEAD"),
         "branch": _git("rev-parse", "--abbrev-ref", "HEAD"),

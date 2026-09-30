@@ -1,0 +1,14 @@
+{
+  "model": "EleutherAI/pythia-70m",
+  "dtype": "float32",
+  "datasets": ["github", "gsm8k"],
+  "n_targets": 20,
+  "target_seed": 0,
+  "runs": 2,
+  "separator": "\n\n",
+  "examples": [1, 2, 3, 4],
+  "chars": [128, 512, 2048, 8192],
+  "shard_size": 10,
+  "batch_tokens": 8192,
+  "out": "outputs/fig9-smoke/pythia-70m"
+}
