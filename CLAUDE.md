@@ -52,7 +52,7 @@ Master's thesis project (Ronald, UZH, in the Agentic Systems Lab at ETH): adapt 
 The Mac is the source of truth for code; the workspace (`~/codec-ts` on `coder.rodomi`) only runs jobs. Never edit code on the workspace. Ronald's `~/.zsh_aliases` defines three functions, used from inside the repo on the Mac:
 
 - `wpush`: code Mac → workspace. rsync mirror (`--delete`) of the repo including `.git`, excluding `.venv`, `data`, `outputs`, `__pycache__`, `.ipynb_checkpoints` (excluded folders are never deleted on the workspace). `wpush -n` = dry run.
-- `wpull`: `outputs/` workspace → Mac, never deletes anything locally. `outputs/` is kept in git: pull, then commit the results on the Mac.
+- `wpull`: `outputs/` workspace → Mac, never deletes anything locally. `outputs/` is in git except the raw `logprobs/` folders (hundreds of MB; `.gitignore`): pull, then commit the small files (`config.json`, `targets/`, `run-*.json`) on the Mac. The log-probs live only on the workspace and the Mac.
 - `ws <cmd>`: runs `<cmd>` in `~/codec-ts` on the workspace with a login shell (so `wrun`/`uv` are found), e.g. `ws wrun gpus`, `ws uv sync`, `ws wrun submit --gpus 1 --time 0:30 jobs/<name>.sh`.
 
 After a dependency change: `wpush` then `ws uv sync` (never inside a job). In non-interactive shells (agents), call them via `zsh -ic 'wpush'`, or use the underlying `rsync`/`ssh coder.rodomi 'bash -lc "…"'`.

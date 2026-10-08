@@ -2,3 +2,7 @@ data/
 .ipynb_checkpoints/
 .venv/
 __pycache__/
+
+# job outputs: keep the small files (config.json, targets/, run-*.json) in git;
+# the raw per-token log-probs are hundreds of MB and stay on the workspace and the Mac
+outputs/**/logprobs/
