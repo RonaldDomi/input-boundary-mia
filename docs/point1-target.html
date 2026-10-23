@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Point 1: The Target</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  :root {
+    --bg: #f6f7f5; --paper: #ffffff; --ink: #1c2321; --muted: #5b6662; --rule: #d4dad7; --strong-rule: #1c2321;
+    --hist: #2c5d8a; --hist-soft: #dbe7f2; --fut: #b86a14; --fut-soft: #f6e4cc; --held: #8a8f8d; --unused: #e7eae8;
+    --note-bg: #f6efe3; --note-bar: #a8661a; --pick-bg: #e7f1ea; --pick-bar: #2f6b45; --code-bg: #e8eef2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #141918; --paper: #1b2120; --ink: #e4e9e6; --muted: #9aa5a1; --rule: #2f3836; --strong-rule: #9aa5a1;
+      --hist: #8ab6dc; --hist-soft: #1f3142; --fut: #e0a85c; --fut-soft: #3a2c19; --held: #7d8582; --unused: #252c2a;
+      --note-bg: #2a241b; --note-bar: #e0a85c; --pick-bg: #1b2a20; --pick-bar: #8fcaa3; --code-bg: #1f2d3a;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #141918; --paper: #1b2120; --ink: #e4e9e6; --muted: #9aa5a1; --rule: #2f3836; --strong-rule: #9aa5a1;
+    --hist: #8ab6dc; --hist-soft: #1f3142; --fut: #e0a85c; --fut-soft: #3a2c19; --held: #7d8582; --unused: #252c2a;
+    --note-bg: #2a241b; --note-bar: #e0a85c; --pick-bg: #1b2a20; --pick-bar: #8fcaa3; --code-bg: #1f2d3a;
+  }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: "Literata", Georgia, "Times New Roman", serif;
+    font-size: 17px; line-height: 1.65;
+    margin: 0; padding-inline: 16px; padding-block: 40px 80px;
+  }
+  main { max-width: 44rem; margin-inline: auto; }
+  h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
+  h1 { font-size: 2rem; margin: 0 0 0.3rem; }
+  .sub { color: var(--muted); margin: 0 0 1.5rem; }
+  h2 { font-size: 1.35rem; margin: 2.6rem 0 0.6rem; padding-top: 1.1rem; border-top: 1px solid var(--rule); }
+  h3 { font-size: 1.02rem; margin: 1.3rem 0 0.3rem; }
+  p { margin: 0 0 0.85rem; }
+  ul { margin: 0 0 0.85rem; padding-left: 1.3rem; }
+  li { margin-bottom: 0.3rem; }
+  code { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 0.84em; background: var(--code-bg); padding: 0.05em 0.3em; border-radius: 3px; }
+  .label { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 1.2rem 0 0.2rem; }
+  .q { font-weight: 600; font-size: 1.05rem; margin: 0 0 0.8rem; }
+  .example { background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 0.8rem 1rem; margin: 0.4rem 0 1rem; }
+  .example p:last-child { margin-bottom: 0; }
+  .pick { background: var(--pick-bg); border-left: 3px solid var(--pick-bar); padding: 0.7rem 1rem; border-radius: 0 6px 6px 0; margin: 0.6rem 0 1rem; }
+  .note { background: var(--note-bg); border-left: 3px solid var(--note-bar); padding: 0.7rem 1rem; border-radius: 0 6px 6px 0; margin: 0.6rem 0 1rem; }
+  .scroll { overflow-x: auto; margin: 0.4rem 0 1rem; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.9rem; line-height: 1.45; }
+  th, td { text-align: left; vertical-align: top; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--rule); }
+  thead th { border-bottom: 1.5px solid var(--strong-rule); font-weight: 600; color: var(--muted); font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; }
+  td.num { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; }
+  figure { margin: 0.6rem 0 1rem; }
+  figure svg { width: 100%; height: auto; display: block; }
+  figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.3rem; }
+  svg text { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Point 1: the target</h1>
+<p class="sub">CoDeC-TS adaptation notes. What one "target" is for Chronos-T5, explained with one example series, and the six small decisions it involves.</p>
+
+<h2>The running example</h2>
+<p>Throughout this page we use one series from M4 Hourly: series T000002, <b>1008 hourly values</b> (six weeks). Chronos trained on M4 Hourly, except the <b>last 48 values</b> of each series, which the Chronos authors held out to test their model. The paper calls this held-out length <b>H</b>; for M4 Hourly, H = 48.</p>
+
+<h2>Why the target has to be "the future"</h2>
+<p>On text, a target was a piece of text, for example one gsm8k question, and we scored how likely the model found each of its tokens (from token 11 on).</p>
+<p>Chronos-T5 is built differently. It has two halves:</p>
+<ul>
+  <li>The <b>encoder</b> <i>reads</i> the history. It looks at all values at once and gives no probabilities for them.</li>
+  <li>The <b>decoder</b> <i>writes</i> the future, one value at a time, and for each value gives a probability over the 4096 bins.</li>
+</ul>
+<p>Only the decoder produces probabilities, so only values that go into the decoder can be scored. A target is therefore always a <b>window</b> of two parts: some history that the encoder reads, followed by a future that the decoder scores.</p>
+
+<figure>
+  <svg viewBox="0 0 640 120" role="img" aria-label="A window: older values not used, then own history read by the encoder, then 64 future values scored by the decoder">
+    <defs>
+      <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line x1="0" y1="0" x2="0" y2="6" stroke="var(--held)" stroke-width="2"/>
+      </pattern>
+    </defs>
+    <rect x="20" y="40" width="300" height="34" fill="var(--unused)"/>
+    <rect x="320" y="40" width="200" height="34" fill="var(--hist-soft)" stroke="var(--hist)"/>
+    <rect x="520" y="40" width="100" height="34" fill="var(--fut-soft)" stroke="var(--fut)"/>
+    <text x="170" y="62" text-anchor="middle" font-size="12" fill="var(--muted)">older values, not used</text>
+    <text x="420" y="62" text-anchor="middle" font-size="12" fill="var(--hist)">own history</text>
+    <text x="570" y="62" text-anchor="middle" font-size="12" fill="var(--fut)">future</text>
+    <text x="420" y="28" text-anchor="middle" font-size="11" fill="var(--muted)">→ encoder (reads)</text>
+    <text x="570" y="28" text-anchor="middle" font-size="11" fill="var(--muted)">→ decoder</text>
+    <text x="570" y="96" text-anchor="middle" font-size="11" fill="var(--fut)">scored</text>
+    <text x="420" y="96" text-anchor="middle" font-size="11" fill="var(--muted)">not scored</text>
+    <text x="20" y="112" font-size="10" fill="var(--muted)">time →</text>
+  </svg>
+  <figcaption>One target = one window. The own history is not scored; it plays the role of text CoDeC's skip (that is point 2). The future is what we score.</figcaption>
+</figure>
+
+<p>Point 1 is about the rest: how long the future is, where the window sits in the series, how many windows we take, and which ones we throw away. Six small questions, 1a to 1f.</p>
+
+<!-- 1a -->
+<h2>1a. How many future values do we score?</h2>
+<p class="q">How long is the scored part of each window?</p>
+<div class="example">
+  <p>Chronos-T5 was trained to write <b>64</b> values after each history. For our hourly series, 64 values are 64 hours, about 2.7 days. In section 5 of <code>ts_intro.ipynb</code> we scored exactly these 64 values and got a mean log-prob of about −2.</p>
+</div>
+<p class="label">Options</p>
+<ul>
+  <li><b>64 values.</b> What the model was trained on. More values per target means the average is less noisy.</li>
+  <li><b>Fewer values</b>, for example 24 (one day). Closer to what forecasting benchmarks use, but fewer values make each target's score noisier.</li>
+  <li><b>More than 64.</b> The model never wrote that far during training, so its behaviour there is unknown. Not useful.</li>
+</ul>
+<p>The decoder writes value 1, then value 2 given value 1, and so on. Value 10's probability never depends on values 11 to 64. So if we store all 64 per-step log-probs, we can later compute a score from only the first 24 without running the model again. This is the same idea as on text, where we stored all tokens and applied the skip afterwards.</p>
+<div class="pick"><b>Proposal:</b> score and store all 64 values. Try "only the first k" later, in the analysis, at no extra cost.</div>
+
+<!-- 1b -->
+<h2>1b. Where in the series does the window sit?</h2>
+<p class="q">Which 64 values of the series become the scored future?</p>
+<p>This matters because of the held-out end. For M4 Hourly, Chronos trained on hours 1 to 960 of our series, but <b>never saw hours 961 to 1008</b>. If we are testing "did the model see this data?", a seen dataset should be scored on values the model actually saw.</p>
+
+<figure>
+  <svg viewBox="0 0 640 210" role="img" aria-label="Three placements of the window in a 1008-hour series with the last 48 hours held out">
+    <defs>
+      <pattern id="hatch2" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line x1="0" y1="0" x2="0" y2="6" stroke="var(--held)" stroke-width="2"/>
+      </pattern>
+    </defs>
+    <g font-size="11">
+      <text x="40" y="18" fill="var(--muted)">hour 1</text>
+      <text x="600" y="18" text-anchor="end" fill="var(--muted)">hour 1008</text>
+
+      <text x="40" y="44" fill="var(--ink)" font-weight="500">A. at the very end</text>
+      <rect x="40" y="50" width="560" height="22" fill="var(--unused)"/>
+      <rect x="422" y="50" width="142" height="22" fill="var(--hist-soft)" stroke="var(--hist)"/>
+      <rect x="564" y="50" width="36" height="22" fill="var(--fut-soft)" stroke="var(--fut)"/>
+      <rect x="573" y="50" width="27" height="22" fill="url(#hatch2)"/>
+
+      <text x="40" y="104" fill="var(--ink)" font-weight="500">B. cut the last 48, then the end</text>
+      <rect x="40" y="110" width="560" height="22" fill="var(--unused)"/>
+      <rect x="573" y="110" width="27" height="22" fill="url(#hatch2)"/>
+      <rect x="396" y="110" width="142" height="22" fill="var(--hist-soft)" stroke="var(--hist)"/>
+      <rect x="538" y="110" width="35" height="22" fill="var(--fut-soft)" stroke="var(--fut)"/>
+
+      <text x="40" y="164" fill="var(--ink)" font-weight="500">C. a random position</text>
+      <rect x="40" y="170" width="560" height="22" fill="var(--unused)"/>
+      <rect x="573" y="170" width="27" height="22" fill="url(#hatch2)"/>
+      <rect x="176" y="170" width="142" height="22" fill="var(--hist-soft)" stroke="var(--hist)"/>
+      <rect x="318" y="170" width="35" height="22" fill="var(--fut-soft)" stroke="var(--fut)"/>
+    </g>
+    <g font-size="10">
+      <rect x="40" y="200" width="10" height="8" fill="var(--hist-soft)" stroke="var(--hist)"/><text x="54" y="207" fill="var(--muted)">own history</text>
+      <rect x="150" y="200" width="10" height="8" fill="var(--fut-soft)" stroke="var(--fut)"/><text x="164" y="207" fill="var(--muted)">scored future (64)</text>
+      <rect x="300" y="200" width="10" height="8" fill="url(#hatch2)"/><text x="314" y="207" fill="var(--muted)">last 48: never trained on</text>
+    </g>
+  </svg>
+  <figcaption>Our series, 1008 hours. In A, the scored future (hours 945–1008) is mostly made of the 48 hours Chronos never saw. In B and C, the future lies fully inside what Chronos trained on: B at the end of the trained part (hours 897–960), C anywhere before it (here hours 501–564).</figcaption>
+</figure>
+
+<div class="example">
+  <p><b>A. At the very end.</b> The future is hours 945 to 1008. Of those 64 hours, 48 were never trained on and only 16 were. We would be calling this dataset "seen" while mostly scoring unseen values. That blurs the test, so A is out.</p>
+  <p><b>B. Cut the last 48 first, then take the end.</b> We first pretend the series stops at hour 960. The future becomes hours 897 to 960, all of which Chronos trained on.</p>
+  <p><b>C. A random position before the cut.</b> For example hours 501 to 564. Also fully inside training. Each series gets its own position, drawn with a fixed seed.</p>
+</div>
+
+<h3>What a "random sample" means here</h3>
+<p>On text, one sample is one document, and CoDeC used a fixed part of it: <code>select_targets</code> keeps the first 512 tokens. Nobody chose "the start" deliberately; it was simply the easiest choice. A series has no natural start, so the closest equivalent of "a random sample of the data" is <b>one series, and a random window inside it</b>.</p>
+<div class="scroll"><table>
+  <thead><tr><th></th><th>text CoDeC</th><th>time series</th></tr></thead>
+  <tbody>
+    <tr><td>one sample</td><td>one document</td><td>one series</td></tr>
+    <tr><td>which part of it</td><td>the first 512 tokens</td><td>one window (own history + 64 future values)</td></tr>
+    <tr><td>context</td><td>other documents of the same dataset</td><td>windows from <b>other series</b> of the same dataset, never the target's own</td></tr>
+  </tbody>
+</table></div>
+<p>With 100 to 150 series per dataset, this gives 100 targets, no series used twice as a target, and contexts drawn from the other 99 series. That is the same structure as on text, where <code>context_order</code> draws a target's context from the other targets.</p>
+
+<h3>End (B) or random position (C): the considerations</h3>
+<div class="scroll"><table>
+  <thead><tr><th>consideration</th><th>B. at the end</th><th>C. random position</th></tr></thead>
+  <tbody>
+    <tr><td>Was it seen?</td><td>Fully inside training.</td><td>Also fully inside training. Chronos trained on random windows across whole series, so every part before the cut was seen about equally.</td></tr>
+    <tr><td>Does it represent the dataset?</td><td>Only the most recent stretch of each series. The end can be special: COVID deaths flatten out at the end; some series stop right after an unusual period.</td><td>Covers the whole series; no single period dominates.</td></tr>
+    <tr><td>Do targets share a calendar?</td><td>On datasets whose series cover the same dates (traffic: 862 sensors over the same two years), every target comes from the same weeks. A context series then shares holidays and events with its target, and helps for a reason that has nothing to do with being seen.</td><td>Targets come from different periods, so that shortcut mostly disappears.</td></tr>
+    <tr><td>Flat stretches?</td><td>Rare at the end.</td><td>Can land in an empty stretch, e.g. the early all-zero months of COVID deaths.</td></tr>
+    <tr><td>Reproducible?</td><td>Yes.</td><td>Yes, with a seeded position per series.</td></tr>
+  </tbody>
+</table></div>
+<p>The calendar row is the deciding one. Some datasets share a calendar and others don't, so with option B, "context from the same weeks" would help on some datasets and not on others. That is a difference between datasets that has nothing to do with training, and it could look like a seen/unseen effect.</p>
+
+<h3>Should unseen datasets be cut too?</h3>
+<p>They were never trained on, so the cut changes nothing about "seen". But if only seen datasets were cut, seen windows would be drawn from a slightly shorter stretch of their series than unseen ones. Cutting every dataset the same way, with each dataset's own H from the Chronos table, keeps the two groups treated identically.</p>
+
+<h3>Why not score the beginning of each series, as text CoDeC does?</h3>
+<p>Text CoDeC scores each target from (almost) its first token. What that really fixes is not a position in time but how much of the target's <b>own past</b> the model sees: only the 10 skipped tokens. That idea carries over, as a short own history (point 2). The position in time does not, for two reasons.</p>
+<p><b>1. Series starts are often special.</b> COVID deaths begin with months of zeros; sensors and shops have an installation or opening period; M4 series start wherever the compilers cut them. The first stretch is less typical of a dataset than a random stretch. (Text did not depend on position either: our Colonial Memories targets are 600-character chunks from the middle of a book, and CoDeC worked on them.)</p>
+<p><b>2. Values near the edges of a series were trained on less.</b> Chronos's training script picks training windows like this: choose a random point in the series, use up to 512 values before it as history, and the 64 values after it as the future. The loss, which is where the model actually learns, is only computed on those 64 future values. The random point is drawn uniformly, but with at least 64 values on each side.</p>
+<p>Count, for each value of a series, how many possible training windows have it in their 64-value future:</p>
+<ul>
+  <li>A value in the <b>first 64</b> of a series: <b>never</b>. The future always starts at value 65 or later.</li>
+  <li>From value 65 to 128: a growing number, 1 up to 64.</li>
+  <li>In the middle: <b>64</b>, the maximum.</li>
+  <li>The last 64 values of the trained part: a shrinking number, down to 1 for the very last value.</li>
+</ul>
+
+<figure>
+  <svg viewBox="0 0 640 200" role="img" aria-label="Training coverage of each value: zero for the first 64 values, rising to 64 by value 128, flat in the middle, falling to 1 at the end of the trained part">
+    <rect x="114.7" y="58" width="448.6" height="94" fill="var(--pick-bg)"/>
+    <line x1="40" y1="150" x2="600" y2="150" stroke="var(--muted)" stroke-width="1"/>
+    <line x1="40" y1="56" x2="40" y2="150" stroke="var(--muted)" stroke-width="1"/>
+    <path d="M40,150 L77.3,150 L114.7,60 L563.3,60 L600,148.6" fill="none" stroke="var(--fut)" stroke-width="2.5"/>
+    <g font-size="10" fill="var(--muted)">
+      <text x="34" y="64" text-anchor="end">64</text>
+      <text x="34" y="153" text-anchor="end">0</text>
+      <text x="40" y="166" text-anchor="middle">1</text>
+      <text x="77.3" y="166" text-anchor="middle">64</text>
+      <text x="114.7" y="178" text-anchor="middle">128</text>
+      <text x="563.3" y="178" text-anchor="middle">897</text>
+      <text x="600" y="166" text-anchor="middle">960</text>
+      <text x="320" y="194" text-anchor="middle">value position in the trained part of the series (running example: 960 values)</text>
+    </g>
+    <text x="339" y="108" text-anchor="middle" font-size="11" fill="var(--pick-bar)">full coverage: score here</text>
+    <text x="58" y="140" text-anchor="middle" font-size="10" fill="var(--fut)">never</text>
+    <text x="58" y="40" font-size="10" fill="var(--muted)">how many training windows have this value as a target</text>
+  </svg>
+  <figcaption>How often each value was a training target, if Chronos sampled training windows as its script does. A value is fully covered only between position 128 and 63 values before the end of the trained part.</figcaption>
+</figure>
+
+<p>So scoring the start of a series would test exactly the values Chronos learned from least, or not at all. The same holds, more mildly, for the last values before the cut. Both edges make a seen dataset look less seen than it is.</p>
+<div class="note"><b>Caveat.</b> This is the sampling in the training script. Chronos's real training data went through an extra step first: TSMixup, which cut random stretches of 128 to 2048 values from the original series and mixed up to three of them. Random stretches also cover the middle of a series more than its edges, so the conclusion is the same, but the exact counts above are approximate.</div>
+
+<div class="pick"><b>Proposal:</b> option C for every dataset, seen and unseen alike. Cut the last H values, then place <b>one window per series at a seeded random position</b> in what is left, with the <b>scored future inside the full-coverage zone</b>: starting at value 128 or later, and ending at least 63 values before the cut. Keep option B as a later robustness check: if the scores barely change, position does not matter.</div>
+
+<h3>Implications</h3>
+<ul>
+  <li><b>How the position is drawn.</b> The first scored value is chosen uniformly so that the whole 64-value future lies between value 128 and 63 values before the cut (length − H − 63), and there is room for the own history in front. The same rule applies to unseen datasets, so both groups are treated identically.</li>
+  <li><b>Short series lose the margin.</b> NN5 weekly (113 values, H = 8) cannot fit both margins and a 64-value future. Such datasets either get a smaller margin (and a note), or are dropped when the dataset set is chosen (point 11).</li>
+  <li><b>Flat windows become more likely</b> (stretches of zeros early in COVID deaths, quiet zones in Uber). The 1f filter removes fully constant windows; mostly-zero windows remain, and their share per dataset should be reported.</li>
+  <li><b>The seed decides the positions</b>, so it is saved with the targets, as on text. A rerun picks the same windows.</li>
+  <li><b>Moves to point 3:</b> where the context window sits. Its own random position (the default), or the <i>same dates</i> as the target. The second matters for Chronos-2 later, and makes a useful control: if "same dates" helps much more than "random dates", the context helps through shared events, not through the dataset.</li>
+  <li><b>One extra robustness check</b> for the paper: scores with option C vs option B.</li>
+</ul>
+
+<!-- 1c -->
+<h2>1c. One window per series, or several?</h2>
+<p class="q">Can one long series give us many targets?</p>
+<div class="example">
+  <p>ERCOT (unseen) has only <b>8 series</b>, one per Texas power region, but each is 154,872 hours long. We could cut 20 windows from each and get 160 targets.</p>
+  <p>But 20 windows from the same region are 20 views of the same grid: same daily rhythm, same seasons, same scale. If Chronos happens to find region 3 easy, all 20 of its windows will look easy. 160 targets would behave like 8. It is like surveying 8 people twenty times each and calling it a survey of 160 people.</p>
+</div>
+<p>CoDeC's score counts how many targets get less confident with context. That count only means something if the targets are independent of each other.</p>
+<div class="pick"><b>Proposal:</b> one window per series. Datasets with fewer than about 100 usable series (ERCOT) are dropped or clearly marked.</div>
+
+<!-- 1d -->
+<h2>1d. Which series?</h2>
+<p class="q">If a dataset has more series than we need, which ones do we use?</p>
+<div class="example">
+  <p>M4 Hourly has 414 series; we want 100. We pick 100 at random, with a fixed seed, so the same 100 come out every time we run the code, and save their numbers to a file. This is exactly what <code>select_targets</code> does on text.</p>
+</div>
+<p>Series too short for a full window (own history + 64 + the cut H) are left out before picking.</p>
+<div class="pick"><b>Proposal:</b> a seeded random sample of 100 series per dataset (200 where available), saved to <code>targets/</code>.</div>
+
+<!-- 1e -->
+<h2>1e. Missing values</h2>
+<p class="q">What if some values are missing (NaN)?</p>
+<div class="example">
+  <p>NN5 (ATM cash withdrawals, unseen) has about 2% missing days.</p>
+  <ul>
+    <li><b>A missing value in the history:</b> Chronos masks it out and reads around it. Harmless.</li>
+    <li><b>A missing value in the future:</b> there is no true value to score. "How likely was the true value?" has no answer for that step.</li>
+  </ul>
+</div>
+<div class="pick"><b>Proposal:</b> keep windows with gaps in the history; skip windows with any gap in the future. Count how many were skipped per dataset.</div>
+
+<!-- 1f -->
+<h2>1f. Flat windows</h2>
+<p class="q">What about windows where nothing happens?</p>
+<div class="example">
+  <p>Uber hourly (seen) counts rides per pickup zone; 31% of its values are 0, and some zones have no rides for days. A window can be <b>all zeros</b>: history 0, 0, 0, …, future 0, 0, 0, ….</p>
+  <p>Chronos predicts "0 again" with near certainty, so the log-prob of the future is close to 0, with or without context. Δ is then a tiny number, something like +0.0001 or −0.0001, and whether it is positive or negative is a coin flip.</p>
+  <p>CoDeC counts signs. A dataset with many such windows gets many coin flips, which pulls its score towards 50%, whatever the model actually learned. On text, the closest case was very short Amazon reviews: there was almost nothing to score, and the score moved a lot with the skip.</p>
+</div>
+<p class="label">Options</p>
+<ul>
+  <li><b>Keep everything.</b> Faithful to the data, but adds noise that differs between datasets for a trivial reason.</li>
+  <li><b>Drop windows that are completely constant</b> (history and future). Removes only targets that carry no information, and we report how many.</li>
+  <li><b>Drop whole zero-heavy datasets.</b> Simplest, but throws away data and needs an arbitrary threshold.</li>
+</ul>
+<div class="pick"><b>Proposal:</b> drop completely constant windows and report the share per dataset. Whether whole datasets go is decided later, when we choose the dataset set (point 11).</div>
+
+<!-- summary -->
+<h2>Point 1 in one sentence</h2>
+<div class="note">A target is <b>one window per series</b>: take the series, <b>cut off its last H values</b>, then take <b>own history + 64 future values</b> at a <b>seeded random position</b> in what is left, keeping the scored future away from both edges of the series. Contexts come from other series, never the target's own. All 64 future values are scored and stored. The series are a <b>seeded random sample of 100</b> per dataset. Windows with <b>missing future values</b> or <b>no variation at all</b> are skipped and counted.</div>
+
+<h2>Three quick checks before fixing it</h2>
+<p>Each takes seconds on Chronos-small, and each can change a proposal above.</p>
+<div class="scroll"><table>
+  <thead><tr><th>check</th><th>what we look at</th><th>what it would change</th></tr></thead>
+  <tbody>
+    <tr><td>Per-step profile</td><td>Mean log-prob of future step 1, 2, …, 64, averaged over many targets.</td><td>If the last steps are much noisier, scoring only the first k values (1a) becomes attractive.</td></tr>
+    <tr><td>Cut vs no cut</td><td>Confidence of seen datasets with option A vs options B and C.</td><td>If B and C are clearly more confident than A, the held-out end really is "less seen", which confirms the cut in 1b.</td></tr>
+    <tr><td>Counts</td><td>Per dataset: usable series, skipped for missing values, skipped as constant.</td><td>Shows which datasets are too small or too flat to use (1c, 1f).</td></tr>
+  </tbody>
+</table></div>
+
+<h2>The decisions</h2>
+<div class="scroll"><table>
+  <thead><tr><th></th><th>question</th><th>proposal</th><th>alternative</th></tr></thead>
+  <tbody>
+    <tr><td>1a</td><td>How many future values to score</td><td>All 64, stored per step</td><td>Only the first 24</td></tr>
+    <tr><td>1b</td><td>Where the window sits</td><td>Cut the last H from every dataset, then a seeded random position, with the future away from both edges (full training coverage)</td><td>The end after the cut (kept as a robustness check); the start of the series (least trained on)</td></tr>
+    <tr><td>1c</td><td>Windows per series</td><td>One</td><td>Several from long series</td></tr>
+    <tr><td>1d</td><td>Which series</td><td>Seeded random 100 (200 if available)</td><td>All usable series</td></tr>
+    <tr><td>1e</td><td>Missing values</td><td>Skip if any in the future</td><td>Score only the present steps</td></tr>
+    <tr><td>1f</td><td>Flat windows</td><td>Skip completely constant ones</td><td>Keep all; drop zero-heavy datasets</td></tr>
+  </tbody>
+</table></div>
+
+<p>Next: point 2, how much own history the target keeps.</p>
+
+</main>
+</body>
+</html>

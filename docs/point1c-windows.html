@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Point 1c: Windows per Series</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  :root {
+    --bg: #f6f7f5; --paper: #ffffff; --ink: #1c2321; --muted: #5b6662; --rule: #d4dad7; --strong-rule: #1c2321;
+    --hist: #2c5d8a; --hist-soft: #dbe7f2; --fut: #b86a14; --fut-soft: #f6e4cc; --held: #8a8f8d; --unused: #e7eae8;
+    --ok: #2f6b45; --low: #8a3b4a;
+    --note-bg: #f6efe3; --note-bar: #a8661a; --pick-bg: #e7f1ea; --pick-bar: #2f6b45; --code-bg: #e8eef2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #141918; --paper: #1b2120; --ink: #e4e9e6; --muted: #9aa5a1; --rule: #2f3836; --strong-rule: #9aa5a1;
+      --hist: #8ab6dc; --hist-soft: #1f3142; --fut: #e0a85c; --fut-soft: #3a2c19; --held: #7d8582; --unused: #252c2a;
+      --ok: #8fcaa3; --low: #d98a99;
+      --note-bg: #2a241b; --note-bar: #e0a85c; --pick-bg: #1b2a20; --pick-bar: #8fcaa3; --code-bg: #1f2d3a;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #141918; --paper: #1b2120; --ink: #e4e9e6; --muted: #9aa5a1; --rule: #2f3836; --strong-rule: #9aa5a1;
+    --hist: #8ab6dc; --hist-soft: #1f3142; --fut: #e0a85c; --fut-soft: #3a2c19; --held: #7d8582; --unused: #252c2a;
+    --ok: #8fcaa3; --low: #d98a99;
+    --note-bg: #2a241b; --note-bar: #e0a85c; --pick-bg: #1b2a20; --pick-bar: #8fcaa3; --code-bg: #1f2d3a;
+  }
+  body { background: var(--bg); color: var(--ink); font-family: "Literata", Georgia, "Times New Roman", serif; font-size: 17px; line-height: 1.65; margin: 0; padding-inline: 16px; padding-block: 40px 80px; }
+  main { max-width: 44rem; margin-inline: auto; }
+  h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
+  h1 { font-size: 2rem; margin: 0 0 0.3rem; }
+  .sub { color: var(--muted); margin: 0 0 1.5rem; }
+  h2 { font-size: 1.35rem; margin: 2.6rem 0 0.6rem; padding-top: 1.1rem; border-top: 1px solid var(--rule); }
+  h3 { font-size: 1.02rem; margin: 1.3rem 0 0.3rem; }
+  p { margin: 0 0 0.85rem; }
+  ul, ol { margin: 0 0 0.85rem; padding-left: 1.3rem; }
+  li { margin-bottom: 0.3rem; }
+  code { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 0.84em; background: var(--code-bg); padding: 0.05em 0.3em; border-radius: 3px; }
+  .example { background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 0.8rem 1rem; margin: 0.4rem 0 1rem; }
+  .example p:last-child { margin-bottom: 0; }
+  .pick { background: var(--pick-bg); border-left: 3px solid var(--pick-bar); padding: 0.7rem 1rem; border-radius: 0 6px 6px 0; margin: 0.6rem 0 1rem; }
+  .note { background: var(--note-bg); border-left: 3px solid var(--note-bar); padding: 0.7rem 1rem; border-radius: 0 6px 6px 0; margin: 0.6rem 0 1rem; }
+  .big { font-size: 1.1rem; }
+  .scroll { overflow-x: auto; margin: 0.4rem 0 1rem; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.88rem; line-height: 1.45; }
+  th, td { text-align: left; vertical-align: top; padding: 0.4rem 0.55rem; border-bottom: 1px solid var(--rule); }
+  thead th { border-bottom: 1.5px solid var(--strong-rule); font-weight: 600; color: var(--muted); font-size: 0.76rem; letter-spacing: 0.03em; text-transform: uppercase; }
+  td.num, th.num { text-align: right; font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; }
+  td.ok { color: var(--ok); }
+  td.low { color: var(--low); font-weight: 500; }
+  figure { margin: 0.6rem 0 1rem; }
+  figure svg { width: 100%; height: auto; display: block; }
+  figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.3rem; }
+  svg text { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; }
+  details { margin: 0.6rem 0 1rem; }
+  summary { cursor: pointer; color: var(--hist); font-weight: 600; }
+  summary:focus-visible { outline: 2px solid var(--hist); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Point 1c: one window per series, or several?</h1>
+<p class="sub">CoDeC-TS adaptation notes. How many targets each Chronos dataset can give, why taking several windows from one series is tempting, and why it mostly does not help.</p>
+
+<h2>The question</h2>
+<p>CoDeC gives each dataset a score: the share of targets that become <i>less</i> confident when context is added. The paper says about <b>100 targets per dataset</b> are enough for a stable score.</p>
+<p>From point 1a and 1b, a target is <b>one window</b>: some of a series' own history followed by 64 future values that we score. The question here is how many targets one dataset can give us, and whether we may cut several windows from the same series to get more.</p>
+
+<h2>Why we normally take one window per series</h2>
+<div class="example">
+  <p>ERCOT (unseen) is electricity demand in Texas, split into <b>8 regions</b>. Each region's series is very long: 154,872 hours, almost 18 years. We could cut 20 windows from each region and get 160 targets.</p>
+  <p>But those 20 windows all come from the same region: the same daily rhythm, the same seasons, the same size of numbers. If Chronos happens to find region 3 easy, all 20 of its windows look easy. If context happens to confuse it on region 5, all 20 of region 5's windows get confused.</p>
+</div>
+
+<figure>
+  <svg viewBox="0 0 640 190" role="img" aria-label="Eight long series, each with many windows cut from it">
+    <g font-size="10" fill="var(--muted)">
+      <text x="10" y="22">region 1</text><text x="10" y="42">region 2</text><text x="10" y="62">region 3</text><text x="10" y="82">region 4</text>
+      <text x="10" y="102">region 5</text><text x="10" y="122">region 6</text><text x="10" y="142">region 7</text><text x="10" y="162">region 8</text>
+    </g>
+    <g fill="var(--unused)">
+      <rect x="80" y="12" width="540" height="14"/><rect x="80" y="32" width="540" height="14"/><rect x="80" y="52" width="540" height="14"/><rect x="80" y="72" width="540" height="14"/>
+      <rect x="80" y="92" width="540" height="14"/><rect x="80" y="112" width="540" height="14"/><rect x="80" y="132" width="540" height="14"/><rect x="80" y="152" width="540" height="14"/>
+    </g>
+    <g fill="var(--fut-soft)" stroke="var(--fut)" stroke-width="0.8" id="wins">
+      <rect x="92" y="14" width="10" height="10"/><rect x="118" y="14" width="10" height="10"/><rect x="144" y="14" width="10" height="10"/><rect x="170" y="14" width="10" height="10"/><rect x="196" y="14" width="10" height="10"/><rect x="222" y="14" width="10" height="10"/><rect x="248" y="14" width="10" height="10"/><rect x="274" y="14" width="10" height="10"/><rect x="300" y="14" width="10" height="10"/><rect x="326" y="14" width="10" height="10"/><rect x="352" y="14" width="10" height="10"/><rect x="378" y="14" width="10" height="10"/><rect x="404" y="14" width="10" height="10"/><rect x="430" y="14" width="10" height="10"/><rect x="456" y="14" width="10" height="10"/><rect x="482" y="14" width="10" height="10"/><rect x="508" y="14" width="10" height="10"/><rect x="534" y="14" width="10" height="10"/><rect x="560" y="14" width="10" height="10"/><rect x="586" y="14" width="10" height="10"/>
+    </g>
+    <use href="#wins" y="20"/><use href="#wins" y="40"/><use href="#wins" y="60"/><use href="#wins" y="80"/><use href="#wins" y="100"/><use href="#wins" y="120"/><use href="#wins" y="140"/>
+    <text x="350" y="186" text-anchor="middle" font-size="11" fill="var(--muted)">160 windows, but only 8 different sources</text>
+  </svg>
+  <figcaption>ERCOT: 8 series × 20 windows. It looks like 160 targets, but the windows of one row behave alike.</figcaption>
+</figure>
+
+<p>It is like surveying 8 people twenty times each and calling it a survey of 160 people. The answers of one person are similar to each other, so the 160 answers carry about as much information as 8. CoDeC's score counts targets, so it needs targets that are <b>independent</b> of each other. One window per series gives that.</p>
+
+<h2>Which series are "usable"?</h2>
+<p>A series can only give a target if a whole window fits in it. From points 1a and 1b, a window needs:</p>
+<ul>
+  <li><b>own history</b> in front of the future (point 2 will decide how long; here 32 or 64 values),</li>
+  <li><b>64 future values</b> to score,</li>
+  <li>and it must stay before the <b>last H values</b>, which are cut off (H comes from the Chronos paper, e.g. 12 for monthly data).</li>
+</ul>
+
+<figure>
+  <svg viewBox="0 0 640 175" role="img" aria-label="Three series of different lengths compared with the 140 values a window needs">
+    <defs>
+      <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line x1="0" y1="0" x2="0" y2="6" stroke="var(--held)" stroke-width="2"/>
+      </pattern>
+    </defs>
+    <g font-size="11">
+      <text x="10" y="24" fill="var(--ink)" font-weight="500">a window needs</text>
+      <rect x="160" y="12" width="128" height="18" fill="var(--hist-soft)" stroke="var(--hist)"/>
+      <rect x="288" y="12" width="128" height="18" fill="var(--fut-soft)" stroke="var(--fut)"/>
+      <rect x="416" y="12" width="24" height="18" fill="url(#hatch)"/>
+      <text x="224" y="25" text-anchor="middle" font-size="10" fill="var(--hist)">own history 64</text>
+      <text x="352" y="25" text-anchor="middle" font-size="10" fill="var(--fut)">future 64</text>
+      <text x="448" y="25" font-size="10" fill="var(--muted)">+ cut H (12)</text>
+
+      <text x="10" y="70" fill="var(--ink)" font-weight="500">Hospital</text>
+      <text x="10" y="84" font-size="10" fill="var(--muted)">84 monthly values</text>
+      <rect x="160" y="62" width="168" height="18" fill="var(--unused)" stroke="var(--low)"/>
+      <rect x="304" y="62" width="24" height="18" fill="url(#hatch)"/>
+      <text x="340" y="75" font-size="10" fill="var(--low)">too short: 72 left, needs 128</text>
+
+      <text x="10" y="114" fill="var(--ink)" font-weight="500">COVID deaths</text>
+      <text x="10" y="128" font-size="10" fill="var(--muted)">212 daily values</text>
+      <rect x="160" y="106" width="424" height="18" fill="var(--unused)" stroke="var(--ok)"/>
+      <rect x="524" y="106" width="60" height="18" fill="url(#hatch)"/>
+      <text x="350" y="146" text-anchor="middle" font-size="10" fill="var(--ok)">fits: 182 left after the cut (H = 30), room for one window</text>
+
+      <text x="10" y="166" fill="var(--ink)" font-weight="500">Traffic</text>
+      <rect x="160" y="156" width="440" height="14" fill="var(--unused)" stroke="var(--ok)"/>
+      <text x="606" y="167" font-size="12" fill="var(--muted)">…</text>
+      <text x="380" y="167" text-anchor="middle" font-size="10" fill="var(--ok)">17,544 hourly values: room for hundreds of windows</text>
+    </g>
+  </svg>
+  <figcaption>Drawn to scale (the same width per value for all bars; Traffic is cut off). A Hospital series cannot hold even one window; Traffic could hold hundreds.</figcaption>
+</figure>
+
+<h2>What we found: counting all 55 Chronos datasets</h2>
+<p>For each dataset in the Chronos paper, we counted how many of its series can hold a window. Because "can hold" depends on decisions we have not made yet (how long the own history is, and whether we keep the margins from 1b), we counted under three rules:</p>
+<ul>
+  <li><b>Rule 1, strict:</b> own history 64, and the future stays in the "full training coverage" zone from 1b. A series needs H + 254 values.</li>
+  <li><b>Rule 2, middle:</b> own history 64, no extra margins. A series needs H + 128 values.</li>
+  <li><b>Rule 3, loose:</b> own history 32, no extra margins. A series needs H + 96 values.</li>
+</ul>
+<p>Then we counted the datasets with at least 100 usable series:</p>
+
+<div class="scroll"><table>
+  <thead><tr><th></th><th class="num">datasets</th><th class="num">rule 1, strict</th><th class="num">rule 2, middle</th><th class="num">rule 3, loose</th></tr></thead>
+  <tbody>
+    <tr><td>seen (trained on)</td><td class="num">28</td><td class="num">23</td><td class="num">25</td><td class="num">25</td></tr>
+    <tr><td>unseen (never trained on)</td><td class="num">27</td><td class="num low">8</td><td class="num low">10</td><td class="num low">14</td></tr>
+  </tbody>
+</table></div>
+<p class="big">The seen side has plenty. The <b>unseen side is the bottleneck</b>: under the middle rule only 10 of 27 unseen datasets have 100 usable series.</p>
+
+<h2>Why unseen datasets drop out: two different reasons</h2>
+<div class="scroll"><table>
+  <thead><tr><th>reason</th><th>datasets</th><th class="num">how many</th></tr></thead>
+  <tbody>
+    <tr><td><b>Too few series</b><br>(each series is long, but there are only a handful)</td><td>Australian Electricity (5 series), ERCOT (8), Exchange Rate (8), ETT 15 min (14), ETT hourly (14), CIF 2016 (72)</td><td class="num">6</td></tr>
+    <tr><td><b>Series too short</b><br>(many series, but each too short for a window under any rule)</td><td>Car Parts (51 values), Hospital (84), M1 quarterly and yearly, M3 quarterly and yearly, Tourism yearly</td><td class="num">7</td></tr>
+    <tr><td><b>Short, borderline</b><br>(in or out depending on the rule)</td><td>COVID deaths (212 values), M4 yearly, M1 monthly, M3 monthly, NN5 weekly, Tourism quarterly</td><td class="num">6</td></tr>
+    <tr><td><b>Fine under every rule</b></td><td>Traffic, Weather, M5, Dominick, NN5 daily, Tourism monthly, FRED-MD, M4 quarterly</td><td class="num">8</td></tr>
+  </tbody>
+</table></div>
+
+<div class="note"><b>The key point.</b> Cutting several windows from one series only helps the first row: datasets with <b>few, long</b> series. It does nothing for the short-series datasets: a series that cannot hold one window cannot hold two. For the unseen side, the real limit is <b>series length</b>, which is set by the own-history length (point 2) and the margins (1b), not the number of series.</div>
+
+<h2>If we do take several windows from one series: three ways</h2>
+<p>Only relevant for the few-series datasets. Using ERCOT (8 series) as the example:</p>
+
+<h3>A. One window per series</h3>
+<p>8 targets. Honest, but few.</p>
+
+<h3>B. Several windows per series, averaged into one number per series</h3>
+<div class="example">
+  <p>Cut 20 windows from region 1, compute Δ for each, and average them: region 1 gets one Δ, say +0.04. Do the same for the other 7 regions. Then count signs over the <b>8 regions</b>.</p>
+  <p>This is the same idea as CoDeC's 5 runs: on text, each target gets 5 different contexts and the 5 Δ values are averaged before taking the sign. Here each region gets 20 windows, averaged before taking the sign.</p>
+</div>
+<p>Valid. Each region's Δ becomes more reliable, but there are still only 8 regions.</p>
+
+<h3>C. Several windows per series, each counted as a separate target</h3>
+<p>160 "targets". The score itself is not wrong on average, but it <b>looks</b> much more certain than it is, because the 160 windows behave like 8 sources. Any error bar computed from n = 160 would be far too narrow.</p>
+
+<h3>How certain is a score from n independent targets?</h3>
+<p>A CoDeC score is a share, like the share of heads in n coin flips. With few flips the share jumps around a lot: 8 flips of a fair coin easily give 3 heads (38%) or 6 heads (75%). The typical spread (one standard error, in the worst case of a true score of 50%):</p>
+<div class="scroll"><table>
+  <thead><tr><th class="num">independent targets</th><th class="num">typical spread of the score</th><th>example</th></tr></thead>
+  <tbody>
+    <tr><td class="num">8</td><td class="num">± 18 points</td><td>a score of 40% could easily be anywhere from about 20% to 60%</td></tr>
+    <tr><td class="num">14</td><td class="num">± 13 points</td><td></td></tr>
+    <tr><td class="num">50</td><td class="num">± 7 points</td><td></td></tr>
+    <tr><td class="num">100</td><td class="num">± 5 points</td><td>the paper's "about 100 targets give stable scores"</td></tr>
+  </tbody>
+</table></div>
+<p>Option B does not shrink this spread: it comes from having only 8 regions, not from noise within a region.</p>
+
+<h2>Proposal for 1c</h2>
+<div class="pick">
+  <ol style="margin-bottom:0">
+    <li><b>The unit is a series.</b> A dataset enters the main analysis with at least about 100 usable series. Datasets with 50 to 100 can enter with a flag (± 7 points).</li>
+    <li><b>Several windows per series only as option B</b>: averaged into one Δ per series, to make each series' Δ less noisy. Never to raise the count.</li>
+    <li><b>Few-series datasets</b> (ERCOT, Exchange Rate, ETT, Australian Electricity, CIF 2016) stay out of the main result. They can appear in a side table that shows their n.</li>
+  </ol>
+</div>
+
+<h2>What this means for points 1b and 2</h2>
+<p>The rule we pick decides how many unseen datasets we keep:</p>
+<div class="scroll"><table>
+  <thead><tr><th>rule</th><th class="num">unseen datasets left</th><th>what we give up</th></tr></thead>
+  <tbody>
+    <tr><td>1, strict margins (1b as written)</td><td class="num">8</td><td>nothing on coverage; but loses COVID deaths and M4 yearly</td></tr>
+    <tr><td>2, own history 64, no extra margins</td><td class="num">10</td><td>the future may touch the last 63 values before the cut, which were trained on somewhat less. It still never touches the first 64 values, which were never a training target.</td></tr>
+    <tr><td>3, own history 32, no margins</td><td class="num">14</td><td>shorter own history (point 2 decides whether that is good), and more edge effects</td></tr>
+  </tbody>
+</table></div>
+<div class="pick"><b>Suggestion:</b> rule 2 for now. It keeps the important protection (never scoring values that were never trained on) and keeps 10 unseen datasets. The final choice comes with point 2.</div>
+
+<div class="note"><b>A limitation to state in the paper.</b> The unseen datasets that survive are mostly long, frequent series (Traffic, Weather, M5, Dominick, NN5 daily). That makes them more similar to the seen datasets, which helps a fair comparison (issue 2). But it also means we will not test short yearly or quarterly data.</div>
+
+<h2>All 55 datasets</h2>
+<details>
+  <summary>Show the full table</summary>
+  <p style="margin-top:0.6rem">Usable series per rule. Green: at least 100; red: fewer. "length min" is the shortest series; H is the held-out end that gets cut (0 for pretraining-only datasets). London Smart Meters under rule 1 is estimated from the paper's table (shortest series 288 values, average 29,951).</p>
+  <div class="scroll"><table>
+    <thead><tr><th>dataset</th><th>group</th><th class="num">series</th><th class="num">length min</th><th class="num">H</th><th class="num">rule 1</th><th class="num">rule 2</th><th class="num">rule 3</th></tr></thead>
+    <tbody>
+<tr><td>Brazilian Cities Temp</td><td>seen (pretraining only)</td><td class='num'>12</td><td class='num'>492</td><td class='num'>0</td><td class="num low">12</td><td class="num low">12</td><td class="num low">12</td></tr>
+<tr><td>Mexico City Bikes</td><td>seen (pretraining only)</td><td class='num'>494</td><td class='num'>780</td><td class='num'>0</td><td class="num ok">494</td><td class="num ok">494</td><td class="num ok">494</td></tr>
+<tr><td>Solar (5 Min.)</td><td>seen (pretraining only)</td><td class='num'>5,166</td><td class='num'>105,120</td><td class='num'>0</td><td class="num ok">5,166</td><td class="num ok">5,166</td><td class="num ok">5,166</td></tr>
+<tr><td>Solar (Hourly)</td><td>seen (pretraining only)</td><td class='num'>5,166</td><td class='num'>8,760</td><td class='num'>0</td><td class="num ok">5,166</td><td class="num ok">5,166</td><td class="num ok">5,166</td></tr>
+<tr><td>Spanish Energy+Weather</td><td>seen (pretraining only)</td><td class='num'>66</td><td class='num'>35,064</td><td class='num'>0</td><td class="num low">66</td><td class="num low">66</td><td class="num low">66</td></tr>
+<tr><td>Taxi (Hourly)</td><td>seen (pretraining only)</td><td class='num'>2,428</td><td class='num'>734</td><td class='num'>0</td><td class="num ok">2,428</td><td class="num ok">2,428</td><td class="num ok">2,428</td></tr>
+<tr><td>USHCN</td><td>seen (pretraining only)</td><td class='num'>6,090</td><td class='num'>5,906</td><td class='num'>0</td><td class="num ok">6,090</td><td class="num ok">6,090</td><td class="num ok">6,090</td></tr>
+<tr><td>Weatherbench (Daily)</td><td>seen (pretraining only)</td><td class='num'>225,280</td><td class='num'>14,609</td><td class='num'>0</td><td class="num ok">225,280</td><td class="num ok">225,280</td><td class="num ok">225,280</td></tr>
+<tr><td>Weatherbench (Hourly)</td><td>seen (pretraining only)</td><td class='num'>225,280</td><td class='num'>350,633</td><td class='num'>0</td><td class="num ok">225,280</td><td class="num ok">225,280</td><td class="num ok">225,280</td></tr>
+<tr><td>Weatherbench (Weekly)</td><td>seen (pretraining only)</td><td class='num'>225,280</td><td class='num'>2,087</td><td class='num'>0</td><td class="num ok">225,280</td><td class="num ok">225,280</td><td class="num ok">225,280</td></tr>
+<tr><td>Wiki Daily (100k)</td><td>seen (pretraining only)</td><td class='num'>100,000</td><td class='num'>2,741</td><td class='num'>0</td><td class="num ok">100,000</td><td class="num ok">100,000</td><td class="num ok">100,000</td></tr>
+<tr><td>Wind Farms (Daily)</td><td>seen (pretraining only)</td><td class='num'>337</td><td class='num'>71</td><td class='num'>0</td><td class="num ok">322</td><td class="num ok">335</td><td class="num ok">335</td></tr>
+<tr><td>Wind Farms (Hourly)</td><td>seen (pretraining only)</td><td class='num'>337</td><td class='num'>1,715</td><td class='num'>0</td><td class="num ok">337</td><td class="num ok">337</td><td class="num ok">337</td></tr>
+<tr><td>Electricity (15 Min.)</td><td>seen (in-domain)</td><td class='num'>370</td><td class='num'>16,032</td><td class='num'>24</td><td class="num ok">370</td><td class="num ok">370</td><td class="num ok">370</td></tr>
+<tr><td>Electricity (Hourly)</td><td>seen (in-domain)</td><td class='num'>321</td><td class='num'>26,304</td><td class='num'>24</td><td class="num ok">321</td><td class="num ok">321</td><td class="num ok">321</td></tr>
+<tr><td>Electricity (Weekly)</td><td>seen (in-domain)</td><td class='num'>321</td><td class='num'>156</td><td class='num'>8</td><td class="num low">0</td><td class="num ok">321</td><td class="num ok">321</td></tr>
+<tr><td>KDD Cup 2018</td><td>seen (in-domain)</td><td class='num'>270</td><td class='num'>9,504</td><td class='num'>48</td><td class="num ok">270</td><td class="num ok">270</td><td class="num ok">270</td></tr>
+<tr><td>London Smart Meters</td><td>seen (in-domain)</td><td class='num'>5,560</td><td class='num'>288</td><td class='num'>48</td><td class="num">≈5,560</td><td class="num ok">5,560</td><td class="num ok">5,560</td></tr>
+<tr><td>M4 (Daily)</td><td>seen (in-domain)</td><td class='num'>4,227</td><td class='num'>107</td><td class='num'>14</td><td class="num ok">3,586</td><td class="num ok">4,132</td><td class="num ok">4,224</td></tr>
+<tr><td>M4 (Hourly)</td><td>seen (in-domain)</td><td class='num'>414</td><td class='num'>748</td><td class='num'>48</td><td class="num ok">414</td><td class="num ok">414</td><td class="num ok">414</td></tr>
+<tr><td>M4 (Monthly)</td><td>seen (in-domain)</td><td class='num'>48,000</td><td class='num'>60</td><td class='num'>18</td><td class="num ok">18,366</td><td class="num ok">32,190</td><td class="num ok">34,653</td></tr>
+<tr><td>M4 (Weekly)</td><td>seen (in-domain)</td><td class='num'>359</td><td class='num'>93</td><td class='num'>13</td><td class="num ok">293</td><td class="num ok">294</td><td class="num ok">294</td></tr>
+<tr><td>Pedestrian Counts</td><td>seen (in-domain)</td><td class='num'>66</td><td class='num'>576</td><td class='num'>48</td><td class="num low">66</td><td class="num low">66</td><td class="num low">66</td></tr>
+<tr><td>Rideshare</td><td>seen (in-domain)</td><td class='num'>2,340</td><td class='num'>541</td><td class='num'>24</td><td class="num ok">2,340</td><td class="num ok">2,340</td><td class="num ok">2,340</td></tr>
+<tr><td>Taxi (30 Min.)</td><td>seen (in-domain)</td><td class='num'>2,428</td><td class='num'>1,469</td><td class='num'>48</td><td class="num ok">2,428</td><td class="num ok">2,428</td><td class="num ok">2,428</td></tr>
+<tr><td>Temperature-Rain</td><td>seen (in-domain)</td><td class='num'>32,072</td><td class='num'>725</td><td class='num'>30</td><td class="num ok">32,072</td><td class="num ok">32,072</td><td class="num ok">32,072</td></tr>
+<tr><td>Uber TLC (Daily)</td><td>seen (in-domain)</td><td class='num'>262</td><td class='num'>181</td><td class='num'>7</td><td class="num low">0</td><td class="num ok">262</td><td class="num ok">262</td></tr>
+<tr><td>Uber TLC (Hourly)</td><td>seen (in-domain)</td><td class='num'>262</td><td class='num'>4,344</td><td class='num'>24</td><td class="num ok">262</td><td class="num ok">262</td><td class="num ok">262</td></tr>
+<tr><td>Australian Electricity</td><td>unseen</td><td class='num'>5</td><td class='num'>230,736</td><td class='num'>48</td><td class="num low">5</td><td class="num low">5</td><td class="num low">5</td></tr>
+<tr><td>CIF 2016</td><td>unseen</td><td class='num'>72</td><td class='num'>28</td><td class='num'>12</td><td class="num low">0</td><td class="num low">0</td><td class="num low">48</td></tr>
+<tr><td>Car Parts</td><td>unseen</td><td class='num'>2,674</td><td class='num'>51</td><td class='num'>12</td><td class="num low">0</td><td class="num low">0</td><td class="num low">0</td></tr>
+<tr><td>Covid Deaths</td><td>unseen</td><td class='num'>266</td><td class='num'>212</td><td class='num'>30</td><td class="num low">0</td><td class="num ok">266</td><td class="num ok">266</td></tr>
+<tr><td>Dominick</td><td>unseen</td><td class='num'>100,014</td><td class='num'>201</td><td class='num'>8</td><td class="num ok">64,636</td><td class="num ok">100,014</td><td class="num ok">100,014</td></tr>
+<tr><td>ERCOT Load</td><td>unseen</td><td class='num'>8</td><td class='num'>154,854</td><td class='num'>24</td><td class="num low">8</td><td class="num low">8</td><td class="num low">8</td></tr>
+<tr><td>ETT (15 Min.)</td><td>unseen</td><td class='num'>14</td><td class='num'>69,680</td><td class='num'>24</td><td class="num low">14</td><td class="num low">14</td><td class="num low">14</td></tr>
+<tr><td>ETT (Hourly)</td><td>unseen</td><td class='num'>14</td><td class='num'>17,420</td><td class='num'>24</td><td class="num low">14</td><td class="num low">14</td><td class="num low">14</td></tr>
+<tr><td>Exchange Rate</td><td>unseen</td><td class='num'>8</td><td class='num'>7,588</td><td class='num'>30</td><td class="num low">8</td><td class="num low">8</td><td class="num low">8</td></tr>
+<tr><td>FRED-MD</td><td>unseen</td><td class='num'>107</td><td class='num'>728</td><td class='num'>12</td><td class="num ok">107</td><td class="num ok">107</td><td class="num ok">107</td></tr>
+<tr><td>Hospital</td><td>unseen</td><td class='num'>767</td><td class='num'>84</td><td class='num'>12</td><td class="num low">0</td><td class="num low">0</td><td class="num low">0</td></tr>
+<tr><td>M1 (Monthly)</td><td>unseen</td><td class='num'>617</td><td class='num'>48</td><td class='num'>18</td><td class="num low">0</td><td class="num low">8</td><td class="num ok">154</td></tr>
+<tr><td>M1 (Quarterly)</td><td>unseen</td><td class='num'>203</td><td class='num'>18</td><td class='num'>8</td><td class="num low">0</td><td class="num low">0</td><td class="num low">2</td></tr>
+<tr><td>M1 (Yearly)</td><td>unseen</td><td class='num'>181</td><td class='num'>15</td><td class='num'>6</td><td class="num low">0</td><td class="num low">0</td><td class="num low">0</td></tr>
+<tr><td>M3 (Monthly)</td><td>unseen</td><td class='num'>1,428</td><td class='num'>66</td><td class='num'>18</td><td class="num low">0</td><td class="num low">0</td><td class="num ok">1,022</td></tr>
+<tr><td>M3 (Quarterly)</td><td>unseen</td><td class='num'>756</td><td class='num'>24</td><td class='num'>8</td><td class="num low">0</td><td class="num low">0</td><td class="num low">0</td></tr>
+<tr><td>M3 (Yearly)</td><td>unseen</td><td class='num'>645</td><td class='num'>20</td><td class='num'>6</td><td class="num low">0</td><td class="num low">0</td><td class="num low">0</td></tr>
+<tr><td>M4 (Quarterly)</td><td>unseen</td><td class='num'>24,000</td><td class='num'>24</td><td class='num'>8</td><td class="num ok">254</td><td class="num ok">2,668</td><td class="num ok">11,156</td></tr>
+<tr><td>M4 (Yearly)</td><td>unseen</td><td class='num'>23,000</td><td class='num'>19</td><td class='num'>6</td><td class="num low">56</td><td class="num ok">117</td><td class="num ok">159</td></tr>
+<tr><td>M5</td><td>unseen</td><td class='num'>30,490</td><td class='num'>124</td><td class='num'>28</td><td class="num ok">30,397</td><td class="num ok">30,476</td><td class="num ok">30,490</td></tr>
+<tr><td>NN5 (Daily)</td><td>unseen</td><td class='num'>111</td><td class='num'>791</td><td class='num'>56</td><td class="num ok">111</td><td class="num ok">111</td><td class="num ok">111</td></tr>
+<tr><td>NN5 (Weekly)</td><td>unseen</td><td class='num'>111</td><td class='num'>113</td><td class='num'>8</td><td class="num low">0</td><td class="num low">0</td><td class="num ok">111</td></tr>
+<tr><td>Tourism (Monthly)</td><td>unseen</td><td class='num'>366</td><td class='num'>91</td><td class='num'>24</td><td class="num ok">264</td><td class="num ok">365</td><td class="num ok">365</td></tr>
+<tr><td>Tourism (Quarterly)</td><td>unseen</td><td class='num'>427</td><td class='num'>30</td><td class='num'>8</td><td class="num low">0</td><td class="num low">0</td><td class="num ok">302</td></tr>
+<tr><td>Tourism (Yearly)</td><td>unseen</td><td class='num'>518</td><td class='num'>11</td><td class='num'>4</td><td class="num low">0</td><td class="num low">0</td><td class="num low">0</td></tr>
+<tr><td>Traffic</td><td>unseen</td><td class='num'>862</td><td class='num'>17,544</td><td class='num'>24</td><td class="num ok">862</td><td class="num ok">862</td><td class="num ok">862</td></tr>
+<tr><td>Weather</td><td>unseen</td><td class='num'>3,010</td><td class='num'>1,332</td><td class='num'>30</td><td class="num ok">3,010</td><td class="num ok">3,010</td><td class="num ok">3,010</td></tr>
+    </tbody>
+  </table></div>
+</details>
+
+</main>
+</body>
+</html>

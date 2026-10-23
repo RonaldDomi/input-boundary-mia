@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoDeC-TS Framing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap">
+<style>
+  :root {
+    --bg: #f6f7f5; --ink: #1c2321; --muted: #5b6662; --rule: #d4dad7; --strong-rule: #1c2321;
+    --accent: #2c5d8a; --good: #2f6b45; --bad: #8a3b4a; --note-bg: #f6efe3; --note-bar: #a8661a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #141918; --ink: #e4e9e6; --muted: #9aa5a1; --rule: #2f3836; --strong-rule: #9aa5a1;
+      --accent: #8ab6dc; --good: #8fcaa3; --bad: #d98a99; --note-bg: #2a241b; --note-bar: #e0a85c;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #141918; --ink: #e4e9e6; --muted: #9aa5a1; --rule: #2f3836; --strong-rule: #9aa5a1;
+    --accent: #8ab6dc; --good: #8fcaa3; --bad: #d98a99; --note-bg: #2a241b; --note-bar: #e0a85c;
+  }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: "Literata", Georgia, "Times New Roman", serif;
+    font-size: 16px; line-height: 1.6;
+    padding-inline: 16px; padding-block: 40px 72px;
+  }
+  main { max-width: 46rem; margin-inline: auto; }
+  h1, h2 { line-height: 1.25; text-wrap: balance; }
+  h1 { font-size: 1.9rem; margin: 0 0 0.3rem; }
+  .sub { color: var(--muted); font-size: 0.95rem; margin: 0 0 1.4rem; }
+  h2 { font-size: 1.25rem; margin: 2rem 0 0.6rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+  p { margin: 0 0 0.8rem; }
+  ul, ol { margin: 0 0 0.8rem; padding-left: 1.3rem; }
+  li { margin-bottom: 0.3rem; }
+  .question { font-size: 1.15rem; font-weight: 600; margin: 0.2rem 0 0.8rem; color: var(--accent); }
+  .scroll { overflow-x: auto; margin: 0.5rem 0 1rem; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.88rem; line-height: 1.45; }
+  th, td { text-align: left; vertical-align: top; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--rule); }
+  thead th { border-bottom: 1.5px solid var(--strong-rule); font-weight: 600; color: var(--muted); font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; }
+  td:first-child { font-weight: 600; white-space: nowrap; }
+  .yes { color: var(--good); font-weight: 600; }
+  .later { color: var(--muted); }
+  .note { background: var(--note-bg); border-left: 3px solid var(--note-bar); padding: 0.75rem 1rem; margin: 0.8rem 0 1rem; border-radius: 0 6px 6px 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+  .two h3 { font-size: 0.95rem; margin: 0 0 0.3rem; }
+  .two .g h3 { color: var(--good); }
+  .two .b h3 { color: var(--bad); }
+  @media (max-width: 600px) { .two { grid-template-columns: 1fr; } td:first-child { white-space: normal; } }
+</style>
+</head>
+<body>
+
+<main>
+  <h1>CoDeC-TS: framing</h1>
+  <p class="sub">What the paper is about, what results it needs, and what happens if the main result is negative. Notes for the supervisor meeting, October 2026.</p>
+
+  <h2>The question</h2>
+  <p class="question">Does in-context learning reveal training exposure in time-series models? When does it work, and why?</p>
+  <p>CoDeC (Zawalski et al., 2025) detects whether a language model was trained on a dataset by checking whether examples from that dataset, placed in context, still raise the model's confidence. On unseen data they do; on seen data they don't. We ask whether the same signal exists in time-series models, and what properties of a model make it appear or disappear.</p>
+
+  <h2>Why not "adapt CoDeC and beat TSFMAudit"</h2>
+  <div class="two">
+    <div class="b">
+      <h3>Weak</h3>
+      <ul>
+        <li>Reads as a port of a text method to a new domain.</li>
+        <li>Per-model tweaks look like tuning until it works.</li>
+        <li>TSFMAudit (MCC 0.13) is a low bar.</li>
+        <li>Seen and unseen datasets differ in kind; plain confidence already tracks "easy vs hard" (AUC 56% on our first 10 datasets).</li>
+        <li>No fallback if the signal is absent.</li>
+      </ul>
+    </div>
+    <div class="g">
+      <h3>Strong</h3>
+      <ul>
+        <li>A question with a general answer: when and why.</li>
+        <li>Contamination we create ourselves, at known strengths.</li>
+        <li>Controls: matched datasets, unrelated and shuffled context.</li>
+        <li>One context rule per model family, fixed on practice data before testing.</li>
+        <li>Negative results explained, not dropped.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Target results</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>result</th><th>what it shows</th><th>model</th><th>by Feb</th></tr></thead>
+    <tbody>
+      <tr><td>R1 Mechanism</td><td>Same-dataset context raises confidence on unseen data, not on seen; unrelated or shuffled context does not.</td><td>Chronos-T5</td><td class="yes">yes</td></tr>
+      <tr><td>R2 Controlled contamination</td><td>Fine-tune on a random half of unseen datasets at several lengths: the score rises with exposure.</td><td>Chronos-T5 small, base</td><td class="yes">yes</td></tr>
+      <tr><td>R3 Natural contamination</td><td>Matched seen vs unseen datasets: AUC against loss, Min-K%, easiness-corrected loss, TSFMAudit.</td><td>Chronos-T5</td><td class="yes">yes</td></tr>
+      <tr><td>R4 Scale</td><td>Does the signal need a minimum model size?</td><td>Chronos-T5 tiny to large</td><td class="yes">yes</td></tr>
+      <tr><td>R5 Generality</td><td>A family where context is native.</td><td>Chronos-2 or OpenTSLM</td><td class="later">if time</td></tr>
+      <tr><td>R6 Audit</td><td>Which public models have likely seen which benchmarks.</td><td>several</td><td class="later">thesis</td></tr>
+    </tbody>
+  </table></div>
+  <p><b>Minimum workshop paper:</b> R1 to R4 on Chronos-T5. R5 and R6 extend it into the thesis.</p>
+
+  <h2>If the signal is absent</h2>
+  <div class="note">If same-dataset context does not help Chronos-T5 (R1 negative), repeat R1 on Chronos-2, which is built to read related series. The paper becomes: <i>why glued-on context fails for time-series models, and which model property makes in-context detection work.</i> That is still a result, as long as the analysis is careful.</div>
+
+  <h2>Research questions</h2>
+  <ol>
+    <li>Does in-context learning reveal training exposure in time-series models? (R1, R3)</li>
+    <li>Does the signal track the amount of exposure? (R2, R4)</li>
+    <li>Which model properties make it work or fail? (R4, R5)</li>
+  </ol>
+
+  <h2>Next steps</h2>
+  <ol>
+    <li><b>Build the input:</b> context and target scaled separately, so the target's tokens never change. Checks: empty context gives Δ = 0.</li>
+    <li><b>R1 on practice datasets:</b> does context help at all; fix separator, context length and own-history length.</li>
+    <li><b>Set up R2:</b> fine-tuning script and GPU jobs for Chronos-T5 small and base.</li>
+    <li><b>Choose matched dataset pairs for R3</b> and write down what counts as success, before computing any score.</li>
+  </ol>
+
+  <h2>Questions for the supervisors</h2>
+  <ul>
+    <li>Is framing as a characterization study (rather than a method port) the right level for a workshop?</li>
+    <li>OpenTSLM: are retraining with a held-out dataset and few-shot prompting realistic, and which checkpoints are public?</li>
+    <li>GPU budget for fine-tuning Chronos-T5 base (R2).</li>
+  </ul>
+</main>
+</body>
+</html>
