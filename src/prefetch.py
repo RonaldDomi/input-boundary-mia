@@ -11,8 +11,10 @@ mounts the workspace volume, so ~/.cache/huggingface and data/ are identical the
 from huggingface_hub import hf_hub_download, snapshot_download
 
 from data import DATASETS, download, load
+import ts_data
 
-MODELS = ["EleutherAI/pythia-70m", "EleutherAI/pythia-410m", "EleutherAI/pythia-1.4b"]
+MODELS = ["EleutherAI/pythia-70m", "EleutherAI/pythia-410m", "EleutherAI/pythia-1.4b"] + \
+         [f"amazon/chronos-t5-{size}" for size in ["tiny", "mini", "small", "base", "large"]]
 # files used outside the datasets: gsm8k train holds the Fig. 1 texts (the smoke test checks them)
 EXTRA_FILES = [("openai/gsm8k", "main/train-00000-of-00001.parquet")]
 
@@ -20,6 +22,9 @@ if __name__ == "__main__":
     for name in DATASETS:
         path = download(name)
         print(f"{name:18s} {len(load(name)):6d} texts  {path}", flush=True)
+    for name in ts_data.CATALOGUE:
+        series, step = ts_data.load(name)
+        print(f"{name:24s} {len(series):7d} series  {ts_data.download(name)}", flush=True)
     for repo, filename in EXTRA_FILES:
         print(f"{repo}/{filename}  {hf_hub_download(repo, filename, repo_type='dataset')}", flush=True)
     for model in MODELS:

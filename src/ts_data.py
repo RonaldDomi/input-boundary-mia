@@ -13,11 +13,12 @@ See notebooks/datasets.ipynb for the exploration behind the list, docs/codec-t5-
 
 import re
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import pyarrow as pa
-from huggingface_hub import HfApi, hf_hub_download
+from huggingface_hub import hf_hub_download, snapshot_download
 
 OWN = 128           # own history in front of the future (docs/codec-t5-defaults.md)
 MAX_FUTURE = 64     # Chronos-T5's prediction length; never more
@@ -90,8 +91,6 @@ CATALOGUE = {
 
 # ---------------------------------------------------------------- loading
 
-_CHRONOS_FILES = None
-
 # GIFT-Eval uses old pandas frequency codes ("5T", "H", "M"); pandas 3 wants "5min", "h", "ME"
 _OLD_CODES = {"T": "min", "H": "h", "S": "s", "M": "ME", "Q": "QE", "A": "YE", "Y": "YE"}
 
@@ -101,20 +100,25 @@ def _gift_offset(freq):
     return pd.tseries.frequencies.to_offset(number + _OLD_CODES.get(unit, unit) + rest)
 
 
+def _chronos_files(path):
+    # the dataset's Parquet files in the local Hugging Face cache (downloaded on first use; works offline afterwards)
+    local = snapshot_download("autogluon/chronos_datasets", repo_type="dataset", allow_patterns=[f"{path}/*.parquet"])
+    return sorted(Path(local, path).glob("*.parquet"))
+
+
+def _gift_file(path):
+    return Path(hf_hub_download("Salesforce/GiftEval", f"{path}/data-00000-of-00001.arrow", repo_type="dataset"))
+
+
 def _load_chronos(path, column):
-    global _CHRONOS_FILES
-    if _CHRONOS_FILES is None:
-        _CHRONOS_FILES = HfApi().list_repo_files("autogluon/chronos_datasets", repo_type="dataset")
-    files = [f for f in _CHRONOS_FILES if f.startswith(path + "/") and f.endswith(".parquet")]
-    df = pd.concat([pd.read_parquet(hf_hub_download("autogluon/chronos_datasets", f, repo_type="dataset"),
-                                    columns=["timestamp", column]) for f in files], ignore_index=True)
+    files = _chronos_files(path)
+    df = pd.concat([pd.read_parquet(f, columns=["timestamp", column]) for f in files], ignore_index=True)
     ts = df["timestamp"].iloc[0]
     return [np.asarray(v, dtype=np.float32) for v in df[column]], pd.Timestamp(ts[1]) - pd.Timestamp(ts[0])
 
 
 def _load_gift(path):
-    local = hf_hub_download("Salesforce/GiftEval", f"{path}/data-00000-of-00001.arrow", repo_type="dataset")
-    with pa.memory_map(local) as f:
+    with pa.memory_map(str(_gift_file(path))) as f:
         rows = pa.ipc.open_stream(f).read_all().to_pylist()
     start = pd.Timestamp(rows[0]["start"])
     series = []
@@ -133,8 +137,11 @@ def load(name):
 
 
 def download(name):
-    """Fetch a dataset into the Hugging Face cache (for prefetching before offline jobs)."""
-    load(name)
+    """Fetch a dataset into the Hugging Face cache if needed, and return its local path (for RunRecord.add_data)."""
+    c = CATALOGUE[name]
+    if c["source"] == "chronos":
+        return _chronos_files(c["path"])[0].parent
+    return _gift_file(c["path"])
 
 
 # ---------------------------------------------------------------- targets
