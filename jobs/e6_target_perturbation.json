@@ -1,0 +1,40 @@
+{
+  "out": "outputs/ts_e6_target_perturbation",
+  "models": [
+    "amazon/chronos-t5-tiny",
+    "amazon/chronos-t5-mini",
+    "amazon/chronos-t5-small",
+    "amazon/chronos-t5-base",
+    "amazon/chronos-t5-large"
+  ],
+  "target_seeds": [
+    0,
+    1
+  ],
+  "n_targets": 100,
+  "runs": 3,
+  "batch_size": 256,
+  "scaling": "shared",
+  "separator": "none",
+  "stats": true,
+  "conditions": [
+    {
+      "name": "jitter_0.02",
+      "kind": "jitter",
+      "sigma": 0.02,
+      "length": 0
+    },
+    {
+      "name": "jitter_0.05",
+      "kind": "jitter",
+      "sigma": 0.05,
+      "length": 0
+    },
+    {
+      "name": "jitter_0.1",
+      "kind": "jitter",
+      "sigma": 0.1,
+      "length": 0
+    }
+  ]
+}

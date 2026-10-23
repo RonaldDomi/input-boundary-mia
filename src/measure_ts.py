@@ -7,6 +7,11 @@ without anything in front (condition "none"), then, for every run, with each con
   noise      each piece of the "same" context replaced by Gaussian noise with that piece's mean and spread
   shuffled   each piece of the "same" context with its values in random order
   other      windows of targets of another dataset (fixed pairing of datasets), rescaled to the target's level
+  jitter     no context: the target's own history with Gaussian noise added (sigma = `sigma` x the history's
+             standard deviation), binned with the ORIGINAL scale so the future's tokens stay the same
+             (a perturbation of the target itself, as in Noisy Neighbors / MERLIN)
+With "stats": true in the config, the no-context rows also store, per future step, the mean and standard
+deviation of the log-prob under the model's own predicted distribution (for Min-K%++).
 Only raw per-step log-probs are saved ("compute once, score many times"); every score comes from these files.
 
 Target modes:
@@ -35,8 +40,8 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import torch
 
-from codec_ts import (context_order, encoder_input, future_labels, future_logprobs, load_model, own_scale,
-                      values_context)
+from codec_ts import (bin_values, context_order, encoder_input, future_labels, future_logprobs, load_model,
+                      own_scale, values_context)
 from run_record import RunRecord
 from ts_data import CATALOGUE, MIN_FUTURE, OWN, Targets, cut, download, load, select_targets, valid_starts
 
@@ -142,6 +147,16 @@ def make_pieces(kind, name, tg, i, run, seed, length, pool, other_tg):
     raise ValueError(kind)
 
 
+def jitter_input(tok, name, tg, i, run, seed, sigma):
+    """The target's own history plus Gaussian noise, binned with the original history's scale."""
+    h = tg.history[i]
+    rng = np.random.default_rng([list(CATALOGUE).index(name), i, run, seed, int(sigma * 1000)])
+    noisy = h + rng.normal(0, sigma * (np.nanstd(h) + 1e-6), len(h)).astype(np.float32)
+    scale = own_scale(h)
+    ids, mask = bin_values(tok, noisy, scale)
+    return np.concatenate([ids, [tok.config.eos_token_id]]).astype(np.int64), np.concatenate([mask, [True]]), scale
+
+
 def dataset_rows(tok, name, tg, conditions, runs, seed, pool, other_tg, scaling, separator):
     rows, pairs = [], []
     for i in range(len(tg)):
@@ -150,6 +165,11 @@ def dataset_rows(tok, name, tg, conditions, runs, seed, pool, other_tg, scaling,
         pairs.append(dict(ids=ids, mask=mask, labels=future_labels(tok, tg.future[i], scale)))
         for run in range(runs):
             for cond in conditions:
+                if cond["kind"] == "jitter":
+                    ids, mask, scale = jitter_input(tok, name, tg, i, run, seed, cond["sigma"])
+                    rows.append(dict(target=i, run=run, condition=cond["name"], context_values=0, clipped=0.0))
+                    pairs.append(dict(ids=ids, mask=mask, labels=future_labels(tok, tg.future[i], scale)))
+                    continue
                 pieces = make_pieces(cond["kind"], name, tg, i, run, seed, cond["length"], pool, other_tg)
                 if pieces is None:
                     continue
@@ -159,13 +179,39 @@ def dataset_rows(tok, name, tg, conditions, runs, seed, pool, other_tg, scaling,
     return rows, pairs
 
 
-def logprob_table(name, rows, logprobs, parts=None):
+@torch.no_grad()
+def predictive_stats(model, pairs, batch_size):
+    """Per future step: mean and standard deviation of log p over the model's own predicted distribution."""
+    device, mus, sds = model.device, [], []
+    for b in range(0, len(pairs), batch_size):
+        batch = pairs[b: b + batch_size]
+        width, k = max(len(p["ids"]) for p in batch), max(len(p["labels"]) for p in batch)
+        ids = torch.zeros(len(batch), width, dtype=torch.long); mask = torch.zeros(len(batch), width, dtype=torch.bool)
+        labels = torch.full((len(batch), k), -100, dtype=torch.long)
+        for r, p in enumerate(batch):
+            ids[r, width - len(p["ids"]):] = torch.from_numpy(p["ids"]); mask[r, width - len(p["mask"]):] = torch.from_numpy(p["mask"])
+            labels[r, :len(p["labels"])] = torch.from_numpy(p["labels"])
+        logp = torch.log_softmax(model(input_ids=ids.to(device), attention_mask=mask.to(device), labels=labels.to(device)).logits.float(), -1)
+        p = logp.exp()
+        mu = (p * logp).sum(-1)
+        sd = ((p * (logp - mu[..., None]) ** 2).sum(-1)).sqrt()
+        for r, pr in enumerate(batch):
+            mus.append(mu[r, :len(pr["labels"])].cpu().numpy().astype(np.float32))
+            sds.append(sd[r, :len(pr["labels"])].cpu().numpy().astype(np.float32))
+    return mus, sds
+
+
+def logprob_table(name, rows, logprobs, parts=None, stats=None):
     cols = {"dataset": [name] * len(rows)}
     for key in ["target", "run", "condition", "context_values", "clipped"]:
         cols[key] = [r[key] for r in rows]
     if parts is not None:
         cols["part"] = [parts[r["target"]] for r in rows]
     cols["logprobs"] = pa.array([lp.tolist() for lp in logprobs], type=pa.list_(pa.float32()))
+    if stats is not None:      # only for the no-context rows; empty lists elsewhere
+        mus, sds = stats
+        cols["pred_mean"] = pa.array([m.tolist() if m is not None else [] for m in mus], type=pa.list_(pa.float32()))
+        cols["pred_std"] = pa.array([s.tolist() if s is not None else [] for s in sds], type=pa.list_(pa.float32()))
     return pa.table(cols)
 
 
@@ -218,10 +264,18 @@ def main():
                                                config.get("scaling", "shared"), config.get("separator", "none"))
                     t0 = time.time()
                     logprobs = future_logprobs(model, pairs, batch_size=config["batch_size"])
+                    stats = None
+                    if config.get("stats"):
+                        base_idx = [k for k, r in enumerate(rows) if r["condition"] == "none"]
+                        mu, sd = predictive_stats(model, [pairs[k] for k in base_idx], config["batch_size"])
+                        mus, sds = [None] * len(rows), [None] * len(rows)
+                        for k, m, s_ in zip(base_idx, mu, sd):
+                            mus[k], sds[k] = m, s_
+                        stats = (mus, sds)
                     seconds += time.time() - t0
                     windows += len(pairs)
                     write_parquet(targets_table(tg, parts), base / "targets" / f"{name}.parquet")
-                    write_parquet(logprob_table(name, rows, logprobs, parts), path)
+                    write_parquet(logprob_table(name, rows, logprobs, parts, stats), path)
                     written += 1
                     print(f"  {tag} seed{seed} {name:24s} {len(pairs):6d} windows, "
                           f"{windows / max(seconds, 1e-9):,.0f} windows/s so far", flush=True)
