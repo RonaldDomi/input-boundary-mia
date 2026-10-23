@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Literature: Chronos-T5 fragility</title>
+  <style>
+    html {
+      line-height: 1.5;
+      font-family: Georgia, serif;
+      font-size: 20px;
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      word-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 1em;
+      }
+    }
+    @media print {
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, 'Lucida Console', Consolas, monospace;
+      font-size: 85%;
+      margin: 0;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    span.underline{text-decoration: underline;}
+    div.column{display: inline-block; vertical-align: top; width: 50%;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <!--[if lt IE 9]>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/html5shiv/3.7.3/html5shiv-printshiv.min.js"></script>
+  <![endif]-->
+  <style>
+  :root { --bg:#f6f7f5; --ink:#1c2321; --muted:#5b6662; --rule:#d4dad7; --accent:#2c5d8a; --code:#e8eef2; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141918; --ink:#e4e9e6; --muted:#9aa5a1; --rule:#2f3836; --accent:#8ab6dc; --code:#1f2d3a; color-scheme: dark; } }
+  body { background:var(--bg); color:var(--ink); font-family: Georgia, "Times New Roman", serif; font-size:17px; line-height:1.65;
+         max-width:46rem; margin:0 auto; padding:40px 16px 80px; }
+  h1,h2,h3 { line-height:1.25; } h2 { border-top:1px solid var(--rule); padding-top:1rem; margin-top:2.2rem; }
+  a { color:var(--accent); } code { background:var(--code); padding:0 .25em; border-radius:3px; font-size:.88em; }
+  table { border-collapse:collapse; font-size:.9rem; display:block; overflow-x:auto; } th,td { border-bottom:1px solid var(--rule); padding:.35rem .55rem; text-align:left; vertical-align:top; }
+  blockquote { border-left:3px solid var(--rule); margin-left:0; padding-left:1rem; color:var(--muted); }
+  </style>
+</head>
+<body>
+<h1 id="literature-review-codec-on-chronos-t5-and-the-fragility-finding">Literature review: CoDeC on Chronos-T5 and the “fragility” finding</h1>
+<p>Written 2026-10-23. Scope: help position our Chronos-T5 results (context lowers confidence almost everywhere; noise context separates seen/unseen almost as well as real context; harm grows linearly with context length) and design experiments E1-E5 soundly.</p>
+<p>How I checked sources: for every paper below I opened the arXiv abstract page (or the HTML/PDF, or the proceedings page) and confirmed title, authors and year. Statements marked <strong>[unverified]</strong> are things I could not confirm from the source itself (for example, a number only seen in a search snippet). Statements marked <strong>[my inference]</strong> are my own reading of how a paper applies to us, not a claim the paper makes.</p>
+<hr />
+<h2 id="summary-the-takeaways-that-matter-most">1. Summary: the takeaways that matter most</h2>
+<ol type="1">
+<li><p><strong>Our “fragility” result has a direct precedent in LLM membership inference: ReCaLL.</strong> Xie et al. (2024) found that putting <em>non-member</em> text in front of a target lowers the log-likelihood of <em>member</em> (training) targets more than of non-member targets, and that this works almost as well with <em>random or synthetic</em> prefixes. That is exactly our observation that Gaussian noise in front separates seen from unseen. So our result is not a strange Chronos artefact; it is a known effect. The honest framing is: on Chronos-T5, CoDeC behaves like a ReCaLL-type “prefix perturbation” attack, not like the “same-dataset context helps unseen data” story CoDeC tells for LLMs.</p></li>
+<li><p><strong>The perturbation literature agrees on the direction, once you separate two kinds of “robustness”.</strong> If you measure <em>loss/likelihood change</em> under a perturbation, training samples change <em>more</em> (they sit in sharper minima / local maxima of likelihood): MERLIN, Neighbourhood attack, Noisy Neighbors, DetectGPT’s curvature, Min-K%++, and CoDeC’s own loss-landscape explanation. If you measure whether the <em>decision/output</em> stays the same, training samples are <em>more</em> robust (label-only attacks, paragraph-memorization localization). Our fragility is the first kind, so it fits the “sharp minimum” picture.</p></li>
+<li><p><strong>The biggest threat to our AUC is distribution shift between the seen and unseen sets, not the method.</strong> Several papers showed that most published LLM membership-inference “successes” came from members and non-members being drawn from different distributions; a “blind” classifier that never looks at the model can beat the attacks (Das, Zhang, Tramèr 2024; Duan et al. 2024; Meeus et al. 2024; Maini et al. 2024). Our seen/unseen split is defined by Chronos’s authors’ dataset choices, so “seen datasets are more regular/seasonal” is exactly this failure mode. E1 must include a blind baseline.</p></li>
+<li><p><strong>“Foreign context hurts, and hurts more with length” is expected for Chronos-T5.</strong> Length alone hurts LLMs even when the extra tokens are whitespace or masked (Du et al. 2025); softmax attention flattens as length grows (Nakanishi 2025); Flan-T5 is less robust to length/position shifts than decoder-only models (Liu et al. 2024). Chronos-T5 was trained only on single-series windows (TSMixup of at most 3 series, plus KernelSynth), never on “other series, then my series”. Google needed <em>continued pretraining with separator tokens</em> to make TimesFM use other series in context (Das et al. 2024), and Amazon built a dedicated group-attention mechanism for Chronos-2. So context being out-of-distribution for Chronos-T5 is the default expectation.</p></li>
+<li><p><strong>Chronos parrots, and the parroting lives in a few identifiable heads.</strong> Zhang &amp; Gilpin (2025/ICLR 2026) show TSFMs often forecast by copying motifs from their context; Bao et al. (2026) find that in Chronos’s <em>cross-attention</em>, a few low-entropy “sharp” heads do the parroting and removing one can break it. This explains our +1.85 nats copy gain and why per-series scaling of context makes things worse (scaled context looks like copyable history). It also gives us concrete tools for E5 (attention entropy, stable rank of W_Q W_K^T, head ablation).</p></li>
+<li><p><strong>Controlled, randomized contamination is the accepted gold standard.</strong> The MIA SoK (Meeus et al.) recommends randomized fine-tuning designs; CoDeC itself validates by fine-tuning (scores rise to &gt;90%). TSFMAudit (2026), the only TSFM contamination-audit paper I found, uses documented training sources as labels, names <em>dataset difficulty</em> as the main confound, and handles it with reference models; it does not do controlled injection. E4 would fill that gap for time series.</p></li>
+<li><p><strong>With 17 vs 14 datasets, our AUCs are much less precise than they look.</strong> Hanley-McNeil 95% intervals (my computation): AUC 0.86 -&gt; about [0.73, 0.99]; 0.88 -&gt; [0.76, 1.00]; noise 0.70 -&gt; [0.52, 0.88]; 0.79 -&gt; [0.63, 0.95]; plain loss 0.53 -&gt; [0.32, 0.74]. The real-vs-noise difference is not established without a <em>paired</em> test on the same datasets (DeLong, or a dataset-level bootstrap / permutation test).</p></li>
+<li><p><strong>Chronos’s training protocol gives us a natural within-series experiment (E3).</strong> The paper states that for in-domain (Benchmark I) datasets, the last H observations of each series were held out. Caveat: the model saw those datasets only through TSMixup (an original series appears unmixed with probability 1/3, after scaling) and random windows, so “seen” means “seen as scaled crops and mixtures”.</p></li>
+</ol>
+<hr />
+<h2 id="perturbationrobustness-based-membership-inference-and-contamination-detection">2. Perturbation/robustness-based membership inference and contamination detection</h2>
+<p><strong>ReCaLL: Membership Inference via Relative Conditional Log-Likelihoods.</strong> Roy Xie, Junlin Wang, Ruomin Huang, Minxing Zhang, Rong Ge, Jian Pei, Neil Zhenqiang Gong, Bhuwan Dhingra. EMNLP 2024. https://arxiv.org/abs/2406.15968 Score = LL(x | non-member prefix) / LL(x). Members lose more likelihood when a non-member prefix is added. Random prefixes perform about as well as real non-member prefixes (about 2.5% spread across prefix groups), and GPT-4o-generated synthetic prefixes give 85.4 vs 88.2 AUC with real ones; even one shot works and more shots help. Their stated hypothesis: the prefix introduces a distribution shift that affects memorized data more. On MIMIR (members and non-members from the <em>same</em> source) gains are much smaller, which they attribute to members and non-members being very similar. <em>Bearing:</em> this is the closest precedent to our noise result, including the “more prefix = more signal” trend (our harm is linear in length). It also warns that much of the WikiMIA success may come from distribution shift; the same could be true for our seen/unseen split.</p>
+<p><strong>Con-ReCall: Detecting Pre-training Data in LLMs via Contrastive Decoding.</strong> Cheng Wang, Yiwei Wang, Bryan Hooi, Yujun Cai, Nanyun Peng, Kai-Wei Chang. COLING 2025. https://arxiv.org/abs/2409.03363 Score = (LL(x | non-member prefix) - gamma * LL(x | member prefix)) / LL(x): it contrasts a member-context prefix with a non-member-context prefix. (Authors as listed on arXiv; I confirmed title, venue and formula.) <em>Bearing:</em> our “real context minus noise context” residual is exactly a Con-ReCall-style contrast. Reporting AUC of Delta_real - Delta_noise per sample is a principled, citable way to ask “is there anything dataset-specific beyond fragility?”.</p>
+<p><strong>Membership Inference Attacks against Language Models via Neighbourhood Comparison.</strong> Justus Mattern, Fatemehsadat Mireshghallah, Zhijing Jin, Bernhard Schölkopf, Mrinmaya Sachan, Taylor Berg-Kirkpatrick. Findings of ACL 2023. https://arxiv.org/abs/2305.18462 Compares a sample’s loss with the loss of synthetic “neighbours” (small word swaps); members have a lower loss than their neighbours by a larger margin. Competitive with reference-model attacks without needing data from the training distribution. <em>Bearing:</em> perturbing the <em>target itself</em> (small jitter, small time warps, adding small noise to the target’s own history) is a natural extra baseline for us: if fragility is “sharp minimum”, target-perturbation should also separate seen/unseen.</p>
+<p><strong>Noisy Neighbors: Efficient membership inference attacks against LLMs.</strong> Filippo Galli, Luca Melis, Tommaso Cucinotta. 2024. https://arxiv.org/abs/2406.16565 Adds Gaussian noise in the <em>embedding</em> space of the target and compares perplexity; “the target model will show a larger difference in perplexity between a training sample and its neighbors than between a test sample and its neighbors”. <em>Bearing:</em> same direction as our fragility. For Chronos we can add noise to the token embeddings of the target’s own 128-step history (no foreign context at all) as a cheap control that isolates “sharpness” from “attention dilution”.</p>
+<p><strong>Revisiting Membership Inference Under Realistic Assumptions (MERLIN).</strong> Bargav Jayaraman, Lingxiao Wang, Katherine Knipmeyer, Quanquan Gu, David Evans. PETS 2021. https://arxiv.org/abs/2005.10881 MERLIN uses the idea that training members sit near a local minimum of the loss: adding random noise to the input increases the loss more often for members. <em>Bearing:</em> classic, model-agnostic statement of the “sharp minimum” mechanism behind our fragility.</p>
+<p><strong>DetectGPT: Zero-Shot Machine-Generated Text Detection using Probability Curvature.</strong> Eric Mitchell, Yoonho Lee, Alexander Khazatsky, Christopher D. Manning, Chelsea Finn. ICML 2023. https://arxiv.org/abs/2301.11305 Text the model generated sits in regions of negative curvature of log-probability: perturbations lower its likelihood more. Not a membership paper, but the same mathematical idea (a sample at a local maximum loses likelihood under any perturbation).</p>
+<p><strong>Min-K%++: Improved Baseline for Detecting Pre-Training Data from Large Language Models.</strong> Jingyang Zhang, Jingwei Sun, Eric Yeats, Yang Ouyang, Martin Kuo, Jianyi Zhang, Hao Frank Yang, Hai Li. ICLR 2025 (spotlight). https://arxiv.org/abs/2404.02936 Frames training samples as local maxima (modes) of the model’s conditional distribution at each position, and scores how far the observed token is above the mean of the predictive distribution. <em>Bearing:</em> a cheap per-step, no-context baseline for us (Chronos outputs a categorical distribution over 4096 bins, so Min-K%++ transfers directly). Also <strong>Detecting Pretraining Data from Large Language Models (Min-K% Prob)</strong>, Weijia Shi, Anirudh Ajith, Mengzhou Xia, Yangsibo Huang, Daogao Liu, Terra Blevins, Danqi Chen, Luke Zettlemoyer, ICLR 2024, https://arxiv.org/abs/2310.16789, is the predecessor. TSFMAudit found static, loss-type baselines nearly useless on TSFMs, which matches our plain-loss AUC of 0.53.</p>
+<p><strong>Practical Membership Inference Attacks against Fine-tuned Large Language Models via Self-prompt Calibration (SPV-MIA).</strong> Wenjie Fu, Huandong Wang, Chen Gao, Guanghua Liu, Yong Li, Tao Jiang. NeurIPS 2024. https://arxiv.org/abs/2311.06062 Uses “probabilistic variation” (how likelihood changes under paraphrase-like perturbations) as the membership signal and calibrates with a reference set generated by the model itself. <em>Bearing:</em> another instance of “members are local maxima”; the self-generated reference idea could be used to produce matched synthetic contexts (sample from Chronos itself as context).</p>
+<p><strong>Memorization Through the Lens of Curvature of Loss Function Around Samples.</strong> Isha Garg, Deepak Ravikumar, Kaushik Roy. 2023 (ICML 2024). https://arxiv.org/abs/2307.05831 High loss curvature around a training sample marks memorized (mislabeled, long-tail, duplicated) samples. <em>Bearing:</em> supports the sharp-minimum explanation. Caution [my inference]: in their setting, the <em>atypical</em> samples are the sharp ones. In ours, seen datasets may be the <em>regular</em> ones. That is a hint that dataset regularity and membership could both affect sharpness, and must be separated (E1).</p>
+<p><strong>Label-Only Membership Inference Attacks.</strong> Christopher A. Choquette-Choo, Florian Tramèr, Nicholas Carlini, Nicolas Papernot. ICML 2021. https://arxiv.org/abs/2007.14321 Members’ <em>predicted labels</em> are more robust to augmentations and adversarial perturbations. <em>Bearing:</em> the “opposite” direction, but for a different quantity (the decision, not the loss). Both are consistent with members being deep in a sharp, low-loss basin: the argmax stays put, but the loss rises quickly. For Chronos, the analogue is: the <em>median forecast</em> of seen data may be stable under context while its <em>log-likelihood</em> drops. Worth checking both (CRPS/MASE of the point forecast vs log-likelihood).</p>
+<p><strong>Localizing Paragraph Memorization in Language Models.</strong> Niklas Stoehr, Mitchell Gordon, Chiyuan Zhang, Owen Lewis. 2024. https://arxiv.org/abs/2403.19851 Memorized continuations are “harder to corrupt than non-memorized ones” by perturbing prefix tokens; a few distinctive early tokens matter most. <em>Bearing:</em> again decision-level robustness of <em>strongly</em> (verbatim) memorized text. Chronos’s exposure to a dataset is weak (random windows, mixtures), so we are in the “weak memorization / sharp loss” regime, not the verbatim regime [my inference].</p>
+<p><strong>On the Importance of Difficulty Calibration in Membership Inference Attacks.</strong> Lauren Watson, Chuan Guo, Graham Cormode, Alexandre Sablayrolles. ICLR 2022. https://arxiv.org/abs/2111.08440 Raw MIA scores mostly track how <em>easy</em> a sample is; subtracting a per-sample difficulty estimate (e.g., from a reference model) sharply reduces false positives. <em>Bearing:</em> “seen datasets are more regular” is a difficulty confound. Our noise/shuffled controls are a form of calibration; E1 should add explicit difficulty features.</p>
+<p><strong>CoDeC itself (for reference).</strong> Michał Zawalski, Meriem Boubdir, Klaudia Bałazy, Besmira Nushi, Pablo Ribalta. 2025. https://arxiv.org/abs/2510.27055 Relevant details from our local PDF: Section 2.5 lists four intuitions, including “context disrupts memorization” and “overfitted models sit in narrow local minima that are more easily destabilized”. Appendix says that for very diverse datasets “in-context examples act like random noise, potentially yielding CoDeC scores up to 60%, even for unseen data”, and recommends comparing scores <em>across models on the same dataset</em>. Section 3.3: fine-tuning on a dataset drives CoDeC to &gt;90%; Fig. 8: confidence under fine-tuning and under more context follow the same pattern. <em>Bearing:</em> CoDeC’s own authors anticipate that context can act as noise. Our finding is that, for Chronos-T5, it acts as noise for <em>every</em> dataset.</p>
+<hr />
+<h2 id="distribution-shift-as-the-confound-in-membershipcontamination-evaluation">3. Distribution shift as the confound in membership/contamination evaluation</h2>
+<p><strong>Blind Baselines Beat Membership Inference Attacks for Foundation Models.</strong> Debeshee Das, Jie Zhang, Florian Tramèr. 2024 (DATA-FM @ ICLR 2025). https://arxiv.org/abs/2406.16201 On 8 published MIA evaluation sets, attacks that never look at the model (they only tell the member and non-member distributions apart) beat state-of-the-art attacks. <em>Bearing:</em> the single most important control for us: can a classifier on <em>dataset features only</em> (seasonality strength, spectral entropy, frequency, length) separate our 17 seen from 14 unseen datasets with AUC near 0.86? If yes, our AUC says little about membership.</p>
+<p><strong>Do Membership Inference Attacks Work on Large Language Models?</strong> Michael Duan, Anshuman Suri, Niloofar Mireshghallah, Sewon Min, Weijia Shi, Luke Zettlemoyer, Yulia Tsvetkov, Yejin Choi, David Evans, Hannaneh Hajishirzi. COLM 2024. https://arxiv.org/abs/2402.07841 On IID member/non-member splits of the Pile, MIAs are barely above chance; apparent successes came from temporal distribution shift (same domain, different time). <em>Bearing:</em> E3 (within-series time split) has exactly this risk: the held-out last H values are <em>later in time</em> than the trained part, so any drift (level shifts, COVID) changes the score. A pseudo-split control is needed (see E3).</p>
+<p><strong>SoK: Membership Inference Attacks on LLMs are Rushing Nowhere (and How to Fix It).</strong> Matthieu Meeus, Igor Shilov, Shubham Jain, Manuel Faysse, Marek Rei, Yves-Alexandre de Montjoye. SaTML 2025. https://arxiv.org/abs/2406.17975 All post-hoc member/non-member datasets they examined have strong distribution shifts. Recommended fixes: randomized splits, injected randomized sequences, randomized fine-tuning, and post-hoc control of distribution differences. <em>Bearing:</em> directly motivates E4 (random assignment of datasets to “fine-tuned” vs “not”) as the confound-free test.</p>
+<p><strong>LLM Dataset Inference: Did you train on my dataset?</strong> Pratyush Maini, Hengrui Jia, Nicolas Papernot, Adam Dziedzic. NeurIPS 2024. https://arxiv.org/abs/2406.06443 Shows MIA successes are confounded by non-members from a different distribution; proposes <em>dataset-level</em> inference that combines several MIA features and runs a statistical test (t-test) between a suspect set and a known-unseen set <em>from the same distribution</em>; p &lt; 0.1 with no false positives across Pile subsets. <em>Bearing:</em> this is the closest “dataset-level” analogue to CoDeC. Their key requirement, a validation set from the same distribution known to be unseen, is exactly what E3 (held-out last H) and E4 (held-out series within an assigned dataset) can provide.</p>
+<hr />
+<h2 id="irrelevantdistracting-context-and-length-effects">4. Irrelevant/distracting context and length effects</h2>
+<p><strong>Large Language Models Can Be Easily Distracted by Irrelevant Context.</strong> Freda Shi, Xinyun Chen, Kanishka Misra, Nathan Scales, David Dohan, Ed Chi, Nathanael Schärli, Denny Zhou. ICML 2023. https://arxiv.org/abs/2302.00093 Adding irrelevant sentences to math problems (GSM-IC) sharply lowers accuracy. <em>Bearing:</em> baseline fact that irrelevant context hurts even capable models; for us the “irrelevant context” is other series.</p>
+<p><strong>Making Retrieval-Augmented Language Models Robust to Irrelevant Context.</strong> Ori Yoran, Tomer Wolfson, Ori Ram, Jonathan Berant. ICLR 2024. https://arxiv.org/abs/2310.01558 Irrelevant retrieved passages hurt; robustness needs filtering or training with mixed relevant/irrelevant contexts. <em>Bearing:</em> robustness to foreign context is <em>learned</em>; Chronos-T5 never had the chance (see Das et al. 2024 and Chronos-2 below).</p>
+<p><strong>Same Task, More Tokens: the Impact of Input Length on the Reasoning Performance of Large Language Models.</strong> Mosh Levy, Alon Jacoby, Yoav Goldberg. ACL 2024. https://arxiv.org/abs/2402.14848 Accuracy drops with padding length, far below the context limit, for every padding type, with different intensity.</p>
+<p><strong>Context Length Alone Hurts LLM Performance Despite Perfect Retrieval.</strong> Yufeng Du, Minyang Tian, and co-authors. 2025. https://arxiv.org/abs/2510.05381 Performance drops 13.9-85% with longer input even when distractor tokens are whitespace, and even when they are <em>masked</em> so the model can only attend to relevant tokens. <em>Bearing:</em> our “harm grows linearly with length, separators don’t help” pattern matches. The masked result is a useful hint for E5: harm can come from changed positions alone, not only from attention to junk. For T5 (relative position buckets), pure position shifts matter less [my inference], so a “masked context” condition is a cleaner test in our case than in theirs.</p>
+<p><strong>Scalable-Softmax Is Superior for Attention.</strong> Ken M. Nakanishi. 2025. https://arxiv.org/abs/2501.19399 As input length grows, the maximum softmax weight shrinks and attention flattens, reducing the ability to focus on key tokens. <em>Bearing:</em> a mechanism for our “attention dilution” hypothesis that predicts a specific signature: the decoder’s cross-attention mass on the own-history positions should fall as context grows, roughly in proportion to the harm. E5 can test this directly.</p>
+<p><strong>Lost in the Middle: How Language Models Use Long Contexts.</strong> Nelson F. Liu, Kevin Lin, John Hewitt, Ashwin Paranjape, Michele Bevilacqua, Fabio Petroni, Percy Liang. TACL 2024. https://arxiv.org/abs/2307.03172 Relevant information is used best at the start or end of the input. The paper also evaluates encoder-decoder models (Flan-T5-XXL, Flan-UL2) and reports they are “less robust to shifts in position and length relative to their training-time maximum sequence length”. <em>Bearing:</em> our own history sits at the end of the encoder input (good position), but total length (384+128 = 512) equals Chronos’s training context, so we are at, not beyond, the trained length.</p>
+<p><strong>Efficient Streaming Language Models with Attention Sinks.</strong> Guangxuan Xiao, Yuandong Tian, Beidi Chen, Song Han, Mike Lewis. ICLR 2024. https://arxiv.org/abs/2309.17453 Models dump large attention mass on a few early tokens (“sinks”) regardless of content. <em>Bearing:</em> in E5, check whether Chronos’s cross-attention has sinks (the first encoder position or the EOS token). If the sink moves when we prepend context, that alone can change predictions, and might explain why our EOS separator <em>hurt</em>.</p>
+<hr />
+<h2 id="mechanistic-analysis-of-in-context-learning-and-copying-methods-we-can-use-on-t5">5. Mechanistic analysis of in-context learning and copying (methods we can use on T5)</h2>
+<h3 id="directly-about-time-series-foundation-models-chronos">5.1 Directly about time-series foundation models / Chronos</h3>
+<p><strong>Context parroting: A simple but tough-to-beat baseline for foundation models in scientific machine learning.</strong> Yuanzhao Zhang, William Gilpin. ICLR 2026. https://arxiv.org/abs/2505.11349 A model that copies the continuation of the best-matching motif in the context beats leading TSFMs (including Chronos) on chaotic systems; when not parroting, models fall back to the mean. They tie parroting to induction heads. <em>Bearing:</em> explains our +1.85 nats when the answer is in front, and predicts that foreign context <em>with similar motifs</em> is dangerous (the model copies the wrong continuation), which fits “per-series scaling makes it worse”. A “parroting baseline” (nearest-motif copy from the context) is a cheap reference to compare Chronos’s with-context forecast against.</p>
+<p><strong>Universal Redundancies in Time Series Foundation Models.</strong> Anthony Bao, Venkata Hasith Vattikuti, Jeffrey Lai, William Gilpin. 2026. https://arxiv.org/abs/2602.01605 Studies Chronos, Chronos-Bolt, Chronos-2, TimesFM 2.5, Toto, Moirai 1.1 with layer/head ablations, direct logit attribution, and the stable rank of each head’s W_Q W_K^T. Low-entropy “sharp” heads cause parroting and seasonality bias; for Chronos’s cross-attention, “removing a single sharp head can break the parroting”. Entire middle layers can be ablated with little effect. <em>Bearing:</em> the most directly usable method paper for E5. It tells us where to look (sharp cross-attention heads) and gives a weight-only way to find them (stable rank).</p>
+<p><strong>Dissecting Chronos: Sparse Autoencoders Reveal Causal Feature Hierarchies in Time Series Foundation Models.</strong> Anurag Mishra. ICLR 2026 TSALM workshop. https://arxiv.org/abs/2603.10071 SAEs on Chronos-T5-Large: early encoder layers encode frequency features, the mid-encoder holds the most causally important change-detection features, and ablating the final encoder’s features can even improve CRPS. <em>Bearing:</em> suggests the mid-encoder as the layer where a foreign-context “change point” (the boundary between context and own history) may be detected. That could be how the seam between context and target is represented, and possibly why seams hurt.</p>
+<p><strong>Exploring Representations and Interventions in Time Series Foundation Models.</strong> Michał Wiliński, Mononito Goswami, Willa Potosnak, Nina Żukowska, Artur Dubrawski. ICML 2025. https://arxiv.org/abs/2409.12915 Linear CKA across layers of MOMENT, Chronos (tiny 8M to large 710M) and Moirai shows block-like redundancy; linear probes find concepts like periodicity and trend; steering vectors can add periodicity/trend. <em>Bearing:</em> a ready-made recipe (CKA, Fisher discriminant probes) for the “representation shift” analysis in E5, already shown to work on Chronos-T5. A “periodicity direction” could also be used in E1 to quantify regularity <em>as the model sees it</em>.</p>
+<h3 id="general-methods">5.2 General methods</h3>
+<p><strong>In-context Learning and Induction Heads.</strong> Catherine Olsson, Nelson Elhage, Neel Nanda, and 23 co-authors (Anthropic). 2022. https://arxiv.org/abs/2209.11895 Induction heads implement [A][B] … [A] -&gt; [B] and emerge when in-context learning appears. Their standard diagnostics are a <em>prefix-matching score</em> (attention from a token to the token after an earlier copy of itself, measured on repeated random sequences) and a <em>copying score</em> (whether the head’s output raises the logit of the attended token). (The definitions are in the paper body; the abstract page does not define them.) <em>Bearing:</em> for Chronos, run the same test with a repeated random token sequence: encoder input = random tokens R, decoder target = R again. Score each cross-attention head by attention mass on encoder position j+1 when the decoder’s previous token matches encoder token j.</p>
+<p><strong>Analyzing the Source and Target Contributions to Predictions in Neural Machine Translation.</strong> Elena Voita, Rico Sennrich, Ivan Titov. ACL 2021. https://arxiv.org/abs/2010.10907 Uses layer-wise relevance propagation (whose contributions sum to a fixed total) to split each prediction of an encoder-decoder Transformer into “source” (encoder) vs “target prefix” (decoder) contributions; more training data means more reliance on the source. <em>Bearing:</em> the encoder-decoder analogue of what we need. We want a finer split <em>within</em> the source: context positions vs own-history positions vs the decoder prefix (teacher-forced future). It also gives a principled way to ask whether, under context, the model shifts weight onto its own decoder prefix.</p>
+<p><strong>Attention is Not Only a Weight: Analyzing Transformers with Vector Norms.</strong> Goro Kobayashi, Tatsuki Kuribayashi, Sho Yokoi, Kentaro Inui. EMNLP 2020. https://arxiv.org/abs/2004.10102 Uses ||alpha_ij * f(x_j)|| (attention weight times the norm of the transformed value) instead of alpha_ij alone; raw weights overstate attention to special tokens. <em>Bearing:</em> use norm-weighted attention mass, not raw attention, when comparing context vs own-history in E5, especially around EOS/first-position sinks.</p>
+<p><strong>Quantifying Attention Flow in Transformers.</strong> Samira Abnar, Willem Zuidema. ACL 2020. https://arxiv.org/abs/2005.00928 “Attention rollout/flow” propagates attention through layers and tracks token importance better than single-layer weights. <em>Bearing:</em> use for the encoder side: how much of the own-history positions’ final encoder representation comes from context positions (encoder self-attention mixes them before the decoder ever sees them).</p>
+<p><strong>Towards Best Practices of Activation Patching in Language Models: Metrics and Methods.</strong> Fred Zhang, Neel Nanda. ICLR 2024. https://arxiv.org/abs/2309.16042 Guidance for causal patching: which corruption to use, logit-difference vs probability metrics, and how these choices change conclusions. <em>Bearing:</em> E5 causal step: patch the own-history encoder states from the no-context run into the with-context run (and the reverse). This separates “context corrupts the target’s encoder representation” from “context steals decoder cross-attention”.</p>
+<p>(Also standard and useful: CKA, Kornblith et al. 2019, https://arxiv.org/abs/1905.00414, and the caution in “Attention is not Explanation”, Jain &amp; Wallace 2019, https://arxiv.org/abs/1902.10186: attention weights are descriptive, so pair them with interventions. I recognize both and did not re-open them.)</p>
+<h3 id="why-foreign-context-is-out-of-distribution-for-chronos-t5">5.3 Why foreign context is out-of-distribution for Chronos-T5</h3>
+<p><strong>In-Context Fine-Tuning for Time-Series Foundation Models.</strong> Abhimanyu Das, Matthew Faw, Rajat Sen, Yichen Zhou. ICML 2025. https://arxiv.org/abs/2410.24087 To make TimesFM use other related series in context, they <em>continued pretraining</em> with a learnable separator token after each example. They explain why: naively concatenating examples (e.g., several linear trends) “may appear to the model as an entirely different time-series (e.g., a triangle wave)”. They do not report base TimesFM with in-context examples. <em>Bearing:</em> strongest citation for “a single-series TSFM reads concatenated foreign series as one strange series”. Our separator experiments (masked gap, EOS) are the zero-training version of their fix; their result implies the separator only helps once the model is <em>trained</em> to use it.</p>
+<p><strong>Chronos-2: From Univariate to Universal Forecasting.</strong> Abdul Fatir Ansari et al. (Amazon). 2025. https://arxiv.org/abs/2510.15821 Adds “group attention” across series in a group, with no positional order across series, trained on synthetic multivariate structure, specifically to enable in-context learning across series. <em>Bearing:</em> we do not study Chronos-2, but it documents Amazon’s own view that Chronos-T5 lacked cross-series in-context learning.</p>
+<hr />
+<h2 id="memorization-contamination-and-membership-inference-in-time-series">6. Memorization, contamination and membership inference in time series</h2>
+<p><strong>TSFMAudit: Data Contamination Auditing in Forecasting Time Series Foundation Models.</strong> Hongkai Li, Shifeng Xie, Lefei Shen, Zhuo Li, Mouxiang Chen, Xiaobin Zhang, Han Fu, Jianling Sun, Xiaoxue Ren, Chenghao Liu. 2026. https://arxiv.org/abs/2605.26161 Audits 6 TSFMs (Chronos, TiRex, TimesFM 2.0, Kairos, Moirai 1, Moirai 2) on 187 datasets, with labels from documented training sources (label 1 only if official sources say the dataset was used). Method: a short fine-tuning “probe”; contaminated datasets show faster loss reduction with smaller weight movement, compared against reference models with no exposure. They name <em>dataset difficulty</em> as the main bias. Ten baselines adapted from LLMs (raw loss, loss-drop rate, LiRA variants, frequency-domain Min-K) are near zero in MCC; their best reaches MCC about 0.125. No controlled injection. Model sizes are not stated in what I read. <em>Bearing:</em> (a) independent evidence that plain loss fails on TSFMs (our 0.53); (b) CoDeC/ReCaLL-type context methods are <em>not</em> among their baselines, so our work is complementary; (c) their reference-model idea is the cleanest fix for difficulty confounds; (d) their very low absolute numbers suggest that our 0.86 AUC on 31 datasets deserves skepticism until E1/E4 are done. Its “fine-tune and watch the adaptation” idea is also exactly CoDeC’s “ICL approximates fine-tuning” claim, so E4 can compare both scores on the same runs.</p>
+<p><strong>Rethinking Evaluation in the Era of Time Series Foundation Models: (Un)known Information Leakage Challenges.</strong> Marcel Meyer, Sascha Kaltenpoth, Kevin Zalipski, Oliver Müller. 2025. https://arxiv.org/abs/2510.13654 Two leakage types: sample overlap from reused datasets, and temporal overlap of correlated train/test series. A dataset-lineage study of 22 TSFMs found that only 6% of 401 datasets were never used in any model’s pre-training or fine-tuning. A stock-index example with COVID-period overlap: MAE 248 vs 439. A search snippet also claimed “0.1% pretraining overlap reduces MAPE by 8-29 points”; <strong>[unverified]</strong>, I could not find that number in the HTML I fetched (it refers to a Moirai appendix experiment). <em>Bearing:</em> “unseen” datasets may share <em>time periods</em> with seen ones (e.g., electricity or traffic from the same years). That is a softer form of contamination that CoDeC (and E1) should acknowledge. Our unseen group is probably not fully clean for Chronos either, if any unseen dataset shares series with TSMixup sources.</p>
+<p><strong>Privacy Risks in Time Series Forecasting: User- and Record-Level Membership Inference.</strong> Nicolas Johansson, Tobias Olsson, Daniel Nilsson, Johan Östman, Fazeleh Hoseini. 2025. https://arxiv.org/abs/2509.04169 LiRA/RMIA adapted to forecasting (LSTM, N-HiTS on EEG and electricity-load data), plus a multi-signal LiRA using trend/seasonality and a learned “Deep Time Series” attack. User-level attacks often reach perfect detection; vulnerability rises with longer horizons and smaller training populations. <em>Bearing:</em> (a) “user-level” (all windows of one entity) is the analogue of our dataset-level question, and it is much easier than record-level; (b) membership signal grows with horizon. We could check whether our per-step signal grows over the 64 future steps; we found the harm is constant over steps, which hints at a global effect (dilution) rather than memorized continuations [my inference].</p>
+<p><strong>Membership Inference Attacks Against Time-Series Models.</strong> Noam Koren, Abigail Goldsteen, Guy Amit, Ariel Farkash. ACML 2024 (PMLR v260). https://proceedings.mlr.press/v260/koren25a.html Adds seasonality (multivariate Fourier) and trend (polynomial fit) features to MIAs on medical time series; these improve attacks. <em>Bearing:</em> seasonality/trend are membership-relevant features <em>and</em> our suspected confound. Good source for the concrete regularity features in E1.</p>
+<p><strong>Uncovering Memorization in Timeseries Imputation models: LBRM Membership Inference and its link to attribute Leakage.</strong> Faiz Taleb, Ivan Gazeau, Maryline Laurent. 2026. https://arxiv.org/abs/2603.24213 Reference-model MIA on imputation models (attention and autoencoder). Peripheral; shows reference-model calibration is standard in TS MIA too.</p>
+<p><strong>Chronos: Learning the Language of Time Series.</strong> Abdul Fatir Ansari, Lorenzo Stella, Caner Turkmen, Xiyuan Zhang, Pedro Mercado, Huibin Shen, Oleksandr Shchur, Syama Sundar Rangapuram, Sebastian Pineda Arango, Shubham Kapoor, Jasper Zschiegner, Danielle C. Maddix, Hao Wang, Michael W. Mahoney, Kari Torkkola, Andrew Gordon Wilson, Michael Bohlke-Schneider, Yuyang Wang. TMLR 2024. https://arxiv.org/abs/2403.07815 Facts relevant to us (from the paper HTML and the official training config <code>scripts/training/configs/chronos-t5-small.yaml</code> on GitHub): - Mean scaling (by the mean absolute value of the context), 4096 tokens, uniform bins in [-15, 15], EOS used in training (<code>use_eos_token: true</code>). - Training: context 512, prediction 64, random windows sliced from series (<code>min_past: 60</code>), 200k steps, lr 1e-3 with linear decay, random init from T5-efficient configs, effective batch 256. - Training data = <strong>TSMixup 10M (probability 0.9) + KernelSynth 1M (0.1)</strong>. TSMixup mixes k ~ U{1,…,3} scaled series with Dirichlet weights; “original time series are adequately represented since they are included in the TSMixup augmentations with probability 1/3”. KernelSynth: GP samples from a kernel bank (linear, RBF, periodic, …) combined with + and x. (The exact alpha, l_min/l_max, J were not in the text I fetched; <strong>[unverified]</strong>, check the appendix and the GitHub generation script.) - 28 training datasets (13 pretraining-only + 15 Benchmark I in-domain), 27 Benchmark II zero-shot datasets. “For both in-domain (I) and zero-shot (II) benchmark datasets, we used the last H observations of each time series as a held-out test set”. - Sizes: tiny 8M, mini 20M, small 46M, base 200M, large 710M. <em>Bearing:</em> (a) “seen” means seen as random scaled crops and as mixtures, never as “series A then series B”. Membership is therefore distributional, not verbatim, which fits a “fragility/sharpness” signal better than a “memorized continuation” signal. (b) TSMixup <em>is</em> a training-time version of “foreign series added to my series”, but as a weighted <em>sum</em> in the same time window, not a prefix, so it does not prepare the model for our prefix layout [my inference]. (c) KernelSynth means Chronos was trained heavily on very regular, periodic synthetic series. That could make the model sharp around <em>any</em> regular pattern, which is exactly the confound in E1. (d) The held-out last H enables E3.</p>
+<p><strong>GIFT-Eval: A Benchmark For General Time Series Forecasting Model Evaluation.</strong> Taha Aksu et al. (Salesforce). 2024. https://arxiv.org/abs/2410.10393 A benchmark with a separate pretraining corpus designed to be leakage-free. Title/ID confirmed; contents not re-checked.</p>
+<hr />
+<h2 id="controlled-contamination-and-dose-response">7. Controlled contamination and dose-response</h2>
+<p><strong>Data Contamination: From Memorization to Exploitation.</strong> Inbal Magar, Roy Schwartz. ACL 2022. https://arxiv.org/abs/2203.08242 Pretrains BERT on Wikipedia plus injected test sets; models can memorize contaminated data without exploiting it; both depend on model size and number of duplicates. <em>Bearing:</em> in E4, measure both “exploitation” (does forecasting error on the contaminated group drop?) and “detectability” (does CoDeC/fragility rise?). They need not move together.</p>
+<p><strong>Investigating Data Contamination for Pre-training Language Models.</strong> Minhao Jiang, Ken Ziyu Liu, Ming Zhong, Rylan Schaeffer, Siru Ouyang, Jiawei Han, Sanmi Koyejo. 2024. https://arxiv.org/abs/2401.06059 Pretrains GPT-2 from scratch with evaluation data injected at varying repetition counts; separates text-only vs text-plus-answer contamination; critiques n-gram contamination definitions. (Specific dose-response shapes <strong>[unverified]</strong>; I only read the abstract.) <em>Bearing:</em> template for a repetition-count dose axis in E4.</p>
+<p><strong>How Much Can We Forget about Data Contamination?</strong> Sebastian Bordt, Suraj Srinivas, Valentyn Boreiko, Ulrike von Luxburg. ICML 2025. https://arxiv.org/abs/2410.03249 Contamination effects grow with repetitions (up to 144) and model size, but are forgotten when training continues on enough other data. <em>Bearing:</em> in E4, keep fine-tuning on a replay mix after exposure and score at several later checkpoints: does the CoDeC signal decay (forgetting) or persist? This also matters for interpreting Chronos itself (in-domain datasets are about 2/3 of the time seen only as mixtures).</p>
+<p><strong>Quantifying Memorization Across Neural Language Models.</strong> Nicholas Carlini, Daphne Ippolito, Matthew Jagielski, Katherine Lee, Florian Tramèr, Chiyuan Zhang. ICLR 2023. https://arxiv.org/abs/2202.07646 Memorization grows log-linearly with model size, duplication count, and prompt (context) length. <em>Bearing:</em> gives a prediction for E2: if our signal is membership, it should grow with Chronos size. CoDeC reports slightly <em>lower</em> scores for larger LLMs, so the direction is not settled; E2 will tell.</p>
+<p><strong>Memorization Without Overfitting: Analyzing the Training Dynamics of Large Language Models.</strong> Kushal Tirumala, Aram H. Markosyan, Luke Zettlemoyer, Armen Aghajanyan. NeurIPS 2022. https://arxiv.org/abs/2205.10770 Larger models memorize faster, before they overfit. <em>Bearing:</em> in E4, compare tiny vs small (if budget allows): the larger model should reach a given CoDeC score in fewer steps.</p>
+<p><strong>Demystifying Verbatim Memorization in Large Language Models.</strong> Jing Huang, Diyi Yang, Christopher Potts. EMNLP 2024. https://arxiv.org/abs/2407.17817 Injects sequences into Pythia checkpoints; verbatim memorization needs non-trivial repetition, and later (better) checkpoints memorize more. <em>Bearing:</em> “injection into checkpoints” design for E4; repetition is needed for strong effects.</p>
+<p><strong>Proving Test Set Contamination in Black Box Language Models.</strong> Yonatan Oren, Nicole Meister, Niladri Chatterji, Faisal Ladhak, Tatsunori B. Hashimoto. ICLR 2024. https://arxiv.org/abs/2310.17623 Exchangeability test: if a benchmark was not seen, every ordering of its examples is equally likely, so a canonical ordering being more likely than shuffles is evidence of contamination; gives exact p-values. <em>Bearing:</em> two uses. (a) The statistical idea (permutation under a null of exchangeability) is the right way to get p-values with few datasets. (b) A time-series analogue: for seen data, the <em>true temporal order</em> of a window may be much more likely than block-shuffled orders, more so than for unseen data [my inference; untested].</p>
+<p><strong>Evading Data Contamination Detection for Language Models is (too) Easy.</strong> Jasper Dekoninck, Mark Niklas Müller, Maximilian Baader, Marc Fischer, Martin Vechev. 2024. https://arxiv.org/abs/2402.02823 Shows detectors can be evaded by contaminating in specific ways (e.g., rephrased data). <em>Bearing:</em> in E4, include an “augmented contamination” arm (fine-tune on rescaled/jittered/mixed versions of group A, like TSMixup) to check whether the detector still fires. CoDeC reports it survives crops and augmentations in text.</p>
+<hr />
+<h2 id="statistics-for-dataset-level-auc-with-few-datasets">8. Statistics for dataset-level AUC with few datasets</h2>
+<p>Not all of these are ML papers; they are the standard references.</p>
+<ul>
+<li><strong>DeLong, DeLong &amp; Clarke-Pearson (1988)</strong>, “Comparing the areas under two or more correlated receiver operating characteristic curves: a nonparametric approach”, <em>Biometrics</em> 44(3):837-845. Standard error of an AUC and a <em>paired</em> test for two AUCs computed on the same items. Use it for “real context vs noise context” on the same 31 datasets. (Known reference; not re-fetched.)</li>
+<li><strong>Hanley &amp; McNeil (1982)</strong>, “The meaning and use of the area under a ROC curve”, <em>Radiology</em> 143:29-36. Quick closed-form SE. My computation for n=17 seen, 14 unseen: AUC 0.53 +/- 0.10 (95% CI 0.32-0.74); 0.70 +/- 0.09 (0.52-0.88); 0.79 +/- 0.08 (0.63-0.95); 0.86 +/- 0.07 (0.73-0.99); 0.88 +/- 0.06 (0.76-1.00).</li>
+<li><strong>Janes &amp; Pepe (2009)</strong>, “Adjusting for covariate effects on classification accuracy using the covariate-adjusted receiver operating characteristic curve”, <em>Biometrika</em> 96(2):371-382 (verified via RePEc). The covariate-adjusted ROC compares each “positive” only with “negatives” that have similar covariate values. This is exactly “AUC of seen vs unseen at matched regularity”.</li>
+<li><strong>Agarwal, Schwarzer, Castro, Courville, Bellemare (2021)</strong>, “Deep Reinforcement Learning at the Edge of the Statistical Precipice”, NeurIPS 2021, https://arxiv.org/abs/2108.13264. Practical guidance for few tasks/few runs: report interval estimates, use stratified bootstrap CIs, robust aggregates. Transfer: bootstrap over <em>datasets</em> (stratified by seen/unseen), and within each draw also resample series.</li>
+<li><strong>Demšar (2006)</strong>, “Statistical Comparisons of Classifiers over Multiple Data Sets”, <em>JMLR</em> 7:1-30. Wilcoxon signed-rank / Friedman tests across datasets; useful for E2 (comparing conditions/model sizes on the same datasets).</li>
+<li><strong>Maini et al. 2024</strong> and <strong>Oren et al. 2024</strong> (above): dataset-level hypothesis tests (t-test vs a same-distribution held-out set; exchangeability permutation test).</li>
+</ul>
+<p>Practical rules [my synthesis]: 1. The <em>dataset</em> is the unit of analysis. Never compute a p-value treating thousands of samples as independent when the question is about 31 datasets. 2. Use a two-level (hierarchical) bootstrap: resample datasets within each group, then series within datasets. This gives CIs that include both sources of noise. 3. For comparing conditions (real vs noise vs shuffled; small vs large), use <em>paired</em> tests on the same datasets and the same random context draws (common random numbers). Paired differences are far more precise than comparing two independent CIs. 4. For “is the AUC above 0.5?”, use the exact permutation test of the seen/unseen labels (C(31,14), about 2.65e8 relabellings, so use about 1e5 random permutations). With random assignment (E4), this test is exact and confound-free. 5. Pre-register (write down before running) the primary metric and comparison for each experiment, because we now have many conditions and the multiple-comparisons risk is real.</p>
+<hr />
+<h2 id="implications-for-our-experiments">9. Implications for our experiments</h2>
+<h3 id="e1-is-fragility-just-dataset-regularity-confound-analysis">E1: Is fragility just dataset regularity? (confound analysis)</h3>
+<p>Goal: separate “seen” from “regular/easy”.</p>
+<ol type="1">
+<li><strong>Measure regularity per series, then aggregate per dataset.</strong> Candidate features (pick 3-4 and fix them before looking at results):
+<ul>
+<li>STL seasonal strength and trend strength (the Hyndman “tsfeatures” definitions, Wang, Smith &amp; Hyndman 2006, <em>Data Mining and Knowledge Discovery</em>; known reference, not re-fetched).</li>
+<li>Spectral entropy / forecastability (Goerg, “Forecastable Component Analysis”, ICML 2013, https://arxiv.org/abs/1205.4591).</li>
+<li>Autocorrelation at lag 1 and at the seasonal lag; in-sample MASE of seasonal-naive (how much simple copying works).</li>
+<li>Chronos’s own no-context NLL and the no-context <em>Min-K%++</em> score (the model’s view of difficulty).</li>
+<li>Sampling frequency and series length (metadata).</li>
+</ul></li>
+<li><strong>Blind baseline (Das et al. 2024).</strong> AUC of each feature, and of a 2-feature logistic regression with leave-one-dataset-out cross-validation, for seen vs unseen. If the blind AUC is close to 0.86, report that plainly: the seen/unseen comparison cannot tell membership from regularity.</li>
+<li><strong>Adjusted comparison.</strong> (a) Regress per-dataset fragility (e.g., mean Delta_noise) on seen + one regularity covariate (31 points support at most 2-3 covariates). (b) Covariate-adjusted AUC (Janes &amp; Pepe): compare each seen dataset only with unseen datasets in the same regularity tercile. (c) Within-dataset check: inside each dataset, correlate per-series fragility with per-series regularity. If regularity drives fragility <em>within</em> both seen and unseen datasets with the same slope, and the seen/unseen gap disappears at matched regularity, fragility is a regularity effect.</li>
+<li><strong>Synthetic probes with known membership status.</strong> Generate new series that Chronos cannot have seen, at controlled regularity: (i) fresh KernelSynth-style GP samples (seen <em>distribution</em>, unseen samples), (ii) pure sinusoids + noise at several SNRs, (iii) random walks / AR(1). Run the noise-context fragility test on them. If very regular synthetic series are as fragile as seen datasets, regularity alone explains a lot. KernelSynth is an especially useful middle case, because Chronos was trained on 1M of them.</li>
+<li><strong>Decision-level vs loss-level.</strong> Also report the change in point-forecast error (MASE/CRPS of the median) under noise context. The label-only MIA literature suggests members may keep their point forecast while losing likelihood; regular series may behave differently.</li>
+</ol>
+<h3 id="e2-model-size-sweep-tiny-mini-small-base-large-with-controls">E2: Model-size sweep (tiny, mini, small, base, large) with controls</h3>
+<ol type="1">
+<li>Conditions per size: no context; same-dataset real; same-dataset shuffled (keep your current definition); Gaussian noise (matched mean/std); <strong>other-dataset context</strong> (a) from another seen dataset, (b) from another unseen dataset; constant context (all values = target mean); and the target’s own earlier history (positive control). Optionally, <strong>masked context</strong> (context tokens present but cross-attention to them masked), following Du et al. 2025, to separate position/length effects from content.</li>
+<li>Use the same target windows and the same context draws for all sizes (common random numbers), so differences between sizes are paired.</li>
+<li>Primary metrics per size: AUC(seen vs unseen) of (i) Delta_real, (ii) Delta_noise, (iii) <strong>Delta_real - Delta_noise</strong> (Con-ReCall-style residual), (iv) Delta_real - Delta_other-dataset. Report hierarchical-bootstrap CIs and paired DeLong tests between conditions.</li>
+<li>Predictions to check: if the signal is membership, Carlini et al./Tirumala et al. predict it grows with size (CoDeC saw a slight decrease for LLMs). If it is regularity, it may be flat across sizes. Fit harm vs context length (e.g., 0, 64, 128, 256, 384) per size; compare slopes for seen vs unseen. Equal slopes with different intercepts suggests a constant per-dataset fragility; different slopes suggests dilution interacts with membership.</li>
+<li>Treat “other seen dataset as context” vs “other unseen dataset as context” as a 2x2 (target seen/unseen x context seen/unseen). If seen <em>context</em> hurts more than unseen context for the same target, that is a context-content effect, not just dilution.</li>
+</ol>
+<h3 id="e3-within-series-time-split-in-domain-datasets">E3: Within-series time split (in-domain datasets)</h3>
+<p>Idea: the same series, trained part vs held-out last H values, removes dataset-level confounds.</p>
+<ol type="1">
+<li>First, get the exact H per in-domain dataset from the official evaluation config (<code>scripts/evaluation/configs/in-domain.yaml</code> in chronos-forecasting; <strong>[unverified that the file has this name]</strong>). H is often shorter than our 64 scored steps, so score only the first H future steps in both arms.</li>
+<li>Arms: (A) “trained” windows, whose scored future ends at least H steps before the series end; (B) “held-out” windows, whose scored future lies entirely in the last H. The history in (B) was seen; only the future was not. That is fine, because the score is on the future.</li>
+<li><strong>Time-drift control (Duan et al. 2024).</strong> Later data differs from earlier data. Add a pseudo-split (C): windows whose future lies in [T-2H, T-H), also trained. Estimate the membership effect as (A vs B) minus (A vs C), a difference-in-differences. Repeat on zero-shot datasets, where neither part was trained: there the A-vs-B difference is pure drift.</li>
+<li>Caveat: random-window training with min_past 60 means each training-era time point was seen at many offsets, but each was seen unmixed only about 1/3 of the time and was rescaled. The effect may be small; plan the sample size (number of series) for a small paired effect.</li>
+<li>Statistics: paired per series (Wilcoxon signed-rank on per-series Delta differences), aggregated per dataset, then across datasets with a sign test or bootstrap. This is Maini et al.’s recommended setup (suspect vs same-distribution held-out).</li>
+</ol>
+<h3 id="e4-controlled-contamination-by-fine-tuning-chronos-t5-small">E4: Controlled contamination by fine-tuning Chronos-T5-small</h3>
+<p>This is the experiment that can establish causality.</p>
+<ol type="1">
+<li><strong>Design.</strong> Take the 14 zero-shot (unseen) datasets. Randomly split them into group A (fine-tuned on) and group B (control). Repeat with 3-5 different random splits, because one split of 14 datasets can be unbalanced on regularity by chance. Within A, also hold out a random half of the <em>series</em> (A-held), to measure distribution-level vs sample-level contamination, like CoDeC’s transfer experiment.</li>
+<li><strong>Training.</strong> Use Chronos’s own training code and tokenizer (context 512, prediction 64, random windows, mean scaling). Mix in replay data (TSMixup/KernelSynth or the original seen datasets) so the model does not drift globally. Fix the lr schedule; vary the dose by number of passes over A (e.g., 1, 4, 16 epochs) or by sampling weight.</li>
+<li><strong>Checkpoints.</strong> Score at step 0 and several points (log-spaced, e.g., 0, 100, 300, 1k, 3k, 10k). Then optionally continue on replay-only data to test forgetting (Bordt et al.).</li>
+<li><strong>Metrics at each checkpoint, for A-train series, A-held series, B, and original seen datasets.</strong> CoDeC Delta_real, Delta_noise, Delta_real - Delta_noise, plain loss, Min-K%++, forecasting error (exploitation, Magar &amp; Schwartz), and TSFMAudit-style adaptation speed (loss drop after a tiny probe fine-tune). This gives a direct comparison of context-based vs fine-tuning-based detectors under the same ground truth.</li>
+<li><strong>Primary analysis.</strong> Difference-in-differences: (score_A - score_B) at step t minus at step 0. B absorbs global changes caused by fine-tuning. The p-value is the randomization (permutation) test over dataset assignments, which is exact because the assignment really was random. The dose-response curve (effect vs epochs) is the key figure.</li>
+<li><strong>Interpretation.</strong> If Delta_noise (fragility) rises for A but not for B, fragility is causally linked to training exposure. If it doesn’t rise, the seen/unseen AUC is likely a regularity confound. If Delta_real - Delta_noise rises, there is a genuine dataset-specific in-context component (CoDeC’s original story).</li>
+<li>Optional arm: fine-tune on augmented versions of A (rescaled, jittered, TSMixup-style mixtures) to mimic how Chronos actually saw its data, and to test robustness to evasion (Dekoninck et al.).</li>
+</ol>
+<h3 id="e5-mechanistic-analysis-cross-attention-mass-copy-scores-representation-shift">E5: Mechanistic analysis (cross-attention mass, copy scores, representation shift)</h3>
+<ol type="1">
+<li><strong>Cross-attention mass by region.</strong> For each decoder layer, head and future step, sum the cross-attention over encoder positions in: context region, own-history region, EOS/first-token (sinks). Use norm-weighted attention (Kobayashi et al.) next to raw weights. Questions: does own-history mass fall with context length at the same rate as the harm (dilution, Nakanishi)? Does it fall <em>more</em> for seen datasets? Is there a sink, and does EOS take mass (which would explain why EOS hurt)?</li>
+<li><strong>Encoder-side mixing.</strong> Attention rollout (Abnar &amp; Zuidema) from own-history positions back to context positions in the encoder: how much of the target’s own representation is built from context before the decoder sees it?</li>
+<li><strong>Representation shift.</strong> For own-history encoder positions, compare hidden states with vs without context (cosine distance per position, linear CKA per layer, as in Wiliński et al.). Relate shift size to Delta loglik per sample, and compare seen vs unseen at matched shift. T5 uses bucketed relative position biases, so the own-history positions keep the same relative distances among themselves when context is added; a shift therefore comes from attention to context, not from position change [my inference; check Chronos’s T5 config for the bucket settings].</li>
+<li><strong>Copy/parroting heads.</strong> (a) Induction test (Olsson et al.): encoder = random token sequence R, teacher-forced decoder = R; score each cross-attention head by attention to the “next position after the match”. (b) Sharp-head identification by attention entropy and the stable rank of W_Q W_K^T (Bao et al. 2026). (c) On real foreign context, measure how much of these heads’ mass goes into the <em>context</em> region, especially onto motifs similar to the target’s recent values (mis-copying, Zhang &amp; Gilpin).</li>
+<li><strong>Causal tests (Zhang &amp; Nanda).</strong> (i) Mask decoder cross-attention to context positions while keeping the encoder unchanged: removes dilution in the decoder, keeps encoder contamination. (ii) Patch own-history encoder states from the no-context run into the with-context run: removes encoder contamination, keeps decoder dilution. (iii) Ablate the sharp/copy heads and re-measure the seen/unseen gap in fragility. Whichever intervention removes most of the harm (and of the seen/unseen gap) identifies the mechanism.</li>
+<li>Keep it small: use Chronos-T5-small first (fewer heads), a fixed subset of about 200 windows per dataset, and only conditions no-context / real / noise / own-history.</li>
+</ol>
+<hr />
+<h2 id="what-i-could-not-verify">10. What I could not verify</h2>
+<ul>
+<li>The “0.1% pretraining overlap reduces MAPE by 8-29 points” claim attributed (by a search summary) to Meyer et al. 2025: not found in the fetched HTML.</li>
+<li>Exact TSMixup (alpha, l_min, l_max) and KernelSynth (J, l_syn) values in the Chronos paper: not in the text I fetched.</li>
+<li>The name/location of Chronos’s in-domain evaluation config and the H values per dataset.</li>
+<li>Model sizes used in TSFMAudit; Jiang et al.’s exact dose-response results; whether Oren et al. ran controlled duplication experiments (the abstract mentions detection “even when appearing minimally”, not a dose curve).</li>
+<li>DeLong 1988, Hanley &amp; McNeil 1982, Demšar 2006, Wang/Smith/Hyndman 2006, Kornblith 2019, Jain &amp; Wallace 2019: well-known references cited from memory and not re-opened. Con-ReCall author list as on arXiv (I confirmed title, venue and formula only).</li>
+<li>I found no paper that applies CoDeC or ReCaLL-type context methods to any time-series model, so our setting appears new (absence of evidence from a search, not proof).</li>
+</ul>
+</body>
+</html>
