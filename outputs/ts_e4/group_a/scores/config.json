@@ -1,0 +1,64 @@
+{
+  "out": "outputs/ts_e4/group_a/scores",
+  "models": [
+    "amazon/chronos-t5-small",
+    "outputs/ts_e4/group_a/checkpoints/step-250",
+    "outputs/ts_e4/group_a/checkpoints/step-1000",
+    "outputs/ts_e4/group_a/checkpoints/step-4000",
+    "outputs/ts_e4/group_a/checkpoints/step-16000"
+  ],
+  "target_seeds": [
+    0
+  ],
+  "n_targets": 100,
+  "runs": 3,
+  "batch_size": 256,
+  "scaling": "shared",
+  "separator": "none",
+  "datasets": [
+    "traffic",
+    "m5",
+    "dominick",
+    "nn5_daily",
+    "fred_md",
+    "covid_deaths",
+    "tourism_monthly",
+    "m3_monthly",
+    "loop_seattle",
+    "sz_taxi",
+    "bitbrains_fast_storage",
+    "bitbrains_rnd",
+    "hierarchical_sales",
+    "restaurant",
+    "m4_hourly",
+    "electricity_hourly",
+    "taxi_1h",
+    "m4_daily"
+  ],
+  "group": [
+    "covid_deaths",
+    "dominick",
+    "fred_md",
+    "m3_monthly",
+    "nn5_daily",
+    "restaurant",
+    "traffic"
+  ],
+  "conditions": [
+    {
+      "name": "same",
+      "kind": "same",
+      "length": 384
+    },
+    {
+      "name": "noise",
+      "kind": "noise",
+      "length": 384
+    },
+    {
+      "name": "shuffled",
+      "kind": "shuffled",
+      "length": 384
+    }
+  ]
+}

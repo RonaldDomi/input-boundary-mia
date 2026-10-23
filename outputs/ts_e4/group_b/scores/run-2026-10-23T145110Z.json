@@ -1,0 +1,233 @@
+{
+  "status": "completed",
+  "started_at": "2026-10-23T14:51:10+00:00",
+  "ended_at": "2026-10-23T14:53:30+00:00",
+  "duration_s": 140.2,
+  "script": "src/measure_ts.py",
+  "working_dir": "/home/coder/codec-ts",
+  "config": {
+    "out": "outputs/ts_e4/group_b/scores",
+    "models": [
+      "amazon/chronos-t5-small",
+      "outputs/ts_e4/group_b/checkpoints/step-250",
+      "outputs/ts_e4/group_b/checkpoints/step-1000",
+      "outputs/ts_e4/group_b/checkpoints/step-4000",
+      "outputs/ts_e4/group_b/checkpoints/step-16000"
+    ],
+    "target_seeds": [
+      0
+    ],
+    "n_targets": 100,
+    "runs": 3,
+    "batch_size": 256,
+    "scaling": "shared",
+    "separator": "none",
+    "datasets": [
+      "traffic",
+      "m5",
+      "dominick",
+      "nn5_daily",
+      "fred_md",
+      "covid_deaths",
+      "tourism_monthly",
+      "m3_monthly",
+      "loop_seattle",
+      "sz_taxi",
+      "bitbrains_fast_storage",
+      "bitbrains_rnd",
+      "hierarchical_sales",
+      "restaurant",
+      "m4_hourly",
+      "electricity_hourly",
+      "taxi_1h",
+      "m4_daily"
+    ],
+    "group": [
+      "bitbrains_fast_storage",
+      "bitbrains_rnd",
+      "hierarchical_sales",
+      "loop_seattle",
+      "m5",
+      "sz_taxi",
+      "tourism_monthly"
+    ],
+    "conditions": [
+      {
+        "name": "same",
+        "kind": "same",
+        "length": 384
+      },
+      {
+        "name": "noise",
+        "kind": "noise",
+        "length": 384
+      },
+      {
+        "name": "shuffled",
+        "kind": "shuffled",
+        "length": 384
+      }
+    ]
+  },
+  "code": {
+    "commit": "496182c71fe0ed41a9ba44a6e90ed678d81c788f",
+    "branch": "master",
+    "uncommitted_changes": false,
+    "changed_files": []
+  },
+  "software": {
+    "python": "3.12.14",
+    "packages": {
+      "torch": "2.14.0",
+      "transformers": "5.17.0",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6",
+      "pyarrow": "25.0.1",
+      "huggingface-hub": "1.33.0"
+    },
+    "uv_lock_sha256": "617a33df6613226bbff8de003cf1fd1919453f55d9bd7f63cc42a9fc34d7a7f5"
+  },
+  "hardware": {
+    "hostname": "7325e2974c4f",
+    "user": "coder",
+    "platform": "Linux-7.0.0-31-generic-x86_64-with-glibc2.41",
+    "device": "cuda",
+    "gpus": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "cuda": "13.0",
+    "driver": "595.91.07"
+  },
+  "job_environment": {
+    "CUDA_VISIBLE_DEVICES": "0"
+  },
+  "data": {
+    "traffic": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_traffic",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "m5": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/m5",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "dominick": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/dominick",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "nn5_daily": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/nn5",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "fred_md": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_fred_md",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "covid_deaths": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_covid_deaths",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "tourism_monthly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_tourism_monthly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "m3_monthly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_m3_monthly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "loop_seattle": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/LOOP_SEATTLE/H/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 11326584
+    },
+    "sz_taxi": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/SZ_TAXI/H/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 469400
+    },
+    "bitbrains_fast_storage": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/bitbrains_fast_storage/H/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 25312312
+    },
+    "bitbrains_rnd": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/bitbrains_rnd/H/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 10107496
+    },
+    "hierarchical_sales": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/hierarchical_sales/D/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 865936
+    },
+    "restaurant": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/restaurant/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 1191320
+    },
+    "m4_hourly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/m4_hourly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "electricity_hourly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_electricity_hourly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "taxi_1h": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/taxi_1h",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "m4_daily": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/m4_daily",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "model:chronos-t5-small": {
+      "path": "amazon/chronos-t5-small",
+      "revision": null,
+      "bytes": null
+    },
+    "model:step-250": {
+      "path": "outputs/ts_e4/group_b/checkpoints/step-250",
+      "revision": null,
+      "bytes": null
+    },
+    "model:step-1000": {
+      "path": "outputs/ts_e4/group_b/checkpoints/step-1000",
+      "revision": null,
+      "bytes": null
+    },
+    "model:step-4000": {
+      "path": "outputs/ts_e4/group_b/checkpoints/step-4000",
+      "revision": null,
+      "bytes": null
+    },
+    "model:step-16000": {
+      "path": "outputs/ts_e4/group_b/checkpoints/step-16000",
+      "revision": null,
+      "bytes": null
+    }
+  },
+  "notes": {
+    "peak_gpu_memory_gib:chronos-t5-small": 9.1,
+    "peak_gpu_memory_gib:step-250": 9.1,
+    "peak_gpu_memory_gib:step-1000": 9.1,
+    "peak_gpu_memory_gib:step-4000": 9.1,
+    "peak_gpu_memory_gib:step-16000": 9.1,
+    "files_written": 90,
+    "files_skipped": 0,
+    "windows": 90000,
+    "windows_per_s": 937.8
+  },
+  "error": null
+}

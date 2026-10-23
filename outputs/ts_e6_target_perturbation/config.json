@@ -1,0 +1,76 @@
+{
+  "out": "outputs/ts_e6_target_perturbation",
+  "models": [
+    "amazon/chronos-t5-tiny",
+    "amazon/chronos-t5-mini",
+    "amazon/chronos-t5-small",
+    "amazon/chronos-t5-base",
+    "amazon/chronos-t5-large"
+  ],
+  "target_seeds": [
+    0,
+    1
+  ],
+  "n_targets": 100,
+  "runs": 3,
+  "batch_size": 256,
+  "scaling": "shared",
+  "separator": "none",
+  "stats": true,
+  "conditions": [
+    {
+      "name": "jitter_0.02",
+      "kind": "jitter",
+      "sigma": 0.02,
+      "length": 0
+    },
+    {
+      "name": "jitter_0.05",
+      "kind": "jitter",
+      "sigma": 0.05,
+      "length": 0
+    },
+    {
+      "name": "jitter_0.1",
+      "kind": "jitter",
+      "sigma": 0.1,
+      "length": 0
+    }
+  ],
+  "datasets": [
+    "m4_hourly",
+    "m4_daily",
+    "m4_weekly",
+    "m4_monthly",
+    "electricity_hourly",
+    "electricity_weekly",
+    "kdd_cup_2018",
+    "taxi_30min",
+    "uber_tlc_hourly",
+    "uber_tlc_daily",
+    "rideshare",
+    "temperature_rain",
+    "taxi_1h",
+    "wind_farms_hourly",
+    "wind_farms_daily",
+    "solar_1h",
+    "mexico_city_bikes",
+    "traffic",
+    "m5",
+    "dominick",
+    "nn5_daily",
+    "fred_md",
+    "covid_deaths",
+    "tourism_monthly",
+    "m3_monthly",
+    "loop_seattle",
+    "sz_taxi",
+    "bitbrains_fast_storage",
+    "bitbrains_rnd",
+    "hierarchical_sales",
+    "restaurant",
+    "m4_quarterly",
+    "m4_yearly",
+    "weather"
+  ]
+}

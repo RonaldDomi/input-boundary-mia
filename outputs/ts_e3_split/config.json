@@ -1,0 +1,46 @@
+{
+  "out": "outputs/ts_e3_split",
+  "models": [
+    "amazon/chronos-t5-tiny",
+    "amazon/chronos-t5-mini",
+    "amazon/chronos-t5-small",
+    "amazon/chronos-t5-base",
+    "amazon/chronos-t5-large"
+  ],
+  "target_mode": "split",
+  "target_seeds": [
+    0
+  ],
+  "n_targets": 100,
+  "runs": 5,
+  "batch_size": 256,
+  "scaling": "shared",
+  "separator": "none",
+  "datasets": [
+    "m4_hourly",
+    "m4_monthly",
+    "electricity_hourly",
+    "kdd_cup_2018",
+    "taxi_30min",
+    "uber_tlc_hourly",
+    "rideshare",
+    "temperature_rain"
+  ],
+  "conditions": [
+    {
+      "name": "same",
+      "kind": "same",
+      "length": 384
+    },
+    {
+      "name": "noise",
+      "kind": "noise",
+      "length": 384
+    },
+    {
+      "name": "shuffled",
+      "kind": "shuffled",
+      "length": 384
+    }
+  ]
+}
