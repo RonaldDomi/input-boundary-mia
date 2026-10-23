@@ -4,6 +4,7 @@ For each target (seed-0 targets of every dataset, a subset of n_targets), score 
 condition in front, and record per window (no raw attentions are stored):
   ctx_attn[l]        decoder cross-attention mass on context positions, layer l (mean over heads and future steps)
   ctx_share          the share of encoder positions that are context (the attention mass if attention were uniform)
+  eos_attn[l]        decoder cross-attention mass on the final end-of-sequence token, layer l
   enc_ctx_attn[l]    encoder self-attention mass from own-history positions to context positions, layer l
   repr_cos           cosine similarity of the encoder's final states at own-history positions, with vs without context
   kl, entropy        mean KL(p_with || p_without) of the predicted bin distributions, and mean entropy of p_with
@@ -75,6 +76,7 @@ def run_window(model, ids, mask, labels, base_lp=None, base_logp=None, base_enc=
     own = slice(n_ctx, len(ids))
     row["ctx_share"] = n_ctx / len(ids)
     row["ctx_attn"] = [float(a[0, :, :, :n_ctx].sum(-1).mean()) for a in out.cross_attentions]
+    row["eos_attn"] = [float(a[0, :, :, -1].mean()) for a in out.cross_attentions]       # the final end token
     row["enc_ctx_attn"] = [float(a[0, :, own, :n_ctx].sum(-1).mean()) for a in out.encoder_attentions]
     row["repr_cos"] = float(torch.nn.functional.cosine_similarity(enc[own], base_enc, dim=-1).mean())
     p = logp.exp()
