@@ -1,0 +1,57 @@
+{
+  "out": "outputs/ts_e2_sweep",
+  "models": [
+    "amazon/chronos-t5-tiny",
+    "amazon/chronos-t5-mini",
+    "amazon/chronos-t5-small",
+    "amazon/chronos-t5-base",
+    "amazon/chronos-t5-large"
+  ],
+  "target_seeds": [
+    0,
+    1
+  ],
+  "n_targets": 100,
+  "runs": 5,
+  "pool_size": 1000,
+  "batch_size": 256,
+  "scaling": "shared",
+  "separator": "none",
+  "conditions": [
+    {
+      "name": "same",
+      "kind": "same",
+      "length": 384
+    },
+    {
+      "name": "same_all",
+      "kind": "same_all",
+      "length": 384
+    },
+    {
+      "name": "noise",
+      "kind": "noise",
+      "length": 384
+    },
+    {
+      "name": "shuffled",
+      "kind": "shuffled",
+      "length": 384
+    },
+    {
+      "name": "other",
+      "kind": "other",
+      "length": 384
+    },
+    {
+      "name": "same_128",
+      "kind": "same",
+      "length": 128
+    },
+    {
+      "name": "noise_128",
+      "kind": "noise",
+      "length": 128
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "out": "outputs/ts_e4/group_b",
+  "model": "amazon/chronos-t5-small",
+  "datasets": [
+    "bitbrains_fast_storage",
+    "bitbrains_rnd",
+    "hierarchical_sales",
+    "loop_seattle",
+    "m5",
+    "sz_taxi",
+    "tourism_monthly"
+  ],
+  "steps": [
+    250,
+    1000,
+    4000,
+    16000
+  ],
+  "batch_size": 64,
+  "learning_rate": 0.0001,
+  "seed": 0
+}
