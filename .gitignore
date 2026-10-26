@@ -9,3 +9,6 @@ outputs/**/logprobs/
 
 # fine-tuned model checkpoints (E4): hundreds of MB each, they live on the workspace and the Mac only
 outputs/**/checkpoints/
+
+# macOS folder metadata
+.DS_Store

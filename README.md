@@ -10,6 +10,11 @@ This project adapts that idea to time-series models (CoDeC-TS). The two open pro
 
 The first step is a reduced reproduction of the original CoDeC on text: Pythia-1.4B on nine of the paper's ten ablation datasets (five from the Pile, four published after its cutoff), targeting the same clean separation between seen and unseen data. That reproduction serves as a verified reference implementation and a regression test before any of the time-series work begins.
 
+## Status (2026-10-26)
+
+- **Text reproduction done** (Pythia, Fig. 1/3/8a/9): `docs/recap-day1.md` … `recap-day3.md`.
+- **CoDeC on Chronos-T5 done** (experiments E1–E6): the detection transfers and is causal, but works as a prefix disturbance, not as in-context learning. Short version `docs/t5-findings.html`, everything `docs/t5-all-results.html`, overview and next steps `docs/recap-day4.md`.
+
 ## Repo layout
 
 Two folders are kept strictly clean, because everything in them must be trustworthy:
