@@ -1,5 +1,5 @@
 # GPU smoke test for the Q jobs: every script at tiny scale, offline (checks the environment, the cached models and
-# data, and that each script writes its files). Outputs: outputs/smoke_q*. ~5 min.
+# data, and that each script writes its files). Outputs: outputs/smoke_q*. ~5 min (job 498: completed).
 #   wrun submit --gpus 1 --cpus 8 --mem 32 --time 0:30 jobs/q_smoke.sh
 set -eu
 export HF_HUB_OFFLINE=1

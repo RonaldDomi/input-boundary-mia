@@ -11,7 +11,7 @@
   ],
   "n_targets": 100,
   "runs": 5,
-  "max_rows": 1024,
+  "max_rows": 512,
   "batch_size": 512,
   "conditions": [
     {
