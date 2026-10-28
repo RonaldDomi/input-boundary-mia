@@ -1,0 +1,41 @@
+{
+  "out": "outputs/smoke_q4",
+  "models": [
+    "autogluon/chronos-2",
+    "autogluon/chronos-2-synth"
+  ],
+  "datasets": [
+    "m4_hourly",
+    "traffic"
+  ],
+  "n_targets": 3,
+  "conditions": [
+    {
+      "name": "grp_same",
+      "kind": "grp_same",
+      "k": 2
+    },
+    {
+      "name": "grp_noise",
+      "kind": "grp_noise",
+      "k": 2
+    },
+    {
+      "name": "grp_other",
+      "kind": "grp_other",
+      "k": 2
+    },
+    {
+      "name": "pre_same",
+      "kind": "pre_same",
+      "length": 384,
+      "scaling": "shared"
+    },
+    {
+      "name": "pre_noise",
+      "kind": "pre_noise",
+      "length": 384,
+      "scaling": "shared"
+    }
+  ]
+}

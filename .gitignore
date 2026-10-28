@@ -12,3 +12,6 @@ outputs/**/checkpoints/
 
 # macOS folder metadata
 .DS_Store
+
+# quantile-model losses (Q experiments): large, kept on the workspace and the Mac only
+outputs/**/qloss/

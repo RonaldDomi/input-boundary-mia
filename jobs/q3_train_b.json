@@ -1,0 +1,27 @@
+{
+  "out": "outputs/ts_q3/group_b",
+  "model": "autogluon/chronos-2",
+  "datasets": [
+    "bitbrains_fast_storage",
+    "bitbrains_rnd",
+    "hierarchical_sales",
+    "loop_seattle",
+    "m5",
+    "sz_taxi",
+    "tourism_monthly"
+  ],
+  "steps": [
+    250,
+    1000,
+    4000,
+    16000
+  ],
+  "batch_size": 64,
+  "learning_rate": 1e-05,
+  "weight_decay": 0.01,
+  "context_min": 128,
+  "context_max": 1024,
+  "cut_frac": 0.8,
+  "seed": 0,
+  "monitor_every": 500
+}

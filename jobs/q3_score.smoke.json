@@ -1,0 +1,96 @@
+{
+  "out": "outputs/smoke_q3/group_a/scores",
+  "models": [
+    "autogluon/chronos-2",
+    "outputs/smoke_q3/group_a/checkpoints/step-40"
+  ],
+  "datasets": [
+    "traffic",
+    "fred_md",
+    "m4_hourly"
+  ],
+  "group": [
+    "covid_deaths",
+    "dominick",
+    "fred_md",
+    "m3_monthly",
+    "nn5_daily",
+    "restaurant",
+    "traffic"
+  ],
+  "target_seeds": [
+    0
+  ],
+  "n_targets": 6,
+  "runs": 2,
+  "max_rows": 1024,
+  "batch_size": 512,
+  "conditions": [
+    {
+      "name": "pre_same",
+      "kind": "pre_same",
+      "length": 384,
+      "scaling": "shared"
+    },
+    {
+      "name": "pre_noise",
+      "kind": "pre_noise",
+      "length": 384,
+      "scaling": "shared"
+    },
+    {
+      "name": "pre_same_matched",
+      "kind": "pre_same",
+      "length": 384,
+      "scaling": "matched"
+    },
+    {
+      "name": "pre_noise_matched",
+      "kind": "pre_noise",
+      "length": 384,
+      "scaling": "matched"
+    },
+    {
+      "name": "grp_same",
+      "kind": "grp_same",
+      "k": 2,
+      "form": "past"
+    },
+    {
+      "name": "grp_other",
+      "kind": "grp_other",
+      "k": 2,
+      "form": "past"
+    },
+    {
+      "name": "grp_noise",
+      "kind": "grp_noise",
+      "k": 2,
+      "form": "past"
+    },
+    {
+      "name": "grp_same_hist",
+      "kind": "grp_same",
+      "k": 2,
+      "form": "hist"
+    },
+    {
+      "name": "grp_other_hist",
+      "kind": "grp_other",
+      "k": 2,
+      "form": "hist"
+    },
+    {
+      "name": "grp_same_k8",
+      "kind": "grp_same",
+      "k": 8,
+      "form": "past"
+    },
+    {
+      "name": "grp_other_k8",
+      "kind": "grp_other",
+      "k": 8,
+      "form": "past"
+    }
+  ]
+}

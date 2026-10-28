@@ -1,0 +1,20 @@
+{
+  "out": "outputs/smoke_q3/group_a",
+  "model": "autogluon/chronos-2",
+  "datasets": [
+    "traffic",
+    "fred_md"
+  ],
+  "steps": [
+    20,
+    40
+  ],
+  "batch_size": 16,
+  "learning_rate": 1e-05,
+  "weight_decay": 0.01,
+  "context_min": 128,
+  "context_max": 1024,
+  "cut_frac": 0.8,
+  "seed": 0,
+  "monitor_every": 20
+}

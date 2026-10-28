@@ -1,0 +1,160 @@
+{
+  "out": "outputs/ts_q1_sweep",
+  "models": [
+    "autogluon/chronos-2",
+    "autogluon/chronos-2-synth",
+    "autogluon/chronos-2-small"
+  ],
+  "target_seeds": [
+    0,
+    1
+  ],
+  "n_targets": 100,
+  "runs": 5,
+  "max_rows": 1024,
+  "batch_size": 512,
+  "conditions": [
+    {
+      "name": "pre_same",
+      "kind": "pre_same",
+      "length": 384,
+      "scaling": "shared"
+    },
+    {
+      "name": "pre_noise",
+      "kind": "pre_noise",
+      "length": 384,
+      "scaling": "shared"
+    },
+    {
+      "name": "pre_shuffled",
+      "kind": "pre_shuffled",
+      "length": 384,
+      "scaling": "shared"
+    },
+    {
+      "name": "pre_other",
+      "kind": "pre_other",
+      "length": 384,
+      "scaling": "shared"
+    },
+    {
+      "name": "pre_same_native",
+      "kind": "pre_same",
+      "length": 384,
+      "scaling": "native"
+    },
+    {
+      "name": "pre_noise_native",
+      "kind": "pre_noise",
+      "length": 384,
+      "scaling": "native"
+    },
+    {
+      "name": "pre_other_native",
+      "kind": "pre_other",
+      "length": 384,
+      "scaling": "native"
+    },
+    {
+      "name": "pre_same_matched",
+      "kind": "pre_same",
+      "length": 384,
+      "scaling": "matched"
+    },
+    {
+      "name": "pre_noise_matched",
+      "kind": "pre_noise",
+      "length": 384,
+      "scaling": "matched"
+    },
+    {
+      "name": "pre_other_matched",
+      "kind": "pre_other",
+      "length": 384,
+      "scaling": "matched"
+    },
+    {
+      "name": "grp_same",
+      "kind": "grp_same",
+      "k": 2,
+      "form": "past"
+    },
+    {
+      "name": "grp_other",
+      "kind": "grp_other",
+      "k": 2,
+      "form": "past"
+    },
+    {
+      "name": "grp_noise",
+      "kind": "grp_noise",
+      "k": 2,
+      "form": "past"
+    },
+    {
+      "name": "grp_shuffled",
+      "kind": "grp_shuffled",
+      "k": 2,
+      "form": "past"
+    },
+    {
+      "name": "grp_same_hist",
+      "kind": "grp_same",
+      "k": 2,
+      "form": "hist"
+    },
+    {
+      "name": "grp_other_hist",
+      "kind": "grp_other",
+      "k": 2,
+      "form": "hist"
+    },
+    {
+      "name": "grp_same_cov",
+      "kind": "grp_same",
+      "k": 2,
+      "form": "cov"
+    },
+    {
+      "name": "grp_other_cov",
+      "kind": "grp_other",
+      "k": 2,
+      "form": "cov"
+    },
+    {
+      "name": "grp_same_k8",
+      "kind": "grp_same",
+      "k": 8,
+      "form": "past"
+    },
+    {
+      "name": "grp_other_k8",
+      "kind": "grp_other",
+      "k": 8,
+      "form": "past"
+    },
+    {
+      "name": "grp_same_k32",
+      "kind": "grp_same",
+      "k": 32,
+      "form": "past"
+    },
+    {
+      "name": "grp_other_k32",
+      "kind": "grp_other",
+      "k": 32,
+      "form": "past"
+    },
+    {
+      "name": "jit_1",
+      "kind": "jitter",
+      "sigma": 0.01
+    },
+    {
+      "name": "jit_5",
+      "kind": "jitter",
+      "sigma": 0.05
+    }
+  ]
+}

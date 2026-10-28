@@ -14,7 +14,9 @@ from data import DATASETS, download, load
 import ts_data
 
 MODELS = ["EleutherAI/pythia-70m", "EleutherAI/pythia-410m", "EleutherAI/pythia-1.4b"] + \
-         [f"amazon/chronos-t5-{size}" for size in ["tiny", "mini", "small", "base", "large"]]
+         [f"amazon/chronos-t5-{size}" for size in ["tiny", "mini", "small", "base", "large"]] + \
+         ["autogluon/chronos-2", "autogluon/chronos-2-small", "autogluon/chronos-2-synth",
+          "google/timesfm-2.5-200m-pytorch"]
 # files used outside the datasets: gsm8k train holds the Fig. 1 texts (the smoke test checks them)
 EXTRA_FILES = [("openai/gsm8k", "main/train-00000-of-00001.parquet")]
 
