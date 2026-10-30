@@ -60,10 +60,9 @@ Against the documentation:
   the paper says related benchmarks are kept together.
 - With 30 repeats, Chronos/TiRex/TimesFM test sets hold 24–25 clean and 1–2 leaked datasets.
 
-**Runnability.** Not runnable as shipped:
-- `path_config.py` is missing;
-- `run_*.sh` pass undefined flags;
-- there is no Chronos runner.
+**Runnability.** `path_config.py` and `requirements.txt` are in the repository (a review said they were missing:
+they are not). The probe scripts run with the documented environment variables. `run_main.sh` passes a `--config`
+flag the evaluator does not define, so the evaluator is called with explicit flags instead.
 
 **Blind baselines on their labels** (dataset level, no model).
 
@@ -160,8 +159,11 @@ analysis (their Δ is trivial). Included as a sensitivity check.
 
 ## 6. Their method, re-run
 
-**Released probes.** `sft_chronos.py`, `sft_tirex.py`, `sft_timesfm.py` and the four references, unmodified except
-for a disclosed `path_config.py` shim and our pool in their directory layout (`data/ta_pool/`).
+**Released probes.** `sft_chronos.py`, `sft_tirex.py`, `sft_timesfm.py` and the four references, unmodified, pointed at
+our pool in their directory layout (`data/ta_pool/gift`, `data/ta_pool/pretrain`) through their own environment
+variables (`GIFTEVAL_ROOT`, `GIFTEVAL_PRETRAIN_ROOT`).
+- Deviations, disclosed: TiRex on its torch backend (its CUDA kernels compile at run time and the job image has no
+  compiler); VisionTS with a current torch (their recipe pins torch 1.7, which has no Blackwell kernels).
 - Separate environments from their pinned versions: TimesFM needs the original `timesfm` ≤ 1.3 on Python 3.11.
 - Run on the workspace for evaluation only: not committed, not redistributed.
 
@@ -244,8 +246,8 @@ per-model differences are estimates with CIs, not tests.
 
 ## 11. Changes from version 0
 
-1. §0 corrected and extended. All Ref selects only the epoch. Family grouping gives 135 units. `path_config` is
-   missing. TiRex ℓ0 is also a random head. Moirai2 runs only through broadcasting. Paper and code differ in features.
+1. §0 corrected and extended. All Ref selects only the epoch. Family grouping gives 135 units. The runner flags are
+   documented (`path_config.py` exists). TiRex ℓ0 is also a random head. Moirai2 runs only through broadcasting. Paper and code differ in features.
    The pool is a "best reconstruction". Flat histories are reported. Blind baselines added.
 2. M4 quarterly/yearly are reclassified as uncertain (same source as the seen M4 frequencies). TiRex's
    GiftEvalPretrain labels stay seen: they are documented in its paper's Table 6, not only in a card tag.
