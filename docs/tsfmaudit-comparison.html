@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TSFMAudit Comparison</title>
+<style>
+:root {
+  --bg: #fbfaf7; --fg: #1d1f22; --muted: #5f6670; --line: #e3e0d8; --card: #ffffff;
+  --accent: #2f6db5; --green: #2e7d4f; --orange: #b4651d; --red: #b03a3a; --tint: #f2efe7;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17191c; --fg: #e6e6e3; --muted: #9aa1aa; --line: #30343a; --card: #1e2125;
+    --accent: #7fb0ea; --green: #6cc191; --orange: #e0a062; --red: #e38080; --tint: #24282d;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17191c; --fg: #e6e6e3; --muted: #9aa1aa; --line: #30343a; --card: #1e2125;
+  --accent: #7fb0ea; --green: #6cc191; --orange: #e0a062; --red: #e38080; --tint: #24282d;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+main { max-width: 940px; margin: 0 auto; padding: 40px 16px 80px; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 6px; }
+h2 { font-size: 1.4rem; margin: 48px 0 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.08rem; margin: 26px 0 6px; }
+p, li { max-width: 80ch; }
+.sub { color: var(--muted); margin: 0 0 24px; }
+a { color: var(--accent); }
+code { font: 0.88em ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--tint); padding: 1px 5px; border-radius: 4px; }
+.box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin: 16px 0; }
+.box.key { border-left: 4px solid var(--accent); }
+.box.warn { border-left: 4px solid var(--orange); }
+.box.good { border-left: 4px solid var(--green); }
+.box.bad { border-left: 4px solid var(--red); }
+.box p:first-child, .box ul:first-child, .box ol:first-child { margin-top: 0; }
+.box p:last-child, .box ul:last-child, .box ol:last-child { margin-bottom: 0; }
+.tablewrap { overflow-x: auto; margin: 14px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; background: var(--card); }
+th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+th { background: var(--tint); font-weight: 600; }
+td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { color: var(--muted); font-size: 0.88rem; }
+.hi { font-weight: 600; }
+ol.path > li { margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>CoDeC-TS vs TSFMAudit: first head-to-head</h1>
+<p class="sub">30 Oct 2026.
+<ul class="sub">
+<li><b>How it was run:</b> three research agents (a forensic reading of TSFMAudit, positioning in the membership-inference literature, a check of which models we can run), then three adversarial reviews of the plan (a "TSFMAudit author", a statistician, a strategy advisor). The plan was then fixed (<code>docs/tsfmaudit-plan.md</code> v1).</li>
+<li><b>GPU jobs:</b> 552–555. Code: <code>src/ta_pool.py</code>, <code>ta_models.py</code>, <code>measure_ta.py</code>, <code>ta_analysis.py</code>.</li>
+</ul></p>
+
+<div class="box key">
+<p><b>In five points.</b></p>
+<ol>
+<li><b>TSFMAudit is weaker than its paper suggests, for reasons we can document.</b>
+  <ul>
+  <li><b>Labels:</b> its labels come from string matching. For Chronos/Bolt, 6 datasets labelled "leaked" are zero-shot by the Chronos paper, and 6 it trained on are labelled clean.</li>
+  <li><b>Probe:</b> its released Chronos-Bolt probe trains only a new random output head; Bolt itself is never updated.</li>
+  <li><b>Moirai1:</b> its probe never calls the model.</li>
+  <li><b>Decision rule:</b> it is a supervised classifier fitted on about 17 positive datasets.</li>
+  </ul></li>
+<li><b>On its own benchmark, dataset descriptions alone are as good as the method.</b> "Which collection is it from" (GIFT-Eval vs its pretraining corpus) and "is it climate" give AUROC 0.67–0.86, depending on how it is computed. Its published AUROC is about 0.70.</li>
+<li><b>Our training-free score does not separate seen from unseen on that benchmark either.</b> Pre-registered score, unit-level AUROC: Chronos-Bolt 0.58 / 0.57, TiRex 0.56 / 0.50, TimesFM-2.0 0.45 / 0.46 (their labels / documentation labels). The primary test is a <b>negative result</b>.</li>
+<li><b>It is the benchmark, not the model.</b> On <i>our</i> benchmark, the same models with the same score give Chronos-Bolt 0.74 (p = 0.011) and TiRex 0.69 (p = 0.032). Using a later window of each series helps a little (TiRex 0.50 → 0.65). The main cause is the label definition: many datasets labelled "unseen" are close relatives of seen ones (London smart meters, traffic sensors, wind power, climate model runs). Our score detects familiarity with a <i>source/domain</i> (as found in E3), and on that pool "unseen" does not mean "unfamiliar".</li>
+<li><b>Measured their way, the two methods look similar.</b> Their AUROC is the mean over 30 small test sets. By that measure our continuous score gets 0.78 (Bolt), 0.70 (TiRex), 0.68 (TimesFM), against their 0.70–0.71 (averaged over six models). At their FP-0 threshold ours gets MCC ≈ 0 against their 0.125. But their metric is unstable: the same scores give 0.45–0.62 at unit level. Neither method beats the dataset-description shortcut on that pool.</li>
+</ol>
+</div>
+
+<!-- ============================================================ -->
+<h2>1. What TSFMAudit is, as released</h2>
+<p>Li et al. 2026 (arXiv 2605.26161), the only published contamination auditor for time-series foundation models.</p>
+<ul>
+<li><b>Method:</b> fine-tune each model briefly on a dataset. Contaminated data should be learned faster with less weight change. Features from this probe and from four reference models go into a logistic regression trained on documented labels.</li>
+<li><b>Decision:</b> a threshold set so that no clean calibration dataset is flagged ("FP-0").</li>
+</ul>
+
+<div class="tablewrap"><table>
+<tr><th>Finding</th><th>Evidence</th><th>Status</th></tr>
+<tr><td><b>Labels are name matches, not documentation.</b> Chronos/Bolt: covid_deaths, fred_md, m5, nn5_daily, tourism_monthly, weather are zero-shot by the Chronos paper but labelled leaked; kdd_cup ×2, temperature_rain, london_smart_meters, rideshare, wind_farms were trained on but labelled clean. TimesFM-2.0: about 79 datasets on its card are labelled clean. Chronos and TiRex labels are identical.</td><td>Their label code reproduces their Table 7 exactly; compared with the Chronos paper, the model cards and the TiRex paper's Tables 5–6.</td><td>verified</td></tr>
+<tr><td><b>The Chronos-Bolt probe trains only a random head.</b> The pipeline is not a PyTorch module, so the optimizer sees only a new <code>Linear(768→24)</code>. "Weight displacement" is the head's, and the "initial loss" is a random head's loss.</td><td><code>sft_chronos.py:171-190, 227</code> (checked by me)</td><td>verified</td></tr>
+<tr><td><b>The Moirai1 probe never calls Moirai1.</b> The encoder call always raises, and a fallback fits a linear head on the raw context. The Moirai2 probe feeds raw values past the model's scaler and patching.</td><td><code>sft_moirai1.py:298, 314</code>; uni2ts source</td><td>read, not run</td></tr>
+<tr><td><b>Paper vs code.</b> The paper uses 6 features per reference; the code uses 13. The epoch is chosen in-sample on calibration. Their "family" grouping does not group the 63 ERA5/CMIP6 climate years, although the paper says related benchmarks are kept together.</td><td><code>sft_audit_eval.py</code></td><td>read</td></tr>
+<tr><td><b>Test sets are tiny.</b> With their 30 repeats, Chronos/TiRex/TimesFM test sets hold 24–25 clean datasets and <b>1–2</b> leaked ones.</td><td>Replayed with their split code and with our independent reimplementation; same composition.</td><td>verified</td></tr>
+<tr><td><b>Blind baselines reach their AUROC.</b> On their labels, dataset descriptions alone give: collection 0.72, "not climate" 0.77, collection-and-climate tier 0.86 (dataset level); 0.66–0.68 at unit level. For Kairos and Moirai2 the label <i>is</i> the collection (AUROC 1.00).</td><td><code>metadata/tsfmaudit_pool.csv</code>, <code>ta_analysis.blind_scores</code></td><td>computed</td></tr>
+</table></div>
+
+<p class="note">Their reported numbers: Table 2 (mean over 6 models, FP-0, "All Ref"): MCC 0.125, Macro-F1 0.521, balanced accuracy 0.603. AUROC only in Fig. 3: No Ref 0.615, All Ref 0.695, All Ref+Det 0.712. Per-model MCC (Fig. 6), across reference variants: Chronos 0.04–0.10, TiRex −0.02–0.27, TimesFM −0.03–0.04, all with error bars including 0. No per-model AUROC is reported. <code>path_config.py</code> and <code>requirements.txt</code> are in their repo; one review wrongly said they were missing.</p>
+
+<!-- ============================================================ -->
+<h2>2. What we ran</h2>
+<div class="tablewrap"><table>
+<tr><th>Step</th><th>What</th><th>Job</th></tr>
+<tr><td>Pool</td><td>Their 137 datasets rebuilt from Hugging Face with their loader: first 50 valid series, first 152 values (128 history + 24 future). Series counts match their reconstruction for all 137.</td><td>workspace</td></tr>
+<tr><td>TA1 (primary)</td><td>Our score on their pool for Chronos-Bolt-base, TiRex, TimesFM-2.0. The prefix is 3 other series' histories (no values from the target's future dates), 5 runs, 5 conditions.</td><td>553</td></tr>
+<tr><td>D1</td><td>Same, with each series' <i>last</i> 152 values (diagnostic, added after TA1)</td><td>554</td></tr>
+<tr><td>D2</td><td>The same three models on <i>our</i> 34-dataset benchmark (diagnostic, added after TA1)</td><td>555</td></tr>
+<tr><td>Their method</td><td>Re-running their released probes: <b>not run</b>. The permission system blocked executing their unlicensed code on the cluster (see section 6).</td><td>–</td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2>3. Results</h2>
+
+<h3>3.1 Our score on their pool (TA1, pre-registered)</h3>
+<p>AUROC at unit level: ERA5, CMIP6 and LargeST years each count as one unit, giving about 70 units. Bootstrap 95% CI over units. L1 = their Table 7 labels, L2 = documentation labels (uncertain datasets left out). Flat-history targets are excluded, as pre-registered.</p>
+<div class="tablewrap"><table>
+<tr><th>Score</th><th>Bolt L1</th><th>Bolt L2</th><th>TiRex L1</th><th>TiRex L2</th><th>TimesFM-2.0 L1</th><th>TimesFM-2.0 L2</th></tr>
+<tr><td class="hi">prefix, same dataset, matched (co-primary)</td><td class="n">0.58 [0.41, 0.73]</td><td class="n">0.57</td><td class="n">0.56</td><td class="n">0.50</td><td class="n">0.45</td><td class="n">0.46</td></tr>
+<tr><td class="hi">prefix, same dataset, shared (co-primary)</td><td class="n">0.55</td><td class="n">0.57</td><td class="n">0.57</td><td class="n">0.40</td><td>–</td><td>–</td></tr>
+<tr><td>prefix, noise, matched</td><td class="n">0.62</td><td class="n">0.61</td><td class="n">0.52</td><td class="n">0.54</td><td class="n">0.45</td><td class="n">0.45</td></tr>
+<tr><td>prefix, other dataset, matched</td><td class="n">0.63</td><td class="n">0.68</td><td class="n">0.52</td><td class="n">0.54</td><td class="n">0.44</td><td class="n">0.42</td></tr>
+<tr><td>zero-shot loss (static)</td><td class="n">0.46</td><td class="n">0.63</td><td class="n">0.44</td><td class="n">0.61</td><td class="n">0.57</td><td class="n">0.58</td></tr>
+<tr><td>blind: collection + climate tier</td><td class="n">0.67</td><td class="n">0.68</td><td class="n">0.67</td><td class="n">0.42</td><td class="n">0.68</td><td class="n">0.45</td></tr>
+<tr><td class="note">sensitivity: prefix from the other series' <i>concurrent</i> windows (shares dates with the target's future)</td><td class="n">0.73</td><td class="n">0.74</td><td class="n">0.64</td><td class="n">0.56</td><td class="n">0.52</td><td class="n">0.43</td></tr>
+</table></div>
+<ul>
+<li><b>The primary result is negative.</b> No pre-registered score is significant on any model, and the blind tier baseline is higher wherever the labels follow the collection (L1, Bolt L2).</li>
+<li><b>The concurrent prefix should not be used.</b> It does better (0.73 for Bolt) because other series of the same dataset at the same dates carry the answer. On kdd2022 it <i>improves</i> the forecast. The reviewers flagged this; the pre-registered design avoids it.</li>
+<li><b>Within GIFT-Eval only (20 datasets), plain loss separates</b> (0.72–0.83) and our score does not (0.31–0.76). Several seen GIFT datasets have degenerate first windows: electricity/H starts with meter zeros; electricity/W and kdd_cup with gaps.</li>
+<li><b>Tier-adjusted</b> (logistic regression of the label on our score plus the tier): our score adds nothing (p ≥ 0.3 everywhere).</li>
+</ul>
+
+<h3>3.2 Their protocol, applied to our score</h3>
+<p>Their 30 splits (reimplemented, identical composition), FP-0 threshold, metrics averaged per split as in their Table 2. Labels L1, as they used.</p>
+<div class="tablewrap"><table>
+<tr><th>Model</th><th>Our score</th><th>AUROC (mean over splits)</th><th>MCC</th><th>Macro-F1</th><th>Bal. acc.</th><th>TSFMAudit (their Fig. 6 MCC, per model)</th></tr>
+<tr><td>Chronos-Bolt</td><td>median Δ, same, matched</td><td class="n">0.78</td><td class="n">−0.01</td><td class="n">0.49</td><td class="n">0.50</td><td class="n">0.04–0.10</td></tr>
+<tr><td>TiRex</td><td>median Δ, same, matched</td><td class="n">0.70</td><td class="n">+0.08</td><td class="n">0.53</td><td class="n">0.55</td><td class="n">−0.02–0.27</td></tr>
+<tr><td>TimesFM-2.0</td><td>median Δ, same, matched</td><td class="n">0.68</td><td class="n">−0.00</td><td class="n">0.49</td><td class="n">0.50</td><td class="n">−0.03–0.04</td></tr>
+<tr><td colspan="2"><b>TSFMAudit, reported</b> (mean over 6 models)</td><td class="n">0.70 / 0.71</td><td class="n">0.125</td><td class="n">0.52</td><td class="n">0.60</td><td></td></tr>
+</table></div>
+<ul>
+<li><b>On their headline AUROC, our training-free score matches theirs</b> (mean over the three models 0.72, vs their 0.70 for All Ref and 0.71 for All Ref+Det). That is without labels, references or fine-tuning.</li>
+<li><b>On their thresholded metric it does not.</b> FP-0 needs one score above every clean calibration dataset, and with ~94 clean datasets (63 of them climate) a single high-scoring clean dataset blocks everything. The share-based score is worse still: it reaches its ceiling of 1.0 on some clean datasets, so its MCC is exactly 0.</li>
+<li><b>Their AUROC metric is unstable.</b> The same scores give 0.78 (split mean) and 0.62 (unit level) for Bolt. Each split's AUROC ranks only 1–2 positives, and the climate years are not grouped. Reporting split-mean AUROC as their paper does flatters every method on this pool, including ours.</li>
+</ul>
+
+<h3>3.3 Diagnostics (exploratory, added after TA1)</h3>
+<div class="tablewrap"><table>
+<tr><th>Diagnostic</th><th>Bolt</th><th>TiRex</th><th>TimesFM-2.0</th><th>Reading</th></tr>
+<tr><td><b>D1</b>: their pool, each series' last 152 values (prefix same, matched; L1 / L2)</td><td class="n">0.55 / 0.59</td><td class="n">0.63 / <b>0.65</b> (p 0.025)</td><td class="n">0.43 / 0.53</td><td>The window position matters a little (TiRex), but does not explain the failure.</td></tr>
+<tr><td><b>D2</b>: our 34-dataset benchmark, our windows, Chronos labels (prefix same, matched)</td><td class="n"><b>0.74</b> [0.55, 0.90], p 0.011</td><td class="n"><b>0.69</b> [0.50, 0.87], p 0.032</td><td class="n">0.46 (labels do not apply: TimesFM-2.0 trained on M4, electricity, traffic…)</td><td>Bolt and TiRex are fragile in the CoDeC sense on a benchmark with source-disjoint labels, as Chronos-T5, Chronos-2 and TimesFM-2.5 were (Bolt: native prefix 0.78, zero-shot loss 0.67; TiRex: zero-shot loss 0.67). No clean labels for TimesFM-2.0 on our benchmark.</td></tr>
+</table></div>
+
+<div class="box warn">
+<p><b>Why the method fails on their pool: the "unseen" datasets are familiar.</b> The unseen-labelled units that score most like seen data under Bolt:</p>
+<ul>
+<li><b>Traffic and metro sensors:</b> Beijing subway, HZMETRO, LargeST, LOOP_SEATTLE, PEMS04. Chronos trained on taxi and Uber data.</li>
+<li><b>Building and smart-meter energy:</b> bdg-2, lcl. lcl is the same London smart-meter source as the seen london_smart_meters.</li>
+<li><b>Climate model runs:</b> CMIP6. Chronos trained on WeatherBench, which is ERA5.</li>
+<li><b>Wind power:</b> kdd2022. Chronos trained on wind_farms.</li>
+</ul>
+<p>E3 already showed that our signal is about the <i>source</i>, not the exact values. On a pool where "unseen" only means "this exact dataset name was not used", a familiarity detector is expected to fail, and so is any method checked against those labels. A blind description of the dataset does better because the labels follow the collection.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>4. Where this leaves the positioning</h2>
+<div class="tablewrap"><table>
+<tr><th>Method</th><th>Training-free</th><th>Label-free</th><th>Reference model</th><th>Unit</th><th>Validated causally</th><th>Cost</th></tr>
+<tr><td>LiRA-type attacks (Johansson et al. 2025 for forecasters)</td><td>no (shadow models)</td><td>yes</td><td>many</td><td>sample / user</td><td>implicitly</td><td>very high</td></tr>
+<tr><td>LLM Dataset Inference (Maini et al. 2024)</td><td>yes</td><td>no (fitted regressor, IID held-out set)</td><td>no</td><td>dataset</td><td>no</td><td>medium</td></tr>
+<tr><td>CoDeC (text)</td><td>yes</td><td>yes</td><td>no</td><td>dataset</td><td>no</td><td>low</td></tr>
+<tr><td>TSFMAudit</td><td>no (fine-tuning probe)</td><td>no (fitted on ~17 positives)</td><td>4</td><td>dataset</td><td>no</td><td>high</td></tr>
+<tr><td><b>Ours</b></td><td><b>yes</b></td><td><b>yes</b></td><td><b>no</b></td><td>dataset (source)</td><td><b>yes</b> (E4, Q3: randomized, exact p ≈ 0.002)</td><td><b>forward passes</b></td></tr>
+</table></div>
+
+<h3>Defensible now</h3>
+<ul>
+<li>The first training-free, label-free dataset-level score for TSFMs. It separates documented seen from unseen datasets on five models on a benchmark with source-disjoint labels: Chronos-T5 0.89, Chronos-2 0.75, TimesFM-2.5 0.77, Chronos-Bolt 0.74, TiRex 0.69. Plain loss is weaker there.</li>
+<li>Exposure <i>causes</i> the score to rise, in randomized fine-tuning (E4 on Chronos-T5, Q3 on Chronos-2). This is the protocol the membership-inference literature asks for (Meeus et al. 2024). No time-series detector, TSFMAudit included, has it.</li>
+<li>TSFMAudit's benchmark cannot tell a contamination detector from a description of the dataset (blind baselines ≈ its published AUROC), and its labels and released probes differ from their documented definitions. Phrase this as "differs from the description", and raise it with the authors first.</li>
+<li>Measured their way (split-mean AUROC), a training-free score matches their supervised one.</li>
+</ul>
+
+<h3>Not defensible</h3>
+<ul>
+<li>"We beat TSFMAudit." Their method was not re-run on the same splits, and on their pool our pre-registered score fails.</li>
+<li>Any claim at the level of the exact dataset or time window. Our signal is source familiarity: datasets from a seen source or domain look seen.</li>
+<li>Comparing our 0.89 (Chronos-T5, our benchmark) with their 0.70 (six other models, their benchmark). The older <code>t5-findings.html</code> sentence putting "MCC 0.13" next to "AUC 0.89" should be reworded.</li>
+</ul>
+
+<div class="box good">
+<p><b>A reframing this suggests.</b> On time-series foundation models, "contamination" is not a property of a dataset name. Models generalize across sources, and our detector responds to familiarity with a source or domain. That fits "A Later Test Set Is Not a New Domain" (arXiv 2609.10357), which finds that pretrained models win where the <i>domain</i> is in their corpus. A benchmark whose labels follow dataset names is the wrong ground truth for both methods. The right ground truths are randomized exposure (E4/Q3), and labels defined by source (seen source / cousin / unrelated). The pool's own cousin structure is a natural test of that.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>5. Next steps</h2>
+<ol class="path">
+<li><b>Source-level labels on their pool (no GPU).</b> Mark each pool dataset as seen source / cousin / unrelated for each model, with a written criterion fixed before looking at scores, and recompute. Prediction: our score separates "seen or cousin" from "unrelated", and their name-based labels are what failed.</li>
+<li><b>The randomized head-to-head (T-C, the strongest comparison).</b> A TSFMAudit-style probe reimplemented from their paper (whole-backbone fine-tuning, loss drop, weight movement, a scratch-CNN reference) on our Q3 Chronos-2 and E4 Chronos-T5 checkpoints, against our score, with the same permutation test. Our own code, frozen spec (plan §6). No external code needed.</li>
+<li><b>Their released method on the same splits.</b> Needs your decision (section 6).</li>
+<li><b>Write to the authors.</b> Send the Bolt probe issue, the Moirai1 fallback, the label differences (with citations) and a request for their run configuration and per-split outputs. This is collegial, it costs nothing, and it may provide their per-model scores.</li>
+<li><b>Fix the reporting of our own numbers</b> (the MCC vs AUC sentence) and fold these results into the findings pages.</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2>6. Decision needed: running TSFMAudit's code</h2>
+<div class="box bad">
+<p>The plan's T-B re-runs their released probes, unmodified, on the same pool and splits, to get <i>their</i> per-model AUROC next to ours. Their environments are ready on the workspace:</p>
+<ul>
+<li>their repository cloned to <code>~/tsfmaudit_run/code</code>, outside our repo;</li>
+<li>a main environment;</li>
+<li>a TimesFM-1.3 environment on Python 3.11;</li>
+<li>a VisionTS environment with its checkpoint.</li>
+</ul>
+<p>Submitting that job was <b>blocked by the permission system</b> ("code from external"): their repository has no licence file, only a placeholder saying "for evaluating and reproducing". I did not work around it.</p>
+<p>Options:</p>
+<ol>
+<li>You approve running their code for evaluation only (not committed, not redistributed). The job script is written in the plan (§6, §10) and takes 2–4 GPU-hours.</li>
+<li>We use only our reimplementation from their paper (next step 2): fully ours, but open to "you implemented it badly".</li>
+<li>We ask the authors for per-split outputs or permission first.</li>
+</ol>
+<p>My recommendation: 3 now, 2 regardless, and 1 if you are comfortable with it.</p>
+</div>
+
+<p class="note" style="margin-top:40px">Numbers: <code>outputs/ta1_ours</code>, <code>ta3_late</code>, <code>ta4_ourbench</code>. Analysis: <code>src/ta_analysis.py</code> (unit AUROC, bootstrap, their split protocol reimplemented without their code). Plan: <code>docs/tsfmaudit-plan.md</code> (v1 + §12). Pool and labels: <code>metadata/tsfmaudit_pool.csv</code>. Forensic notes: session scratch folder (to be copied into <code>docs/</code> if wanted).</p>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,84 @@
+{
+  "out": "outputs/ta4_ourbench",
+  "models": [
+    "amazon/chronos-bolt-base",
+    "NX-AI/TiRex",
+    "google/timesfm-2.0-500m-pytorch"
+  ],
+  "target_seeds": [
+    0,
+    1
+  ],
+  "n_targets": 100,
+  "runs": 5,
+  "max_rows": 1024,
+  "batch_size": 512,
+  "conditions": [
+    {
+      "name": "pre_same_matched",
+      "kind": "pre_same",
+      "length": 384,
+      "scaling": "matched"
+    },
+    {
+      "name": "pre_noise_matched",
+      "kind": "pre_noise",
+      "length": 384,
+      "scaling": "matched"
+    },
+    {
+      "name": "pre_other_matched",
+      "kind": "pre_other",
+      "length": 384,
+      "scaling": "matched"
+    },
+    {
+      "name": "pre_same",
+      "kind": "pre_same",
+      "length": 384,
+      "scaling": "native"
+    },
+    {
+      "name": "pre_noise",
+      "kind": "pre_noise",
+      "length": 384,
+      "scaling": "native"
+    }
+  ],
+  "datasets": [
+    "m4_hourly",
+    "m4_daily",
+    "m4_weekly",
+    "m4_monthly",
+    "electricity_hourly",
+    "electricity_weekly",
+    "kdd_cup_2018",
+    "taxi_30min",
+    "uber_tlc_hourly",
+    "uber_tlc_daily",
+    "rideshare",
+    "temperature_rain",
+    "taxi_1h",
+    "wind_farms_hourly",
+    "wind_farms_daily",
+    "solar_1h",
+    "mexico_city_bikes",
+    "traffic",
+    "m5",
+    "dominick",
+    "nn5_daily",
+    "fred_md",
+    "covid_deaths",
+    "tourism_monthly",
+    "m3_monthly",
+    "loop_seattle",
+    "sz_taxi",
+    "bitbrains_fast_storage",
+    "bitbrains_rnd",
+    "hierarchical_sales",
+    "restaurant",
+    "m4_quarterly",
+    "m4_yearly",
+    "weather"
+  ]
+}

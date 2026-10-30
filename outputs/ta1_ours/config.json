@@ -1,0 +1,17 @@
+{
+  "out": "outputs/ta1_ours",
+  "models": [
+    "amazon/chronos-bolt-base",
+    "NX-AI/TiRex",
+    "google/timesfm-2.0-500m-pytorch"
+  ],
+  "conditions": [
+    "pre_same_matched",
+    "pre_same_shared",
+    "pre_noise_matched",
+    "pre_other_matched",
+    "pre_same_concurrent_matched"
+  ],
+  "runs": 5,
+  "batch_size": 512
+}
