@@ -56,15 +56,20 @@ def file_name(dataset):
     return dataset.replace("/", "__")
 
 
-def load_pool():
-    """{dataset: (n, 152) float32 array of its series}, in the order of metadata/tsfmaudit_pool.csv."""
+def load_pool(window="first"):
+    """{dataset: (n, 152) float32 array of its series}, in the order of metadata/tsfmaudit_pool.csv.
+
+    window "first" = TSFMAudit's window (the first 152 values); "late" = the last 152 values of the same series
+    (the window-position diagnostic, plan section 12; series without a late window are left out)."""
     pool = pd.read_parquet(POOL_DIR / "pool.parquet")
+    column = {"first": "values", "late": "late"}[window]
     out = {}
     for name in pool_table().name:
         rows = pool[pool.dataset == name].sort_values("series")
         if len(rows) == 0:                                  # a partial pool (local tests)
             continue
-        out[name] = np.stack(rows["values"].to_numpy()).astype(np.float32)
+        arr = np.stack(rows[column].to_numpy()).astype(np.float32)
+        out[name] = arr[np.isfinite(arr).all(axis=1)]
     return out
 
 
@@ -151,7 +156,7 @@ def main():
     config = read_config()
     out = Path(config["out"])
     out.mkdir(parents=True, exist_ok=True)
-    data = load_pool()
+    data = load_pool(config.get("window", "first"))
     names = list(data)
     if config.get("datasets"):
         todo = [n for n in names if n in config["datasets"]]

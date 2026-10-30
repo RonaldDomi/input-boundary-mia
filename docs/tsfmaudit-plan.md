@@ -263,3 +263,28 @@ per-model differences are estimates with CIs, not tests.
 9. Moirai1 is dropped (not a valid comparison); Moirai2 and Kairos move to phase 2.
 10. Their authors are to be contacted (released-code differences, labels, run configuration) before anything is
     written up.
+
+## 12. Addendum after TA1 (2026-10-30): diagnostics, exploratory
+
+Added after seeing TA1, so exploratory. The primary result (section 8) stays as it came out.
+
+**What TA1 showed.** On TSFMAudit's pool, our pre-registered score barely separates seen from unseen. Unit-level
+AUROC, L1/L2:
+- Bolt 0.58/0.57;
+- TiRex 0.56/0.50;
+- TimesFM-2.0 0.45/0.46.
+
+The blind "tier" baseline reaches about 0.67. On the 20 GIFT-Eval datasets, plain zero-shot loss separates
+(0.72–0.83) and our score does not. Several seen datasets have degenerate first windows: electricity/H (start-of-meter
+zeros), electricity/W, kdd_cup (interpolated gaps).
+
+**Two diagnostics separate "the method fails" from "the window protocol fails":**
+- **D1** (`jobs/ta3_late.sh`): the same series and conditions with each series' last 152 values (variate 0)
+  instead of the first 152.
+- **D2** (`jobs/ta4_ourbench.sh`): Bolt, TiRex and TimesFM-2.0 on our own benchmark (the 34 datasets and targets of
+  Q1, random valid windows, Chronos-family labels for Bolt; matched and native prefixes).
+
+**Reading, fixed now:**
+- D1 up and D2 high → the window protocol is the main cause.
+- D1 flat and D2 high → the pool's labels or dataset mix.
+- D2 low → these models are not fragile in the CoDeC sense.

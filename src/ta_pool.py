@@ -11,7 +11,8 @@ metadata/tsfmaudit_pool.csv (their Table 7, reconstructed and checked against th
 Run on the workspace (needs network; no GPU), once:
     uv run python src/ta_pool.py
 Output (data/ta_pool/):
-    pool.parquet                       one row per series: dataset, source, series, values (152 float32)
+    pool.parquet                       one row per series: dataset, source, series, values (152 float32: their window,
+                                       the first 152 values), late (the last 152 values of the first variate)
     gift/<name>/data.arrow             the same series in their directory layout (arrow stream, column "target"),
     pretrain/<name>/data.arrow         so their released scripts read exactly these rows
 """
@@ -65,7 +66,21 @@ def _valid(target):
             return None
     if np.std(arr) <= 1e-6:
         return None
-    return arr[:WINDOW].copy()
+    return arr[:WINDOW].copy(), _late(target)
+
+
+def _late(target):
+    # the last 152 values of the first variate (NaN/inf interpolated within it): a later window of the same series,
+    # for the window-position diagnostic (docs/tsfmaudit-plan.md, section 12); NaNs if it cannot be formed
+    v = np.asarray(target, dtype=np.float32)
+    v = v[0] if v.ndim > 1 else v
+    v = v[-WINDOW:].copy()
+    bad = ~np.isfinite(v)
+    if len(v) < WINDOW or bad.all():
+        return np.full(WINDOW, np.nan, dtype=np.float32)
+    if bad.any():
+        v[bad] = np.interp(np.flatnonzero(bad), np.flatnonzero(~bad), v[~bad])
+    return v
 
 
 def _stream_rows(repo, path):
@@ -86,7 +101,7 @@ def collect(name, source, repo_files):
         for target in _stream_rows(REPOS[source], path):
             w = _valid(target)
             if w is not None:
-                series.append(w)
+                series.append(w)                            # (first 152 values, last 152 of variate 0)
             if len(series) >= MAX_SERIES:
                 return series
     return series
@@ -95,7 +110,7 @@ def collect(name, source, repo_files):
 def write_their_layout(name, source, series):
     folder = OUT / ("gift" if source == "gift" else "pretrain") / name
     folder.mkdir(parents=True, exist_ok=True)
-    table = pa.table({"target": pa.array([s.tolist() for s in series], type=pa.list_(pa.float32()))})
+    table = pa.table({"target": pa.array([s[0].tolist() for s in series], type=pa.list_(pa.float32()))})
     with pa.OSFile(str(folder / "data.arrow"), "wb") as sink, ipc.new_stream(sink, table.schema) as w:
         w.write_table(table)
 
@@ -118,7 +133,8 @@ def main():
 
     with ThreadPoolExecutor(8) as ex:
         results = list(ex.map(run, pool.itertuples()))
-    rows = [dict(dataset=n, source=s, series=i, values=v) for n, s, ser in results for i, v in enumerate(ser)]
+    rows = [dict(dataset=n, source=s, series=i, values=v, late=late) for n, s, ser in results
+            for i, (v, late) in enumerate(ser)]
     pd.DataFrame(rows).to_parquet(OUT / "pool.parquet")
     counts = {n: len(ser) for n, _, ser in results}
     json.dump(counts, open(OUT / "counts.json", "w"), indent=1)

@@ -41,10 +41,11 @@ import numpy as np
 import pyarrow as pa
 import torch
 
-from codec_q import (LEVELS9, LEVELS13, Row, Task, TimesFMScorer, chronos2_levels, context_order, level_index, load_chronos2,
+from codec_q import (HORIZON, LEVELS9, LEVELS13, Row, Task, TimesFMScorer, chronos2_levels, context_order, level_index, load_chronos2,
                      native_loc_scale, own_scale, predict_chronos2, scaled_qloss)
 from measure_ts import check_same_settings, make_pieces, targets_table, write_parquet
 from run_record import RunRecord
+from ta_models import FORECASTERS as TA_FORECASTERS, load as load_ta_model
 from ts_data import CATALOGUE, download, load, select_targets
 
 
@@ -217,7 +218,8 @@ def main():
         written, skipped, inputs_done, seconds = 0, 0, 0, 0.0
         for model_name in config["models"]:
             tag = model_tag(model_name)
-            is_chronos2 = "timesfm" not in str(model_name).lower()
+            generic = any(k in str(model_name).lower() for k in TA_FORECASTERS)   # Bolt, TiRex, TimesFM-2.0
+            is_chronos2 = not generic and "timesfm" not in str(model_name).lower()
             if all((out / tag / f"seed{s}" / "qloss" / f"{n}.parquet").exists()
                    for s in config["target_seeds"] for n in datasets):
                 skipped += len(datasets) * len(config["target_seeds"])
@@ -227,6 +229,11 @@ def main():
                 levels = chronos2_levels(model)
                 predict = lambda xs: predict_chronos2(model, xs, max_rows=config["max_rows"])
                 print(f"{model_name} on {model.device}", flush=True)
+            elif generic:
+                scorer = load_ta_model(model_name, batch_size=config["batch_size"])
+                levels = LEVELS9
+                predict = lambda xs: scorer.predict(xs, HORIZON)
+                print(f"{model_name} (ta_models)", flush=True)
             else:
                 scorer = TimesFMScorer(model_name, max_context=config.get("max_context", 1152),
                                        batch_size=config["batch_size"])
