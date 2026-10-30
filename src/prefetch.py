@@ -16,7 +16,8 @@ import ts_data
 MODELS = ["EleutherAI/pythia-70m", "EleutherAI/pythia-410m", "EleutherAI/pythia-1.4b"] + \
          [f"amazon/chronos-t5-{size}" for size in ["tiny", "mini", "small", "base", "large"]] + \
          ["autogluon/chronos-2", "autogluon/chronos-2-small", "autogluon/chronos-2-synth",
-          "google/timesfm-2.5-200m-pytorch"]
+          "google/timesfm-2.5-200m-pytorch"] + \
+         ["amazon/chronos-bolt-base", "NX-AI/TiRex", "google/timesfm-2.0-500m-pytorch"]   # TSFMAudit comparison
 # files used outside the datasets: gsm8k train holds the Fig. 1 texts (the smoke test checks them)
 EXTRA_FILES = [("openai/gsm8k", "main/train-00000-of-00001.parquet")]
 
@@ -31,6 +32,7 @@ if __name__ == "__main__":
         print(f"{repo}/{filename}  {hf_hub_download(repo, filename, repo_type='dataset')}", flush=True)
     for model in MODELS:
         # only what from_pretrained reads: the safetensors weights, config and tokenizer
-        path = snapshot_download(model, allow_patterns=["*.json", "*.safetensors", "*.txt"])
+        path = snapshot_download(model, allow_patterns=["*.json", "*.safetensors", "*.txt", "*.ckpt"]
+                                 if model == "NX-AI/TiRex" else ["*.json", "*.safetensors", "*.txt"])
         print(f"{model:28s} {path}", flush=True)
     print("done")

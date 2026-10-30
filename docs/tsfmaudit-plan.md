@@ -1,0 +1,263 @@
+# CoDeC-TS vs TSFMAudit: comparison plan
+
+Version 1, fixed 2026-10-30 before any score of either method was computed on this pool. Version 0 (same day) was
+reviewed by three adversarial reviews (a "TSFMAudit author" review, a statistics review, a strategy review); section
+11 lists what changed. Rules as in `codec-t5-defaults.md` and `quantile-plan.md`: every condition is reported,
+nothing is chosen after seeing the seen/unseen separation, and later changes are reported with their reason.
+
+## 0. TSFMAudit, as released
+
+TSFMAudit (Li et al. 2026, arXiv 2605.26161; github.com/kkevin117/TSFMAudit, commit 81d16dfa, no licence file) is
+the only published contamination auditor for time-series foundation models.
+
+**Reported numbers.**
+- Table 2, Model-MACRO over 6 models, FP-0 threshold, "All Ref": MCC 0.125, Macro-F1 0.521, balanced accuracy 0.603.
+- No Ref: MCC 0.032.
+- AUROC appears only in Fig. 3, read off the vector bars: No Ref 0.615, All Ref 0.695, All Ref+Det 0.712.
+- No per-model AUROC is reported. Per-model MCC appears only in Fig. 6, and every value's error bars include 0.
+
+**Pool, as reconstructed by us** (`metadata/tsfmaudit_pool.csv`, `src/ta_pool.py`; series counts match for all 137
+datasets).
+- 20 GIFT-Eval datasets + 117 GIFT-Eval-Pretrain directories.
+- Per dataset: the first 50 valid rows in file order.
+- Window: the first 152 values, i.e. context `s[:128]` and target `s[128:152]`.
+- Multivariate rows are flattened, so variate 0 comes first.
+- 63 of the 137 are ERA5/CMIP6 climate years.
+- 160 of the 6,804 series have a flat history (std < 1e-6). They sit mostly in cdc_fluview_ilinet, electricity/H,
+  m5, temperature_rain, weather and wind_farms, and 155 of them also have a flat target.
+- This is a best reconstruction: we sort shards and skip cache files, while their loader uses an unsorted glob.
+
+**Labels (Table 7).** They come from name matching in their code, and their label code reproduces Table 7 exactly.
+Against the documentation:
+- **Chronos/Bolt**
+  - Zero-shot by the Chronos paper's Benchmark II but labelled leaked: covid_deaths, fred_md, m5, nn5_daily,
+    tourism_monthly, weather.
+  - m4_quarterly/m4_yearly are also Benchmark II, but they come from the same source as seen M4 frequencies, so they
+    are "uncertain" (E3: the signal is about the source).
+  - Trained on but labelled clean: kdd_cup ×2, temperature_rain, london_smart_meters, rideshare, wind_farms.
+- **TiRex**: its paper's Table 5 (Chronos datasets) and Table 6 (41 GiftEvalPretrain datasets) list its training
+  data, so those datasets are seen. A review suggested they rest only on a card tag: they do not.
+- **TimesFM-2.0**: about 79 datasets missing from Table 7 are on its model card's list.
+- **Kairos, Moirai1**: consistent with the documentation.
+- **Moirai2**: its 20 "clean" GIFT-Eval datasets may be seen, because it trained on the GIFT-Eval train split.
+- **Chronos and TiRex L1 labels are identical**, so their results are not independent replications.
+
+**Released code vs the paper.** We say "differs from the description", not "bug".
+- **Chronos-Bolt**: the pipeline is not an `nn.Module`, so only a new random `Linear(768→24)` head trains. The
+  backbone stays frozen (`sft_chronos.py:171-176, 225`).
+- **ℓ0 is a random head's loss** for Bolt and TiRex (one fixed seed for all datasets). w_t covers the whole
+  state_dict, head included.
+- **Moirai1**: the encoder call always falls back to a linear head on the raw context.
+- **Moirai2**: runs only because RMSNorm broadcasts `[B,128,1]` inputs.
+- **TiRex, Kairos, TimesFM**: the backbone is fine-tuned. TimesFM's ℓ0 is its own zero-shot forecast.
+
+**Features and decision.**
+- The code uses 13 features per reference; the paper says 6.
+- The "All Ref" block selects only the epoch, by MCC of the in-sample logistic-regression scores on calibration.
+- The single-reference rows search 25 scores × 11 epochs.
+- FP-0 threshold τ = the maximum clean calibration score.
+- Family grouping merges only GIFT frequency variants (137 → 135 units). The climate years are not grouped, although
+  the paper says related benchmarks are kept together.
+- With 30 repeats, Chronos/TiRex/TimesFM test sets hold 24–25 clean and 1–2 leaked datasets.
+
+**Runnability.** Not runnable as shipped:
+- `path_config.py` is missing;
+- `run_*.sh` pass undefined flags;
+- there is no Chronos runner.
+
+**Blind baselines on their labels** (dataset level, no model).
+
+| Labels | Collection (GIFT = 1) | Climate (no = 1) | Tier (GIFT > other pretrain > climate) |
+|---|---|---|---|
+| Chronos/TiRex L1 | 0.72 | 0.77 | 0.86 |
+| TimesFM L1 | 0.74 | – | 0.85 |
+| Kairos/Moirai2 | 1.00 | – | – |
+
+A description of the dataset alone matches or beats their published AUROC of about 0.70.
+
+## 1. Questions
+
+- **T-A (their arena).** On their pool, window, labels and split protocol, how does our training-free score compare
+  with their method run on the same splits?
+- **T-B (validity).** The same with documentation-based labels, their scorer refitted on those labels.
+- **T-C (randomized ground truth, the centrepiece).** On controlled contamination (Q3 Chronos-2 checkpoints, E4
+  Chronos-T5 checkpoints), does the TSFMAudit probe signal detect the treated datasets, compared with our score?
+- **T-D (shortcuts).** How much of each method's AUROC can dataset descriptions alone explain (blind baselines,
+  within-stratum AUROC, tier-adjusted analysis)?
+- **T-E (cost).** GPU-seconds per dataset for each method.
+
+## 2. Models
+
+**Phase 1** (main env): `amazon/chronos-bolt-base` (their "Chronos"), `NX-AI/TiRex` (torch backend, bf16
+recurrence, reported), `google/timesfm-2.0-500m-pytorch` (via transformers; frequency class 0 as in their probe).
+Wrappers: `src/ta_models.py`.
+
+**Not compared:**
+- Moirai1: their probe never calls the model, so a comparison would be meaningless; reported as "not a valid
+  comparison".
+- Moirai2 and Kairos: phase 2, only if phase 1 is clean.
+
+## 3. Labels
+
+- **L1**: Table 7 (their terms).
+- **L2**: documentation-based, one citation per cell (`metadata/tsfmaudit_pool.csv`, columns `*_doc`).
+  - M4 quarterly/yearly and the ERA5 years (WeatherBench is regridded ERA5) are uncertain.
+  - Uncertain datasets are excluded from L2. We also report bounds with all of them set to seen and all set to
+    unseen.
+- TimesFM-2.0 under L2 (where all climate years are seen) is analysed only grouped and stratified.
+
+## 4. Units
+
+The 137 datasets are collapsed into analysis units:
+- ERA5 years → 1 unit;
+- CMIP6 years → 1;
+- LargeST years → 1;
+- GIFT frequency variants → 1 per dataset.
+
+That gives 72 units. A unit's label must be the same for all its datasets; otherwise the unit is uncertain.
+
+AUROC primary = unit level (the mean of member datasets' scores, weight 1 per unit). Sensitivity: dataset level with
+1/cluster-size weights.
+
+## 5. Our score
+
+**Target.** Own history `s[:128]`, future `s[128:152]` (24 steps), every series of every dataset (their window).
+
+**Prefix.** 384 values = the histories `s_j[:128]` of 3 other series of the same dataset, in `context_order(n, i, run)`
+order, never the target's own series.
+- Histories only, so no prefix value shares a date with the target's future: the windows of the pool are
+  concurrent, and other series' futures would carry correlated answers.
+- Datasets with fewer than 4 series cannot fill the prefix; none in the pool (minimum 30).
+
+**Runs.** 5, seeds fixed by `(run, i)` as everywhere.
+
+**Conditions.**
+- `pre_same_matched` (**co-primary**): each piece affinely mapped to the own history's mean/std, then the model's
+  native normalization. Chosen after Q1, where it was the best of 24 conditions on Chronos-2 (0.80) and did not
+  separate on the synthetic-only twin. Q1's pool overlaps this one (m4_*, covid_deaths, …).
+- `pre_same_shared` (**co-primary**, Bolt and TiRex only): the row normalized with the own history's mean/std
+  (forced). This is the condition pre-registered for Q-A before Q1.
+- Controls: `pre_noise_matched` (Gaussian noise with each piece's mean/std, then matched) and `pre_other_matched`
+  (histories of 3 series of the next dataset in the pool list, matched). Contrast `same − other`.
+- Sensitivity: `pre_same_concurrent_matched` (the other series' full 152-value windows: what a naive design would do).
+
+**Score.**
+- Scaled mean quantile loss over the levels 0.1–0.9, scale = mean |own history| (`codec_q.scaled_qloss`).
+- Also a point-loss variant: absolute error of the median, scaled. This matters for TimesFM-2.0, whose quantile
+  heads its card calls uncalibrated.
+- Δ = loss without − loss with prefix, averaged over runs.
+- Dataset score = share of targets with Δ < 0 (sign fixed in advance: higher = seen). Also the median Δ.
+
+**Flat histories.** Targets with own-history std < 1e-6 are excluded from both methods' scores in the primary
+analysis (their Δ is trivial). Included as a sensitivity check.
+
+**Static baselines from the same run.**
+- Zero-shot loss: the true forecast. TSFMAudit's ℓ0 for Bolt/TiRex comes from a random head, so this baseline is ours
+  alone.
+- Zero-shot loss relative to seasonal-naive.
+- Min-K% over steps.
+- 80% interval width.
+
+## 6. Their method, re-run
+
+**Released probes.** `sft_chronos.py`, `sft_tirex.py`, `sft_timesfm.py` and the four references, unmodified except
+for a disclosed `path_config.py` shim and our pool in their directory layout (`data/ta_pool/`).
+- Separate environments from their pinned versions: TimesFM needs the original `timesfm` ≤ 1.3 on Python 3.11.
+- Run on the workspace for evaluation only: not committed, not redistributed.
+
+**Scoring.**
+- Their default search (epoch selection per repeat) is primary.
+- `--fixed_condition` at epoch 10 is secondary.
+- Both All Ref (for MCC, their headline) and All Ref+Det (for AUROC, their best-AUROC variant).
+
+**Out of sample.**
+- Their per-split logistic regressions score test datasets they were not fitted on. AUROC uses these test-occurrence
+  scores, pooled over repeats exactly as their code does, and is computed on the same test occurrences for our score.
+- A cross-fitted τ variant (threshold from out-of-fold calibration scores) is reported, so that their in-sample
+  threshold is not what decides the comparison.
+
+**Paper-faithful Bolt probe** (our reimplementation, labelled as such). The spec is frozen now from their §4.1/§B.3:
+- the whole backbone is fine-tuned, plus a linear head on the [REG] embedding;
+- AdamW, lr 1e-3, weight decay 0.01, gradient clip 1.0, batch 4, 10 epochs, MSE on the context-z-scored target;
+- ℓ0 = Bolt's own median forecast, w_t over the backbone only.
+
+It must pass a positive control first: on Q3's Chronos-2 groups, the relative loss drop must be larger on treated
+than on control datasets at 16k steps.
+
+## 7. Evaluation
+
+**Per model and label set (L1, L2):**
+- AUROC (unit level, bootstrap over units, permutation p);
+- on their 30 splits:
+  - TPR at FP-0 over unique positive units (Clopper–Pearson) and the realised test FPR;
+  - partial AUROC at FPR ≤ 0.05 and ≤ 0.10 (McClish);
+  - MCC, Macro-F1 and balanced accuracy computed their way (mean of per-split metrics), with pooled values on a
+    second line.
+
+**No 3-model vs 6-model Model-MACRO comparison.**
+
+**Their sign flip.** No sign flip for our score. Their code's flip rule (calibration AUROC < 0.5) is reported
+separately.
+
+**Under L2.** Splits regenerated with their `_make_repeated_splits` (uncertain datasets dropped) and their scorer
+refitted. "Fitted on L1, evaluated on L2" is secondary.
+
+**Shortcuts (T-D):**
+- blind baselines (collection, climate, tier) as rows in every table;
+- AUROC within strata: GIFT only (20 datasets); non-climate pretrain;
+- a logistic regression of the label on each score + tier.
+
+**Controls.**
+- Label swap: model A's score against model B's labels on datasets where the labels disagree.
+- Unseen-by-construction datasets (TIME benchmark, phase 2).
+
+## 8. Primary tests (Holm across the three)
+
+- **H1**: mean over Bolt, TiRex and TimesFM-2.0 of [unit-level AUROC(ours, `pre_same_matched`) − unit-level
+  AUROC(TSFMAudit All Ref+Det, default)], L2 labels. One-sided, paired bootstrap over units.
+- **H2**: the same with `pre_same_shared`, over Bolt and TiRex.
+- **H3 (T-C)**: on Q3 (Chronos-2, groups A+B, 16k steps), our standardized difference-in-differences (z against its
+  own permutation null) exceeds that of the TSFMAudit probe signal.
+  - The probe signal is the No-Ref relative loss drop and efficiency, plus the ScratchCNN reference difference: their
+    pipeline cannot be fitted on 7 treated datasets.
+  - Joint permutation of treatment over the 3,432 splits.
+  - Called "the TSFMAudit probe signal", not "TSFMAudit".
+
+**Power** (statistics review): per-model SE about 0.075; H1 has about 0.7 power for a mean difference of 0.15;
+per-model differences are estimates with CIs, not tests.
+
+## 9. Predictions (before running)
+
+- **Bolt**: ours > theirs. Their probe trains only a head.
+- **TimesFM-2.0**: unclear. Their probe is real there, and our quantile loss may be weak.
+- **Blind baselines**: they explain much of TSFMAudit's L1 AUROC, and less of ours.
+- **L1 vs L2**: L2 raises our AUROC on Bolt and TiRex.
+- **T-C**: our signal is detectable early (+0.06 at 250 steps on Q3). The probe signal is unknown.
+
+## 10. Jobs
+
+1. Pool (done, workspace, no GPU): `src/ta_pool.py` → `data/ta_pool/` (137 datasets, 6,804 series).
+2. `jobs/ta1_ours.sh`: our score, 3 models × 137 datasets × (1 + 5 runs × 5 conditions) inputs (estimate < 1 h).
+3. `jobs/ta2_theirs.sh`: their probes + 4 references on the pool, separate environments (a few hours).
+4. `jobs/ta3_probe_q3.sh`: TSFMAudit probe signal and the paper-faithful probe on the Q3 checkpoints.
+5. Blind baselines and all analysis: CPU, `notebooks/ta_results.ipynb` (reads outputs only).
+
+## 11. Changes from version 0
+
+1. §0 corrected and extended. All Ref selects only the epoch. Family grouping gives 135 units. `path_config` is
+   missing. TiRex ℓ0 is also a random head. Moirai2 runs only through broadcasting. Paper and code differ in features.
+   The pool is a "best reconstruction". Flat histories are reported. Blind baselines added.
+2. M4 quarterly/yearly are reclassified as uncertain (same source as the seen M4 frequencies). TiRex's
+   GiftEvalPretrain labels stay seen: they are documented in its paper's Table 6, not only in a card tag.
+3. The single P1–P3 are replaced by H1/H2 (mean over models) with power stated. Units are defined (72).
+4. Their method is scored out of fold; a cross-fitted τ is added; their default search is primary; All Ref+Det is used
+   for AUROC.
+5. Their scorer is refitted under L2; '?' bounds are added.
+6. The prefix uses histories only (no concurrent future values). Noise and other-dataset controls are added. Matched
+   and shared are co-primary, with the post-Q1 choice disclosed.
+7. Point-loss variant; flat-history rule; label-swap control; FP-0 reported as TPR, realised FPR and pAUROC.
+8. The paper-faithful Bolt probe is frozen with a positive control. P4 is replaced by H3 with standardized DiDs and a
+   joint permutation.
+9. Moirai1 is dropped (not a valid comparison); Moirai2 and Kairos move to phase 2.
+10. Their authors are to be contacted (released-code differences, labels, run configuration) before anything is
+    written up.

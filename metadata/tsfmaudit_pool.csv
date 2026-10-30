@@ -1,0 +1,138 @@
+name,code_name,source,split_family_unit,n_series_used,multivariate_shape_flattened,Ch_table7,Ka_table7,M1_table7,M2_table7,TF_table7,Ti_table7,Ch_code,Ti_code,TF_code,Ka_code,M2_code,M1_code,ChronosT5_doc,ChronosBolt_doc,TiRex_doc,TimesFM2_doc,Kairos_doc,notes
+alibaba_cluster_trace_2018,pretrain/alibaba_cluster_trace_2018,gift_pretrain,pretrain/alibaba_cluster_trace_2018,50,"(2, 1728)",N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,N,Y,
+azure_vm_traces_2017,pretrain/azure_vm_traces_2017,gift_pretrain,pretrain/azure_vm_traces_2017,50,,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,Y,Y,Y,
+bdg-2_bear,pretrain/bdg-2_bear,gift_pretrain,pretrain/bdg-2_bear,50,,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,Y,N,Y,
+bdg-2_fox,pretrain/bdg-2_fox,gift_pretrain,pretrain/bdg-2_fox,50,,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,Y,N,Y,
+bdg-2_panther,pretrain/bdg-2_panther,gift_pretrain,pretrain/bdg-2_panther,50,,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,Y,N,Y,
+bdg-2_rat,pretrain/bdg-2_rat,gift_pretrain,pretrain/bdg-2_rat,50,,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,Y,N,Y,
+BEIJING_SUBWAY_30MIN,pretrain/BEIJING_SUBWAY_30MIN,gift_pretrain,pretrain/BEIJING_SUBWAY_30MIN,50,"(2, 1572)",N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,Y,?,Y,LibCity traffic dataset; TimesFM 1.0 used 'LibCity (15 min)' (exact members not listed)
+bitbrains_fast_storage/H,bitbrains_fast_storage/H,gift,bitbrains_fast_storage,50,"(2, 721)",N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,
+bitbrains_rnd/H,bitbrains_rnd/H,gift,bitbrains_rnd,50,"(2, 720)",N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,
+borg_cluster_data_2011,pretrain/borg_cluster_data_2011,gift_pretrain,pretrain/borg_cluster_data_2011,50,"(2, 3486)",N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,Y,Y,Y,
+buildings_900k,pretrain/buildings_900k,gift_pretrain,pretrain/buildings_900k,50,,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,Y,Y,Y,
+bull,pretrain/bull,gift_pretrain,pretrain/bull,41,,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,N,Y,
+cdc_fluview_ilinet,pretrain/cdc_fluview_ilinet,gift_pretrain,pretrain/cdc_fluview_ilinet,50,"(5, 1359)",N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,Y,N,Y,
+cdc_fluview_who_nrevss,pretrain/cdc_fluview_who_nrevss,gift_pretrain,pretrain/cdc_fluview_who_nrevss,50,"(4, 1359)",N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,Y,Y,Y,
+china_air_quality,pretrain/china_air_quality,gift_pretrain,pretrain/china_air_quality,50,"(6, 8759)",N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,Y,Y,Y,
+cmip6_1850,pretrain/cmip6_1850,gift_pretrain,pretrain/cmip6_1850,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,Y,Y,
+cmip6_1855,pretrain/cmip6_1855,gift_pretrain,pretrain/cmip6_1855,50,"(53, 7300)",N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,Y,Y,
+cmip6_1860,pretrain/cmip6_1860,gift_pretrain,pretrain/cmip6_1860,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,Y,Y,
+cmip6_1865,pretrain/cmip6_1865,gift_pretrain,pretrain/cmip6_1865,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,Y,Y,
+cmip6_1870,pretrain/cmip6_1870,gift_pretrain,pretrain/cmip6_1870,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,Y,Y,
+cmip6_1875,pretrain/cmip6_1875,gift_pretrain,pretrain/cmip6_1875,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,Y,Y,
+cmip6_1880,pretrain/cmip6_1880,gift_pretrain,pretrain/cmip6_1880,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,Y,Y,
+cmip6_1885,pretrain/cmip6_1885,gift_pretrain,pretrain/cmip6_1885,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,Y,Y,
+cmip6_1890,pretrain/cmip6_1890,gift_pretrain,pretrain/cmip6_1890,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,Y,Y,
+cmip6_1895,pretrain/cmip6_1895,gift_pretrain,pretrain/cmip6_1895,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,Y,Y,
+cmip6_1900,pretrain/cmip6_1900,gift_pretrain,pretrain/cmip6_1900,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,Y,Y,
+cmip6_1905,pretrain/cmip6_1905,gift_pretrain,pretrain/cmip6_1905,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,Y,Y,
+cmip6_1910,pretrain/cmip6_1910,gift_pretrain,pretrain/cmip6_1910,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,Y,Y,
+cmip6_1915,pretrain/cmip6_1915,gift_pretrain,pretrain/cmip6_1915,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,Y,Y,
+cmip6_1920,pretrain/cmip6_1920,gift_pretrain,pretrain/cmip6_1920,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,Y,Y,
+cmip6_1925,pretrain/cmip6_1925,gift_pretrain,pretrain/cmip6_1925,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,Y,Y,
+cmip6_1930,pretrain/cmip6_1930,gift_pretrain,pretrain/cmip6_1930,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,Y,Y,
+cmip6_1935,pretrain/cmip6_1935,gift_pretrain,pretrain/cmip6_1935,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,Y,Y,
+cmip6_1940,pretrain/cmip6_1940,gift_pretrain,pretrain/cmip6_1940,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,Y,Y,
+cmip6_1945,pretrain/cmip6_1945,gift_pretrain,pretrain/cmip6_1945,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,Y,Y,
+cmip6_1950,pretrain/cmip6_1950,gift_pretrain,pretrain/cmip6_1950,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,Y,Y,
+cmip6_1955,pretrain/cmip6_1955,gift_pretrain,pretrain/cmip6_1955,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,Y,Y,
+cmip6_1960,pretrain/cmip6_1960,gift_pretrain,pretrain/cmip6_1960,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,Y,Y,
+cmip6_1965,pretrain/cmip6_1965,gift_pretrain,pretrain/cmip6_1965,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,Y,Y,
+cmip6_1970,pretrain/cmip6_1970,gift_pretrain,pretrain/cmip6_1970,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,Y,Y,
+cmip6_1975,pretrain/cmip6_1975,gift_pretrain,pretrain/cmip6_1975,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,Y,Y,
+cmip6_1980,pretrain/cmip6_1980,gift_pretrain,pretrain/cmip6_1980,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,Y,Y,
+cmip6_1985,pretrain/cmip6_1985,gift_pretrain,pretrain/cmip6_1985,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,Y,Y,
+cmip6_1990,pretrain/cmip6_1990,gift_pretrain,pretrain/cmip6_1990,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,Y,Y,
+cmip6_1995,pretrain/cmip6_1995,gift_pretrain,pretrain/cmip6_1995,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,Y,Y,
+cmip6_2000,pretrain/cmip6_2000,gift_pretrain,pretrain/cmip6_2000,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,Y,Y,
+cmip6_2005,pretrain/cmip6_2005,gift_pretrain,pretrain/cmip6_2005,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,Y,Y,
+cmip6_2010,pretrain/cmip6_2010,gift_pretrain,pretrain/cmip6_2010,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,Y,Y,
+covid_deaths,covid_deaths,gift,covid_deaths,50,,Y,N,Y,N,N,Y,Y,Y,N,N,N,Y,N,N,N,N,N,
+covid_mobility,pretrain/covid_mobility,gift_pretrain,pretrain/covid_mobility,50,,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,N,Y,
+electricity/H,electricity/H,gift,electricity,50,,Y,N,N,N,Y,Y,Y,Y,Y,N,N,N,Y,Y,Y,Y,N,
+electricity/W,electricity/W,gift,electricity,50,,Y,N,N,N,Y,Y,Y,Y,Y,N,N,N,Y,Y,Y,Y,N,
+era5_1989,pretrain/era5_1989,gift_pretrain,pretrain/era5_1989,50,"(45, 8736)",N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,?,?,?,Y,Y,LOTSA ERA5 vs Chronos WeatherBench (regridded ERA5 1979-2018): possible same source
+era5_1990,pretrain/era5_1990,gift_pretrain,pretrain/era5_1990,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,?,?,?,Y,Y,LOTSA ERA5 vs Chronos WeatherBench (regridded ERA5 1979-2018): possible same source
+era5_1991,pretrain/era5_1991,gift_pretrain,pretrain/era5_1991,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,?,?,?,Y,Y,LOTSA ERA5 vs Chronos WeatherBench (regridded ERA5 1979-2018): possible same source
+era5_1992,pretrain/era5_1992,gift_pretrain,pretrain/era5_1992,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,?,?,?,Y,Y,LOTSA ERA5 vs Chronos WeatherBench (regridded ERA5 1979-2018): possible same source
+era5_1993,pretrain/era5_1993,gift_pretrain,pretrain/era5_1993,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,?,?,?,Y,Y,LOTSA ERA5 vs Chronos WeatherBench (regridded ERA5 1979-2018): possible same source
+era5_1994,pretrain/era5_1994,gift_pretrain,pretrain/era5_1994,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,?,?,?,Y,Y,LOTSA ERA5 vs Chronos WeatherBench (regridded ERA5 1979-2018): possible same source
+era5_1995,pretrain/era5_1995,gift_pretrain,pretrain/era5_1995,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,?,?,?,Y,Y,LOTSA ERA5 vs Chronos WeatherBench (regridded ERA5 1979-2018): possible same source
+era5_1996,pretrain/era5_1996,gift_pretrain,pretrain/era5_1996,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,?,?,?,Y,Y,LOTSA ERA5 vs Chronos WeatherBench (regridded ERA5 1979-2018): possible same source
+era5_1997,pretrain/era5_1997,gift_pretrain,pretrain/era5_1997,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,?,?,?,Y,Y,LOTSA ERA5 vs Chronos WeatherBench (regridded ERA5 1979-2018): possible same source
+era5_1998,pretrain/era5_1998,gift_pretrain,pretrain/era5_1998,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,?,?,?,Y,Y,LOTSA ERA5 vs Chronos WeatherBench (regridded ERA5 1979-2018): possible same source
+era5_1999,pretrain/era5_1999,gift_pretrain,pretrain/era5_1999,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,?,?,?,Y,Y,LOTSA ERA5 vs Chronos WeatherBench (regridded ERA5 1979-2018): possible same source
+era5_2000,pretrain/era5_2000,gift_pretrain,pretrain/era5_2000,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,?,?,?,Y,Y,LOTSA ERA5 vs Chronos WeatherBench (regridded ERA5 1979-2018): possible same source
+era5_2001,pretrain/era5_2001,gift_pretrain,pretrain/era5_2001,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,?,?,?,Y,Y,LOTSA ERA5 vs Chronos WeatherBench (regridded ERA5 1979-2018): possible same source
+era5_2002,pretrain/era5_2002,gift_pretrain,pretrain/era5_2002,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,?,?,?,Y,Y,LOTSA ERA5 vs Chronos WeatherBench (regridded ERA5 1979-2018): possible same source
+era5_2003,pretrain/era5_2003,gift_pretrain,pretrain/era5_2003,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,?,?,?,Y,Y,LOTSA ERA5 vs Chronos WeatherBench (regridded ERA5 1979-2018): possible same source
+era5_2004,pretrain/era5_2004,gift_pretrain,pretrain/era5_2004,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,?,?,?,Y,Y,LOTSA ERA5 vs Chronos WeatherBench (regridded ERA5 1979-2018): possible same source
+era5_2005,pretrain/era5_2005,gift_pretrain,pretrain/era5_2005,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,?,?,?,Y,Y,LOTSA ERA5 vs Chronos WeatherBench (regridded ERA5 1979-2018): possible same source
+era5_2006,pretrain/era5_2006,gift_pretrain,pretrain/era5_2006,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,?,?,?,Y,Y,LOTSA ERA5 vs Chronos WeatherBench (regridded ERA5 1979-2018): possible same source
+era5_2007,pretrain/era5_2007,gift_pretrain,pretrain/era5_2007,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,?,?,?,Y,Y,LOTSA ERA5 vs Chronos WeatherBench (regridded ERA5 1979-2018): possible same source
+era5_2008,pretrain/era5_2008,gift_pretrain,pretrain/era5_2008,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,?,?,?,Y,Y,LOTSA ERA5 vs Chronos WeatherBench (regridded ERA5 1979-2018): possible same source
+era5_2009,pretrain/era5_2009,gift_pretrain,pretrain/era5_2009,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,?,?,?,Y,Y,LOTSA ERA5 vs Chronos WeatherBench (regridded ERA5 1979-2018): possible same source
+era5_2010,pretrain/era5_2010,gift_pretrain,pretrain/era5_2010,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,?,?,?,Y,Y,LOTSA ERA5 vs Chronos WeatherBench (regridded ERA5 1979-2018): possible same source
+era5_2011,pretrain/era5_2011,gift_pretrain,pretrain/era5_2011,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,?,?,?,Y,Y,LOTSA ERA5 vs Chronos WeatherBench (regridded ERA5 1979-2018): possible same source
+era5_2012,pretrain/era5_2012,gift_pretrain,pretrain/era5_2012,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,?,?,?,Y,Y,LOTSA ERA5 vs Chronos WeatherBench (regridded ERA5 1979-2018): possible same source
+era5_2013,pretrain/era5_2013,gift_pretrain,pretrain/era5_2013,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,?,?,?,Y,Y,LOTSA ERA5 vs Chronos WeatherBench (regridded ERA5 1979-2018): possible same source
+era5_2014,pretrain/era5_2014,gift_pretrain,pretrain/era5_2014,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,?,?,?,Y,Y,LOTSA ERA5 vs Chronos WeatherBench (regridded ERA5 1979-2018): possible same source
+era5_2015,pretrain/era5_2015,gift_pretrain,pretrain/era5_2015,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,?,?,?,Y,Y,LOTSA ERA5 vs Chronos WeatherBench (regridded ERA5 1979-2018): possible same source
+era5_2016,pretrain/era5_2016,gift_pretrain,pretrain/era5_2016,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,?,?,?,Y,Y,LOTSA ERA5 vs Chronos WeatherBench (regridded ERA5 1979-2018): possible same source
+era5_2017,pretrain/era5_2017,gift_pretrain,pretrain/era5_2017,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,?,?,?,Y,Y,LOTSA ERA5 vs Chronos WeatherBench (regridded ERA5 1979-2018): possible same source
+era5_2018,pretrain/era5_2018,gift_pretrain,pretrain/era5_2018,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,?,?,?,Y,Y,LOTSA ERA5 vs Chronos WeatherBench (regridded ERA5 1979-2018): possible same source
+extended_web_traffic_with_missing,pretrain/extended_web_traffic_with_missing,gift_pretrain,pretrain/extended_web_traffic_with_missing,50,,N,Y,Y,Y,Y,N,N,N,Y,Y,Y,Y,N,N,N,?,Y,Wikipedia pageviews (Kaggle); TimesFM used Wiki pageviews
+favorita_sales,pretrain/favorita_sales,gift_pretrain,pretrain/favorita_sales,50,,N,Y,Y,Y,Y,N,N,N,Y,Y,Y,Y,N,N,Y,Y,Y,
+favorita_transactions,pretrain/favorita_transactions,gift_pretrain,pretrain/favorita_transactions,50,,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,N,Y,
+fred_md,pretrain/fred_md,gift_pretrain,pretrain/fred_md,50,,Y,Y,Y,Y,N,Y,Y,Y,N,Y,Y,Y,N,N,N,N,Y,
+hierarchical_sales/D,hierarchical_sales/D,gift,hierarchical_sales,50,,N,N,Y,N,N,N,N,N,N,N,N,Y,N,N,N,N,N,
+HZMETRO,pretrain/HZMETRO,gift_pretrain,pretrain/HZMETRO,50,"(2, 2377)",N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,Y,?,Y,LibCity traffic dataset; TimesFM 1.0 used 'LibCity (15 min)' (exact members not listed)
+ideal,pretrain/ideal,gift_pretrain,pretrain/ideal,50,,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,Y,N,Y,
+kdd_cup_2018_with_missing/D,kdd_cup_2018_with_missing/D,gift,kdd_cup_2018_with_missing,50,,N,N,Y,N,N,N,N,N,N,N,N,Y,Y,Y,Y,N,N,
+kdd_cup_2018_with_missing/H,kdd_cup_2018_with_missing/H,gift,kdd_cup_2018_with_missing,50,,N,N,Y,N,N,N,N,N,N,N,N,Y,Y,Y,Y,N,N,
+kdd2022,pretrain/kdd2022,gift_pretrain,pretrain/kdd2022,50,,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,Y,Y,Y,
+largest_2017,pretrain/largest_2017,gift_pretrain,pretrain/largest_2017,50,,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,Y,Y,Y,
+largest_2018,pretrain/largest_2018,gift_pretrain,pretrain/largest_2018,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,Y,Y,Y,
+largest_2019,pretrain/largest_2019,gift_pretrain,pretrain/largest_2019,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,Y,Y,Y,
+largest_2020,pretrain/largest_2020,gift_pretrain,pretrain/largest_2020,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,Y,Y,Y,
+largest_2021,pretrain/largest_2021,gift_pretrain,pretrain/largest_2021,50 [inferred: sibling scanned=50],,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,Y,Y,Y,
+lcl,pretrain/lcl,gift_pretrain,pretrain/lcl,50,,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,Y,N,Y,
+london_smart_meters_with_missing,pretrain/london_smart_meters_with_missing,gift_pretrain,pretrain/london_smart_meters_with_missing,50,,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,Y,Y,Y,Y,Y,
+LOOP_SEATTLE/H,LOOP_SEATTLE/H,gift,LOOP_SEATTLE,50,,N,N,Y,N,N,N,N,N,N,N,N,Y,N,N,N,?,N,LibCity traffic dataset; TimesFM 1.0 used 'LibCity (15 min)' (exact members not listed)
+LOS_LOOP,pretrain/LOS_LOOP,gift_pretrain,pretrain/LOS_LOOP,50,,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,Y,?,Y,LibCity traffic dataset; TimesFM 1.0 used 'LibCity (15 min)' (exact members not listed)
+M_DENSE/H,M_DENSE/H,gift,M_DENSE,30,,N,N,Y,N,N,N,N,N,N,N,N,Y,N,N,N,?,N,LibCity traffic dataset; TimesFM 1.0 used 'LibCity (15 min)' (exact members not listed)
+m4_daily,m4_daily,gift,m4_daily,50,,Y,N,Y,N,Y,Y,Y,Y,Y,N,N,Y,Y,Y,Y,Y,N,
+m4_hourly,m4_hourly,gift,m4_hourly,50,,Y,N,Y,N,Y,Y,Y,Y,Y,N,N,Y,Y,Y,Y,Y,N,
+m4_monthly,m4_monthly,gift,m4_monthly,50,,Y,N,Y,N,Y,Y,Y,Y,Y,N,N,Y,Y,Y,Y,Y,N,
+m4_quarterly,m4_quarterly,gift,m4_quarterly,50,,Y,N,Y,N,Y,Y,Y,Y,Y,N,N,Y,?,?,?,Y,N,"Chronos Benchmark II (zero-shot), but same M4 source as the seen M4 frequencies: uncertain (plan v1, section 3)"
+m4_weekly,m4_weekly,gift,m4_weekly,50,,Y,N,Y,N,N,Y,Y,Y,N,N,N,Y,Y,Y,Y,N,N,
+m4_yearly,m4_yearly,gift,m4_yearly,50,,Y,N,Y,N,Y,Y,Y,Y,Y,N,N,Y,?,?,?,Y,N,"Chronos Benchmark II (zero-shot), but same M4 source as the seen M4 frequencies: uncertain (plan v1, section 3)"
+m5,pretrain/m5,gift_pretrain,pretrain/m5,50,,Y,Y,Y,Y,N,Y,Y,Y,N,Y,Y,Y,N,N,N,N,Y,
+nn5_daily_with_missing,pretrain/nn5_daily_with_missing,gift_pretrain,pretrain/nn5_daily_with_missing,50,,Y,Y,Y,Y,N,Y,Y,Y,N,Y,Y,Y,N,N,N,N,Y,
+pedestrian_counts,pretrain/pedestrian_counts,gift_pretrain,pretrain/pedestrian_counts,50,,Y,Y,Y,Y,N,Y,Y,Y,N,Y,Y,Y,Y,Y,Y,N,Y,
+PEMS_BAY,pretrain/PEMS_BAY,gift_pretrain,pretrain/PEMS_BAY,50,,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,Y,?,Y,LibCity traffic dataset; TimesFM 1.0 used 'LibCity (15 min)' (exact members not listed)
+PEMS03,pretrain/PEMS03,gift_pretrain,pretrain/PEMS03,50,,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,Y,?,Y,LibCity traffic dataset; TimesFM 1.0 used 'LibCity (15 min)' (exact members not listed)
+PEMS04,pretrain/PEMS04,gift_pretrain,pretrain/PEMS04,50,"(3, 16992)",N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,Y,?,Y,LibCity traffic dataset; TimesFM 1.0 used 'LibCity (15 min)' (exact members not listed)
+PEMS07,pretrain/PEMS07,gift_pretrain,pretrain/PEMS07,50,,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,Y,?,Y,LibCity traffic dataset; TimesFM 1.0 used 'LibCity (15 min)' (exact members not listed)
+PEMS08,pretrain/PEMS08,gift_pretrain,pretrain/PEMS08,50,"(3, 17856)",N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,Y,?,Y,LibCity traffic dataset; TimesFM 1.0 used 'LibCity (15 min)' (exact members not listed)
+project_tycho,pretrain/project_tycho,gift_pretrain,pretrain/project_tycho,50,,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,N,Y,
+Q-TRAFFIC,pretrain/Q-TRAFFIC,gift_pretrain,pretrain/Q-TRAFFIC,50,,N,Y,Y,Y,Y,N,N,N,Y,Y,Y,Y,N,N,Y,Y,Y,
+residential_load_power,pretrain/residential_load_power,gift_pretrain,pretrain/residential_load_power,50,"(3, 614880)",N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,Y,Y,Y,
+residential_pv_power,pretrain/residential_pv_power,gift_pretrain,pretrain/residential_pv_power,50,"(3, 551801)",N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,Y,Y,Y,
+restaurant,restaurant,gift,restaurant,50,,N,N,Y,N,N,N,N,N,N,N,N,Y,N,N,N,N,N,
+rideshare_with_missing,pretrain/rideshare_with_missing,gift_pretrain,pretrain/rideshare_with_missing,50,,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,Y,Y,Y,N,Y,
+SHMETRO,pretrain/SHMETRO,gift_pretrain,pretrain/SHMETRO,50,"(2, 8809)",N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,Y,?,Y,LibCity traffic dataset; TimesFM 1.0 used 'LibCity (15 min)' (exact members not listed)
+solar/D,solar/D,gift,solar,50,,Y,N,N,N,N,Y,Y,Y,N,N,N,N,?,?,?,N,N,GIFT solar = NREL 2006 Alabama plants; Chronos Solar = NREL 2006 US; TiRex paper flags possible overlap
+subseasonal,pretrain/subseasonal,gift_pretrain,pretrain/subseasonal,50,"(4, 16470)",N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,Y,Y,Y,
+subseasonal_precip,pretrain/subseasonal_precip,gift_pretrain,pretrain/subseasonal_precip,50,,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,Y,?,Y,card lists 'subseasonal' only
+SZ_TAXI/H,SZ_TAXI/H,gift,SZ_TAXI,50,,N,N,Y,N,N,N,N,N,N,N,N,Y,N,N,N,?,N,LibCity traffic dataset; TimesFM 1.0 used 'LibCity (15 min)' (exact members not listed)
+taxi_30min,pretrain/taxi_30min,gift_pretrain,pretrain/taxi_30min,50,,Y,Y,Y,Y,N,Y,Y,Y,N,Y,Y,Y,Y,Y,Y,Y,Y,
+temperature_rain_with_missing,temperature_rain_with_missing,gift,temperature_rain_with_missing,50,,N,N,Y,N,N,N,N,N,N,N,N,Y,Y,Y,Y,N,N,
+tourism_monthly,pretrain/tourism_monthly,gift_pretrain,pretrain/tourism_monthly,50,,Y,Y,Y,Y,N,Y,Y,Y,N,Y,Y,Y,N,N,N,N,Y,
+traffic_hourly,pretrain/traffic_hourly,gift_pretrain,pretrain/traffic_hourly,50,,N,Y,Y,Y,Y,N,N,N,Y,Y,Y,Y,N,N,N,Y,Y,
+uber_tlc_daily,pretrain/uber_tlc_daily,gift_pretrain,pretrain/uber_tlc_daily,50,,Y,Y,Y,Y,N,Y,Y,Y,N,Y,Y,Y,Y,Y,Y,N,Y,
+uber_tlc_hourly,pretrain/uber_tlc_hourly,gift_pretrain,pretrain/uber_tlc_hourly,50,,Y,Y,Y,Y,N,Y,Y,Y,N,Y,Y,Y,Y,Y,Y,N,Y,
+vehicle_trips_with_missing,pretrain/vehicle_trips_with_missing,gift_pretrain,pretrain/vehicle_trips_with_missing,33,,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,N,N,N,N,Y,
+weather,pretrain/weather,gift_pretrain,pretrain/weather,50,,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,N,N,N,?,Y,"Table7=Y via substring; TimesFM 'Weather (10 min)' is Jena/LSF weather, not Monash BoM daily weather -> likely N"
+wiki-rolling_nips,pretrain/wiki-rolling_nips,gift_pretrain,pretrain/wiki-rolling_nips,50,,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,?,?,?,?,Y,Wikipedia pageviews; Chronos Wiki Daily (100k) is a different sample of the same source; Wikipedia pageviews; TimesFM used Wiki pageviews
+wind_farms_with_missing,pretrain/wind_farms_with_missing,gift_pretrain,pretrain/wind_farms_with_missing,50,,N,Y,Y,Y,N,N,N,N,N,Y,Y,Y,Y,Y,Y,N,Y,
