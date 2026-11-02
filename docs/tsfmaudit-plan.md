@@ -545,3 +545,18 @@ CSVs.
 contact happens in parallel; the request above is the substitute.
 
 **Nice-to-have, scheduled:** a same-seed rerun of 10 datasets per candidate (GPU nondeterminism).
+
+**Implementation notes (harness `src/ta2_harness.py`, built and self-checked on synthetic data before any real output).**
+
+Self-checks:
+- (a) The harness reproduces their evaluator CLI with 0 differences in 156 numbers per label set (L1, L2).
+- (b) An independent manual refit matches 8/8 leave-pair-out pairs.
+- (c) The permutation null centres near 0.5, and the leave-pair-out AUROC is 1.00 on a strong-signal set.
+
+Resolutions of details:
+- **Cap:** positive units are added in shuffled order until they reach the clean count. That is their own calibration
+  rule (it can overshoot by one unit).
+- **Family-only holdout:** fitted per family sub-pair, then averaged.
+- **Cross-fitted τ:** keeps each split's chosen detector and epoch.
+- **Permutation null:** run for the primary variant (All Ref+Det) only. For No Ref it would cost about 90 CPU hours
+  per model.
