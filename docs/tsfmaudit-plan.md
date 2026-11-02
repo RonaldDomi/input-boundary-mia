@@ -464,5 +464,84 @@ about 91% positive) is reported with AUROC only.
 - A downstream-inflation axis.
 - Contacting the authors (to do in any case).
 
-### 13.7 Reviews of this addendum
-(filled in after the reviews; changes listed here)
+### 13.7 Reviews of this addendum, and the changes (2026-11-02, still before any output of their method)
+
+Two reviews: a "TSFMAudit author" review and a methodologist review. Where this section and §13.1–13.5 differ, this
+section governs.
+
+**What the preflight and the smoke run showed (disclosed).** On 2 and 4 datasets:
+- The Chronos-Bolt wrapper has 18,456 trainable parameters, exactly the new head. The released Bolt probe is
+  head-only, confirmed by running it.
+- TiRex: 35.3M trainable parameters (whole model).
+- TimesFM: the fallback head was never called, and its zero-shot loss on m4_hourly was 0.07.
+- On electricity/H's degenerate first window, TimesFM's training loss diverged (10,890 → 10⁷), and VisionTS's and
+  Stat's losses were ≈ 0.
+- No comparison number was computed.
+
+**Changes to the run** (author review):
+1. **Instrumented runner** (`src/ta2_runner.py`, our code, theirs unmodified). It imports each probe, attaches
+   counters, then calls their `main()`. Per dataset: forward calls; fallback calls (TimesFM: a hook on the fallback
+   head; Chronos/TiRex: their "forward error" prints); windows scored vs windows present in every evaluation (their
+   silent drops); ETS fits that raised (Stat's naive fallback).
+2. **Manifest:** package versions of all three environments, the VisionTS checkpoint SHA-256, no `external/tirex` and
+   `TIREX_REPO` unset.
+3. **Not-evaluable rule, made precise.** Measured on the full-run counters and CSVs, archived. Applied to the 3
+   candidates and the 4 references. A probe is not evaluable if any of these holds:
+   - fallback calls exceed 5% of forward calls;
+   - more than 20% of datasets have a non-finite loss at any epoch, or fewer than 90% of windows scored in any
+     evaluation;
+   - its All-Ref-input features (loss, drop, displacement) take fewer than 3 distinct values across datasets;
+   - Stat: more than 50% of ETS fits fall back.
+
+   If a reference is not evaluable, All Ref and All Ref+Det are reported as not evaluable for that run; they are
+   **never replaced by No Ref**. Datasets dropped by their finite-feature mask are listed. If a harness self-check
+   fails, nothing from that harness is reported until it is fixed.
+4. **Secondary replicate:** Bolt and TiRex with every seed shifted by +1 (random head and data order;
+   `jobs/ta2_seedrep.sh`).
+
+**Changes to the analysis:**
+5. **Units:** 70 units, not 72. No unit has mixed labels or is partly '?' under L1 or L2.
+6. **H1 and H2 are two-sided** (Holm over {H1, H2}), because our side is known to be near 0.5. The v1 one-sided p is
+   reported alongside.
+   - Bootstrap: 5,000 unstratified joint draws of units from the shared 70-unit universe, one draw used by every
+     model; a draw is redrawn if a model has fewer than 3 positives or 3 negatives.
+   - p is the percentile-bootstrap two-sided p.
+7. **H5 applies to their method only;** ours is descriptive (it is already known). H4 is on L1 because that is their
+   published arena; H4 on L2 is reported descriptively.
+8. **Leave-pair-out with their calibration rule.** When a pair's training set has more positive than clean datasets,
+   positive units are subsampled to 1:1 (20 draws, seeds 0–19, averaged pair outcome). This is primary where the cap
+   binds; the uncapped version is sensitivity. Pairs dropped by their code (single-class training set, fewer than 2
+   finite test rows) are counted with the reason. '?' datasets are excluded from both pairs and training.
+9. **Sensitivity rows:**
+   - leave-cluster-pair-out (the fixed source clusters in `metadata/tsfmaudit_clusters.csv`: 48 clusters from 70 units,
+     e.g. M4 all frequencies, Caltrans PeMS, NYC TLC, London smart meters), plus a cluster bootstrap, for both methods;
+   - holding out only the pair's family units (their grouping);
+   - unweighted dataset-level AUROC.
+10. **Negative control for their cross-fitted AUROC:** a refit label-permutation null (200 permutations, 150 random
+    pairs each, seed 0). It must centre near 0.5, and its spread is compared with the conditional bootstrap's.
+11. **Rows reported for their method:** All Ref (their headline) and No Ref next to All Ref+Det. Every Bolt result is
+    labelled "released code (head-only)".
+12. **Secondary H1 over TiRex and TimesFM only** (backbones fine-tuned), outside the Holm family.
+13. **Flat histories:** their probes train on them (their loader keeps them). A matched row of ours with flat
+    histories included is added to every head-to-head table.
+14. **FP-0 details:**
+    - all thresholded metrics for all methods computed with their `_safe_*` helpers on identical splits;
+    - a unit counts as flagged if flagged in at least half of all its member datasets' test occurrences (ties count
+      as flagged); units with no test occurrence are listed;
+    - cross-fitted τ: within each split's calibration set, 5-fold cross-fitting grouped by their family units
+      (seed 0); τ = the maximum out-of-fold clean score; test scored with the full-calibration fit;
+    - blind tie-break: the mean over 100 uniform jitters (seed 0);
+    - for each split, whether τ was set by a climate dataset.
+15. **Reproduction criterion,** fixed now and reported prominently, changing nothing else. For each of the three
+    candidates under L1, the Fig. 6 profile (No Ref and the four single-reference MCCs): "pass" if every point lies
+    within the published error bar. Table 2 and Fig. 3 are 6-model MACROs and are not reproducible with 3 models; our
+    3-model MACRO is shown next to them, labelled.
+
+**Requests to the authors** (Ronald to send, before or alongside the run): the run configuration behind Tables 2–3,
+the original `stat_sft/summary.csv` (ETS is deterministic, so it checks the pool exactly), and the three candidates'
+CSVs.
+
+**Not adopted:** "contact us before the run" as a precondition. The run is evaluation-only and reversible, and the
+contact happens in parallel; the request above is the substitute.
+
+**Nice-to-have, scheduled:** a same-seed rerun of 10 datasets per candidate (GPU nondeterminism).

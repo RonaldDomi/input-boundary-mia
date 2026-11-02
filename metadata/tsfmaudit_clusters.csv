@@ -1,0 +1,71 @@
+unit,cluster,rule
+BEIJING_SUBWAY_30MIN,BEIJING_SUBWAY_30MIN,own source
+HZMETRO,HZMETRO,own source
+LOOP_SEATTLE,LOOP_SEATTLE,own source
+LOS_LOOP,LOS_LOOP,own source
+M_DENSE,M_DENSE,own source
+PEMS03,caltrans_pems,"Caltrans PeMS sensor network (PEMS*, LargeST, Monash traffic)"
+PEMS04,caltrans_pems,"Caltrans PeMS sensor network (PEMS*, LargeST, Monash traffic)"
+PEMS07,caltrans_pems,"Caltrans PeMS sensor network (PEMS*, LargeST, Monash traffic)"
+PEMS08,caltrans_pems,"Caltrans PeMS sensor network (PEMS*, LargeST, Monash traffic)"
+PEMS_BAY,caltrans_pems,"Caltrans PeMS sensor network (PEMS*, LargeST, Monash traffic)"
+Q-TRAFFIC,Q-TRAFFIC,own source
+SHMETRO,SHMETRO,own source
+SZ_TAXI,SZ_TAXI,own source
+alibaba_cluster_trace_2018,alibaba_cluster_trace_2018,own source
+azure_vm_traces_2017,azure_vm_traces_2017,own source
+bdg-2_bear,bdg-2,"Building Data Genome 2, all sites"
+bdg-2_fox,bdg-2,"Building Data Genome 2, all sites"
+bdg-2_panther,bdg-2,"Building Data Genome 2, all sites"
+bdg-2_rat,bdg-2,"Building Data Genome 2, all sites"
+bitbrains_fast_storage,bitbrains,Bitbrains datacenter traces
+bitbrains_rnd,bitbrains,Bitbrains datacenter traces
+borg_cluster_data_2011,borg_cluster_data_2011,own source
+buildings_900k,buildings_900k,own source
+bull,bull,own source
+cdc_fluview_ilinet,cdc_fluview,CDC FluView
+cdc_fluview_who_nrevss,cdc_fluview,CDC FluView
+china_air_quality,china_air_quality,own source
+cmip6,cmip6,own source
+covid_deaths,covid_deaths,own source
+covid_mobility,covid_mobility,own source
+electricity,electricity,own source
+era5,era5,own source
+extended_web_traffic_with_missing,extended_web_traffic_with_missing,own source
+favorita_sales,favorita,Corporacion Favorita
+favorita_transactions,favorita,Corporacion Favorita
+fred_md,fred_md,own source
+hierarchical_sales,hierarchical_sales,own source
+ideal,ideal,own source
+kdd2022,kdd2022,own source
+kdd_cup_2018_with_missing,kdd_cup_2018_with_missing,own source
+largest,caltrans_pems,"Caltrans PeMS sensor network (PEMS*, LargeST, Monash traffic)"
+lcl,london_smart_meters,UK Power Networks Low Carbon London smart meters
+london_smart_meters_with_missing,london_smart_meters,UK Power Networks Low Carbon London smart meters
+m4_daily,m4,"M4 competition, all frequencies"
+m4_hourly,m4,"M4 competition, all frequencies"
+m4_monthly,m4,"M4 competition, all frequencies"
+m4_quarterly,m4,"M4 competition, all frequencies"
+m4_weekly,m4,"M4 competition, all frequencies"
+m4_yearly,m4,"M4 competition, all frequencies"
+m5,m5,own source
+nn5_daily_with_missing,nn5_daily_with_missing,own source
+pedestrian_counts,pedestrian_counts,own source
+project_tycho,project_tycho,own source
+residential_load_power,residential,residential load/PV power (same collection)
+residential_pv_power,residential,residential load/PV power (same collection)
+restaurant,restaurant,own source
+rideshare_with_missing,rideshare_with_missing,own source
+solar,solar,own source
+subseasonal,subseasonal,SubseasonalRodeo
+subseasonal_precip,subseasonal,SubseasonalRodeo
+taxi_30min,nyc_tlc,NYC Taxi & Limousine Commission trip records
+temperature_rain_with_missing,temperature_rain_with_missing,own source
+tourism_monthly,tourism_monthly,own source
+traffic_hourly,caltrans_pems,"Caltrans PeMS sensor network (PEMS*, LargeST, Monash traffic)"
+uber_tlc_daily,nyc_tlc,NYC Taxi & Limousine Commission trip records
+uber_tlc_hourly,nyc_tlc,NYC Taxi & Limousine Commission trip records
+vehicle_trips_with_missing,vehicle_trips_with_missing,own source
+weather,weather,own source
+wiki-rolling_nips,wiki-rolling_nips,own source
+wind_farms_with_missing,wind_farms_with_missing,own source
