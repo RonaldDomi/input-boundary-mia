@@ -9,7 +9,8 @@ export GIFTEVAL_ROOT=$REPO/data/ta_pool/gift GIFTEVAL_PRETRAIN_ROOT=$REPO/data/t
 export HF_HUB_OFFLINE=1 TORCH_DISABLE_NATIVE_JIT=1 PYTHONUNBUFFERED=1
 cd $RUN/code
 cat > /tmp/ta2_pf.py <<'EOF'
-import sys, importlib, torch, numpy as np
+import os, sys, importlib, torch, numpy as np
+sys.path.insert(0, os.getcwd())          # their code directory (the script itself lives in /tmp)
 from torch.utils.data import DataLoader
 name = sys.argv[1]
 m = importlib.import_module(f"sft_{name}")
