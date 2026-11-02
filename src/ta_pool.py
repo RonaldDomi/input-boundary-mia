@@ -11,6 +11,7 @@ metadata/tsfmaudit_pool.csv (their Table 7, reconstructed and checked against th
 Run on the workspace (needs network; no GPU), once:
     uv run python src/ta_pool.py
 Output (data/ta_pool/):
+    (uv run python src/ta_pool.py --rewrite-layout  rewrites the arrow files from pool.parquet)
     pool.parquet                       one row per series: dataset, source, series, values (152 float32: their window,
                                        the first 152 values), late (the last 152 values of the first variate)
     gift/<name>/data.arrow             the same series in their directory layout (arrow stream, column "target"),
@@ -107,15 +108,38 @@ def collect(name, source, repo_files):
     return series
 
 
+def _their_row(first, late):
+    """A row for their directory layout: the first 152 values, then a tail. Their loader tests NaN/std on the WHOLE
+    row (sft_chronos.py:133-140) but the probes only read s[:152]; every pool row passed that test on its full
+    length, so a non-constant finite tail reproduces the selection exactly without storing full series. The tail is
+    the late window when finite and non-constant together with the first window, else a ramp (disclosed)."""
+    tail = np.asarray(late, dtype=np.float32)
+    if not np.isfinite(tail).all() or np.std(np.concatenate([first, tail])) <= 1e-6:
+        tail = (np.abs(first).mean() + 1.0) * np.linspace(0.0, 1.0, WINDOW, dtype=np.float32)
+    return np.concatenate([first, tail]).astype(np.float32)
+
+
 def write_their_layout(name, source, series):
     folder = OUT / ("gift" if source == "gift" else "pretrain") / name
     folder.mkdir(parents=True, exist_ok=True)
-    table = pa.table({"target": pa.array([s[0].tolist() for s in series], type=pa.list_(pa.float32()))})
+    rows = [_their_row(first, late).tolist() for first, late in series]
+    table = pa.table({"target": pa.array(rows, type=pa.list_(pa.float32()))})
     with pa.OSFile(str(folder / "data.arrow"), "wb") as sink, ipc.new_stream(sink, table.schema) as w:
         w.write_table(table)
 
 
+def rewrite_their_layout():
+    """Rewrite data/ta_pool/{gift,pretrain} from pool.parquet (no download)."""
+    pool = pd.read_parquet(OUT / "pool.parquet")
+    for (name, source), g in pool.groupby(["dataset", "source"], sort=False):
+        g = g.sort_values("series")
+        write_their_layout(name, source, list(zip(g["values"], g["late"])))
+    print(f"rewrote {pool.dataset.nunique()} datasets")
+
+
 def main():
+    if sys.argv[1:] == ["--rewrite-layout"]:
+        return rewrite_their_layout()
     pool = pool_table()
     if len(sys.argv) > 1:                                    # a few names, for a quick check
         pool = pool[pool.name.isin(sys.argv[1:])]
