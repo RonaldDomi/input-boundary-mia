@@ -288,3 +288,181 @@ zeros), electricity/W, kdd_cup (interpolated gaps).
 - D1 up and D2 high → the window protocol is the main cause.
 - D1 flat and D2 high → the pool's labels or dataset mix.
 - D2 low → these models are not fragile in the CoDeC sense.
+
+## 13. Addendum (2026-11-02): running TSFMAudit's released code, and the frozen comparison analysis
+
+Written and committed **before any output of TSFMAudit's method on this pool exists**. Our side (TA1) was already seen
+(§12), so nothing about our side changes here. Designed with three agents (run protocol, statistics, framing), then
+reviewed (§13.7).
+
+### 13.1 Permission and scope
+- Ronald approved running TSFMAudit's released code (github.com/kkevin117/TSFMAudit @ 81d16dfa; no licence file,
+  README placeholder "for evaluating and reproducing") for evaluation only, on 2026-11-02.
+- Their code and environments stay in `~/tsfmaudit_run` on the workspace, outside this repo: not committed, modified
+  or redistributed.
+- The CSVs their probes write are our measurements and are kept in `outputs/ta2_theirs`.
+- The authors are contacted before any write-up, with the configuration used and the differences found, and a right
+  of reply.
+
+### 13.2 Run protocol (probe stage)
+- **Probes:** `sft_{chronos,tirex,timesfm,scratch_cnn,scratch_transformer,stat,visionts}.py`, unmodified, no CLI
+  arguments.
+- **Paths:** set through their own `path_config.py` environment variables (`GIFTEVAL_ROOT`,
+  `GIFTEVAL_PRETRAIN_ROOT`, `OUTPUT_DIR`).
+- **Jobs:** `jobs/ta2_theirs_a.sh` (Bolt, TiRex, the four references) and `jobs/ta2_theirs_b.sh` (TimesFM-2.0).
+- **Environments:**
+  - `env_main` (Python 3.12, torch 2.14, chronos-forecasting, tirex-ts 1.3.0 as their recipe pins, numpy 1.26,
+    pyarrow 17, scikit-learn 1.5);
+  - `env_timesfm` (Python 3.11, timesfm 1.3.0 [torch]);
+  - `env_visionts` (Python 3.11, visionts on torch 2.14).
+
+**Deviations, disclosed:**
+- pyarrow pinned to 17: their requirements allow any pyarrow ≥ 12, and current pyarrow refuses their numpy < 2 pin.
+- TiRex runs on the torch backend. That is also the default in tirex-ts 1.3.0, and their script does not override it.
+- VisionTS runs on a current torch instead of their pinned torch 1.7, which has no Blackwell kernels.
+- The pool is rebuilt with sorted shards; their loader uses an unsorted glob.
+- **Pool rows.** In their directory layout each row is the first 152 values plus a tail: the series' last 152 values,
+  or a ramp where those are not finite or constant. Reason: their loader tests NaN and std on the whole row, while the
+  probes read only `s[:152]`. With 152-value rows, flat first windows were wrongly dropped; the smoke run kept only 29
+  of 50 electricity/H series, which then fell below their evaluator's minimum of 30. Their own `load_dataset_data`
+  now returns exactly the pool counts for all 137 datasets (checked 2026-11-02).
+- The first probe jobs (568, 569) were cancelled before this fix; none of their output is used.
+
+**Preflight** (`jobs/ta2_preflight.sh`, before the long jobs): for Bolt, TiRex and TimesFM, the wrapper is built as
+their `main()` does, then:
+- the backbone forward is called outside their try/except;
+- their silent fallback paths are counted (TimesFM: a forward hook on the fallback head; Chronos/TiRex: their
+  "forward error" prints);
+- losses must be finite.
+
+**Not evaluable, fixed now.** A model's released probe is "not evaluable" if any of these holds:
+- its fallback path is used on more than 5% of forward calls;
+- more than 20% of datasets have a non-finite loss at any epoch;
+- the probe's scores take fewer than 3 distinct values across datasets.
+
+A probe that is valid but head-only (Bolt) is not degenerate: it is their released method. If a model is not
+evaluable, H1 is the mean over the remaining models, disclosed.
+
+**Fidelity checks**, reported, never used to choose anything:
+- `summary.csv` `is_leaked` equals their Table 7 for Chronos, TiRex and TimesFM;
+- `num_samples` equals the pool counts;
+- grad_norm > 0 and weight_shift increasing for the trained probes;
+- their All Ref MCC per model under L1, compared with their Fig. 6 ranges.
+
+### 13.3 Evaluation stage
+**Their evaluator,** run from `~/tsfmaudit_run/code` in `env_main` with every default written out:
+```
+--candidates chronos tirex timesfm --min_samples 30 --n_repeats 30 --random_state 0 --clean_calib_frac 0.8
+--leaked_calib_ratio 1.0 --rule S0 --fp_mode fp_k --select_metric mcc --group_split family
+```
+- One run with the default search (rows `none` = No Ref, `ALL_REFS` = All Ref, `ALL_REFS+DET` = All Ref+Det).
+- Three runs with `--fixed_condition {logreg_all, logreg_allrefs_only, logreg_allrefs_plus_det}@e10`, reading only
+  the row of the fixed detector.
+- Their Table 2 numbers are the MACRO rows: pooled over the 30 splits per model, then averaged over models.
+
+**Out-of-fold scores.** A harness imports their evaluator module unmodified and calls its own `_load_labels`,
+`_make_repeated_splits` and `_evaluate_one_setting` once per split. It records every test dataset's score, τ, the
+chosen detector and epoch. It must reproduce their evaluator's per-candidate and MACRO numbers exactly before it is
+used (tested on synthetic data; repeated on the real outputs).
+
+**Labels.**
+- L1: `summary.csv`.
+- L2: `*_doc`, with '?' dropped and the splits regenerated by their `_make_repeated_splits` on the remaining datasets.
+
+**Alignment.** Our score is evaluated on the identical splits from the harness's manifest:
+- per split, τ = the maximum of our score over the clean calibration datasets, and "seen" = score > τ;
+- test datasets where their score was used and ours is finite;
+- extra drops are reported.
+
+### 13.4 Estimands and tests (frozen)
+
+**Our scores in the comparison:** the v1 co-primaries, share of targets with Δ < 0 for `pre_same_matched` (all 3
+models) and `pre_same_shared` (Bolt, TiRex). The median-Δ variant appears only in rows labelled "chosen after TA1".
+
+**Their variants:**
+- All Ref+Det, default search: primary for AUROC.
+- All Ref, default search: primary for thresholded metrics (their headline).
+- No Ref and the epoch-10 fixed variants: secondary.
+
+**Primary AUROC: unit level** (72 units, §4).
+- Their unit scores come from **leave-pair-out cross-fitting**. For every (seen unit, unseen unit) pair, all
+  datasets of both units are removed, their full pipeline (standardization, epoch selection, logistic regression) is
+  fitted on the rest through their `_evaluate_one_setting` with an injected split, and the two held-out units are
+  compared.
+- Ours (training-free) is compared directly on the same pairs.
+- Why it departs from §6 "pooled test occurrences": under their splits 2 seen datasets per Bolt/TiRex label set never
+  reach a test set, and pooled scores mix 30 differently scaled fits.
+- Leave-pair-out trains on ~97% of units vs their 80%, which favours them (disclosed).
+- The pooled-test-occurrence version is kept as a sensitivity row.
+
+**Secondary:** split-mean AUROC on their 30 splits, for both methods and the blind baseline on the same test sets.
+Mean and SD over splits, the mean paired difference, and no p-value (splits overlap). Their MACRO numbers are
+reproduced as published.
+
+**Hypotheses (unchanged from §8 apart from H3).**
+- H1: D = mean over models [AUROC(ours, `pre_same_matched`) − AUROC(theirs, All Ref+Det)], L2, unit level, one-sided
+  (ours > theirs).
+- H2: the same with `pre_same_shared`, over Bolt and TiRex.
+- Both use a paired bootstrap over units: 5,000 draws from the shared unit universe, one draw used by every model, and
+  a draw redrawn if a model has fewer than 3 positives.
+- Two-sided 95% CIs are reported next to every difference.
+- **H3** (randomized checkpoints) belongs to option 2 and is **postponed**.
+- Holm correction over {H1, H2}.
+
+**Second family, registrable now because their side is unseen** (Holm within the family):
+- **H4 (shortcut):** mean over models [AUROC(theirs, All Ref+Det) − AUROC(blind tier)], L1, two-sided.
+- **H5:** tier-stratified AUROC (pairs only within the same tier, weighted by pairs), against 0.5, for each method.
+
+**Equivalence.** TOST on the 3-model mean with margin 0.20 (the gap between chance and their reported 0.70). A
+margin of 0.10 cannot be reached with this sample (90% CI half-width about 0.13). Expected outcome: inconclusive.
+
+**Nulls are phrased as** "the 95% CI [a, b] excludes advantages larger than b for either method", never as
+"comparable" or "equivalent".
+
+**Power** (statistics design): per model, only differences of about 0.30 are detectable at 80%; for the 3-model mean,
+about 0.22–0.25 under Holm. Per-model results are estimates with CIs.
+
+**Thresholded (FP-0), on their splits, their rule** (τ = max clean calibration score, "seen" = score > τ), for every
+method:
+- TPR over unique positive units (a unit counts as flagged if flagged in at least half of its test appearances), with
+  Clopper–Pearson interval, plus the mean hit rate;
+- realised FPR (occurrences; unique clean units with Clopper–Pearson);
+- MCC, Macro-F1 and balanced accuracy, as split means and as MACRO pooled values, plus the number of splits with no
+  dataset flagged;
+- a cross-fitted τ for their method (their calibration scores are in-sample);
+- a tie-broken row for ours and the blind baseline, labelled as such: ours by −median Δ, blind by jitter;
+- McNemar on unique positive units, descriptive.
+
+**Labels.** L2 is primary; L1 is the arena and the reproduction set. Their scorer is refitted and the splits
+regenerated under L2. '?' runs as two scenarios (all seen, all unseen), each refitted. TimesFM under L2 (test sets
+about 91% positive) is reported with AUROC only.
+
+**Shortcuts.** In every table:
+- blind tier and collection rows;
+- within-stratum AUROC (GIFT only; non-climate pretrain), descriptive;
+- label ~ tier + rank(score) with a likelihood-ratio test.
+
+**Cost:** GPU-seconds per dataset for each method.
+
+### 13.5 Pre-registered reading of outcomes
+- **Theirs clearly better (H1 CI < 0):** say so plainly. Then the question is H4/H5: does it beat the description of
+  the dataset? If it does, concede that it sees something on this pool that we do not.
+- **Tie, both near the blind baseline:** "neither method exceeds a description of the dataset; this benchmark cannot
+  rank detectors"; the comparison is inconclusive.
+- **Ours better:** never "we beat TSFMAudit". Note that ours is not significant on its own and that the Bolt release is
+  head-only. Their method's paper-faithful reimplementation is option 2 (later).
+- **Not evaluable:** report it as such, with the log; ask the authors.
+
+### 13.6 Alternatives kept for later discussion (not run now)
+- Option 2: a paper-faithful reimplementation of their probe on the randomized Q3/E4 checkpoints (H3).
+- Source-level relabelling of the pool (seen source / cousin / unrelated), with a written criterion applied blind to
+  the scores, and a trend test.
+- A label-swap control (Chronos vs TimesFM labels where they disagree).
+- A TIME-benchmark negative control.
+- Moirai2 as a positive control (it used the GIFT-Eval train split).
+- Weaker, mixed exposure in Q3.
+- A downstream-inflation axis.
+- Contacting the authors (to do in any case).
+
+### 13.7 Reviews of this addendum
+(filled in after the reviews; changes listed here)

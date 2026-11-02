@@ -70,7 +70,7 @@ ol.path > li { margin-bottom: 10px; }
 <li><b>On its own benchmark, dataset descriptions alone are as good as the method.</b> "Which collection is it from" (GIFT-Eval vs its pretraining corpus) and "is it climate" give AUROC 0.67–0.86, depending on how it is computed. Its published AUROC is about 0.70.</li>
 <li><b>Our training-free score does not separate seen from unseen on that benchmark either.</b> Pre-registered score, unit-level AUROC: Chronos-Bolt 0.58 / 0.57, TiRex 0.56 / 0.50, TimesFM-2.0 0.45 / 0.46 (their labels / documentation labels). The primary test is a <b>negative result</b>.</li>
 <li><b>It is the benchmark, not the model.</b> On <i>our</i> benchmark, the same models with the same score give Chronos-Bolt 0.74 (p = 0.011) and TiRex 0.69 (p = 0.032). Using a later window of each series helps a little (TiRex 0.50 → 0.65). The main cause is the label definition: many datasets labelled "unseen" are close relatives of seen ones (London smart meters, traffic sensors, wind power, climate model runs). Our score detects familiarity with a <i>source/domain</i> (as found in E3), and on that pool "unseen" does not mean "unfamiliar".</li>
-<li><b>Measured their way, the two methods look similar.</b> Their AUROC is the mean over 30 small test sets. By that measure our continuous score gets 0.78 (Bolt), 0.70 (TiRex), 0.68 (TimesFM), against their 0.70–0.71 (averaged over six models). At their FP-0 threshold ours gets MCC ≈ 0 against their 0.125. But their metric is unstable: the same scores give 0.45–0.62 at unit level. Neither method beats the dataset-description shortcut on that pool.</li>
+<li><b>Their way of measuring is not yet a comparison.</b> Their AUROC is the mean over 30 small test sets. By that measure a continuous variant of our score (median Δ, <i>chosen after seeing TA1</i>, so exploratory) gets 0.78 (Bolt), 0.70 (TiRex), 0.68 (TimesFM). Their reported 0.70–0.71 is over six <i>other</i> model runs, so the numbers are not comparable; the plan forbids exactly this. The same scores give 0.45–0.62 at unit level, and split-mean AUROC flatters every method. At their FP-0 threshold ours gets MCC ≈ 0 (their reported 0.125). The real comparison needs their method on the same splits: section 7.</li>
 </ol>
 </div>
 
@@ -137,7 +137,7 @@ ol.path > li { margin-bottom: 10px; }
 <tr><td colspan="2"><b>TSFMAudit, reported</b> (mean over 6 models)</td><td class="n">0.70 / 0.71</td><td class="n">0.125</td><td class="n">0.52</td><td class="n">0.60</td><td></td></tr>
 </table></div>
 <ul>
-<li><b>On their headline AUROC, our training-free score matches theirs</b> (mean over the three models 0.72, vs their 0.70 for All Ref and 0.71 for All Ref+Det). That is without labels, references or fine-tuning.</li>
+<li><b>Not a comparison yet.</b> The split-mean AUROC of our median-Δ variant (chosen after TA1) averages 0.72 over three models. Their reported 0.70/0.71 is over six model runs on their own probes. Different models, different runs, and a metric that flatters: this row is descriptive until their method is run on the same splits (section 7).</li>
 <li><b>On their thresholded metric it does not.</b> FP-0 needs one score above every clean calibration dataset, and with ~94 clean datasets (63 of them climate) a single high-scoring clean dataset blocks everything. The share-based score is worse still: it reaches its ceiling of 1.0 on some clean datasets, so its MCC is exactly 0.</li>
 <li><b>Their AUROC metric is unstable.</b> The same scores give 0.78 (split mean) and 0.62 (unit level) for Bolt. Each split's AUROC ranks only 1–2 positives, and the climate years are not grouped. Reporting split-mean AUROC as their paper does flatters every method on this pool, including ours.</li>
 </ul>
@@ -176,7 +176,7 @@ ol.path > li { margin-bottom: 10px; }
 <li>The first training-free, label-free dataset-level score for TSFMs. It separates documented seen from unseen datasets on five models on a benchmark with source-disjoint labels: Chronos-T5 0.89, Chronos-2 0.75, TimesFM-2.5 0.77, Chronos-Bolt 0.74, TiRex 0.69. Plain loss is weaker there.</li>
 <li>Exposure <i>causes</i> the score to rise, in randomized fine-tuning (E4 on Chronos-T5, Q3 on Chronos-2). This is the protocol the membership-inference literature asks for (Meeus et al. 2024). No time-series detector, TSFMAudit included, has it.</li>
 <li>TSFMAudit's benchmark cannot tell a contamination detector from a description of the dataset (blind baselines ≈ its published AUROC), and its labels and released probes differ from their documented definitions. Phrase this as "differs from the description", and raise it with the authors first.</li>
-<li>Measured their way (split-mean AUROC), a training-free score matches their supervised one.</li>
+
 </ul>
 
 <h3>Not defensible</h3>

@@ -116,7 +116,7 @@
 <ul>
   <li><b>For the thesis question</b> ("does CoDeC transfer to time-series models?"): on Chronos-T5, the <i>detection</i> transfers and works causally; CoDeC's <i>explanation</i> (in-context learning) does not. The working ingredient is a prefix disturbance, which makes CoDeC and ReCaLL two descriptions of the same effect on this model; neither paper cites the other.</li>
   <li><b>What is new:</b> no prior work applies context- or perturbation-based detection to time-series foundation models; the effect is shown causally (randomized, dose-dependent) rather than only between different datasets; the mechanism is traced (sharpness, copying, not attention); and the detected unit is the source, not the values.</li>
-  <li><b>Practical value:</b> a training-free, dataset-level audit for Chronos-style models that clearly beats loss-based scores, where the only existing audit (TSFMAudit) needs fine-tuning and reaches MCC 0.13.</li>
+  <li><b>Practical value:</b> a training-free, dataset-level audit for Chronos-style models that clearly beats loss-based scores, where the only existing audit (TSFMAudit) needs fine-tuning and labelled datasets. Its reported numbers (MCC 0.125 at a fixed threshold, AUROC about 0.70, over six other models and its own benchmark) are not comparable with our AUC on this benchmark; a head-to-head on the same data is in <code>tsfmaudit-comparison.html</code>.</li>
 </ul>
 
 <h2>Caveats</h2>
