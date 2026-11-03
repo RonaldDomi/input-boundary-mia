@@ -95,3 +95,16 @@ headline.
     `src/moirai_forecast.py`). uni2ts's "auto" would change with the prefix length.
   - Quantiles from 200 samples (seed 0, drawn per input); exact log-likelihood stored per step.
   - "Shared" scaling is not defined for Moirai; matched and native only.
+
+**Update 2026-11-03, before any TiRex-2 or Toto score.** Wrapper checks showed that `NX-AI/TiRex-2` and
+`TiRex-2-fevbench` have identical weights, and that the two gifteval checkpoints run with different settings from
+them (context 8192+928, no arcsinh, no trend differencing, sign-flip averaging). Under the twin rule (same architecture
+and settings):
+- the **TiRex-2 twin is `gifteval-pretrain` (A) vs `gifteval-zs` (B)**; identical configurations, A additionally saw
+  GiftEvalPretrain.
+  - T2 statistic: mean D on A-only datasets minus all others, exact permutation.
+  - A-only (inferred from the paper; to confirm with NX-AI): taxi_30min, uber_tlc_hourly, uber_tlc_daily, rideshare,
+    traffic, fred_md, nn5_daily, tourism_monthly, m3_monthly, weather.
+  - Predicted A higher.
+- fevbench vs the gifteval variants is reported descriptively only, since their settings differ.
+- Toto-2.0 base vs FT is scored on the 34 datasets now (TW4); its T3 test waits for the fresh new-source control data.

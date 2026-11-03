@@ -10,8 +10,10 @@ dependencies = [
     "pandas>=3.0.6",
     "pyarrow>=25.0.1",
     "timesfm[torch]>=3.0.2",
+    "tirex-2>=0.4.0",
     "tirex-ts>=1.4.2",
     "torch>=2.14.0",
+    "toto-2>=2.0.0",
     "tqdm>=4.70.1",
     "transformers>=5.17.0",
 ]
@@ -20,3 +22,7 @@ dependencies = [
 dev = [
     "ipykernel>=7.3.0",
 ]
+
+[tool.uv]
+# toto-2 -> gluonts pins pandas<3; toto2 imports gluonts only for its GluonTS adapter (unused here)
+override-dependencies = ["pandas>=3.0.6"]

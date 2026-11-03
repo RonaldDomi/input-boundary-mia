@@ -47,6 +47,7 @@ from codec_q import (HORIZON, LEVELS9, LEVELS13, Row, Task, TimesFMScorer, chron
                      native_loc_scale, own_scale, predict_chronos2, scaled_qloss)
 from measure_ts import check_same_settings, make_pieces, targets_table, write_parquet
 from run_record import REPO_ROOT, RunRecord
+from models_extra import FORECASTERS as EXTRA_FORECASTERS, load as load_extra_model
 from ta_models import FORECASTERS as TA_FORECASTERS, load as load_ta_model
 from ts_data import CATALOGUE, download, load, select_targets
 
@@ -221,7 +222,8 @@ def main():
         for model_name in config["models"]:
             tag = model_tag(model_name)
             is_moirai = "moirai" in str(model_name).lower()     # Moirai-1.x: only in envs/uni2ts
-            generic = is_moirai or any(k in str(model_name).lower() for k in TA_FORECASTERS)   # Bolt, TiRex, TimesFM-2.0
+            is_extra = any(k in str(model_name).lower() for k in EXTRA_FORECASTERS)   # Toto-2.0, TiRex-2 (before TiRex-1)
+            generic = is_moirai or is_extra or any(k in str(model_name).lower() for k in TA_FORECASTERS)
             is_chronos2 = not generic and "timesfm" not in str(model_name).lower()
             if all((out / tag / f"seed{s}" / "qloss" / f"{n}.parquet").exists()
                    for s in config["target_seeds"] for n in datasets):
@@ -240,6 +242,11 @@ def main():
                 record.note("uni2ts_env", {"uni2ts": metadata.version("uni2ts"), "uv_lock_sha256": hashlib.sha256(
                     (REPO_ROOT / "envs/uni2ts/uv.lock").read_bytes()).hexdigest()})
                 print(f"{model_name} (Moirai)", flush=True)
+            elif is_extra:
+                scorer = load_extra_model(model_name, batch_size=config["batch_size"])
+                levels = LEVELS9
+                predict = lambda xs: scorer.predict(xs, HORIZON)
+                print(f"{model_name} (models_extra)", flush=True)
             elif generic:
                 scorer = load_ta_model(model_name, batch_size=config["batch_size"])
                 levels = LEVELS9

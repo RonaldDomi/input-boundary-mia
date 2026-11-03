@@ -1,0 +1,47 @@
+{
+  "out": "outputs/tw4_toto",
+  "models": [
+    "Datadog/Toto-2.0-2.5B",
+    "Datadog/Toto-2.0-2.5B-FT"
+  ],
+  "target_seeds": [
+    0,
+    1
+  ],
+  "n_targets": 100,
+  "runs": 5,
+  "max_rows": 1024,
+  "batch_size": 128,
+  "conditions": [
+    {
+      "name": "pre_same_matched",
+      "kind": "pre_same",
+      "length": 384,
+      "scaling": "matched"
+    },
+    {
+      "name": "pre_noise_matched",
+      "kind": "pre_noise",
+      "length": 384,
+      "scaling": "matched"
+    },
+    {
+      "name": "pre_other_matched",
+      "kind": "pre_other",
+      "length": 384,
+      "scaling": "matched"
+    },
+    {
+      "name": "pre_same",
+      "kind": "pre_same",
+      "length": 384,
+      "scaling": "native"
+    },
+    {
+      "name": "pre_noise",
+      "kind": "pre_noise",
+      "length": 384,
+      "scaling": "native"
+    }
+  ]
+}
