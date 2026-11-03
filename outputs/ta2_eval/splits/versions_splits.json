@@ -1,0 +1,40 @@
+{
+ "numpy": "1.26.4",
+ "pandas": "2.3.3",
+ "sklearn": "1.5.2",
+ "python": "3.12.14",
+ "their_module": "/home/coder/tsfmaudit_run/code/sft_audit_eval.py",
+ "args": {
+  "mode": "splits",
+  "code_dir": "/home/coder/tsfmaudit_run/code",
+  "results_root": "outputs/ta2_theirs",
+  "out": "outputs/ta2_eval/splits",
+  "candidates": [
+   "chronos",
+   "tirex",
+   "timesfm"
+  ],
+  "labels": [
+   "L1",
+   "L2",
+   "L2_q1",
+   "L2_q0"
+  ],
+  "variants": null,
+  "options": [
+   "primary"
+  ],
+  "pool_csv": null,
+  "clusters_csv": null,
+  "min_samples": 30,
+  "fixed_epoch": 10,
+  "cap_draws": 20,
+  "max_pairs": null,
+  "n_perm": null,
+  "n_pairs": null,
+  "n_jobs": 8,
+  "no_crossfit": false,
+  "no_cli": false,
+  "real_root": null
+ }
+}

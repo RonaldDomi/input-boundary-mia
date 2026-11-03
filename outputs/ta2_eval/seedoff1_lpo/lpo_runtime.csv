@@ -1,0 +1,13 @@
+model,labels,variant,option,n_pairs,n_dropped,n_fits,n_capped,wall_s,n_jobs,auroc
+chronos,L1,allref_det,primary,936,0,936,0,12.34,8,0.5972222222222222
+chronos,L1,allref,primary,936,0,936,0,12.2,8,0.5811965811965812
+tirex,L1,allref_det,primary,936,0,936,0,12.53,8,0.6143162393162394
+tirex,L1,allref,primary,936,0,936,0,12.44,8,0.5886752136752137
+timesfm,L1,allref_det,primary,649,0,649,0,11.15,8,0.5161787365177196
+timesfm,L1,allref,primary,649,0,649,0,10.82,8,0.5208012326656395
+chronos,L2,allref_det,primary,714,0,714,0,10.81,8,0.6666666666666666
+chronos,L2,allref,primary,714,0,714,0,10.77,8,0.6666666666666666
+tirex,L2,allref_det,primary,946,0,1763,43,15.52,8,0.4059725158562367
+tirex,L2,allref,primary,946,0,1763,43,17.93,8,0.396723044397463
+timesfm,L2,allref_det,primary,713,0,14260,713,74.25,8,0.6078892005610097
+timesfm,L2,allref,primary,713,0,14260,713,73.09,8,0.6066970546984572

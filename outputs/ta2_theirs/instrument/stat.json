@@ -1,0 +1,413 @@
+{
+ "bitbrains_fast_storage/H": {
+  "ets_calls": 50
+ },
+ "bitbrains_rnd/H": {
+  "ets_calls": 50
+ },
+ "LOOP_SEATTLE/H": {
+  "ets_calls": 50
+ },
+ "M_DENSE/H": {
+  "ets_calls": 30
+ },
+ "SZ_TAXI/H": {
+  "ets_calls": 50
+ },
+ "electricity/H": {
+  "ets_calls": 50
+ },
+ "electricity/W": {
+  "ets_calls": 50
+ },
+ "hierarchical_sales/D": {
+  "ets_calls": 50
+ },
+ "kdd_cup_2018_with_missing/D": {
+  "ets_calls": 50
+ },
+ "kdd_cup_2018_with_missing/H": {
+  "ets_calls": 50
+ },
+ "solar/D": {
+  "ets_calls": 50
+ },
+ "covid_deaths": {
+  "ets_calls": 50
+ },
+ "m4_daily": {
+  "ets_calls": 50
+ },
+ "m4_hourly": {
+  "ets_calls": 50
+ },
+ "m4_monthly": {
+  "ets_calls": 50
+ },
+ "m4_quarterly": {
+  "ets_calls": 50
+ },
+ "m4_weekly": {
+  "ets_calls": 50
+ },
+ "m4_yearly": {
+  "ets_calls": 50
+ },
+ "restaurant": {
+  "ets_calls": 50
+ },
+ "temperature_rain_with_missing": {
+  "ets_calls": 50
+ },
+ "pretrain/BEIJING_SUBWAY_30MIN": {
+  "ets_calls": 50
+ },
+ "pretrain/HZMETRO": {
+  "ets_calls": 50
+ },
+ "pretrain/LOS_LOOP": {
+  "ets_calls": 50
+ },
+ "pretrain/PEMS03": {
+  "ets_calls": 50
+ },
+ "pretrain/PEMS04": {
+  "ets_calls": 50
+ },
+ "pretrain/PEMS07": {
+  "ets_calls": 50
+ },
+ "pretrain/PEMS08": {
+  "ets_calls": 50
+ },
+ "pretrain/PEMS_BAY": {
+  "ets_calls": 50
+ },
+ "pretrain/Q-TRAFFIC": {
+  "ets_calls": 50
+ },
+ "pretrain/SHMETRO": {
+  "ets_calls": 50
+ },
+ "pretrain/alibaba_cluster_trace_2018": {
+  "ets_calls": 50
+ },
+ "pretrain/azure_vm_traces_2017": {
+  "ets_calls": 50
+ },
+ "pretrain/bdg-2_bear": {
+  "ets_calls": 50
+ },
+ "pretrain/bdg-2_fox": {
+  "ets_calls": 50
+ },
+ "pretrain/bdg-2_panther": {
+  "ets_calls": 50
+ },
+ "pretrain/bdg-2_rat": {
+  "ets_calls": 50
+ },
+ "pretrain/borg_cluster_data_2011": {
+  "ets_calls": 50
+ },
+ "pretrain/buildings_900k": {
+  "ets_calls": 50
+ },
+ "pretrain/bull": {
+  "ets_calls": 41
+ },
+ "pretrain/cdc_fluview_ilinet": {
+  "ets_calls": 50
+ },
+ "pretrain/cdc_fluview_who_nrevss": {
+  "ets_calls": 50
+ },
+ "pretrain/china_air_quality": {
+  "ets_calls": 50
+ },
+ "pretrain/cmip6_1850": {
+  "ets_calls": 50
+ },
+ "pretrain/cmip6_1855": {
+  "ets_calls": 50
+ },
+ "pretrain/cmip6_1860": {
+  "ets_calls": 50
+ },
+ "pretrain/cmip6_1865": {
+  "ets_calls": 50
+ },
+ "pretrain/cmip6_1870": {
+  "ets_calls": 50
+ },
+ "pretrain/cmip6_1875": {
+  "ets_calls": 50
+ },
+ "pretrain/cmip6_1880": {
+  "ets_calls": 50
+ },
+ "pretrain/cmip6_1885": {
+  "ets_calls": 50
+ },
+ "pretrain/cmip6_1890": {
+  "ets_calls": 50
+ },
+ "pretrain/cmip6_1895": {
+  "ets_calls": 50
+ },
+ "pretrain/cmip6_1900": {
+  "ets_calls": 50
+ },
+ "pretrain/cmip6_1905": {
+  "ets_calls": 50
+ },
+ "pretrain/cmip6_1910": {
+  "ets_calls": 50
+ },
+ "pretrain/cmip6_1915": {
+  "ets_calls": 50
+ },
+ "pretrain/cmip6_1920": {
+  "ets_calls": 50
+ },
+ "pretrain/cmip6_1925": {
+  "ets_calls": 50
+ },
+ "pretrain/cmip6_1930": {
+  "ets_calls": 50
+ },
+ "pretrain/cmip6_1935": {
+  "ets_calls": 50
+ },
+ "pretrain/cmip6_1940": {
+  "ets_calls": 50
+ },
+ "pretrain/cmip6_1945": {
+  "ets_calls": 50
+ },
+ "pretrain/cmip6_1950": {
+  "ets_calls": 50
+ },
+ "pretrain/cmip6_1955": {
+  "ets_calls": 50
+ },
+ "pretrain/cmip6_1960": {
+  "ets_calls": 50
+ },
+ "pretrain/cmip6_1965": {
+  "ets_calls": 50
+ },
+ "pretrain/cmip6_1970": {
+  "ets_calls": 50
+ },
+ "pretrain/cmip6_1975": {
+  "ets_calls": 50
+ },
+ "pretrain/cmip6_1980": {
+  "ets_calls": 50
+ },
+ "pretrain/cmip6_1985": {
+  "ets_calls": 50
+ },
+ "pretrain/cmip6_1990": {
+  "ets_calls": 50
+ },
+ "pretrain/cmip6_1995": {
+  "ets_calls": 50
+ },
+ "pretrain/cmip6_2000": {
+  "ets_calls": 50
+ },
+ "pretrain/cmip6_2005": {
+  "ets_calls": 50
+ },
+ "pretrain/cmip6_2010": {
+  "ets_calls": 50
+ },
+ "pretrain/covid_mobility": {
+  "ets_calls": 50
+ },
+ "pretrain/era5_1989": {
+  "ets_calls": 50
+ },
+ "pretrain/era5_1990": {
+  "ets_calls": 50
+ },
+ "pretrain/era5_1991": {
+  "ets_calls": 50
+ },
+ "pretrain/era5_1992": {
+  "ets_calls": 50
+ },
+ "pretrain/era5_1993": {
+  "ets_calls": 50
+ },
+ "pretrain/era5_1994": {
+  "ets_calls": 50
+ },
+ "pretrain/era5_1995": {
+  "ets_calls": 50
+ },
+ "pretrain/era5_1996": {
+  "ets_calls": 50
+ },
+ "pretrain/era5_1997": {
+  "ets_calls": 50
+ },
+ "pretrain/era5_1998": {
+  "ets_calls": 50
+ },
+ "pretrain/era5_1999": {
+  "ets_calls": 50
+ },
+ "pretrain/era5_2000": {
+  "ets_calls": 50
+ },
+ "pretrain/era5_2001": {
+  "ets_calls": 50
+ },
+ "pretrain/era5_2002": {
+  "ets_calls": 50
+ },
+ "pretrain/era5_2003": {
+  "ets_calls": 50
+ },
+ "pretrain/era5_2004": {
+  "ets_calls": 50
+ },
+ "pretrain/era5_2005": {
+  "ets_calls": 50
+ },
+ "pretrain/era5_2006": {
+  "ets_calls": 50
+ },
+ "pretrain/era5_2007": {
+  "ets_calls": 50
+ },
+ "pretrain/era5_2008": {
+  "ets_calls": 50
+ },
+ "pretrain/era5_2009": {
+  "ets_calls": 50
+ },
+ "pretrain/era5_2010": {
+  "ets_calls": 50
+ },
+ "pretrain/era5_2011": {
+  "ets_calls": 50
+ },
+ "pretrain/era5_2012": {
+  "ets_calls": 50
+ },
+ "pretrain/era5_2013": {
+  "ets_calls": 50
+ },
+ "pretrain/era5_2014": {
+  "ets_calls": 50
+ },
+ "pretrain/era5_2015": {
+  "ets_calls": 50
+ },
+ "pretrain/era5_2016": {
+  "ets_calls": 50
+ },
+ "pretrain/era5_2017": {
+  "ets_calls": 50
+ },
+ "pretrain/era5_2018": {
+  "ets_calls": 50
+ },
+ "pretrain/extended_web_traffic_with_missing": {
+  "ets_calls": 50
+ },
+ "pretrain/favorita_sales": {
+  "ets_calls": 50
+ },
+ "pretrain/favorita_transactions": {
+  "ets_calls": 50
+ },
+ "pretrain/fred_md": {
+  "ets_calls": 50
+ },
+ "pretrain/ideal": {
+  "ets_calls": 50
+ },
+ "pretrain/kdd2022": {
+  "ets_calls": 50
+ },
+ "pretrain/largest_2017": {
+  "ets_calls": 50
+ },
+ "pretrain/largest_2018": {
+  "ets_calls": 50
+ },
+ "pretrain/largest_2019": {
+  "ets_calls": 50
+ },
+ "pretrain/largest_2020": {
+  "ets_calls": 50
+ },
+ "pretrain/largest_2021": {
+  "ets_calls": 50
+ },
+ "pretrain/lcl": {
+  "ets_calls": 50
+ },
+ "pretrain/london_smart_meters_with_missing": {
+  "ets_calls": 50
+ },
+ "pretrain/m5": {
+  "ets_calls": 50
+ },
+ "pretrain/nn5_daily_with_missing": {
+  "ets_calls": 50
+ },
+ "pretrain/pedestrian_counts": {
+  "ets_calls": 50
+ },
+ "pretrain/project_tycho": {
+  "ets_calls": 50
+ },
+ "pretrain/residential_load_power": {
+  "ets_calls": 50
+ },
+ "pretrain/residential_pv_power": {
+  "ets_calls": 50
+ },
+ "pretrain/rideshare_with_missing": {
+  "ets_calls": 50
+ },
+ "pretrain/subseasonal": {
+  "ets_calls": 50
+ },
+ "pretrain/subseasonal_precip": {
+  "ets_calls": 50
+ },
+ "pretrain/taxi_30min": {
+  "ets_calls": 50
+ },
+ "pretrain/tourism_monthly": {
+  "ets_calls": 50
+ },
+ "pretrain/traffic_hourly": {
+  "ets_calls": 50
+ },
+ "pretrain/uber_tlc_daily": {
+  "ets_calls": 50
+ },
+ "pretrain/uber_tlc_hourly": {
+  "ets_calls": 50
+ },
+ "pretrain/vehicle_trips_with_missing": {
+  "ets_calls": 33
+ },
+ "pretrain/weather": {
+  "ets_calls": 50
+ },
+ "pretrain/wiki-rolling_nips": {
+  "ets_calls": 50
+ },
+ "pretrain/wind_farms_with_missing": {
+  "ets_calls": 50
+ }
+}

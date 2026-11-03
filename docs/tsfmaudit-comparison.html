@@ -57,6 +57,41 @@ ol.path > li { margin-bottom: 10px; }
 <li><b>GPU jobs:</b> 552–555. Code: <code>src/ta_pool.py</code>, <code>ta_models.py</code>, <code>measure_ta.py</code>, <code>ta_analysis.py</code>.</li>
 </ul></p>
 
+<div class="box warn">
+<p><b>Head-to-head result (3 Nov 2026).</b> TSFMAudit's released method was run on the same 137 datasets and splits for Chronos-Bolt, TiRex and TimesFM-2.0 (section 6), and judged with the analysis fixed beforehand (plan §13).</p>
+<ol>
+<li><b>No significant difference.</b>
+  <ul>
+  <li>Primary test (documentation labels, unit-level AUROC, mean over 3 models): ours − theirs = <b>−0.08</b>, 95% CI [−0.20, +0.03], p = 0.13 (Holm 0.26).</li>
+  <li>The point estimate favours TSFMAudit.</li>
+  <li>Differences larger than 0.20 in either direction are ruled out (equivalence test at ±0.20 passes).</li>
+  </ul></li>
+<li><b>On documentation labels, neither method is reliably above chance.</b>
+  <ul>
+  <li>Theirs: 0.61 / 0.56 / 0.61 (Bolt / TiRex / TimesFM). Against a permutation null of refitted labels, p = 0.19 / 0.20 / 0.13.</li>
+  <li>Ours: 0.57 / 0.50 / 0.46.</li>
+  </ul></li>
+<li><b>Their one clear signal is fragile.</b>
+  <ul>
+  <li>TiRex on their own labels: 0.75, permutation p = 0.01.</li>
+  <li>With every seed shifted by one (random head and data order), it drops to 0.61, and on documentation labels from 0.56 to 0.41.</li>
+  <li>Holding out whole source clusters (e.g. all M4 frequencies together) lowers it to 0.59.</li>
+  </ul></li>
+<li><b>Theirs does not beat a description of the dataset.</b>
+  <ul>
+  <li>On their own labels: theirs − blind "tier" baseline = −0.07, CI [−0.25, +0.11].</li>
+  <li>Within a tier (pairs of datasets of the same kind), theirs does carry some signal on their labels (+0.14 above chance, p = 0.014); ours does not (+0.03).</li>
+  </ul></li>
+<li><b>Their run is faithful.</b>
+  <ul>
+  <li>All fidelity checks pass: no fallbacks, all windows scored, labels equal their Table 7, and their evaluator reproduced exactly.</li>
+  <li>14 of 15 Fig. 6 points are within ±0.3 of the published value.</li>
+  <li>The exception, Chronos with the VisionTS reference (0.49 vs 0.04), involves the one disclosed environment change (VisionTS on a current torch).</li>
+  </ul></li>
+</ol>
+<p><b>Reading.</b> This benchmark cannot rank contamination detectors: neither method separates documented seen from unseen datasets reliably, and dataset descriptions do as well. The decisive comparison has to use a ground truth we control: randomized fine-tuning (option 2).</p>
+</div>
+
 <div class="box key">
 <p><b>In five points.</b></p>
 <ol>
@@ -70,7 +105,7 @@ ol.path > li { margin-bottom: 10px; }
 <li><b>On its own benchmark, dataset descriptions alone are as good as the method.</b> "Which collection is it from" (GIFT-Eval vs its pretraining corpus) and "is it climate" give AUROC 0.67–0.86, depending on how it is computed. Its published AUROC is about 0.70.</li>
 <li><b>Our training-free score does not separate seen from unseen on that benchmark either.</b> Pre-registered score, unit-level AUROC: Chronos-Bolt 0.58 / 0.57, TiRex 0.56 / 0.50, TimesFM-2.0 0.45 / 0.46 (their labels / documentation labels). The primary test is a <b>negative result</b>.</li>
 <li><b>It is the benchmark, not the model.</b> On <i>our</i> benchmark, the same models with the same score give Chronos-Bolt 0.74 (p = 0.011) and TiRex 0.69 (p = 0.032). Using a later window of each series helps a little (TiRex 0.50 → 0.65). The main cause is the label definition: many datasets labelled "unseen" are close relatives of seen ones (London smart meters, traffic sensors, wind power, climate model runs). Our score detects familiarity with a <i>source/domain</i> (as found in E3), and on that pool "unseen" does not mean "unfamiliar".</li>
-<li><b>Their way of measuring is not yet a comparison.</b> Their AUROC is the mean over 30 small test sets. By that measure a continuous variant of our score (median Δ, <i>chosen after seeing TA1</i>, so exploratory) gets 0.78 (Bolt), 0.70 (TiRex), 0.68 (TimesFM). Their reported 0.70–0.71 is over six <i>other</i> model runs, so the numbers are not comparable; the plan forbids exactly this. The same scores give 0.45–0.62 at unit level, and split-mean AUROC flatters every method. At their FP-0 threshold ours gets MCC ≈ 0 (their reported 0.125). The real comparison needs their method on the same splits: section 7.</li>
+<li><b>Their way of measuring is not yet a comparison.</b> Their AUROC is the mean over 30 small test sets. By that measure a continuous variant of our score (median Δ, <i>chosen after seeing TA1</i>, so exploratory) gets 0.78 (Bolt), 0.70 (TiRex), 0.68 (TimesFM). Their reported 0.70–0.71 is over six <i>other</i> model runs, so the numbers are not comparable; the plan forbids exactly this. The same scores give 0.45–0.62 at unit level, and split-mean AUROC flatters every method. At their FP-0 threshold ours gets MCC ≈ 0 (their reported 0.125). The real comparison, with their method on the same splits, is in section 6.</li>
 </ol>
 </div>
 
@@ -201,26 +236,101 @@ ol.path > li { margin-bottom: 10px; }
 </ol>
 
 <!-- ============================================================ -->
-<h2>6. Decision needed: running TSFMAudit's code</h2>
-<div class="box bad">
-<p>The plan's T-B re-runs their released probes, unmodified, on the same pool and splits, to get <i>their</i> per-model AUROC next to ours. Their environments are ready on the workspace:</p>
+<h2>6. Their released method on the same data (run 2–3 Nov 2026)</h2>
+<p><b>How it was run.</b> You approved running their code for evaluation only. Plan §13 fixed the protocol and analysis before any of their numbers existed, and two adversarial reviews revised it (§13.7).</p>
 <ul>
-<li>their repository cloned to <code>~/tsfmaudit_run/code</code>, outside our repo;</li>
-<li>a main environment;</li>
-<li>a TimesFM-1.3 environment on Python 3.11;</li>
-<li>a VisionTS environment with its checkpoint.</li>
+<li><b>Probes:</b> unmodified (commit 81d16dfa), through an instrumented runner that only counts things (GPU jobs 573–575, 13 GPU-hours in total).</li>
+<li><b>Evaluation:</b> their own evaluator.</li>
+<li><b>Comparison:</b> a harness that imports their code and reproduces it exactly: 156 of 156 numbers on the real outputs.</li>
 </ul>
-<p>Submitting that job was <b>blocked by the permission system</b> ("code from external"): their repository has no licence file, only a placeholder saying "for evaluating and reproducing". I did not work around it.</p>
-<p>Options:</p>
-<ol>
-<li>You approve running their code for evaluation only (not committed, not redistributed). The job script is written in the plan (§6, §10) and takes 2–4 GPU-hours.</li>
-<li>We use only our reimplementation from their paper (next step 2): fully ours, but open to "you implemented it badly".</li>
-<li>We ask the authors for per-split outputs or permission first.</li>
-</ol>
-<p>My recommendation: 3 now, 2 regardless, and 1 if you are comfortable with it.</p>
+<p><b>Disclosed deviations:</b> pyarrow pinned to 17; VisionTS on a current torch; sorted shards; pool rows with a tail so that their whole-row filter selects the same series. A bug in our first pool files was found by the smoke test and fixed before the real run.</p>
+
+<h3>6.1 Fidelity</h3>
+<ul>
+<li><b>Instrument counters:</b>
+  <ul>
+  <li>all 7 probes ran on all 137 datasets;</li>
+  <li>0 fallback calls (including TimesFM's silent one);</li>
+  <li>100% of windows scored;</li>
+  <li>no non-finite losses;</li>
+  <li>series counts equal the pool's;</li>
+  <li>their labels equal their Table 7.</li>
+  </ul></li>
+<li><b>Stat:</b> zero training dynamics by design, so it trips the "fewer than 3 distinct values" rule mechanically. Its loss feature has 137 distinct values, so it is counted as evaluable (disclosed).</li>
+<li><b>The released Bolt probe trains 18,456 parameters (the head only).</b> Confirmed by running it. Every Bolt result is "released code (head-only)".</li>
+<li><b>Reproduction of their Fig. 6</b> (per-model MCC, their labels): 14 of 15 points within ±0.3 of the published value. The exception is Chronos with the VisionTS reference (0.49 vs 0.04), the reference whose environment differs. On our run, their 3-model All Ref MCC is 0.21; their published 6-model value is 0.125.</li>
+</ul>
+
+<h3>6.2 Discrimination: unit-level AUROC on identical pairs</h3>
+<p>Their scores come from leave-pair-out cross-fitting with their 1:1 calibration rule. No pair was dropped.</p>
+<div class="tablewrap"><table>
+<tr><th>Method</th><th>Bolt L1</th><th>Bolt L2</th><th>TiRex L1</th><th>TiRex L2</th><th>TimesFM L1</th><th>TimesFM L2</th></tr>
+<tr><td><b>TSFMAudit, All Ref+Det</b> (primary)</td><td class="n">0.55</td><td class="n">0.61</td><td class="n"><b>0.75</b></td><td class="n">0.56</td><td class="n">0.52</td><td class="n">0.61</td></tr>
+<tr><td>TSFMAudit, All Ref</td><td class="n">0.54</td><td class="n">0.62</td><td class="n">0.74</td><td class="n">0.53</td><td class="n">0.52</td><td class="n">0.61</td></tr>
+<tr><td>TSFMAudit, No Ref</td><td class="n">0.47</td><td class="n">0.39</td><td class="n">0.60</td><td class="n">0.47</td><td class="n">0.62</td><td class="n">0.47</td></tr>
+<tr><td><b>Ours, prefix same, matched</b> (co-primary)</td><td class="n">0.58</td><td class="n">0.57</td><td class="n">0.56</td><td class="n">0.50</td><td class="n">0.45</td><td class="n">0.46</td></tr>
+<tr><td>Ours, prefix same, shared (co-primary)</td><td class="n">0.55</td><td class="n">0.57</td><td class="n">0.57</td><td class="n">0.40</td><td>–</td><td>–</td></tr>
+<tr><td>Ours, flat histories included</td><td class="n">0.56</td><td class="n">0.54</td><td class="n">0.59</td><td class="n">0.48</td><td class="n">0.47</td><td class="n">0.45</td></tr>
+<tr><td>zero-shot loss</td><td class="n">0.46</td><td class="n">0.63</td><td class="n">0.44</td><td class="n">0.61</td><td class="n">0.57</td><td class="n">0.58</td></tr>
+<tr><td>blind: dataset tier</td><td class="n">0.67</td><td class="n">0.68</td><td class="n">0.67</td><td class="n">0.42</td><td class="n">0.68</td><td class="n">0.45</td></tr>
+<tr><td class="note">their permutation null, p (All Ref+Det)</td><td class="n">0.31</td><td class="n">0.19</td><td class="n">0.01</td><td class="n">0.20</td><td class="n">0.49</td><td class="n">0.13</td></tr>
+</table></div>
+
+<h3>6.3 Pre-registered tests</h3>
+<div class="tablewrap"><table>
+<tr><th>Test</th><th>Estimate</th><th>95% CI</th><th>p (two-sided)</th><th>Reading</th></tr>
+<tr><td><b>H1</b>: ours − theirs, documentation labels, mean of 3 models</td><td class="n">−0.083</td><td class="n">[−0.195, 0.026]</td><td class="n">0.13 (Holm 0.26)</td><td>Not significant; favours theirs. TOST at ±0.20 passes.</td></tr>
+<tr><td><b>H2</b>: same with the shared prefix, Bolt and TiRex</td><td class="n">−0.097</td><td class="n">[−0.259, 0.062]</td><td class="n">0.24 (Holm 0.26)</td><td>Not significant.</td></tr>
+<tr><td>H1, TiRex and TimesFM only (backbones fine-tuned), secondary</td><td class="n">−0.106</td><td class="n">[−0.228, 0.011]</td><td class="n">0.08</td><td>Not significant.</td></tr>
+<tr><td>H1 with our flat histories included, secondary</td><td class="n">−0.104</td><td class="n">[−0.218, 0.001]</td><td class="n">0.053</td><td>Not significant.</td></tr>
+<tr><td><b>H4</b>: theirs − blind tier, their labels</td><td class="n">−0.070</td><td class="n">[−0.246, 0.111]</td><td class="n">0.44</td><td>Theirs does not beat the description.</td></tr>
+<tr><td><b>H5</b>: theirs within tier, their labels</td><td class="n">+0.143</td><td class="n">[0.031, 0.248]</td><td class="n">0.014</td><td>Some signal beyond the tier, on their labels.</td></tr>
+<tr><td>H5, documentation labels</td><td class="n">+0.089</td><td class="n">[−0.012, 0.187]</td><td class="n">0.086</td><td>Not significant.</td></tr>
+<tr><td class="note">Ours within tier (descriptive), their / documentation labels</td><td class="n">+0.03 / +0.04</td><td class="n">CIs include 0</td><td></td><td></td></tr>
+</table></div>
+
+<h3>6.4 Robustness of their signal</h3>
+<ul>
+<li><b>Different seed</b> (head initialization and data order +1):
+  <ul>
+  <li>TiRex 0.75 → 0.61 (their labels), 0.56 → 0.41 (documentation labels);</li>
+  <li>Bolt 0.55 → 0.60, 0.61 → 0.67;</li>
+  <li>TimesFM unchanged (not rerun).</li>
+  </ul>
+  The released probe's verdicts depend noticeably on one random seed.</li>
+<li><b>Source clusters held out</b> (all siblings of a held-out dataset removed from training): Bolt 0.55 → 0.47 and 0.61 → 0.51; TiRex 0.75 → 0.59 and 0.56 → 0.53. Part of their cross-fitted signal comes from sibling datasets in training (e.g. other M4 frequencies), which fits a source-familiarity effect.</li>
+<li><b>Without their 1:1 cap:</b> TimesFM 0.61 → 0.71 (documentation labels); the others are unchanged.</li>
+</ul>
+
+<h3>6.5 On their own thresholded protocol</h3>
+<p>Their 30 splits, FP-0 threshold, mean over splits, their labels:</p>
+<ul>
+<li><b>TSFMAudit All Ref:</b> MCC 0.26 (Bolt), 0.32 (TiRex), 0.04 (TimesFM).</li>
+<li><b>Ours:</b> MCC 0, because our share-based score hits its ceiling on clean calibration datasets, so nothing exceeds the threshold.</li>
+<li><b>Split-mean AUROC</b> (their reporting): theirs 0.75–0.83, ours 0.41–0.45, blind tier 0.83–0.87. On their own split metric, the description of the dataset matches or beats their method.</li>
+</ul>
+
+<div class="box key">
+<p><b>What can be defended now.</b></p>
+<ul>
+<li>On TSFMAudit's benchmark, run faithfully on identical data and splits, <b>neither TSFMAudit nor our training-free score is significantly better than the other</b> (difference −0.08, CI [−0.20, +0.03]).</li>
+<li>Against documentation-based labels, <b>neither is reliably above chance</b>.</li>
+<li>TSFMAudit's only clear signal (TiRex, its own labels) depends on a random seed, and partly on sibling sources.</li>
+<li>Neither beats a description of the dataset.</li>
+<li>Ours needs no labels, no fine-tuning and no reference models: one forward pass per prefix against 7 fine-tuning probes per dataset.</li>
+</ul>
+<p><b>What cannot be claimed:</b> that ours is better; that theirs is worse. The data say neither.</p>
 </div>
 
-<p class="note" style="margin-top:40px">Numbers: <code>outputs/ta1_ours</code>, <code>ta3_late</code>, <code>ta4_ourbench</code>. Analysis: <code>src/ta_analysis.py</code> (unit AUROC, bootstrap, their split protocol reimplemented without their code). Plan: <code>docs/tsfmaudit-plan.md</code> (v1 + §12). Pool and labels: <code>metadata/tsfmaudit_pool.csv</code>. Forensic notes: session scratch folder (to be copied into <code>docs/</code> if wanted).</p>
+<h3>6.6 Next, to discuss</h3>
+<ol>
+<li><b>Option 2, the decisive comparison:</b> both methods on our randomized fine-tuning checkpoints (Q3/E4), where the ground truth is ours by design.</li>
+<li><b>Send the letter to the authors</b> (<code>docs/tsfmaudit-author-letter.md</code>), now with these results and the configuration used.</li>
+<li><b>Source-level relabelling</b> of the pool, with a written criterion applied blind to the scores, to test whether both methods track familiarity with a source.</li>
+<li>A <b>continuous version of our score</b> for thresholded use, to avoid the ceiling. This has to be pre-registered, because the share-based score's FP-0 failure is now known.</li>
+</ol>
+
+<p class="note" style="margin-top:40px">Numbers: <code>outputs/ta1_ours</code>, <code>ta3_late</code>, <code>ta4_ourbench</code>. Analysis: <code>src/ta_analysis.py</code> (unit AUROC, bootstrap, their split protocol reimplemented without their code). Plan: <code>docs/tsfmaudit-plan.md</code> (v1, §12, §13). Head-to-head: <code>outputs/ta2_theirs</code>, <code>ta2_eval</code>, <code>src/ta2_runner.py</code>, <code>ta2_harness.py</code>, <code>ta2_compare.py</code>. Pool and labels: <code>metadata/tsfmaudit_pool.csv</code>. Forensic notes: session scratch folder (to be copied into <code>docs/</code> if wanted).</p>
 
 </main>
 </body>

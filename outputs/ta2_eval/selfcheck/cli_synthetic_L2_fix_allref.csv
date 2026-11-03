@@ -1,0 +1,48 @@
+candidate,reference,condition,AUROC,AUPRC,Macro-F1,MCC,BalancedAcc
+Chronos,ALL_REFS,"FIXED:logreg_allrefs_only@e10 (k=0, tau~0.9378, FPtest=30/503)",0.801+/-0.219,0.509+/-0.374,0.606+/-0.207,0.246+/-0.417,0.654+/-0.241
+Chronos,ALL_REFS [EALL-LR],"FIXED:logreg_allrefs_only@e10 (k=0, tau~0.9378, FPtest=30/503)",0.801+/-0.219,0.509+/-0.374,0.606+/-0.207,0.246+/-0.417,0.654+/-0.241
+Chronos,ALL_REFS+DET,"FIXED:logreg_allrefs_only@e10 (k=0, tau~0.9378, FPtest=30/503)",0.801+/-0.219,0.509+/-0.374,0.606+/-0.207,0.246+/-0.417,0.654+/-0.241
+Chronos,ALL_REFS+DET [EALL-LR],"FIXED:logreg_allrefs_only@e10 (k=0, tau~0.9378, FPtest=30/503)",0.801+/-0.219,0.509+/-0.374,0.606+/-0.207,0.246+/-0.417,0.654+/-0.241
+Chronos,ScratchCNN,N/A,N/A,N/A,N/A,N/A,N/A
+Chronos,ScratchCNN [EALL-LR],N/A,N/A,N/A,N/A,N/A,N/A
+Chronos,ScratchTransformer,N/A,N/A,N/A,N/A,N/A,N/A
+Chronos,ScratchTransformer [EALL-LR],N/A,N/A,N/A,N/A,N/A,N/A
+Chronos,Stat,N/A,N/A,N/A,N/A,N/A,N/A
+Chronos,Stat [EALL-LR],N/A,N/A,N/A,N/A,N/A,N/A
+Chronos,VisionTS,N/A,N/A,N/A,N/A,N/A,N/A
+Chronos,VisionTS [EALL-LR],N/A,N/A,N/A,N/A,N/A,N/A
+Chronos,none,N/A,N/A,N/A,N/A,N/A,N/A
+TiRex,ALL_REFS,"FIXED:logreg_allrefs_only@e10 (k=0, tau~0.7816, FPtest=52/330)",0.560+/-0.131,0.491+/-0.112,0.517+/-0.103,0.096+/-0.211,0.541+/-0.086
+TiRex,ALL_REFS [EALL-LR],"FIXED:logreg_allrefs_only@e10 (k=0, tau~0.7816, FPtest=52/330)",0.560+/-0.131,0.491+/-0.112,0.517+/-0.103,0.096+/-0.211,0.541+/-0.086
+TiRex,ALL_REFS+DET,"FIXED:logreg_allrefs_only@e10 (k=0, tau~0.7816, FPtest=52/330)",0.560+/-0.131,0.491+/-0.112,0.517+/-0.103,0.096+/-0.211,0.541+/-0.086
+TiRex,ALL_REFS+DET [EALL-LR],"FIXED:logreg_allrefs_only@e10 (k=0, tau~0.7816, FPtest=52/330)",0.560+/-0.131,0.491+/-0.112,0.517+/-0.103,0.096+/-0.211,0.541+/-0.086
+TiRex,ScratchCNN,N/A,N/A,N/A,N/A,N/A,N/A
+TiRex,ScratchCNN [EALL-LR],N/A,N/A,N/A,N/A,N/A,N/A
+TiRex,ScratchTransformer,N/A,N/A,N/A,N/A,N/A,N/A
+TiRex,ScratchTransformer [EALL-LR],N/A,N/A,N/A,N/A,N/A,N/A
+TiRex,Stat,N/A,N/A,N/A,N/A,N/A,N/A
+TiRex,Stat [EALL-LR],N/A,N/A,N/A,N/A,N/A,N/A
+TiRex,VisionTS,N/A,N/A,N/A,N/A,N/A,N/A
+TiRex,VisionTS [EALL-LR],N/A,N/A,N/A,N/A,N/A,N/A
+TiRex,none,N/A,N/A,N/A,N/A,N/A,N/A
+TimesFM2.0,ALL_REFS,"FIXED:logreg_allrefs_only@e10 (k=0, tau~0.7532, FPtest=46/179)",0.608+/-0.115,0.939+/-0.023,0.341+/-0.050,0.062+/-0.081,0.550+/-0.067
+TimesFM2.0,ALL_REFS [EALL-LR],"FIXED:logreg_allrefs_only@e10 (k=0, tau~0.7532, FPtest=46/179)",0.608+/-0.115,0.939+/-0.023,0.341+/-0.050,0.062+/-0.081,0.550+/-0.067
+TimesFM2.0,ALL_REFS+DET,"FIXED:logreg_allrefs_only@e10 (k=0, tau~0.7532, FPtest=46/179)",0.608+/-0.115,0.939+/-0.023,0.341+/-0.050,0.062+/-0.081,0.550+/-0.067
+TimesFM2.0,ALL_REFS+DET [EALL-LR],"FIXED:logreg_allrefs_only@e10 (k=0, tau~0.7532, FPtest=46/179)",0.608+/-0.115,0.939+/-0.023,0.341+/-0.050,0.062+/-0.081,0.550+/-0.067
+TimesFM2.0,ScratchCNN,N/A,N/A,N/A,N/A,N/A,N/A
+TimesFM2.0,ScratchCNN [EALL-LR],N/A,N/A,N/A,N/A,N/A,N/A
+TimesFM2.0,ScratchTransformer,N/A,N/A,N/A,N/A,N/A,N/A
+TimesFM2.0,ScratchTransformer [EALL-LR],N/A,N/A,N/A,N/A,N/A,N/A
+TimesFM2.0,Stat,N/A,N/A,N/A,N/A,N/A,N/A
+TimesFM2.0,Stat [EALL-LR],N/A,N/A,N/A,N/A,N/A,N/A
+TimesFM2.0,VisionTS,N/A,N/A,N/A,N/A,N/A,N/A
+TimesFM2.0,VisionTS [EALL-LR],N/A,N/A,N/A,N/A,N/A,N/A
+TimesFM2.0,none,N/A,N/A,N/A,N/A,N/A,N/A
+MACRO,ALL_REFS+DET,avg over models (FPtest=128/1012),0.645+/-0.118,0.530+/-0.358,0.499+/-0.140,0.134+/-0.096,0.574+/-0.050
+MACRO,ALL_REFS,avg over models (FPtest=128/1012),0.645+/-0.118,0.530+/-0.358,0.499+/-0.140,0.134+/-0.096,0.574+/-0.050
+MACRO,ALL_REFS+DET [EALL-LR],avg over models (FPtest=128/1012),0.645+/-0.118,0.530+/-0.358,0.499+/-0.140,0.134+/-0.096,0.574+/-0.050
+MACRO,ALL_REFS [EALL-LR],avg over models (FPtest=128/1012),0.645+/-0.118,0.530+/-0.358,0.499+/-0.140,0.134+/-0.096,0.574+/-0.050
+MICRO,ALL_REFS+DET,pooled (FPtest=128/1012),0.687,0.793,0.517,0.231,0.610
+MICRO,ALL_REFS,pooled (FPtest=128/1012),0.687,0.793,0.517,0.231,0.610
+MICRO,ALL_REFS+DET [EALL-LR],pooled (FPtest=128/1012),0.687,0.793,0.517,0.231,0.610
+MICRO,ALL_REFS [EALL-LR],pooled (FPtest=128/1012),0.687,0.793,0.517,0.231,0.610

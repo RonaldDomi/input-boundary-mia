@@ -1,0 +1,824 @@
+{
+ "bitbrains_fast_storage/H": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "bitbrains_rnd/H": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "LOOP_SEATTLE/H": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "M_DENSE/H": {
+  "forward_calls": 176,
+  "eval_calls": 12,
+  "eval_windows": 360,
+  "eval_scored": 360
+ },
+ "SZ_TAXI/H": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "electricity/H": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "electricity/W": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "hierarchical_sales/D": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "kdd_cup_2018_with_missing/D": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "kdd_cup_2018_with_missing/H": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "solar/D": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "covid_deaths": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "m4_daily": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "m4_hourly": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "m4_monthly": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "m4_quarterly": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "m4_weekly": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "m4_yearly": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "restaurant": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "temperature_rain_with_missing": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/BEIJING_SUBWAY_30MIN": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/HZMETRO": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/LOS_LOOP": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/PEMS03": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/PEMS04": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/PEMS07": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/PEMS08": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/PEMS_BAY": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/Q-TRAFFIC": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/SHMETRO": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/alibaba_cluster_trace_2018": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/azure_vm_traces_2017": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/bdg-2_bear": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/bdg-2_fox": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/bdg-2_panther": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/bdg-2_rat": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/borg_cluster_data_2011": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/buildings_900k": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/bull": {
+  "forward_calls": 242,
+  "eval_calls": 12,
+  "eval_windows": 492,
+  "eval_scored": 492
+ },
+ "pretrain/cdc_fluview_ilinet": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cdc_fluview_who_nrevss": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/china_air_quality": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cmip6_1850": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cmip6_1855": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cmip6_1860": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cmip6_1865": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cmip6_1870": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cmip6_1875": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cmip6_1880": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cmip6_1885": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cmip6_1890": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cmip6_1895": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cmip6_1900": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cmip6_1905": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cmip6_1910": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cmip6_1915": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cmip6_1920": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cmip6_1925": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cmip6_1930": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cmip6_1935": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cmip6_1940": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cmip6_1945": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cmip6_1950": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cmip6_1955": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cmip6_1960": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cmip6_1965": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cmip6_1970": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cmip6_1975": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cmip6_1980": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cmip6_1985": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cmip6_1990": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cmip6_1995": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cmip6_2000": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cmip6_2005": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/cmip6_2010": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/covid_mobility": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/era5_1989": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/era5_1990": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/era5_1991": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/era5_1992": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/era5_1993": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/era5_1994": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/era5_1995": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/era5_1996": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/era5_1997": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/era5_1998": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/era5_1999": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/era5_2000": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/era5_2001": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/era5_2002": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/era5_2003": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/era5_2004": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/era5_2005": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/era5_2006": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/era5_2007": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/era5_2008": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/era5_2009": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/era5_2010": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/era5_2011": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/era5_2012": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/era5_2013": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/era5_2014": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/era5_2015": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/era5_2016": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/era5_2017": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/era5_2018": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/extended_web_traffic_with_missing": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/favorita_sales": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/favorita_transactions": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/fred_md": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/ideal": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/kdd2022": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/largest_2017": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/largest_2018": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/largest_2019": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/largest_2020": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/largest_2021": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/lcl": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/london_smart_meters_with_missing": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/m5": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/nn5_daily_with_missing": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/pedestrian_counts": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/project_tycho": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/residential_load_power": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/residential_pv_power": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/rideshare_with_missing": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/subseasonal": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/subseasonal_precip": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/taxi_30min": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/tourism_monthly": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/traffic_hourly": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/uber_tlc_daily": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/uber_tlc_hourly": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/vehicle_trips_with_missing": {
+  "forward_calls": 198,
+  "eval_calls": 12,
+  "eval_windows": 396,
+  "eval_scored": 396
+ },
+ "pretrain/weather": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/wiki-rolling_nips": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/wind_farms_with_missing": {
+  "forward_calls": 286,
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ }
+}

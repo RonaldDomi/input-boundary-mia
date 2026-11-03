@@ -1,0 +1,172 @@
+{
+ "a_synthetic_L1": {
+  "ok": true,
+  "n_compared": 156,
+  "diffs": [],
+  "seconds": 1599.0
+ },
+ "a_synthetic_L2": {
+  "ok": true,
+  "n_compared": 156,
+  "diffs": [],
+  "seconds": 1555.5
+ },
+ "a_real_L1": {
+  "ok": true,
+  "n_compared": 156,
+  "diffs": [],
+  "seconds": 1314.7
+ },
+ "b_manual_pairs": {
+  "ok": true,
+  "rows": [
+   {
+    "cand": "chronos",
+    "labels": "L1",
+    "variant": "allref_det",
+    "seen": "electricity",
+    "unseen": "covid_mobility",
+    "capped": false,
+    "K": 1.0,
+    "K_manual": 1.0,
+    "s_seen": 0.9999569488128591,
+    "s_seen_manual": 0.9999569488128591,
+    "n_draws": 1,
+    "ok": true
+   },
+   {
+    "cand": "chronos",
+    "labels": "L1",
+    "variant": "allref_det",
+    "seen": "tourism_monthly",
+    "unseen": "extended_web_traffic_with_missing",
+    "capped": false,
+    "K": 1.0,
+    "K_manual": 1.0,
+    "s_seen": 0.9999999925687206,
+    "s_seen_manual": 0.9999999925687206,
+    "n_draws": 1,
+    "ok": true
+   },
+   {
+    "cand": "timesfm",
+    "labels": "L2",
+    "variant": "allref_det",
+    "seen": "azure_vm_traces_2017",
+    "unseen": "wind_farms_with_missing",
+    "capped": true,
+    "K": 0.1,
+    "K_manual": 0.1,
+    "s_seen": 0.19585622617221582,
+    "s_seen_manual": 0.19585622617221582,
+    "n_draws": 20,
+    "ok": true
+   },
+   {
+    "cand": "timesfm",
+    "labels": "L2",
+    "variant": "allref_det",
+    "seen": "residential_load_power",
+    "unseen": "nn5_daily_with_missing",
+    "capped": true,
+    "K": 0.75,
+    "K_manual": 0.75,
+    "s_seen": 0.2418216917381934,
+    "s_seen_manual": 0.2418216917381934,
+    "n_draws": 20,
+    "ok": true
+   },
+   {
+    "cand": "timesfm",
+    "labels": "L2",
+    "variant": "allref_det_e10",
+    "seen": "azure_vm_traces_2017",
+    "unseen": "wind_farms_with_missing",
+    "capped": true,
+    "K": 0.4,
+    "K_manual": 0.4,
+    "s_seen": 0.5220097884110476,
+    "s_seen_manual": 0.5220097884110476,
+    "n_draws": 20,
+    "ok": true
+   },
+   {
+    "cand": "timesfm",
+    "labels": "L2",
+    "variant": "allref_det_e10",
+    "seen": "residential_load_power",
+    "unseen": "nn5_daily_with_missing",
+    "capped": true,
+    "K": 0.4,
+    "K_manual": 0.4,
+    "s_seen": 0.1546913972224512,
+    "s_seen_manual": 0.1546913972224512,
+    "n_draws": 20,
+    "ok": true
+   },
+   {
+    "cand": "tirex",
+    "labels": "L1",
+    "variant": "allref_det_e10",
+    "seen": "electricity",
+    "unseen": "covid_mobility",
+    "capped": false,
+    "K": 1.0,
+    "K_manual": 1.0,
+    "s_seen": 0.9889241416271131,
+    "s_seen_manual": 0.9889241416271131,
+    "n_draws": 1,
+    "ok": true
+   },
+   {
+    "cand": "tirex",
+    "labels": "L1",
+    "variant": "allref_det_e10",
+    "seen": "tourism_monthly",
+    "unseen": "extended_web_traffic_with_missing",
+    "capped": false,
+    "K": 1.0,
+    "K_manual": 1.0,
+    "s_seen": 0.999788432383012,
+    "s_seen_manual": 0.999788432383012,
+    "n_draws": 1,
+    "ok": true
+   }
+  ]
+ },
+ "c_strong": {
+  "ok": true,
+  "lpo_auroc": 1.0,
+  "n_pairs": 936,
+  "n_dropped": 18,
+  "drop_reasons": {
+   "lt2_finite_test": 17,
+   "no_finite_test_row_unseen": 1
+  },
+  "null_mean": 0.5232594417077177,
+  "null_sd": 0.14105432713403296,
+  "null_q": [
+   0.2624384236453202,
+   0.7192592592592592
+  ],
+  "seconds": 175.60000000000002
+ },
+ "c_nosignal": {
+  "ok": true,
+  "lpo_auroc": 0.5784313725490197,
+  "n_pairs": 936,
+  "n_dropped": 18,
+  "drop_reasons": {
+   "lt2_finite_test": 17,
+   "no_finite_test_row_unseen": 1
+  },
+  "null_mean": 0.4746953110746214,
+  "null_sd": 0.13198790376351943,
+  "null_q": [
+   0.2579166666666667,
+   0.6913793103448275
+  ],
+  "seconds": 174.89
+ },
+ "ok": true
+}

@@ -1,0 +1,248 @@
+{
+ "L1/chronos": {
+  "n_summary_after_min_samples": 137,
+  "l1_vs_pool_code": {
+   "label_differs": [],
+   "pool_not_in_summary": []
+  },
+  "n_units": 70,
+  "mixed_label_units": [],
+  "references_missing": [],
+  "ref_nan_datasets": {
+   "scratch_cnn": [],
+   "scratch_transformer": [],
+   "stat": [],
+   "visionts": []
+  },
+  "cand_nan_datasets": [],
+  "selfcheck_all_splits_equal": {
+   "noref": true,
+   "allref": true,
+   "allref_det": true,
+   "noref_e10": true,
+   "allref_e10": true,
+   "allref_det_e10": true
+  },
+  "variants_not_evaluable": []
+ },
+ "L1/tirex": {
+  "n_summary_after_min_samples": 137,
+  "l1_vs_pool_code": {
+   "label_differs": [],
+   "pool_not_in_summary": []
+  },
+  "n_units": 70,
+  "mixed_label_units": [],
+  "references_missing": [],
+  "ref_nan_datasets": {
+   "scratch_cnn": [],
+   "scratch_transformer": [],
+   "stat": [],
+   "visionts": []
+  },
+  "cand_nan_datasets": [],
+  "selfcheck_all_splits_equal": {
+   "noref": true,
+   "allref": true,
+   "allref_det": true,
+   "noref_e10": true,
+   "allref_e10": true,
+   "allref_det_e10": true
+  },
+  "variants_not_evaluable": []
+ },
+ "L1/timesfm": {
+  "n_summary_after_min_samples": 137,
+  "l1_vs_pool_code": {
+   "label_differs": [],
+   "pool_not_in_summary": []
+  },
+  "n_units": 70,
+  "mixed_label_units": [],
+  "references_missing": [],
+  "ref_nan_datasets": {
+   "scratch_cnn": [],
+   "scratch_transformer": [],
+   "stat": [],
+   "visionts": []
+  },
+  "cand_nan_datasets": [],
+  "selfcheck_all_splits_equal": {
+   "noref": true,
+   "allref": true,
+   "allref_det": true,
+   "noref_e10": true,
+   "allref_e10": true,
+   "allref_det_e10": true
+  },
+  "variants_not_evaluable": []
+ },
+ "L2/chronos": {
+  "n_summary_after_min_samples": 137,
+  "l1_vs_pool_code": {
+   "label_differs": [],
+   "pool_not_in_summary": []
+  },
+  "dropped_uncertain": [
+   "solar/D",
+   "m4_quarterly",
+   "m4_yearly",
+   "pretrain/era5_1989",
+   "pretrain/era5_1990",
+   "pretrain/era5_1991",
+   "pretrain/era5_1992",
+   "pretrain/era5_1993",
+   "pretrain/era5_1994",
+   "pretrain/era5_1995",
+   "pretrain/era5_1996",
+   "pretrain/era5_1997",
+   "pretrain/era5_1998",
+   "pretrain/era5_1999",
+   "pretrain/era5_2000",
+   "pretrain/era5_2001",
+   "pretrain/era5_2002",
+   "pretrain/era5_2003",
+   "pretrain/era5_2004",
+   "pretrain/era5_2005",
+   "pretrain/era5_2006",
+   "pretrain/era5_2007",
+   "pretrain/era5_2008",
+   "pretrain/era5_2009",
+   "pretrain/era5_2010",
+   "pretrain/era5_2011",
+   "pretrain/era5_2012",
+   "pretrain/era5_2013",
+   "pretrain/era5_2014",
+   "pretrain/era5_2015",
+   "pretrain/era5_2016",
+   "pretrain/era5_2017",
+   "pretrain/era5_2018",
+   "pretrain/wiki-rolling_nips"
+  ],
+  "n_units": 65,
+  "mixed_label_units": [],
+  "references_missing": [],
+  "ref_nan_datasets": {
+   "scratch_cnn": [],
+   "scratch_transformer": [],
+   "stat": [],
+   "visionts": []
+  },
+  "cand_nan_datasets": [],
+  "selfcheck_all_splits_equal": {
+   "noref": true,
+   "allref": true,
+   "allref_det": true,
+   "noref_e10": true,
+   "allref_e10": true,
+   "allref_det_e10": true
+  },
+  "variants_not_evaluable": []
+ },
+ "L2/tirex": {
+  "n_summary_after_min_samples": 137,
+  "l1_vs_pool_code": {
+   "label_differs": [],
+   "pool_not_in_summary": []
+  },
+  "dropped_uncertain": [
+   "solar/D",
+   "m4_quarterly",
+   "m4_yearly",
+   "pretrain/era5_1989",
+   "pretrain/era5_1990",
+   "pretrain/era5_1991",
+   "pretrain/era5_1992",
+   "pretrain/era5_1993",
+   "pretrain/era5_1994",
+   "pretrain/era5_1995",
+   "pretrain/era5_1996",
+   "pretrain/era5_1997",
+   "pretrain/era5_1998",
+   "pretrain/era5_1999",
+   "pretrain/era5_2000",
+   "pretrain/era5_2001",
+   "pretrain/era5_2002",
+   "pretrain/era5_2003",
+   "pretrain/era5_2004",
+   "pretrain/era5_2005",
+   "pretrain/era5_2006",
+   "pretrain/era5_2007",
+   "pretrain/era5_2008",
+   "pretrain/era5_2009",
+   "pretrain/era5_2010",
+   "pretrain/era5_2011",
+   "pretrain/era5_2012",
+   "pretrain/era5_2013",
+   "pretrain/era5_2014",
+   "pretrain/era5_2015",
+   "pretrain/era5_2016",
+   "pretrain/era5_2017",
+   "pretrain/era5_2018",
+   "pretrain/wiki-rolling_nips"
+  ],
+  "n_units": 65,
+  "mixed_label_units": [],
+  "references_missing": [],
+  "ref_nan_datasets": {
+   "scratch_cnn": [],
+   "scratch_transformer": [],
+   "stat": [],
+   "visionts": []
+  },
+  "cand_nan_datasets": [],
+  "selfcheck_all_splits_equal": {
+   "noref": true,
+   "allref": true,
+   "allref_det": true,
+   "noref_e10": true,
+   "allref_e10": true,
+   "allref_det_e10": true
+  },
+  "variants_not_evaluable": []
+ },
+ "L2/timesfm": {
+  "n_summary_after_min_samples": 137,
+  "l1_vs_pool_code": {
+   "label_differs": [],
+   "pool_not_in_summary": []
+  },
+  "dropped_uncertain": [
+   "LOOP_SEATTLE/H",
+   "M_DENSE/H",
+   "SZ_TAXI/H",
+   "pretrain/BEIJING_SUBWAY_30MIN",
+   "pretrain/HZMETRO",
+   "pretrain/LOS_LOOP",
+   "pretrain/PEMS03",
+   "pretrain/PEMS04",
+   "pretrain/PEMS07",
+   "pretrain/PEMS08",
+   "pretrain/PEMS_BAY",
+   "pretrain/SHMETRO",
+   "pretrain/extended_web_traffic_with_missing",
+   "pretrain/subseasonal_precip",
+   "pretrain/weather",
+   "pretrain/wiki-rolling_nips"
+  ],
+  "n_units": 54,
+  "mixed_label_units": [],
+  "references_missing": [],
+  "ref_nan_datasets": {
+   "scratch_cnn": [],
+   "scratch_transformer": [],
+   "stat": [],
+   "visionts": []
+  },
+  "cand_nan_datasets": [],
+  "selfcheck_all_splits_equal": {
+   "noref": true,
+   "allref": true,
+   "allref_det": true,
+   "noref_e10": true,
+   "allref_e10": true,
+   "allref_det_e10": true
+  },
+  "variants_not_evaluable": []
+ }
+}

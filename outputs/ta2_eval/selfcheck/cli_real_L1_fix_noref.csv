@@ -1,0 +1,50 @@
+candidate,reference,condition,AUROC,AUPRC,Macro-F1,MCC,BalancedAcc
+Chronos,ALL_REFS,"FIXED:logreg_all@e10 (k=0, tau~0.9061, FPtest=13/720)",0.810+/-0.164,0.415+/-0.397,0.519+/-0.131,0.050+/-0.259,0.524+/-0.130
+Chronos,ALL_REFS [EALL-LR],"FIXED:logreg_all@e10 (k=0, tau~0.9061, FPtest=13/720)",0.810+/-0.164,0.415+/-0.397,0.519+/-0.131,0.050+/-0.259,0.524+/-0.130
+Chronos,ALL_REFS+DET,"FIXED:logreg_all@e10 (k=0, tau~0.9061, FPtest=13/720)",0.810+/-0.164,0.415+/-0.397,0.519+/-0.131,0.050+/-0.259,0.524+/-0.130
+Chronos,ALL_REFS+DET [EALL-LR],"FIXED:logreg_all@e10 (k=0, tau~0.9061, FPtest=13/720)",0.810+/-0.164,0.415+/-0.397,0.519+/-0.131,0.050+/-0.259,0.524+/-0.130
+Chronos,ScratchCNN,N/A,N/A,N/A,N/A,N/A,N/A
+Chronos,ScratchCNN [EALL-LR],N/A,N/A,N/A,N/A,N/A,N/A
+Chronos,ScratchTransformer,N/A,N/A,N/A,N/A,N/A,N/A
+Chronos,ScratchTransformer [EALL-LR],N/A,N/A,N/A,N/A,N/A,N/A
+Chronos,Stat,N/A,N/A,N/A,N/A,N/A,N/A
+Chronos,Stat [EALL-LR],N/A,N/A,N/A,N/A,N/A,N/A
+Chronos,VisionTS,N/A,N/A,N/A,N/A,N/A,N/A
+Chronos,VisionTS [EALL-LR],N/A,N/A,N/A,N/A,N/A,N/A
+Chronos,none,"FIXED:logreg_all@e10 (k=0, tau~0.9061, FPtest=13/720)",0.810+/-0.164,0.415+/-0.397,0.519+/-0.131,0.050+/-0.259,0.524+/-0.130
+TiRex,ALL_REFS,"FIXED:logreg_all@e10 (k=0, tau~0.9086, FPtest=11/720)",0.772+/-0.219,0.390+/-0.387,0.537+/-0.157,0.087+/-0.310,0.542+/-0.156
+TiRex,ALL_REFS [EALL-LR],"FIXED:logreg_all@e10 (k=0, tau~0.9086, FPtest=11/720)",0.772+/-0.219,0.390+/-0.387,0.537+/-0.157,0.087+/-0.310,0.542+/-0.156
+TiRex,ALL_REFS+DET,"FIXED:logreg_all@e10 (k=0, tau~0.9086, FPtest=11/720)",0.772+/-0.219,0.390+/-0.387,0.537+/-0.157,0.087+/-0.310,0.542+/-0.156
+TiRex,ALL_REFS+DET [EALL-LR],"FIXED:logreg_all@e10 (k=0, tau~0.9086, FPtest=11/720)",0.772+/-0.219,0.390+/-0.387,0.537+/-0.157,0.087+/-0.310,0.542+/-0.156
+TiRex,ScratchCNN,N/A,N/A,N/A,N/A,N/A,N/A
+TiRex,ScratchCNN [EALL-LR],N/A,N/A,N/A,N/A,N/A,N/A
+TiRex,ScratchTransformer,N/A,N/A,N/A,N/A,N/A,N/A
+TiRex,ScratchTransformer [EALL-LR],N/A,N/A,N/A,N/A,N/A,N/A
+TiRex,Stat,N/A,N/A,N/A,N/A,N/A,N/A
+TiRex,Stat [EALL-LR],N/A,N/A,N/A,N/A,N/A,N/A
+TiRex,VisionTS,N/A,N/A,N/A,N/A,N/A,N/A
+TiRex,VisionTS [EALL-LR],N/A,N/A,N/A,N/A,N/A,N/A
+TiRex,none,"FIXED:logreg_all@e10 (k=0, tau~0.9086, FPtest=11/720)",0.772+/-0.219,0.390+/-0.387,0.537+/-0.157,0.087+/-0.310,0.542+/-0.156
+TimesFM2.0,ALL_REFS,"FIXED:logreg_all@e10 (k=0, tau~0.8144, FPtest=10/750)",0.873+/-0.120,0.411+/-0.322,0.566+/-0.184,0.145+/-0.365,0.577+/-0.191
+TimesFM2.0,ALL_REFS [EALL-LR],"FIXED:logreg_all@e10 (k=0, tau~0.8144, FPtest=10/750)",0.873+/-0.120,0.411+/-0.322,0.566+/-0.184,0.145+/-0.365,0.577+/-0.191
+TimesFM2.0,ALL_REFS+DET,"FIXED:logreg_all@e10 (k=0, tau~0.8144, FPtest=10/750)",0.873+/-0.120,0.411+/-0.322,0.566+/-0.184,0.145+/-0.365,0.577+/-0.191
+TimesFM2.0,ALL_REFS+DET [EALL-LR],"FIXED:logreg_all@e10 (k=0, tau~0.8144, FPtest=10/750)",0.873+/-0.120,0.411+/-0.322,0.566+/-0.184,0.145+/-0.365,0.577+/-0.191
+TimesFM2.0,ScratchCNN,N/A,N/A,N/A,N/A,N/A,N/A
+TimesFM2.0,ScratchCNN [EALL-LR],N/A,N/A,N/A,N/A,N/A,N/A
+TimesFM2.0,ScratchTransformer,N/A,N/A,N/A,N/A,N/A,N/A
+TimesFM2.0,ScratchTransformer [EALL-LR],N/A,N/A,N/A,N/A,N/A,N/A
+TimesFM2.0,Stat,N/A,N/A,N/A,N/A,N/A,N/A
+TimesFM2.0,Stat [EALL-LR],N/A,N/A,N/A,N/A,N/A,N/A
+TimesFM2.0,VisionTS,N/A,N/A,N/A,N/A,N/A,N/A
+TimesFM2.0,VisionTS [EALL-LR],N/A,N/A,N/A,N/A,N/A,N/A
+TimesFM2.0,none,"FIXED:logreg_all@e10 (k=0, tau~0.8144, FPtest=10/750)",0.873+/-0.120,0.411+/-0.322,0.566+/-0.184,0.145+/-0.365,0.577+/-0.191
+MACRO,none,avg over models (FPtest=34/2190),0.815+/-0.060,0.218+/-0.093,0.566+/-0.045,0.145+/-0.094,0.551+/-0.035
+MACRO,ALL_REFS+DET,avg over models (FPtest=34/2190),0.815+/-0.060,0.218+/-0.093,0.566+/-0.045,0.145+/-0.094,0.551+/-0.035
+MACRO,ALL_REFS,avg over models (FPtest=34/2190),0.815+/-0.060,0.218+/-0.093,0.566+/-0.045,0.145+/-0.094,0.551+/-0.035
+MACRO,ALL_REFS+DET [EALL-LR],avg over models (FPtest=34/2190),0.815+/-0.060,0.218+/-0.093,0.566+/-0.045,0.145+/-0.094,0.551+/-0.035
+MACRO,ALL_REFS [EALL-LR],avg over models (FPtest=34/2190),0.815+/-0.060,0.218+/-0.093,0.566+/-0.045,0.145+/-0.094,0.551+/-0.035
+MICRO,none,pooled (FPtest=34/2190),0.818,0.191,0.567,0.146,0.551
+MICRO,ALL_REFS+DET,pooled (FPtest=34/2190),0.818,0.191,0.567,0.146,0.551
+MICRO,ALL_REFS,pooled (FPtest=34/2190),0.818,0.191,0.567,0.146,0.551
+MICRO,ALL_REFS+DET [EALL-LR],pooled (FPtest=34/2190),0.818,0.191,0.567,0.146,0.551
+MICRO,ALL_REFS [EALL-LR],pooled (FPtest=34/2190),0.818,0.191,0.567,0.146,0.551

@@ -1,0 +1,159 @@
+选择 GPU 0 (显存占用: 0.0%)
+====================================================================================================
+Scratch CNN Reference 单模型训练
+配置: epochs=10, samples=50, windows=1
+配置: context=128, pred=24
+筛选: 样本数 >= 20
+====================================================================================================
+设备: cuda:0
+模型加载完成
+
+====================================================================================================
+数据集                            泄露   Init Loss    Final Loss   Decrease Rate
+====================================================================================================
+数据集总数: 140 (GiftEval: 23, Pretrain: 117)
+bitbrains_fast_storage/H       N    1.5291       0.7823       0.4884      
+bitbrains_rnd/H                N    1.6223       1.2410       0.2351      
+LOOP_SEATTLE/H                 N    2.4958       0.3223       0.8709      
+M_DENSE/H                      N    0.9353       0.0736       0.9213      
+SZ_TAXI/H                      N    1.0244       0.3986       0.6108      
+electricity/H                  N    0.7045       0.0304       0.9568      
+electricity/W                  N    2.0208       0.4368       0.7839      
+hierarchical_sales/D           N    1.8933       0.7472       0.6054      
+kdd_cup_2018_with_missing/D    N    2.6974       0.4226       0.8433      
+kdd_cup_2018_with_missing/H    N    1.4800       0.5243       0.6457      
+solar/D                        N    0.9718       0.0388       0.9601      
+saugeenday/D                   SKIP 序列不足 (0 < 20)
+us_births/D                    SKIP 序列不足 (0 < 20)
+bizitobs_service               SKIP 序列不足 (0 < 20)
+covid_deaths                   N    62.1916      31.3606      0.4957      
+m4_daily                       N    3.5321       0.6094       0.8275      
+m4_hourly                      N    1.5558       0.1683       0.8918      
+m4_monthly                     N    4.4665       0.8833       0.8022      
+m4_quarterly                   N    9.8283       0.8042       0.9182      
+m4_weekly                      N    2.7020       0.4108       0.8480      
+m4_yearly                      N    11.8623      6.5754       0.4457      
+restaurant                     N    1.1467       0.5705       0.5024      
+temperature_rain_with_missing  N    0.1103       0.0513       0.5348      
+pretrain/BEIJING_SUBWAY_30MIN  N    0.1482       0.0379       0.7443      
+pretrain/HZMETRO               N    2.2837       0.4114       0.8198      
+pretrain/LOS_LOOP              N    0.9306       0.7862       0.1552      
+pretrain/PEMS03                N    4.6245       0.0900       0.9805      
+pretrain/PEMS04                N    11.5351      0.5159       0.9553      
+pretrain/PEMS07                N    0.9156       0.0890       0.9028      
+pretrain/PEMS08                N    1.9214       0.1172       0.9390      
+pretrain/PEMS_BAY              N    8.7203       2.1564       0.7527      
+pretrain/Q-TRAFFIC             N    0.7824       0.4511       0.4234      
+pretrain/SHMETRO               N    0.1297       0.0601       0.5363      
+pretrain/alibaba_cluster_trace_2018 N    2.1246       0.3122       0.8531      
+pretrain/azure_vm_traces_2017  N    0.8017       0.5668       0.2930      
+pretrain/bdg-2_bear            N    2.2762       0.7397       0.6750      
+pretrain/bdg-2_fox             N    2.0524       0.6851       0.6662      
+pretrain/bdg-2_panther         N    1.1071       0.4625       0.5822      
+pretrain/bdg-2_rat             N    1.6170       0.6280       0.6116      
+pretrain/borg_cluster_data_2011 N    15.3093      8.0999       0.4709      
+pretrain/buildings_900k        N    1.8238       0.3901       0.7861      
+pretrain/bull                  N    0.8956       0.3528       0.6061      
+pretrain/cdc_fluview_ilinet    N    0.3531       0.1525       0.5680      
+pretrain/cdc_fluview_who_nrevss N    0.4944       0.0708       0.8568      
+pretrain/china_air_quality     N    1.0541       0.4177       0.6038      
+pretrain/cmip6_1850            N    8.9491       0.0014       0.9998      
+pretrain/cmip6_1855            N    1.8933       0.0012       0.9994      
+pretrain/cmip6_1860            N    3.5323       0.0022       0.9994      
+pretrain/cmip6_1865            N    1.1075       0.0009       0.9992      
+pretrain/cmip6_1870            N    3.0989       0.0014       0.9995      
+pretrain/cmip6_1875            N    4.6614       0.0027       0.9994      
+pretrain/cmip6_1880            N    0.7511       0.0067       0.9911      
+pretrain/cmip6_1885            N    2.0349       0.0005       0.9998      
+pretrain/cmip6_1890            N    0.8324       0.0013       0.9984      
+pretrain/cmip6_1895            N    0.4097       0.0036       0.9911      
+pretrain/cmip6_1900            N    2.4213       0.0024       0.9990      
+pretrain/cmip6_1905            N    7.2503       0.0085       0.9988      
+pretrain/cmip6_1910            N    2.5718       0.0020       0.9992      
+pretrain/cmip6_1915            N    5.4665       0.0002       1.0000      
+pretrain/cmip6_1920            N    1.7286       0.0059       0.9966      
+pretrain/cmip6_1925            N    24.1977      0.0382       0.9984      
+pretrain/cmip6_1930            N    2.9270       0.0039       0.9987      
+pretrain/cmip6_1935            N    3.5016       0.0084       0.9976      
+pretrain/cmip6_1940            N    0.0650       0.0012       0.9808      
+pretrain/cmip6_1945            N    12.1784      0.0015       0.9999      
+pretrain/cmip6_1950            N    1.6006       0.0015       0.9990      
+pretrain/cmip6_1955            N    0.5839       0.0006       0.9990      
+pretrain/cmip6_1960            N    11.7074      0.0008       0.9999      
+pretrain/cmip6_1965            N    6.5257       0.0053       0.9992      
+pretrain/cmip6_1970            N    39.7608      0.0311       0.9992      
+pretrain/cmip6_1975            N    0.0703       0.0004       0.9945      
+pretrain/cmip6_1980            N    5.6451       0.0010       0.9998      
+pretrain/cmip6_1985            N    9.8837       0.0022       0.9998      
+pretrain/cmip6_1990            N    2.9423       0.0062       0.9979      
+pretrain/cmip6_1995            N    0.8784       0.0015       0.9983      
+pretrain/cmip6_2000            N    5.4663       0.0011       0.9998      
+pretrain/cmip6_2005            N    1.3106       0.0026       0.9980      
+pretrain/cmip6_2010            N    2.5423       0.0083       0.9967      
+pretrain/covid_mobility        N    0.8902       0.1449       0.8372      
+pretrain/era5_1989             N    1.7818       0.0046       0.9974      
+pretrain/era5_1990             N    0.5770       0.0135       0.9767      
+pretrain/era5_1991             N    3.8109       0.1282       0.9663      
+pretrain/era5_1992             N    0.9922       0.0408       0.9589      
+pretrain/era5_1993             N    3.6040       0.0944       0.9738      
+pretrain/era5_1994             N    3.6889       0.0032       0.9991      
+pretrain/era5_1995             N    0.4110       0.0020       0.9952      
+pretrain/era5_1996             N    1.1821       0.0114       0.9904      
+pretrain/era5_1997             N    2.3851       0.0342       0.9857      
+pretrain/era5_1998             N    6.4673       0.0734       0.9887      
+pretrain/era5_1999             N    0.5406       0.0176       0.9674      
+pretrain/era5_2000             N    4.5153       0.0090       0.9980      
+pretrain/era5_2001             N    1.0684       0.0110       0.9897      
+pretrain/era5_2002             N    0.1988       0.0012       0.9939      
+pretrain/era5_2003             N    1.6637       0.0251       0.9849      
+pretrain/era5_2004             N    0.2654       0.0150       0.9436      
+pretrain/era5_2005             N    1.7785       0.0207       0.9884      
+pretrain/era5_2006             N    0.7454       0.0276       0.9630      
+pretrain/era5_2007             N    2.8990       0.0159       0.9945      
+pretrain/era5_2008             N    2.0840       0.0179       0.9914      
+pretrain/era5_2009             N    2.9624       0.0086       0.9971      
+pretrain/era5_2010             N    0.7899       0.0021       0.9973      
+pretrain/era5_2011             N    1.1839       0.0065       0.9945      
+pretrain/era5_2012             N    0.6658       0.0129       0.9806      
+pretrain/era5_2013             N    1.3477       0.0083       0.9938      
+pretrain/era5_2014             N    1.3229       0.0106       0.9920      
+pretrain/era5_2015             N    2.6239       0.0116       0.9956      
+pretrain/era5_2016             N    1.2608       0.0070       0.9945      
+pretrain/era5_2017             N    4.3634       0.0167       0.9962      
+pretrain/era5_2018             N    2.3320       0.0212       0.9909      
+pretrain/extended_web_traffic_with_missing N    1.2616       0.9136       0.2758      
+pretrain/favorita_sales        N    0.7483       0.2261       0.6978      
+pretrain/favorita_transactions N    1.4841       0.2349       0.8417      
+pretrain/fred_md               N    3.4361       0.5631       0.8361      
+pretrain/ideal                 N    1.8234       0.9749       0.4653      
+pretrain/kdd2022               N    1.3599       0.1249       0.9081      
+pretrain/largest_2017          N    11.3913      0.2086       0.9817      
+pretrain/largest_2018          N    13.5690      0.2393       0.9824      
+pretrain/largest_2019          N    14.5108      0.3442       0.9763      
+pretrain/largest_2020          N    13.3530      0.2653       0.9801      
+pretrain/largest_2021          N    11.5160      0.1985       0.9828      
+pretrain/lcl                   N    1.0235       0.6599       0.3553      
+pretrain/london_smart_meters_with_missing N    2.1005       0.9901       0.5286      
+pretrain/m5                    N    0.7114       0.3402       0.5218      
+pretrain/nn5_daily_with_missing N    0.9758       0.2092       0.7856      
+pretrain/pedestrian_counts     N    1.0846       0.1809       0.8332      
+pretrain/project_tycho         N    2.4555       1.3164       0.4639      
+pretrain/residential_load_power N    2.4795       1.0891       0.5607      
+pretrain/residential_pv_power  N    1.8549       0.9395       0.4935      
+pretrain/rideshare_with_missing N    0.8675       0.2593       0.7011      
+pretrain/subseasonal           N    1.1473       0.2651       0.7689      
+pretrain/subseasonal_precip    N    2.2673       0.4315       0.8097      
+pretrain/taxi_30min            N    0.7574       0.2168       0.7138      
+pretrain/tourism_monthly       N    7.6358       1.8855       0.7531      
+pretrain/traffic_hourly        N    3.9660       0.7651       0.8071      
+pretrain/uber_tlc_daily        N    5.0637       2.0994       0.5854      
+pretrain/uber_tlc_hourly       N    0.6838       0.3294       0.5183      
+pretrain/vehicle_trips_with_missing N    1.0816       0.1408       0.8698      
+pretrain/weather               N    80.4552      60.3282      0.2502      
+pretrain/wiki-rolling_nips     N    40.4599      38.4025      0.0508      
+pretrain/wind_farms_with_missing N    1.6266       0.4072       0.7496      
+
+结果已保存到: /home/coder/codec-ts/outputs/ta2_theirs/scratch_cnn_sft
+====================================================================================================
+实验完成!
+[ta2_runner] wrote /home/coder/codec-ts/outputs/ta2_theirs/instrument/scratch_cnn.json

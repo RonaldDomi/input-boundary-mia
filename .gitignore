@@ -15,3 +15,9 @@ outputs/**/checkpoints/
 
 # quantile-model losses (Q experiments): large, kept on the workspace and the Mac only
 outputs/**/qloss/
+
+# TA2 per-row files (large; on the workspace and the Mac only)
+outputs/ta2_eval/splits/oof_scores.csv
+outputs/ta2_eval/seedoff1_splits/oof_scores.csv
+outputs/ta2_eval/null/null_pairs.csv
+outputs/ta2_eval_seedoff1_root/
