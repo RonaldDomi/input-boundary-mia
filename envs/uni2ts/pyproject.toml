@@ -1,0 +1,27 @@
+# Separate environment for Moirai-1.x (uni2ts; src/moirai_forecast.py), which cannot live in the main env:
+# uni2ts 2.0.0 pins torch<2.5, numpy~=1.26, gluonts~=0.14 (-> pandas<2.2: resolves to 2.1.4). torch is overridden to
+# the main env's 2.14.0 (torch 2.4 has no kernels for the Blackwell GPUs). The other packages are what src/measure_q.py
+# imports (codec -> transformers, measure_ts -> codec_ts -> chronos, ts_data -> pandas/pyarrow/huggingface_hub);
+# checked: all 34 ts_data.CATALOGUE datasets load with pandas 2.1.4. measure_q.py needs a small hook to call
+# MoiraiForecaster, then runs with this env's Python (from the repo root):
+#
+#     uv sync --project envs/uni2ts --managed-python
+#     CONFIG=jobs/<moirai config>.json uv run --project envs/uni2ts --frozen python src/measure_q.py
+[project]
+name = "codec-ts-uni2ts"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "uni2ts==2.0.0",
+    "torch==2.14.0",
+    "chronos-forecasting==2.3.2",
+    "transformers==5.17.0",
+    "huggingface-hub",
+    "pandas",
+    "pyarrow<25",          # pyarrow 25+ needs numpy 2; uni2ts pins numpy 1.26
+    "tqdm",
+]
+
+[tool.uv]
+package = false
+override-dependencies = ["torch==2.14.0"]

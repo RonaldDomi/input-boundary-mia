@@ -18,7 +18,8 @@ MODELS = ["EleutherAI/pythia-70m", "EleutherAI/pythia-410m", "EleutherAI/pythia-
          ["autogluon/chronos-2", "autogluon/chronos-2-small", "autogluon/chronos-2-synth",
           "google/timesfm-2.5-200m-pytorch"] + \
          ["amazon/chronos-bolt-base", "NX-AI/TiRex", "google/timesfm-2.0-500m-pytorch"] + \
-         ["NX-AI/TiRex-1.1-gifteval"]   # TSFMAudit comparison; twins
+         ["NX-AI/TiRex-1.1-gifteval"] + \
+         [f"Salesforce/moirai-{v}-R-{s}" for v in ["1.0", "1.1"] for s in ["small", "base", "large"]]   # TSFMAudit comparison; twins; LOTSA corpus
 # files used outside the datasets: gsm8k train holds the Fig. 1 texts (the smoke test checks them)
 EXTRA_FILES = [("openai/gsm8k", "main/train-00000-of-00001.parquet")]
 

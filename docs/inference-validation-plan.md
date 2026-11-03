@@ -89,3 +89,9 @@ headline.
 - `jobs/tw2_precision.sh` (added 2026-11-03, before any result): precision replicate. The 5 runnable quantile models
   (Chronos-2, -Synth, Bolt, TiRex, TimesFM-2.5), 300 targets per dataset, a new target seed (2), primary score and its
   two controls. Reported separately from the seed-0/1 results; it does not replace them.
+- `jobs/tw3_moirai.sh` (added 2026-11-03, before any Moirai score): Moirai 1.0-R and 1.1-R, three sizes, in
+  envs/uni2ts.
+  - Patch size fixed per frequency, set to the smallest uni2ts allows (S 64, T 32, H 32, D/W 16, M/Q/Y 8;
+    `src/moirai_forecast.py`). uni2ts's "auto" would change with the prefix length.
+  - Quantiles from 200 samples (seed 0, drawn per input); exact log-likelihood stored per step.
+  - "Shared" scaling is not defined for Moirai; matched and native only.

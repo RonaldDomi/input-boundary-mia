@@ -21,3 +21,6 @@ outputs/ta2_eval/splits/oof_scores.csv
 outputs/ta2_eval/seedoff1_splits/oof_scores.csv
 outputs/ta2_eval/null/null_pairs.csv
 outputs/ta2_eval_seedoff1_root/
+
+# separate environments (envs/<name>/.venv)
+envs/*/.venv/

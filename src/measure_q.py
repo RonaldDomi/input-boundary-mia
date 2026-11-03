@@ -32,9 +32,11 @@ Output, in the config's "out" folder:
 Resumable: an existing dataset file is skipped.
 """
 
+import hashlib
 import json
 import os
 import time
+from importlib import metadata
 from pathlib import Path
 
 import numpy as np
@@ -44,7 +46,7 @@ import torch
 from codec_q import (HORIZON, LEVELS9, LEVELS13, Row, Task, TimesFMScorer, chronos2_levels, context_order, level_index, load_chronos2,
                      native_loc_scale, own_scale, predict_chronos2, scaled_qloss)
 from measure_ts import check_same_settings, make_pieces, targets_table, write_parquet
-from run_record import RunRecord
+from run_record import REPO_ROOT, RunRecord
 from ta_models import FORECASTERS as TA_FORECASTERS, load as load_ta_model
 from ts_data import CATALOGUE, download, load, select_targets
 
@@ -218,7 +220,8 @@ def main():
         written, skipped, inputs_done, seconds = 0, 0, 0, 0.0
         for model_name in config["models"]:
             tag = model_tag(model_name)
-            generic = any(k in str(model_name).lower() for k in TA_FORECASTERS)   # Bolt, TiRex, TimesFM-2.0
+            is_moirai = "moirai" in str(model_name).lower()     # Moirai-1.x: only in envs/uni2ts
+            generic = is_moirai or any(k in str(model_name).lower() for k in TA_FORECASTERS)   # Bolt, TiRex, TimesFM-2.0
             is_chronos2 = not generic and "timesfm" not in str(model_name).lower()
             if all((out / tag / f"seed{s}" / "qloss" / f"{n}.parquet").exists()
                    for s in config["target_seeds"] for n in datasets):
@@ -229,6 +232,14 @@ def main():
                 levels = chronos2_levels(model)
                 predict = lambda xs: predict_chronos2(model, xs, max_rows=config["max_rows"])
                 print(f"{model_name} on {model.device}", flush=True)
+            elif is_moirai:
+                from moirai_forecast import MoiraiForecaster
+                scorer = MoiraiForecaster(model_name, batch_size=config["batch_size"],
+                                          num_samples=config.get("num_samples", 200), seed=config.get("sample_seed", 0))
+                levels = LEVELS9
+                record.note("uni2ts_env", {"uni2ts": metadata.version("uni2ts"), "uv_lock_sha256": hashlib.sha256(
+                    (REPO_ROOT / "envs/uni2ts/uv.lock").read_bytes()).hexdigest()})
+                print(f"{model_name} (Moirai)", flush=True)
             elif generic:
                 scorer = load_ta_model(model_name, batch_size=config["batch_size"])
                 levels = LEVELS9
@@ -264,11 +275,20 @@ def main():
                     other_tg = targets_for(other_of[name]) if needs_other else None
                     rows, inputs = dataset_inputs(name, tg, conditions, config["runs"], seed, other_tg, is_chronos2)
                     t0 = time.time()
-                    quantiles = predict(inputs)
+                    if is_moirai:   # patch size fixed per dataset; quantiles and exact log-likelihood in one pass
+                        scorer.set_dataset(name)
+                        record.note(f"patch_size:{tag}:{name}", scorer.patch_size)
+                        quantiles, loglik = scorer.forecast(inputs, HORIZON, [tg.future[r["target"]] for r in rows])
+                    else:
+                        quantiles, loglik = predict(inputs), None
                     seconds += time.time() - t0
                     inputs_done += len(inputs)
                     write_parquet(targets_table(tg), base / "targets" / f"{name}.parquet")
-                    write_parquet(qloss_table(name, tg, rows, quantiles, levels), path)
+                    table = qloss_table(name, tg, rows, quantiles, levels)
+                    if loglik is not None:   # per future step, log p(y_t) in original units
+                        table = table.append_column("loglik", pa.array([x.tolist() for x in loglik],
+                                                                       type=pa.list_(pa.float32())))
+                    write_parquet(table, path)
                     written += 1
                     print(f"  {tag} seed{seed} {name:24s} {len(inputs):6d} inputs, "
                           f"{inputs_done / max(seconds, 1e-9):,.0f} inputs/s so far", flush=True)
