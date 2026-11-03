@@ -43,7 +43,7 @@ import torch
 from codec_ts import (bin_values, context_order, encoder_input, future_labels, future_logprobs, load_model,
                       own_scale, values_context)
 from run_record import RunRecord
-from ts_data import CATALOGUE, MIN_FUTURE, OWN, Targets, cut, download, load, select_targets, valid_starts
+from ts_data import ALL_DATASETS, CATALOGUE, MIN_FUTURE, OWN, Targets, cut, download, load, select_targets, valid_starts
 
 RESUME_FREE = {"batch_size", "out"}
 
@@ -83,7 +83,7 @@ def split_targets(name, series, n, seed):
     random valid position before the cut. Both have OWN values of own history. Returned as one Targets object
     with 2 entries per series (held-out first) and the list of parts.
     """
-    H = CATALOGUE[name]["H"]
+    H = ALL_DATASETS[name]["H"]
     if H < MIN_FUTURE:
         return Targets([], [], [], []), []
     rng = np.random.default_rng(seed)
@@ -139,7 +139,7 @@ def make_pieces(kind, name, tg, i, run, seed, length, pool, other_tg):
         level = own_scale(tg.history[i])
         return [p / own_scale(p) * level for p in values_context(other_tg, o_order, length)]
     real = values_context(tg, order, length)
-    rng = np.random.default_rng([list(CATALOGUE).index(name), i, run] + ([seed] if seed else []))
+    rng = np.random.default_rng([list(ALL_DATASETS).index(name), i, run] + ([seed] if seed else []))
     if kind == "noise":
         return [rng.normal(np.nanmean(p), np.nanstd(p) + 1e-6, len(p)).astype(np.float32) for p in real]
     if kind == "shuffled":
@@ -150,7 +150,7 @@ def make_pieces(kind, name, tg, i, run, seed, length, pool, other_tg):
 def jitter_input(tok, name, tg, i, run, seed, sigma):
     """The target's own history plus Gaussian noise, binned with the original history's scale."""
     h = tg.history[i]
-    rng = np.random.default_rng([list(CATALOGUE).index(name), i, run, seed, int(sigma * 1000)])
+    rng = np.random.default_rng([list(ALL_DATASETS).index(name), i, run, seed, int(sigma * 1000)])
     noisy = h + rng.normal(0, sigma * (np.nanstd(h) + 1e-6), len(h)).astype(np.float32)
     scale = own_scale(h)
     ids, mask = bin_values(tok, noisy, scale)

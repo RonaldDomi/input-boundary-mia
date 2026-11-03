@@ -108,3 +108,12 @@ and settings):
   - Predicted A higher.
 - fevbench vs the gifteval variants is reported descriptively only, since their settings differ.
 - Toto-2.0 base vs FT is scored on the 34 datasets now (TW4); its T3 test waits for the fresh new-source control data.
+
+**Data and labels fixed 2026-11-03, before any score on the new datasets.**
+- `src/ts_data.py` gains a `local` source and `EXTRA_CATALOGUE` (16 datasets: 8 additions, 8 fresh). The existing 34
+  select identical targets (hash check), and their seeds are unchanged (`ALL_DATASETS` keeps their order).
+- Fetchers are in `src/fetch_data.py`. The fresh API window is 2026-01-01 to 2026-10-31.
+- QuitoBench and SG Carpark are new sources from an old period (`period_start` None); the other six fresh datasets
+  contain only 2026 values.
+- `metadata/model_labels.csv` covers 15 models × 50 datasets (473 cells documented, 277 inferred). Flagged judgement
+  calls are listed in its `note` column. Primary tests use documented cells only, with inferred cells as sensitivity.

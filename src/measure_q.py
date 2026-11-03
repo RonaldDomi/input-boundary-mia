@@ -49,7 +49,7 @@ from measure_ts import check_same_settings, make_pieces, targets_table, write_pa
 from run_record import REPO_ROOT, RunRecord
 from models_extra import FORECASTERS as EXTRA_FORECASTERS, load as load_extra_model
 from ta_models import FORECASTERS as TA_FORECASTERS, load as load_ta_model
-from ts_data import CATALOGUE, download, load, select_targets
+from ts_data import ALL_DATASETS, CATALOGUE, download, load, select_targets
 
 
 def read_config():
@@ -90,7 +90,7 @@ def group_rows(cond, name, tg, i, run, seed, other_tg):
         src = other_tg
     else:
         order, src = group_order(tg, i, run, seed)[:k], tg
-    rng = np.random.default_rng([list(CATALOGUE).index(name), i, run, seed, 23])
+    rng = np.random.default_rng([list(ALL_DATASETS).index(name), i, run, seed, 23])
     rows = []
     for j in order:
         hist, fut = src.history[j].copy(), src.future[j].copy()
@@ -147,7 +147,7 @@ def condition_input(cond, name, tg, i, run, seed, other_tg, is_chronos2):
         facts.update(norm_loc=loc, norm_scale=scale)
         return (Task([Row(values)]) if is_chronos2 else values), facts
     if kind == "jitter":
-        rng = np.random.default_rng([list(CATALOGUE).index(name), i, run, seed, int(cond["sigma"] * 1000)])
+        rng = np.random.default_rng([list(ALL_DATASETS).index(name), i, run, seed, int(cond["sigma"] * 1000)])
         noisy = (h + rng.normal(0, cond["sigma"] * (np.nanstd(h) + 1e-6), len(h))).astype(np.float32)
         facts = dict(n_context=0, prefix_z5=0.0, norm_loc=own[0], norm_scale=own[1])
         return (Task([Row(noisy, force=own)]) if is_chronos2 else noisy), facts

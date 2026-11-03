@@ -1,0 +1,751 @@
+model,dataset,label,source,confidence,note
+chronos-t5,m4_hourly,seen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,m4_daily,seen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,m4_weekly,seen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,m4_monthly,seen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,electricity_hourly,seen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,electricity_weekly,seen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,kdd_cup_2018,seen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,taxi_30min,seen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,uber_tlc_hourly,seen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,uber_tlc_daily,seen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,rideshare,seen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,temperature_rain,seen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,taxi_1h,seen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,wind_farms_hourly,seen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,wind_farms_daily,seen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,solar_1h,seen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,mexico_city_bikes,seen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,traffic,unseen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,m5,unseen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,dominick,unseen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,nn5_daily,unseen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,fred_md,unseen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,covid_deaths,unseen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,tourism_monthly,unseen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,m3_monthly,unseen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,loop_seattle,unseen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,sz_taxi,unseen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,bitbrains_fast_storage,unseen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,bitbrains_rnd,unseen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,hierarchical_sales,unseen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,restaurant,unseen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,m4_quarterly,cousin,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,m4_yearly,cousin,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,weather,cousin,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,favorita_sales,unseen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,pems08,unseen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,electricity_15min,seen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,ushcn_daily,seen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,london_smart_meters,seen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,wiki_daily_100k,seen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,solar_gift_hourly,ambiguous,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,inferred,"Chronos solar (NREL, all US states, 5 min/1 h, 2006) may contain these 137 Alabama plants (TiRex App. E: overlap difficult to verify)"
+chronos-t5,boom_hourly,unseen,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,quitobench_hourly,fresh-new-source,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,sg_carpark,fresh-new-source,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,energinet_2026,fresh-new-source,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,usgs_discharge_2026,fresh-new-source,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,
+chronos-t5,wiki_pageviews_2026,fresh-seen-source,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,Wikipedia pageviews in corpus
+chronos-t5,era5_2026,fresh-seen-source,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,ERA5 (WeatherBench/era5) in corpus
+chronos-t5,nyc_taxi_2026,fresh-seen-source,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,NYC TLC (taxi_30min/uber_tlc) in corpus
+chronos-t5,ecobici_2026,fresh-seen-source,Chronos paper Table 3 (arXiv 2403.07815); src/labels.py CHRONOS_T5,documented,Ecobici (mexico_city_bikes) in corpus
+chronos-bolt,m4_hourly,seen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,m4_daily,seen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,m4_weekly,seen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,m4_monthly,seen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,electricity_hourly,seen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,electricity_weekly,seen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,kdd_cup_2018,seen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,taxi_30min,seen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,uber_tlc_hourly,seen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,uber_tlc_daily,seen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,rideshare,seen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,temperature_rain,seen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,taxi_1h,seen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,wind_farms_hourly,seen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,wind_farms_daily,seen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,solar_1h,seen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,mexico_city_bikes,seen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,traffic,unseen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,m5,unseen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,dominick,unseen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,nn5_daily,unseen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,fred_md,unseen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,covid_deaths,unseen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,tourism_monthly,unseen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,m3_monthly,unseen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,loop_seattle,unseen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,sz_taxi,unseen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,bitbrains_fast_storage,unseen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,bitbrains_rnd,unseen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,hierarchical_sales,unseen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,restaurant,unseen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,m4_quarterly,cousin,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,m4_yearly,cousin,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,weather,cousin,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,favorita_sales,unseen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,pems08,unseen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,electricity_15min,seen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,ushcn_daily,seen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,london_smart_meters,seen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,wiki_daily_100k,seen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,solar_gift_hourly,ambiguous,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,"Chronos solar (NREL, all US states, 5 min/1 h, 2006) may contain these 137 Alabama plants (TiRex App. E: overlap difficult to verify)"
+chronos-bolt,boom_hourly,unseen,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,quitobench_hourly,fresh-new-source,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,sg_carpark,fresh-new-source,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,energinet_2026,fresh-new-source,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,usgs_discharge_2026,fresh-new-source,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,
+chronos-bolt,wiki_pageviews_2026,fresh-seen-source,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,Wikipedia pageviews in corpus
+chronos-bolt,era5_2026,fresh-seen-source,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,ERA5 (WeatherBench/era5) in corpus
+chronos-bolt,nyc_taxi_2026,fresh-seen-source,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,NYC TLC (taxi_30min/uber_tlc) in corpus
+chronos-bolt,ecobici_2026,fresh-seen-source,Chronos corpus as for Chronos-T5 (Fig. 3 convention); the Bolt card does not itemize its data,inferred,Ecobici (mexico_city_bikes) in corpus
+tirex-1.0,m4_hourly,seen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,Table 5 (Chronos training data)
+tirex-1.0,m4_daily,seen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,Table 5 (Chronos training data)
+tirex-1.0,m4_weekly,seen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,Table 5 (Chronos training data)
+tirex-1.0,m4_monthly,seen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,Table 5 (Chronos training data)
+tirex-1.0,electricity_hourly,seen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,Table 5 (Chronos training data)
+tirex-1.0,electricity_weekly,seen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,Table 5 (Chronos training data)
+tirex-1.0,kdd_cup_2018,seen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,Table 5 (Chronos training data)
+tirex-1.0,taxi_30min,seen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,Table 5 (Chronos training data)
+tirex-1.0,uber_tlc_hourly,seen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,Table 5 (Chronos training data)
+tirex-1.0,uber_tlc_daily,seen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,Table 5 (Chronos training data)
+tirex-1.0,rideshare,seen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,Table 5 (Chronos training data)
+tirex-1.0,temperature_rain,seen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,Table 5 (Chronos training data)
+tirex-1.0,taxi_1h,seen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,Table 5 (Chronos training data)
+tirex-1.0,wind_farms_hourly,seen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,Table 5 (Chronos training data)
+tirex-1.0,wind_farms_daily,seen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,Table 5 (Chronos training data)
+tirex-1.0,solar_1h,seen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,Table 5 (Chronos training data)
+tirex-1.0,mexico_city_bikes,seen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,Table 5 (Chronos training data)
+tirex-1.0,traffic,cousin,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),inferred,"Table 6 has LargeST and PEMS03-08/PEMS_BAY (Caltrans PeMS, the source of traffic); Fig. 3 used 'unseen'"
+tirex-1.0,m5,unseen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,
+tirex-1.0,dominick,unseen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,
+tirex-1.0,nn5_daily,unseen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,
+tirex-1.0,fred_md,unseen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,
+tirex-1.0,covid_deaths,unseen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,
+tirex-1.0,tourism_monthly,unseen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,
+tirex-1.0,m3_monthly,unseen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,
+tirex-1.0,loop_seattle,unseen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,
+tirex-1.0,sz_taxi,unseen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,
+tirex-1.0,bitbrains_fast_storage,unseen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,
+tirex-1.0,bitbrains_rnd,unseen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,
+tirex-1.0,hierarchical_sales,unseen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,
+tirex-1.0,restaurant,unseen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,
+tirex-1.0,m4_quarterly,cousin,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,other M4 frequencies in Table 5
+tirex-1.0,m4_yearly,cousin,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,other M4 frequencies in Table 5
+tirex-1.0,weather,cousin,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,temperature_rain (BOM) in Table 5
+tirex-1.0,favorita_sales,seen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,Table 6
+tirex-1.0,pems08,seen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,Table 6
+tirex-1.0,electricity_15min,seen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,
+tirex-1.0,ushcn_daily,seen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,
+tirex-1.0,london_smart_meters,seen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,Table 5 (+ lcl in Table 6)
+tirex-1.0,wiki_daily_100k,seen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,
+tirex-1.0,solar_gift_hourly,ambiguous,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),inferred,"Chronos solar (NREL, all US states, 5 min/1 h, 2006) may contain these 137 Alabama plants (TiRex App. E: overlap difficult to verify)"
+tirex-1.0,boom_hourly,unseen,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,
+tirex-1.0,quitobench_hourly,fresh-new-source,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,
+tirex-1.0,sg_carpark,fresh-new-source,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,
+tirex-1.0,energinet_2026,fresh-new-source,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,
+tirex-1.0,usgs_discharge_2026,fresh-new-source,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,
+tirex-1.0,wiki_pageviews_2026,fresh-seen-source,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,Wikipedia pageviews in corpus
+tirex-1.0,era5_2026,fresh-seen-source,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,ERA5 (WeatherBench/era5) in corpus
+tirex-1.0,nyc_taxi_2026,fresh-seen-source,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,NYC TLC (taxi_30min/uber_tlc) in corpus
+tirex-1.0,ecobici_2026,fresh-seen-source,TiRex paper App. C.2 Tables 5-6 (arXiv 2505.23719),documented,Ecobici (mexico_city_bikes) in corpus
+tirex-1.1-gifteval,m4_hourly,unseen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,GIFT-Eval dataset: removed
+tirex-1.1-gifteval,m4_daily,unseen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,GIFT-Eval dataset: removed
+tirex-1.1-gifteval,m4_weekly,unseen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,GIFT-Eval dataset: removed
+tirex-1.1-gifteval,m4_monthly,unseen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,GIFT-Eval dataset: removed
+tirex-1.1-gifteval,electricity_hourly,unseen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,GIFT-Eval dataset: removed
+tirex-1.1-gifteval,electricity_weekly,unseen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,GIFT-Eval dataset: removed
+tirex-1.1-gifteval,kdd_cup_2018,cousin,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,"removed, but beijing/china_air_quality (Table 6) remain"
+tirex-1.1-gifteval,taxi_30min,seen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,
+tirex-1.1-gifteval,uber_tlc_hourly,seen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,
+tirex-1.1-gifteval,uber_tlc_daily,seen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,
+tirex-1.1-gifteval,rideshare,seen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,
+tirex-1.1-gifteval,temperature_rain,cousin,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,"removed, but weather (BOM, added) is the same source"
+tirex-1.1-gifteval,taxi_1h,seen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,
+tirex-1.1-gifteval,wind_farms_hourly,seen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,
+tirex-1.1-gifteval,wind_farms_daily,seen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,
+tirex-1.1-gifteval,solar_1h,seen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,only the Alabama subset was removed; the other states remain
+tirex-1.1-gifteval,mexico_city_bikes,seen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,
+tirex-1.1-gifteval,traffic,seen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,Chronos-ZS dataset not in GIFT-Eval: added
+tirex-1.1-gifteval,m5,seen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,Chronos-ZS dataset not in GIFT-Eval: added (missing from the plan's B-only list)
+tirex-1.1-gifteval,dominick,seen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,Chronos-ZS dataset not in GIFT-Eval: added
+tirex-1.1-gifteval,nn5_daily,seen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,Chronos-ZS dataset not in GIFT-Eval: added
+tirex-1.1-gifteval,fred_md,seen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,Chronos-ZS dataset not in GIFT-Eval: added
+tirex-1.1-gifteval,covid_deaths,unseen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,GIFT-Eval dataset: removed
+tirex-1.1-gifteval,tourism_monthly,seen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,Chronos-ZS dataset not in GIFT-Eval: added
+tirex-1.1-gifteval,m3_monthly,seen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,Chronos-ZS dataset not in GIFT-Eval: added
+tirex-1.1-gifteval,loop_seattle,unseen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,GIFT-Eval dataset: removed
+tirex-1.1-gifteval,sz_taxi,unseen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,GIFT-Eval dataset: removed
+tirex-1.1-gifteval,bitbrains_fast_storage,unseen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,GIFT-Eval dataset: removed
+tirex-1.1-gifteval,bitbrains_rnd,unseen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,GIFT-Eval dataset: removed
+tirex-1.1-gifteval,hierarchical_sales,unseen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,GIFT-Eval dataset: removed
+tirex-1.1-gifteval,restaurant,unseen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,GIFT-Eval dataset: removed
+tirex-1.1-gifteval,m4_quarterly,unseen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,GIFT-Eval dataset: removed
+tirex-1.1-gifteval,m4_yearly,unseen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,GIFT-Eval dataset: removed
+tirex-1.1-gifteval,weather,seen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,Chronos-ZS dataset not in GIFT-Eval: added
+tirex-1.1-gifteval,favorita_sales,seen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,
+tirex-1.1-gifteval,pems08,seen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,
+tirex-1.1-gifteval,electricity_15min,unseen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,electricity removed at all frequencies
+tirex-1.1-gifteval,ushcn_daily,seen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,
+tirex-1.1-gifteval,london_smart_meters,seen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,
+tirex-1.1-gifteval,wiki_daily_100k,seen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,
+tirex-1.1-gifteval,solar_gift_hourly,unseen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,Alabama solar subset removed (App. E)
+tirex-1.1-gifteval,boom_hourly,unseen,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,
+tirex-1.1-gifteval,quitobench_hourly,fresh-new-source,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,
+tirex-1.1-gifteval,sg_carpark,fresh-new-source,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,
+tirex-1.1-gifteval,energinet_2026,fresh-new-source,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,
+tirex-1.1-gifteval,usgs_discharge_2026,fresh-new-source,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,
+tirex-1.1-gifteval,wiki_pageviews_2026,fresh-seen-source,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,Wikipedia pageviews in corpus
+tirex-1.1-gifteval,era5_2026,fresh-seen-source,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,ERA5 (WeatherBench/era5) in corpus
+tirex-1.1-gifteval,nyc_taxi_2026,fresh-seen-source,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,NYC TLC (taxi_30min/uber_tlc) in corpus
+tirex-1.1-gifteval,ecobici_2026,fresh-seen-source,"TiRex paper App. E: GIFT-Eval datasets removed at all frequencies, Chronos-ZS datasets added",inferred,Ecobici (mexico_city_bikes) in corpus
+tirex-2-fevbench,m4_hourly,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,m4_daily,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,m4_weekly,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,m4_monthly,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,electricity_hourly,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,electricity_weekly,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,kdd_cup_2018,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,taxi_30min,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,uber_tlc_hourly,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,uber_tlc_daily,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,rideshare,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,temperature_rain,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,taxi_1h,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,wind_farms_hourly,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,wind_farms_daily,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,solar_1h,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,chronos solar_1h kept for fev (App. E)
+tirex-2-fevbench,mexico_city_bikes,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,traffic,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,m5,unseen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,dominick,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,nn5_daily,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,fred_md,unseen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,covid_deaths,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,tourism_monthly,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,m3_monthly,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,loop_seattle,unseen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,sz_taxi,unseen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,bitbrains_fast_storage,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,Table 7
+tirex-2-fevbench,bitbrains_rnd,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,Table 7
+tirex-2-fevbench,hierarchical_sales,unseen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,restaurant,unseen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,m4_quarterly,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,m4_yearly,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,weather,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,favorita_sales,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,pems08,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,electricity_15min,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,ushcn_daily,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,london_smart_meters,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,wiki_daily_100k,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,solar_gift_hourly,ambiguous,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",inferred,"chronos solar/solar_1h kept for fev (incl. Alabama); Chronos solar (NREL, all US states, 5 min/1 h, 2006) may contain these 137 Alabama plants (TiRex App. E: overlap difficult to verify)"
+tirex-2-fevbench,boom_hourly,seen,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",inferred,Table 6: boom_full 'filtered for leakage' (fev-bench); which series were removed is unknown
+tirex-2-fevbench,quitobench_hourly,fresh-new-source,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,sg_carpark,fresh-new-source,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,energinet_2026,fresh-new-source,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,
+tirex-2-fevbench,usgs_discharge_2026,fresh-seen-source,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",inferred,Table 6 'hydrology' (fev only); assumed US streamflow (CAMELS/USGS)
+tirex-2-fevbench,wiki_pageviews_2026,fresh-seen-source,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,Wikipedia pageviews in corpus
+tirex-2-fevbench,era5_2026,fresh-seen-source,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,weatherbench + lotsa era5_* (fev)
+tirex-2-fevbench,nyc_taxi_2026,fresh-seen-source,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,NYC TLC (taxi_30min/uber_tlc) in corpus
+tirex-2-fevbench,ecobici_2026,fresh-seen-source,"TiRex-2 paper App. E Tables 4-7, fev column (arXiv 2607.01204)",documented,Ecobici (mexico_city_bikes) in corpus
+tirex-2-gifteval-zs,m4_hourly,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,m4_daily,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,m4_weekly,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,m4_monthly,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,electricity_hourly,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,electricity_weekly,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,kdd_cup_2018,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,taxi_30min,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,source in GiftEvalPretrain: removed; variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,uber_tlc_hourly,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,source in GiftEvalPretrain: removed; variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,uber_tlc_daily,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,source in GiftEvalPretrain: removed; variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,rideshare,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,source in GiftEvalPretrain: removed; variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,temperature_rain,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,taxi_1h,ambiguous,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,chronos taxi_1h = taxi_30min (in GiftEvalPretrain) at another frequency; variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,wind_farms_hourly,ambiguous,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,wind_farms_with_missing (minutely) in GiftEvalPretrain; variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,wind_farms_daily,ambiguous,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,wind_farms_with_missing (minutely) in GiftEvalPretrain; variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,solar_1h,seen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,mexico_city_bikes,seen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,traffic,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,source in GiftEvalPretrain: removed; variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,m5,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,dominick,seen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,nn5_daily,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,source in GiftEvalPretrain: removed; variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,fred_md,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,source in GiftEvalPretrain: removed; variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,covid_deaths,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,tourism_monthly,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,source in GiftEvalPretrain: removed; variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,m3_monthly,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,source in GiftEvalPretrain: removed; variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,loop_seattle,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,sz_taxi,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,bitbrains_fast_storage,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,bitbrains_rnd,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,hierarchical_sales,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,restaurant,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,m4_quarterly,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,m4_yearly,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,weather,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,source in GiftEvalPretrain: removed; variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,favorita_sales,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,source in GiftEvalPretrain: removed; variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,pems08,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,source in GiftEvalPretrain: removed; variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,electricity_15min,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,ushcn_daily,seen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,london_smart_meters,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,source in GiftEvalPretrain: removed; variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,wiki_daily_100k,seen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,chronos wiki_daily_100k not in GiftEvalPretrain by name (kaggle/wiki-rolling are); variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,solar_gift_hourly,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,boom_hourly,unseen,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,quitobench_hourly,fresh-new-source,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,sg_carpark,fresh-new-source,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,energinet_2026,fresh-new-source,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,usgs_discharge_2026,fresh-new-source,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,wiki_pageviews_2026,fresh-seen-source,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,Wikipedia pageviews in corpus; variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,era5_2026,fresh-seen-source,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,ERA5 (WeatherBench/era5) in corpus; variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,nyc_taxi_2026,ambiguous,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,taxi_30min/uber removed; only via chronos taxi_1h if kept; variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-zs,ecobici_2026,fresh-seen-source,TiRex-2 GIFT-Eval column minus GiftEvalPretrain sources (HF card: no overlap with GIFT-Eval or GiftEvalPretrain),inferred,Ecobici (mexico_city_bikes) in corpus; variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,m4_hourly,unseen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,m4_daily,unseen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,m4_weekly,unseen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,m4_monthly,unseen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,electricity_hourly,unseen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,electricity_weekly,unseen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,kdd_cup_2018,cousin,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,beijing/china_air_quality in the GIFT column; variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,taxi_30min,seen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,uber_tlc_hourly,seen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,uber_tlc_daily,seen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,rideshare,seen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,temperature_rain,cousin,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,"monash_weather (BOM, same source) in the GIFT column; variant mapping unconfirmed (ask NX-AI)"
+tirex-2-gifteval-pretrain,taxi_1h,seen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,wind_farms_hourly,seen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,wind_farms_daily,seen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,solar_1h,seen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,Alabama subset removed; variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,mexico_city_bikes,seen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,traffic,seen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,m5,unseen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,in GiftEvalPretrain but not in the paper's GIFT column; variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,dominick,seen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,nn5_daily,seen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,fred_md,seen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,covid_deaths,unseen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,tourism_monthly,seen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,m3_monthly,seen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,loop_seattle,unseen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,sz_taxi,unseen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,bitbrains_fast_storage,unseen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,bitbrains_rnd,unseen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,hierarchical_sales,unseen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,restaurant,unseen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,m4_quarterly,unseen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,m4_yearly,unseen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,weather,seen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,favorita_sales,seen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,pems08,seen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,electricity_15min,unseen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,ushcn_daily,seen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,london_smart_meters,seen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,wiki_daily_100k,seen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,solar_gift_hourly,unseen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,Alabama subset removed (App. E); variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,boom_hourly,unseen,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,quitobench_hourly,fresh-new-source,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,sg_carpark,fresh-new-source,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,energinet_2026,fresh-new-source,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,usgs_discharge_2026,fresh-new-source,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,wiki_pageviews_2026,fresh-seen-source,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,Wikipedia pageviews in corpus; variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,era5_2026,fresh-seen-source,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,ERA5 (WeatherBench/era5) in corpus; variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,nyc_taxi_2026,fresh-seen-source,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,NYC TLC (taxi_30min/uber_tlc) in corpus; variant mapping unconfirmed (ask NX-AI)
+tirex-2-gifteval-pretrain,ecobici_2026,fresh-seen-source,"TiRex-2 paper Tables 4-7, GIFT-Eval column; HF card (training included GiftEvalPretrain)",inferred,Ecobici (mexico_city_bikes) in corpus; variant mapping unconfirmed (ask NX-AI)
+chronos-2,m4_hourly,seen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,m4_daily,seen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,m4_weekly,seen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,m4_monthly,seen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,electricity_hourly,seen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,electricity_weekly,seen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,kdd_cup_2018,seen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,taxi_30min,seen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,uber_tlc_hourly,seen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,uber_tlc_daily,seen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,rideshare,unseen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,not in Table 6 (labels.py)
+chronos-2,temperature_rain,seen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,taxi_1h,seen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,wind_farms_hourly,seen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,wind_farms_daily,seen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,solar_1h,seen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,mexico_city_bikes,seen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,traffic,unseen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,"FLAG: Table 6 has LargeST (Caltrans PeMS, the source of traffic); source rule -> cousin; labels.py says unseen (kept)"
+chronos-2,m5,unseen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,dominick,unseen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,nn5_daily,unseen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,fred_md,unseen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,covid_deaths,unseen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,tourism_monthly,unseen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,m3_monthly,unseen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,loop_seattle,unseen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,sz_taxi,unseen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,bitbrains_fast_storage,unseen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,bitbrains_rnd,unseen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,hierarchical_sales,unseen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,restaurant,unseen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,m4_quarterly,cousin,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,m4_yearly,cousin,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,weather,cousin,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,favorita_sales,unseen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,pems08,cousin,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,inferred,"LargeST in Table 6 is Caltrans PeMS, the source of PEMS08"
+chronos-2,electricity_15min,seen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,ushcn_daily,seen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,london_smart_meters,seen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,wiki_daily_100k,seen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,solar_gift_hourly,ambiguous,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,inferred,"Table 6 Solar 5min/10min/1H; Chronos solar (NREL, all US states, 5 min/1 h, 2006) may contain these 137 Alabama plants (TiRex App. E: overlap difficult to verify)"
+chronos-2,boom_hourly,unseen,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,quitobench_hourly,fresh-new-source,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,sg_carpark,fresh-new-source,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,energinet_2026,fresh-new-source,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,usgs_discharge_2026,fresh-new-source,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,
+chronos-2,wiki_pageviews_2026,fresh-seen-source,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,Wikipedia pageviews in corpus
+chronos-2,era5_2026,fresh-seen-source,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,ERA5 (WeatherBench/era5) in corpus
+chronos-2,nyc_taxi_2026,fresh-seen-source,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,NYC TLC (taxi_30min/uber_tlc) in corpus
+chronos-2,ecobici_2026,fresh-seen-source,Chronos-2 paper Table 6 (arXiv 2510.15821); src/labels.py CHRONOS_2,documented,Ecobici (mexico_city_bikes) in corpus
+chronos-2-synth,m4_hourly,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,m4_daily,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,m4_weekly,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,m4_monthly,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,electricity_hourly,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,electricity_weekly,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,kdd_cup_2018,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,taxi_30min,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,uber_tlc_hourly,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,uber_tlc_daily,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,rideshare,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,temperature_rain,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,taxi_1h,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,wind_farms_hourly,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,wind_farms_daily,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,solar_1h,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,mexico_city_bikes,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,traffic,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,m5,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,dominick,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,nn5_daily,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,fred_md,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,covid_deaths,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,tourism_monthly,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,m3_monthly,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,loop_seattle,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,sz_taxi,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,bitbrains_fast_storage,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,bitbrains_rnd,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,hierarchical_sales,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,restaurant,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,m4_quarterly,cousin,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,m4_yearly,cousin,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,weather,cousin,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,favorita_sales,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,pems08,cousin,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,labels.py rule (cousin kept from Chronos-2)
+chronos-2-synth,electricity_15min,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,ushcn_daily,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,london_smart_meters,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,wiki_daily_100k,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,solar_gift_hourly,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,boom_hourly,unseen,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,quitobench_hourly,fresh-new-source,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,sg_carpark,fresh-new-source,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,energinet_2026,fresh-new-source,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,usgs_discharge_2026,fresh-new-source,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,
+chronos-2-synth,wiki_pageviews_2026,fresh-new-source,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,synthetic data only
+chronos-2-synth,era5_2026,fresh-new-source,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,synthetic data only
+chronos-2-synth,nyc_taxi_2026,fresh-new-source,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,synthetic data only
+chronos-2-synth,ecobici_2026,fresh-new-source,Chronos-2 paper Sec. 5.4: synthetic data only; src/labels.py CHRONOS_2_SYNTH,documented,synthetic data only
+timesfm-2.0,m4_hourly,seen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,m4_daily,seen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,m4_weekly,cousin,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,m4_monthly,seen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,electricity_hourly,seen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,electricity_weekly,ambiguous,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,kdd_cup_2018,cousin,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,taxi_30min,seen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,uber_tlc_hourly,unseen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,uber_tlc_daily,unseen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,rideshare,unseen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,temperature_rain,unseen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,taxi_1h,ambiguous,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,wind_farms_hourly,unseen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,wind_farms_daily,unseen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,solar_1h,unseen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,mexico_city_bikes,unseen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,traffic,seen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,m5,unseen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,dominick,unseen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,nn5_daily,unseen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,fred_md,unseen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,covid_deaths,unseen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,tourism_monthly,unseen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,m3_monthly,unseen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,loop_seattle,ambiguous,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,inferred,"matrix '?': LibCity (TimesFM-1.0 corpus, 15 min) may hold it"
+timesfm-2.0,sz_taxi,ambiguous,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,inferred,"matrix '?': LibCity (TimesFM-1.0 corpus, 15 min) may hold it"
+timesfm-2.0,bitbrains_fast_storage,unseen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,bitbrains_rnd,unseen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,hierarchical_sales,unseen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,restaurant,unseen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,m4_quarterly,seen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,m4_yearly,seen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,weather,unseen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,favorita_sales,seen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,Favorita Sales (daily) in the TimesFM-1.0 corpus
+timesfm-2.0,pems08,seen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,inferred,LibCity (15 min) in the TimesFM-1.0 corpus; largest (PeMS) in card
+timesfm-2.0,electricity_15min,ambiguous,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,inferred,Electricity (hourly) in the TimesFM-1.0 corpus
+timesfm-2.0,ushcn_daily,unseen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,london_smart_meters,seen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,london_smart_meters_with_missing (card)
+timesfm-2.0,wiki_daily_100k,cousin,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,Wiki daily pageviews in the TimesFM-1.0 corpus (other collection)
+timesfm-2.0,solar_gift_hourly,unseen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,boom_hourly,unseen,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,quitobench_hourly,fresh-new-source,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,sg_carpark,fresh-new-source,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,energinet_2026,fresh-new-source,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,usgs_discharge_2026,fresh-new-source,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.0,wiki_pageviews_2026,fresh-seen-source,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,Wikipedia pageviews in corpus
+timesfm-2.0,era5_2026,fresh-seen-source,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,ERA5 (WeatherBench/era5) in corpus
+timesfm-2.0,nyc_taxi_2026,fresh-seen-source,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,NYC TLC (taxi_30min/uber_tlc) in corpus
+timesfm-2.0,ecobici_2026,fresh-new-source,TimesFM-2.0 card: TimesFM-1.0 corpus + 20 LOTSA sets; research_models/matrix.txt,documented,
+timesfm-2.5,m4_hourly,unseen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,m4_daily,unseen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,m4_weekly,unseen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,m4_monthly,unseen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,electricity_hourly,unseen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,electricity_weekly,unseen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,kdd_cup_2018,cousin,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,taxi_30min,seen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,uber_tlc_hourly,seen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,uber_tlc_daily,seen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,rideshare,seen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,temperature_rain,cousin,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,taxi_1h,ambiguous,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,wind_farms_hourly,ambiguous,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,wind_farms_daily,ambiguous,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,solar_1h,unseen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,mexico_city_bikes,unseen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,traffic,seen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,m5,seen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,dominick,unseen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,nn5_daily,seen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,fred_md,seen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,covid_deaths,unseen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,tourism_monthly,seen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,m3_monthly,seen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,loop_seattle,unseen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,sz_taxi,unseen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,bitbrains_fast_storage,unseen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,bitbrains_rnd,unseen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,hierarchical_sales,unseen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,restaurant,unseen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,m4_quarterly,unseen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,m4_yearly,unseen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,weather,seen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,favorita_sales,seen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,GiftEvalPretrain favorita_sales
+timesfm-2.5,pems08,seen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,GiftEvalPretrain PEMS08
+timesfm-2.5,electricity_15min,unseen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,ushcn_daily,unseen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,london_smart_meters,seen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,GiftEvalPretrain london_smart_meters_with_missing
+timesfm-2.5,wiki_daily_100k,cousin,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,Wikipedia pageviews in the card (other collection)
+timesfm-2.5,solar_gift_hourly,unseen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,boom_hourly,unseen,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,quitobench_hourly,fresh-new-source,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,sg_carpark,fresh-new-source,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,energinet_2026,fresh-new-source,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,usgs_discharge_2026,fresh-new-source,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+timesfm-2.5,wiki_pageviews_2026,fresh-seen-source,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,Wikipedia pageviews in corpus
+timesfm-2.5,era5_2026,fresh-seen-source,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,ERA5 (WeatherBench/era5) in corpus
+timesfm-2.5,nyc_taxi_2026,fresh-seen-source,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,NYC TLC (taxi_30min/uber_tlc) in corpus
+timesfm-2.5,ecobici_2026,fresh-new-source,"TimesFM-2.5 card (GiftEvalPretrain, Wikipedia, Trends, synthetic); src/labels.py TIMESFM_25",documented,
+toto-2.0-base,m4_hourly,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,m4_daily,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,m4_weekly,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,m4_monthly,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,electricity_hourly,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,electricity_weekly,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,kdd_cup_2018,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,taxi_30min,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,uber_tlc_hourly,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,uber_tlc_daily,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,rideshare,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,temperature_rain,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,taxi_1h,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,wind_farms_hourly,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,wind_farms_daily,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,solar_1h,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,mexico_city_bikes,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,traffic,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,m5,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,dominick,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,nn5_daily,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,fred_md,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,covid_deaths,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,tourism_monthly,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,m3_monthly,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,loop_seattle,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,sz_taxi,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,bitbrains_fast_storage,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,bitbrains_rnd,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,hierarchical_sales,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,restaurant,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,m4_quarterly,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,m4_yearly,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,weather,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,favorita_sales,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,pems08,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,electricity_15min,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,ushcn_daily,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,london_smart_meters,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,wiki_daily_100k,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,solar_gift_hourly,unseen,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,boom_hourly,cousin,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",inferred,Datadog observability metrics (BOOM's source) in pretraining
+toto-2.0-base,quitobench_hourly,fresh-new-source,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,sg_carpark,fresh-new-source,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,energinet_2026,fresh-new-source,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,usgs_discharge_2026,fresh-new-source,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,wiki_pageviews_2026,fresh-new-source,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,era5_2026,fresh-new-source,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,nyc_taxi_2026,fresh-new-source,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-base,ecobici_2026,fresh-new-source,"Toto 2.0 report/card (arXiv 2605.20119): Datadog metrics + synthetic, no public data",documented,
+toto-2.0-ft,m4_hourly,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,m4_daily,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,m4_weekly,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,m4_monthly,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,electricity_hourly,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,electricity_weekly,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,kdd_cup_2018,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,taxi_30min,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,uber_tlc_hourly,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,uber_tlc_daily,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,rideshare,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,temperature_rain,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,taxi_1h,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,wind_farms_hourly,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,wind_farms_daily,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,solar_1h,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,mexico_city_bikes,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,traffic,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,m5,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,dominick,unseen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",inferred,
+toto-2.0-ft,nn5_daily,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,fred_md,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,covid_deaths,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,tourism_monthly,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,m3_monthly,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,loop_seattle,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,sz_taxi,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,bitbrains_fast_storage,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,bitbrains_rnd,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,hierarchical_sales,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,restaurant,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,m4_quarterly,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,m4_yearly,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,weather,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,favorita_sales,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",inferred,
+toto-2.0-ft,pems08,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",inferred,
+toto-2.0-ft,electricity_15min,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",inferred,Chronos corpus and GIFT-Eval train split
+toto-2.0-ft,ushcn_daily,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",inferred,
+toto-2.0-ft,london_smart_meters,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",inferred,
+toto-2.0-ft,wiki_daily_100k,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",inferred,
+toto-2.0-ft,solar_gift_hourly,seen,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",inferred,GIFT-Eval train split (start of each series)
+toto-2.0-ft,boom_hourly,cousin,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",inferred,Datadog observability metrics (BOOM's source) in the mix
+toto-2.0-ft,quitobench_hourly,fresh-new-source,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,sg_carpark,fresh-new-source,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,energinet_2026,fresh-new-source,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,usgs_discharge_2026,fresh-new-source,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",documented,
+toto-2.0-ft,wiki_pageviews_2026,fresh-seen-source,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",inferred,Wikipedia pageviews in corpus
+toto-2.0-ft,era5_2026,fresh-seen-source,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",inferred,ERA5 (WeatherBench/era5) in corpus
+toto-2.0-ft,nyc_taxi_2026,fresh-seen-source,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",inferred,NYC TLC (taxi_30min/uber_tlc) in corpus
+toto-2.0-ft,ecobici_2026,fresh-seen-source,"Toto-2.0-2.5B-FT card: GiftEvalPretrain + Chronos corpus (Toto 1.0 mix), GIFT-Eval train split, Datadog, synthetic",inferred,Ecobici (mexico_city_bikes) in corpus
+moirai-1.0,m4_hourly,seen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,m4_daily,seen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,m4_weekly,seen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,m4_monthly,seen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,electricity_hourly,unseen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,electricity_weekly,unseen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,kdd_cup_2018,seen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,taxi_30min,seen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,uber_tlc_hourly,seen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,uber_tlc_daily,seen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,rideshare,seen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,temperature_rain,seen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,taxi_1h,ambiguous,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,wind_farms_hourly,ambiguous,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,wind_farms_daily,ambiguous,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,solar_1h,unseen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,inferred,
+moirai-1.0,mexico_city_bikes,unseen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,traffic,seen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,m5,seen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,dominick,unseen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,nn5_daily,seen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,fred_md,seen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,covid_deaths,seen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,tourism_monthly,seen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,m3_monthly,seen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,loop_seattle,seen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,sz_taxi,seen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,bitbrains_fast_storage,unseen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,bitbrains_rnd,unseen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,hierarchical_sales,seen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,restaurant,seen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,m4_quarterly,seen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,m4_yearly,seen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,weather,seen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,favorita_sales,seen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,pems08,seen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,electricity_15min,unseen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,ushcn_daily,unseen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,london_smart_meters,seen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,london_smart_meters_with_missing in LOTSA
+moirai-1.0,wiki_daily_100k,cousin,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,wiki-rolling_nips / kaggle_web_traffic (Wikipedia pageviews) in LOTSA
+moirai-1.0,solar_gift_hourly,unseen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,boom_hourly,unseen,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,quitobench_hourly,fresh-new-source,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,sg_carpark,fresh-new-source,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,energinet_2026,fresh-new-source,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,usgs_discharge_2026,fresh-new-source,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.0,wiki_pageviews_2026,fresh-seen-source,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,wiki-rolling_nips / kaggle_web_traffic in LOTSA
+moirai-1.0,era5_2026,fresh-seen-source,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,era5_* in LOTSA
+moirai-1.0,nyc_taxi_2026,fresh-seen-source,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,taxi_30min / uber_tlc in LOTSA
+moirai-1.0,ecobici_2026,fresh-new-source,LOTSA folder list (Salesforce/lotsa_data); research_models/matrix.txt,documented,
+moirai-1.1,m4_hourly,seen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,m4_daily,seen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,m4_weekly,seen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,m4_monthly,seen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,electricity_hourly,unseen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,electricity_weekly,unseen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,kdd_cup_2018,seen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,taxi_30min,seen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,uber_tlc_hourly,seen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,uber_tlc_daily,seen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,rideshare,seen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,temperature_rain,seen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,taxi_1h,ambiguous,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,wind_farms_hourly,ambiguous,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,wind_farms_daily,ambiguous,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,solar_1h,unseen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,mexico_city_bikes,unseen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,traffic,seen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,m5,seen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,dominick,unseen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,nn5_daily,seen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,fred_md,seen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,covid_deaths,seen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,tourism_monthly,seen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,m3_monthly,seen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,loop_seattle,seen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,sz_taxi,seen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,bitbrains_fast_storage,unseen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,bitbrains_rnd,unseen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,hierarchical_sales,seen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,restaurant,seen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,m4_quarterly,seen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,m4_yearly,seen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,weather,seen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,favorita_sales,seen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,pems08,seen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,electricity_15min,unseen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,ushcn_daily,unseen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,london_smart_meters,seen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,london_smart_meters_with_missing in LOTSA
+moirai-1.1,wiki_daily_100k,cousin,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,wiki-rolling_nips / kaggle_web_traffic (Wikipedia pageviews) in LOTSA
+moirai-1.1,solar_gift_hourly,unseen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,boom_hourly,unseen,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,quitobench_hourly,fresh-new-source,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,sg_carpark,fresh-new-source,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,energinet_2026,fresh-new-source,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,usgs_discharge_2026,fresh-new-source,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,
+moirai-1.1,wiki_pageviews_2026,fresh-seen-source,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,wiki-rolling_nips / kaggle_web_traffic in LOTSA
+moirai-1.1,era5_2026,fresh-seen-source,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,era5_* in LOTSA
+moirai-1.1,nyc_taxi_2026,fresh-seen-source,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,taxi_30min / uber_tlc in LOTSA
+moirai-1.1,ecobici_2026,fresh-new-source,as Moirai-1.0 (card: updated version of 1.0; training data not restated),inferred,

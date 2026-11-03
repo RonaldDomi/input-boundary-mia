@@ -130,7 +130,9 @@ def _load_gift(path):
 
 def load(name):
     """All series of a dataset (list of float32 arrays) and the time step between values."""
-    c = CATALOGUE[name]
+    c = ALL_DATASETS[name]
+    if c["source"] == "local":
+        return _load_local(name)
     if c["source"] == "chronos":
         return _load_chronos(c["path"], c["column"])
     return _load_gift(c["path"])
@@ -138,7 +140,9 @@ def load(name):
 
 def download(name):
     """Fetch a dataset into the Hugging Face cache if needed, and return its local path (for RunRecord.add_data)."""
-    c = CATALOGUE[name]
+    c = ALL_DATASETS[name]
+    if c["source"] == "local":
+        return _local_file(name)
     if c["source"] == "chronos":
         return _chronos_files(c["path"])[0].parent
     return _gift_file(c["path"])
@@ -189,7 +193,7 @@ def select_targets(name, series, n=100, seed=0, own=OWN):
     The future is as long as the series allows (up to 64, at least 16). Its position is random among the
     valid positions for that length. Series without any valid position are passed over.
     """
-    H = CATALOGUE[name]["H"]
+    H = ALL_DATASETS[name]["H"]
     rng = np.random.default_rng(seed)
     order = rng.permutation(len(series))
     pool_index, start, history, future = [], [], [], []
@@ -209,3 +213,95 @@ def select_targets(name, series, n=100, seed=0, own=OWN):
         if len(future) == n:
             break
     return Targets(pool_index, start, history, future)
+
+
+# ================================================================ extra and fresh datasets (added 2026-11-03)
+# docs/inference-validation-plan.md, section 4. Inference only; labels per model in metadata/model_labels.csv
+# (the "label" field below follows the Chronos-T5 semantics of CATALOGUE).
+#
+# Source "local": data/extra/<name>.parquet, written by src/fetch_data.py, one row per series:
+#   item_id (str), start (timestamp of the first value), freq (pandas code: "h", "D", "5min", ...),
+#   values (list of float32; NaN = missing).
+# fresh:        None, "new-source" (a source in no documented training corpus) or "seen-source" (a source seen in
+#               training, values from after the models' release)
+# period_start: load() drops every value before it, so every window (own history + future) lies at/after it.
+#               None = the whole series (old-period data of a new source, and the additions).
+#
+# These entries are kept OUT of CATALOGUE on purpose: jobs without a "datasets" list run list(CATALOGUE), seeds
+# use list(CATALOGUE).index(name), and prefetch.py loads every CATALOGUE entry. None of that changes.
+# ALL_DATASETS = CATALOGUE followed by EXTRA_CATALOGUE (existing indices unchanged); load(), download() and
+# select_targets() accept every name in it.
+
+EXTRA_DIR = Path(__file__).resolve().parent.parent / "data" / "extra"
+FRESH_START = "2026-01-01"   # the new period of the fresh API data (after every model's release we score)
+
+
+def _local(label, group, domain, fresh=None, period_start=None, sparse=False, note=""):
+    return dict(source="local", path=None, column="values", label=label, group=group, H=0, domain=domain,
+                sparse=sparse, note=note, fresh=fresh, period_start=period_start)
+
+
+EXTRA_CATALOGUE = {
+    # additions (old data, documented sources)
+    "favorita_sales":      _local("unseen", "addition", "retail",
+                                  note="GiftEvalPretrain favorita_sales, first 2000 series of shard 0; ~23% NaN"),
+    "pems08":              _local("unseen", "addition", "transport",
+                                  note="GiftEvalPretrain PEMS08, 5 min, flow (first of 3 variables)"),
+    "electricity_15min":   _local("seen", "pretraining-only", "energy",
+                                  note="chronos_datasets electricity_15min; same clients as electricity_hourly"),
+    "ushcn_daily":         _local("seen", "pretraining-only", "nature", note="chronos_datasets ushcn_daily, TMAX"),
+    "london_smart_meters": _local("seen", "pretraining-only", "energy",
+                                  note="chronos_datasets monash_london_smart_meters, 30 min (1000 of 5560 series)"),
+    "wiki_daily_100k":     _local("seen", "pretraining-only", "web",
+                                  note="chronos_datasets wiki_daily_100k (2000 of 100k series)"),
+    "solar_gift_hourly":   _local("ambiguous", "addition", "energy", sparse=True,
+                                  note="GIFT-Eval solar/H (137 Alabama plants); Chronos solar_1h may hold them"),
+    "boom_hourly":         _local("unseen", "addition", "cloud",
+                                  note="Datadog BOOM, hourly datasets, first variable of each"),
+    # fresh, new source (old period: never public before 2026)
+    "quitobench_hourly":   _local("fresh-new-source", "fresh", "cloud", fresh="new-source",
+                                  note="QuitoBench hour config (Alipay traffic, 2021-2023, public since 2026-03), ind_1"),
+    "sg_carpark":          _local("fresh-new-source", "fresh", "transport", fresh="new-source",
+                                  note="TIME SG_Carpark (2025-01..05, public since 2026-02), 15 min -> hourly mean"),
+    # fresh, new source, new period
+    "energinet_2026":      _local("fresh-new-source", "fresh", "energy", fresh="new-source", period_start=FRESH_START,
+                                  note="Energi Data Service ConsumptionDK3619IndustryHour, one series per DK36 code"),
+    "usgs_discharge_2026": _local("fresh-new-source", "fresh", "nature", fresh="new-source", period_start=FRESH_START,
+                                  note="USGS NWIS instantaneous discharge (00060), hourly mean, UTC"),
+    # fresh, seen source, new period
+    "wiki_pageviews_2026": _local("fresh-seen-source", "fresh", "web", fresh="seen-source", period_start=FRESH_START,
+                                  note="Wikimedia pageviews, daily, articles of wiki_daily_100k"),
+    "era5_2026":           _local("fresh-seen-source", "fresh", "nature", fresh="seen-source", period_start=FRESH_START,
+                                  note="ERA5 2 m temperature via Open-Meteo archive, hourly"),
+    "nyc_taxi_2026":       _local("fresh-seen-source", "fresh", "transport", fresh="seen-source",
+                                  period_start=FRESH_START, note="NYC TLC yellow taxi pickups per zone and hour, Jan-Jun"),
+    "ecobici_2026":        _local("fresh-seen-source", "fresh", "transport", fresh="seen-source",
+                                  period_start=FRESH_START, sparse=True, note="Ecobici trips per station and hour"),
+}
+for _name, _c in EXTRA_CATALOGUE.items():
+    _c["path"] = _name
+
+ALL_DATASETS = {**CATALOGUE, **EXTRA_CATALOGUE}
+
+
+def _local_file(name):
+    path = EXTRA_DIR / f"{name}.parquet"
+    if not path.exists():
+        raise FileNotFoundError(f"{path} is missing: run `uv run python src/fetch_data.py {name}`")
+    return path
+
+
+def _load_local(name):
+    df = pd.read_parquet(_local_file(name))
+    offset = pd.tseries.frequencies.to_offset(df["freq"].iloc[0])
+    first = pd.Timestamp(df["start"].iloc[0])
+    step = (first + offset) - first
+    period_start = EXTRA_CATALOGUE[name]["period_start"]
+    series = []
+    for start, values in zip(df["start"], df["values"]):
+        y = np.asarray(values, dtype=np.float32)
+        if period_start is not None:   # drop values before the new period
+            skip = int(np.ceil((pd.Timestamp(period_start) - pd.Timestamp(start)) / step))
+            y = y[max(skip, 0):]
+        series.append(y)
+    return series, step
