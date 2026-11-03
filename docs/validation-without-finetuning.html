@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validation Without Fine-Tuning</title>
+<style>
+:root {
+  --bg: #fbfaf7; --fg: #1d1f22; --muted: #5f6670; --line: #e3e0d8; --card: #ffffff;
+  --accent: #2f6db5; --green: #2e7d4f; --orange: #b4651d; --red: #b03a3a; --tint: #f2efe7;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17191c; --fg: #e6e6e3; --muted: #9aa1aa; --line: #30343a; --card: #1e2125;
+    --accent: #7fb0ea; --green: #6cc191; --orange: #e0a062; --red: #e38080; --tint: #24282d;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17191c; --fg: #e6e6e3; --muted: #9aa1aa; --line: #30343a; --card: #1e2125;
+  --accent: #7fb0ea; --green: #6cc191; --orange: #e0a062; --red: #e38080; --tint: #24282d;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+main { max-width: 940px; margin: 0 auto; padding: 40px 16px 80px; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 6px; }
+h2 { font-size: 1.4rem; margin: 48px 0 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.08rem; margin: 26px 0 6px; }
+p, li { max-width: 80ch; }
+.sub { color: var(--muted); margin: 0 0 24px; }
+code { font: 0.88em ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--tint); padding: 1px 5px; border-radius: 4px; }
+.box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin: 16px 0; }
+.box.key { border-left: 4px solid var(--accent); }
+.box.warn { border-left: 4px solid var(--orange); }
+.box.good { border-left: 4px solid var(--green); }
+.box.bad { border-left: 4px solid var(--red); }
+.box p:first-child, .box ul:first-child, .box ol:first-child { margin-top: 0; }
+.box p:last-child, .box ul:last-child, .box ol:last-child { margin-bottom: 0; }
+.tablewrap { overflow-x: auto; margin: 14px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; background: var(--card); }
+th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+th { background: var(--tint); font-weight: 600; }
+td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { color: var(--muted); font-size: 0.88rem; }
+img { max-width: 100%; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+ol.path > li { margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Validating the detector without fine-tuning</h1>
+<p class="sub">3 Nov 2026. Can we show that the score follows each model's training data, using only models and data that already exist? Built from four research agents (fresh data, model twins, models with other training corpora, an independent strategy review) and four checks on saved results (no new runs).</p>
+
+<div class="box key">
+<p><b>The short answer.</b></p>
+<ol>
+<li><b>A time-series Figure 3 already exists</b> (<code>notebooks/figures/fig3_ts.png</code>): 10 models, our score separates seen from unseen on every one, cumulative AUC 0.77 vs 0.53 for plain loss. As it stands, though, it shows that <i>the effect repeats</i>, not that <i>it follows each model's own training data</i>: 9 of the 10 models are scored against the same seen/unseen list.</li>
+<li><b>Twins answer that question directly and cheaply.</b> Chronos-2 vs its synthetic-only twin: on the 16 datasets Chronos-2 trained on, it scores higher than the twin on 13 (p = 0.0035); on the 15 it did not train on, no difference. Three more usable twin sets exist and need no fine-tuning: TiRex 1.0 vs 1.1, the TiRex-2 family, and Toto-2.0 before vs after its documented fine-tune.</li>
+<li><b>Twins only work under strict conditions.</b> A "placebo" twin from two different architectures (Chronos-T5 vs Bolt, same training data) gave a spurious difference (p = 0.006). Twins must share architecture and scoring, and either one twin saw no data, or the datasets differ in both directions.</li>
+<li><b>Fresh data is useful, but differently than hoped.</b> The TIME benchmark is not data from after the models' training: its datasets are new <i>sources</i>, mostly from 2019–2025. True post-training data has to come from 2026 public APIs. That makes a clean 2×2: new source vs seen source, old period vs new period.</li>
+<li><b>Fine-tuning is not needed for the next steps.</b> The randomized experiments already done (E4, Q3) cover causality. Everything below is inference only.</li>
+<li><b>An honest warning.</b> On TimesFM-2.0, scored against its own documented training data, our score is weak (0.61, not significant), while loss and Min-K% reach 0.86. Our score is not better than loss everywhere.</li>
+</ol>
+</div>
+
+<!-- ============================================================ -->
+<h2>1. Where we are</h2>
+<ul>
+<li><b>The goal</b> (README): adapt CoDeC (context-based contamination detection) to time-series foundation models; find where it works and where it fails; validate on models with known training data; then controlled tests, stress tests, and an audit of real models.</li>
+<li><b>What we have</b>:
+  <ul>
+  <li>a training-free score: put other series in front of a target and measure how much the forecast gets worse; the dataset score is the share of targets that get worse;</li>
+  <li>it separates documented seen from unseen datasets on several models;</li>
+  <li>in randomized fine-tuning (E4 on Chronos-T5, Q3 on Chronos-2), training on a dataset <i>causes</i> its score to rise;</li>
+  <li>it detects familiarity with a <i>source</i>, not memorized values;</li>
+  <li>CoDeC's own explanation (in-context examples help unseen data) does not hold for these models.</li>
+  </ul></li>
+<li><b>What failed:</b> on TSFMAudit's benchmark, whose labels follow dataset names, neither our score nor TSFMAudit separates seen from unseen reliably, and a description of the dataset does as well as either (<code>tsfmaudit-comparison.html</code>).</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2>2. The time-series Figure 3</h2>
+<img src="../notebooks/figures/fig3_ts.png" alt="Figure 3 for time-series models">
+
+<div class="tablewrap"><table>
+<tr><th>Model</th><th>Our score</th><th>Loss</th><th>Min-K%</th><th>Labels</th></tr>
+<tr><td>Chronos-T5 tiny → large</td><td class="n">0.82 → 0.89</td><td class="n">0.53–0.55</td><td class="n">0.62–0.63</td><td>Chronos corpus</td></tr>
+<tr><td>Chronos-Bolt base</td><td class="n">0.78</td><td class="n">0.68</td><td class="n">0.66</td><td>Chronos corpus</td></tr>
+<tr><td>TiRex</td><td class="n">0.69</td><td class="n">0.67</td><td class="n">0.66</td><td>Chronos corpus</td></tr>
+<tr><td>Chronos-2 small / Chronos-2</td><td class="n">0.67 / 0.76</td><td class="n">0.60</td><td class="n">0.59</td><td>Chronos-2 Table 6</td></tr>
+<tr><td>TimesFM-2.5</td><td class="n">0.78</td><td class="n">0.54</td><td class="n">0.52</td><td>GiftEvalPretrain</td></tr>
+<tr><td>Chronos-2-Synth (control: saw no real data)</td><td class="n">0.42</td><td class="n">0.58</td><td class="n">0.59</td><td>Chronos-2's, for comparison</td></tr>
+<tr><td><b>Cumulative</b> (without the control)</td><td class="n"><b>0.77</b></td><td class="n">0.53</td><td class="n">0.56</td><td></td></tr>
+<tr><td class="note">TimesFM-2.0, own labels (exploratory, added today)</td><td class="n">0.61 (p 0.20)</td><td class="n">0.86</td><td class="n">0.86</td><td class="note">TimesFM-1.0 corpus + 20 LOTSA sets (card); partly inferred</td></tr>
+</table></div>
+
+<h3>How far to trust it</h3>
+<p><b>Strengths:</b></p>
+<ul>
+<li>The direction is the same on all models.</li>
+<li>Two controls without fine-tuning:
+  <ul>
+  <li>the synthetic-only twin does not separate (0.42);</li>
+  <li>dataset features do not separate either (E1; blind baseline in Q1).</li>
+  </ul></li>
+<li>Causality is shown separately (E4, Q3).</li>
+</ul>
+
+<p><b>Threats, ranked</b> (strategy review):</p>
+<ol>
+<li><b>One label list for 9 of 10 models.</b> A property of the "seen" datasets would repeat just as nicely across models. The five Chronos-T5 sizes are one model, not five (their scores correlate at 0.72–0.97). The fix: compare <i>within</i> a dataset across models whose training data differ (twins, other corpora).</li>
+<li><b>Few, clustered datasets</b> (about 31; M4 ×4, taxi/Uber ×4, …). The "cumulative over 308 pairs" overstates the sample. Report per model family with source-cluster confidence intervals.</li>
+<li><b>Labels follow names, the signal follows sources.</b> Traffic and LOOP_SEATTLE are "unseen" for Chronos but score about 0.9. Source-level labels, fixed by a written rule, are needed.</li>
+<li><b>Analysis flexibility.</b> The prefix variant differs by model (matched for Bolt and TiRex). Freeze one score per output type.</li>
+<li><b>Weak baselines.</b> Raw loss is not adjusted for difficulty. Add loss relative to a reference model, and Min-K%++. TimesFM-2.0 shows that loss can win.</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2>3. Three routes that need no fine-tuning</h2>
+
+<h3>3.1 Twins: same model, different documented training data</h3>
+<p><b>The test.</b> Hold the dataset fixed and ask whether the twin that saw it scores higher. Each dataset is its own control, so dataset properties cancel.</p>
+
+<div class="box good">
+<p><b>Done today, exploratory: Chronos-2 vs Chronos-2-Synth</b> (identical architecture; the twin saw only synthetic data).</p>
+<div class="tablewrap"><table>
+<tr><th>Chronos-2 minus Synth, our score</th><th>seen by Chronos-2 (16)</th><th>unseen (15)</th></tr>
+<tr><td>mean difference</td><td class="n"><b>+0.139</b></td><td class="n">−0.012</td></tr>
+<tr><td>Chronos-2 higher on</td><td class="n"><b>13 / 16</b> (p = 0.0035)</td><td class="n">5 / 15 (p = 0.28)</td></tr>
+<tr><td>Chronos-2-small minus Synth</td><td class="n">+0.144, 14 / 16 (p = 0.001)</td><td class="n">+0.040, 8 / 15</td></tr>
+<tr><td>plain loss / Min-K%, same comparison</td><td colspan="2">same direction, weaker (p = 0.04–0.09)</td></tr>
+</table></div>
+</div>
+
+<div class="box bad">
+<p><b>Also done today: a "placebo" twin that failed, and what it teaches.</b> Chronos-T5-large vs Chronos-Bolt have the same training data, so their difference should be the same on seen and unseen datasets. It is not: +0.04 seen vs −0.13 unseen (p = 0.006).</p>
+<p>The reason: T5 is a stronger detector than Bolt (0.89 vs 0.78), its scores sit on a different scale, and it uses a different prefix variant. Comparing <b>different architectures</b> mixes up "trained on it" with "better detector".</p>
+<p><b>Rule for twin tests:</b></p>
+<ul>
+<li>same architecture and the same score;</li>
+<li>and either one twin saw no data at all (Chronos-2/Synth), or the differing datasets go <b>both ways</b> (A-only and B-only). Then a general difference in detector strength cancels.</li>
+</ul>
+<p>The earlier Chronos-2 vs TimesFM-2.5 "crossover" (Q-D) compared different architectures, so it carries this weakness too.</p>
+</div>
+
+<div class="tablewrap"><table>
+<tr><th>Twin</th><th>What differs (documented)</th><th>Datasets that differ, of our 34</th><th>Effort</th></tr>
+<tr><td><b>TiRex 1.0 vs TiRex-1.1-gifteval</b></td><td>1.1 removed all GIFT-Eval datasets and added Chronos zero-shot datasets (paper, App. E; additions partly inferred)</td><td class="n">8 one way (M4 ×4, electricity ×2, kdd, temperature_rain) / 7 the other (traffic, dominick, nn5, fred_md, tourism, m3, weather)</td><td>Runs now with our code; under 1 GPU-hour</td></tr>
+<tr><td><b>Toto-2.0-2.5B vs Toto-2.0-2.5B-FT</b></td><td>The same weights, before and after a documented fine-tune on GiftEvalPretrain, the Chronos corpus and the GIFT-Eval train split. The base model saw no public data.</td><td class="n">about 33 (seen only after the fine-tune)</td><td>New wrapper, half a day to a day. A released, controlled before/after contamination test: the closest thing to E4/Q3 without us fine-tuning.</td></tr>
+<tr><td><b>TiRex-2 family</b> (fev-bench, GIFT zero-shot, GIFT pretrain, main)</td><td>Itemised per dataset in the paper (Tables 4–7). The zero-shot and pretrain variants share a configuration.</td><td class="n">fev vs GIFT: 13 / 1. Pretrain vs zero-shot: about 10 / 0 (to confirm with NX-AI)</td><td>New wrapper, half a day</td></tr>
+<tr><td>Chronos-2 vs Synth</td><td>Synthetic only</td><td class="n">16 / 0</td><td>Done</td></tr>
+<tr><td>Moirai-small ablations (juncliu)</td><td>Undocumented: names suggest Chronos TSMixup / synthetic only / LOTSA</td><td class="n">possibly 17 / 0 and about 5 / 10</td><td>uni2ts environment, a day, plus confirming the data with the author</td></tr>
+<tr><td class="note">Not usable as twins</td><td colspan="3" class="note">Chronos-T5 vs Bolt (different architecture); TimesFM 2.0 vs 2.5 (different architecture); Toto 1.0 vs 2.0; Moirai 1.0 vs 2.0; no retrained non-leaking Moirai weights exist.</td></tr>
+</table></div>
+
+<h3>3.2 More models with different training data</h3>
+<p>These widen the figure beyond the Chronos corpus. Labels come from each model's documentation, on our 34 datasets.</p>
+<div class="tablewrap"><table>
+<tr><th>Model</th><th>Corpus</th><th>Seen / unseen of ours</th><th>Labels that differ from Chronos</th><th>Output; effort</th></tr>
+<tr><td><b>Moirai-1.0 / 1.1</b></td><td>LOTSA (an exact folder list)</td><td class="n">24 / 7</td><td class="n">15</td><td>Exact likelihood; separate environment, about 1.5 days</td></tr>
+<tr><td><b>TimesFM-2.0</b></td><td>TimesFM-1.0 corpus + 20 LOTSA sets</td><td class="n">8 / 20</td><td class="n">about 12</td><td>Already run (TA4): 0.61 on our score, 0.86 on loss</td></tr>
+<tr><td>Toto-1.0</td><td>GiftEvalPretrain + Chronos (GIFT overlaps removed, list unverified) + Datadog</td><td class="n">16 / 16</td><td class="n">12 (but only 2 vs TimesFM-2.5)</td><td>Exact likelihood; about 1 day</td></tr>
+<tr><td>FlowState</td><td>Chronos + GiftEvalPretrain</td><td class="n">24 / 8</td><td class="n">6</td><td>Quantiles; about 1 day</td></tr>
+<tr><td class="note">Skip</td><td colspan="4" class="note">Moirai-2.0, Time-MoE, Sundial, Kairos (almost everything is "seen", so no AUC); MOMENT, TTM, Timer (point forecasts only).</td></tr>
+</table></div>
+<p><b>Datasets to add</b> so each corpus has enough seen and unseen datasets:</p>
+<ul>
+<li>Favorita, PEMS: seen for TimesFM and Moirai, unseen for Chronos;</li>
+<li>electricity_15min, ushcn_daily, GIFT-Eval solar/H: unseen for Moirai;</li>
+<li>BOOM: unseen for almost everyone.</li>
+</ul>
+<p><b>The right analysis</b> once several corpora are in: one model per score, with</p>
+<pre style="background:var(--tint);padding:8px 12px;border-radius:6px;overflow-x:auto">score[model, dataset] = model effect + dataset effect + γ · seen[model, dataset]</pre>
+<p>γ is estimated only from datasets that some models saw and others did not, and dataset properties cancel. Run it within an architecture family, given the placebo lesson.</p>
+
+<h3>3.3 Fresh data</h3>
+<div class="box warn">
+<p><b>A correction.</b> The TIME benchmark is not "after the models' training". Its datasets are new <i>sources</i>, but almost all of the data ends in 2019–2025, before the newer models were released. It is still useful as clean <b>new-source negatives</b> (Singapore car parks, IMF port activity, IMOS ocean currents; QuitoBench, Alipay traffic, never public before March 2026).</p>
+</div>
+<p>Truly post-training data comes from public APIs that return 2026 values. Because our signal is about sources, fresh data should be split two ways:</p>
+<div class="tablewrap"><table>
+<tr><th></th><th>New period (2026)</th><th>Old period</th></tr>
+<tr><td><b>Source never seen</b></td><td>Energinet, USGS rivers, Citi Bike, SG car parks 2026 → should look <b>unseen</b> (false-positive rate)</td><td>TIME datasets, QuitoBench → should look <b>unseen</b></td></tr>
+<tr><td><b>Source seen in training</b></td><td>Wikipedia pageviews, ERA5, NYC taxi (TLC) in 2026 → a source-level detector predicts <b>"seen"</b> even though the values are new</td><td>our current seen datasets → "seen"</td></tr>
+</table></div>
+<p>This turns the E3 result ("a held-out period of a seen series looks seen") into a planned test. It also says something useful for practice: a model can look "familiar" with data published after it was trained, as "A Later Test Set Is Not a New Domain" (arXiv 2609.10357) found for forecasting accuracy.</p>
+<p><b>Limit:</b> each window needs 144–192 values from the new period, so only hourly and daily data work. Weekly and monthly data are too short.</p>
+
+<!-- ============================================================ -->
+<h2>4. Routes compared</h2>
+<div class="tablewrap"><table>
+<tr><th>Route</th><th>What it can show</th><th>What it cannot</th><th>Cost</th></tr>
+<tr><td>Figure 3 (as is)</td><td>The effect repeats across models and architectures</td><td>That it follows each model's own training data (one shared label list)</td><td>Done</td></tr>
+<tr><td><b>Twins</b></td><td>Holding the dataset fixed, the model that trained on it scores higher. Dataset properties cancel.</td><td>Causation in the strict sense (the data differences were chosen by the authors, sometimes along with other changes)</td><td>Low (inference; 0.5–1 day of code per family)</td></tr>
+<tr><td><b>More corpora</b></td><td>The effect follows different training corpora (the γ analysis)</td><td>Comparisons across architectures (placebo lesson): keep the analysis within a family</td><td>Medium (Moirai environment)</td></tr>
+<tr><td><b>Fresh data</b></td><td>The false-positive rate on new sources; source vs period</td><td>Sensitivity (fresh data contains no "seen" values by definition)</td><td>Low to medium (API fetchers)</td></tr>
+<tr><td>Randomized fine-tuning (already done)</td><td>Causation</td><td>Realistic pretraining exposure</td><td>Done (E4, Q3)</td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2>5. Decisions proposed</h2>
+<ol class="path">
+<li><b>Make the main question "does the score follow each model's own training data, holding the dataset fixed?"</b> Twins and the γ analysis answer it. Figure 3 stays as the "it repeats" figure, described honestly: architecture families and training corpora, not "10 models"; confidence intervals by source cluster; no "cumulative 0.77" headline.</li>
+<li><b>No fine-tuning in the next phase.</b> Causality is covered by E4 and Q3. The next phase is inference only.</li>
+<li><b>Twins first, in this order:</b>
+  <ol>
+  <li>TiRex 1.0 vs 1.1 (runs now);</li>
+  <li>Toto-2.0-2.5B base vs FT (a released before/after);</li>
+  <li>TiRex-2 family.</li>
+  </ol>
+  Apply the twin rule from 3.1. Write to NX-AI and Juncheng Liu (Salesforce) to confirm data contents.</li>
+<li><b>Fresh data as the 2×2</b>, with about 8 datasets: 4 new sources (QuitoBench, SG car parks, Energinet 2026, USGS 2026) and 4 seen sources in 2026 (Wikipedia, ERA5, NYC TLC, Ecobici). Use a new label, "fresh, seen source", reported separately.</li>
+<li><b>One more corpus: Moirai-1.0/1.1 (LOTSA).</b> It brings exact likelihood and labels very different from Chronos. TimesFM-2.0 is already run; keep it as an honest data point where loss wins.</li>
+<li><b>Freeze before running, in writing:</b>
+  <ul>
+  <li>one score per output type;</li>
+  <li>source-level labels with a written rule;</li>
+  <li>the twin test and the γ estimand, with source-cluster bootstrap;</li>
+  <li>baselines: loss, Min-K%, Min-K%++, reference-calibrated loss, the blind description.</li>
+  </ul></li>
+<li><b>Stop:</b>
+  <ul>
+  <li>headline cumulative AUCs and best-of numbers;</li>
+  <li>more work on TSFMAudit's pool (write it up, send the letter);</li>
+  <li>new idea branches (OpenTSLM, LLMs, watermarks) before the core claim is frozen;</li>
+  <li>calling the score "in-context". It is a prefix-fragility score, and that CoDeC's explanation does not transfer is itself a finding.</li>
+  </ul></li>
+</ol>
+
+<h2>6. Suggested sequence</h2>
+<div class="tablewrap"><table>
+<tr><th>Step</th><th>What</th><th>Cost</th></tr>
+<tr><td>1</td><td>Write the freeze (labels by source, score per output type, tests), and send the two data-confirmation emails</td><td>no GPU, about a day</td></tr>
+<tr><td>2</td><td>TiRex 1.0 vs 1.1 twin on our 34 datasets</td><td>under 1 GPU-hour</td></tr>
+<tr><td>3</td><td>Toto-2.0 wrapper; base vs FT twin</td><td>about 1 day + 1 GPU-hour</td></tr>
+<tr><td>4</td><td>Fresh-data fetchers and loader (8 datasets); all current models</td><td>2–3 days + a few GPU-hours</td></tr>
+<tr><td>5</td><td>TiRex-2 family; Moirai-1.x environment and wrapper; dataset additions</td><td>2–3 days</td></tr>
+<tr><td>6</td><td>γ analysis within families; the final Figure 3 with clusters; write-up</td><td>no GPU</td></tr>
+</table></div>
+
+<h2>7. What the thesis could then claim</h2>
+<ol>
+<li>A training-free prefix score separates documented seen from unseen datasets across architecture families. It usually beats static scores (loss, Min-K%), but not always (TimesFM-2.0).</li>
+<li>Holding the dataset fixed, the model that trained on it scores higher: twins across at least three families, if the planned twins confirm Chronos-2/Synth.</li>
+<li>Exposure causes it: randomized fine-tuning on two families (done).</li>
+<li>What it detects is a source, not a period. A source seen before looks seen even in data published after the model (the fresh 2×2), with a measured false-positive rate on truly new sources.</li>
+<li>Benchmarks labelled by dataset names cannot validate any time-series contamination detector (done: TSFMAudit's pool).</li>
+</ol>
+
+<p class="note" style="margin-top:40px">Sources: the four research reports (scratch notes in the session folder: <code>research_fresh/</code>, <code>research_pairs/</code>, <code>research_models/</code>), <code>outputs/fig3_ts/</code>, <code>src/fig3_ts.py</code>. The checks done today (twin, placebo, TimesFM-2.0 with its own labels) are exploratory: they were chosen after earlier results were seen.</p>
+
+</main>
+</body>
+</html>
