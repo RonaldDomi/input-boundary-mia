@@ -86,3 +86,6 @@ headline.
   (separate environment).
 - Dataset additions and fresh-data fetchers: loaders writing `data/extra/*.parquet`; catalogue entries added before
   scoring.
+- `jobs/tw2_precision.sh` (added 2026-11-03, before any result): precision replicate. The 5 runnable quantile models
+  (Chronos-2, -Synth, Bolt, TiRex, TimesFM-2.5), 300 targets per dataset, a new target seed (2), primary score and its
+  two controls. Reported separately from the seed-0/1 results; it does not replace them.
