@@ -1,0 +1,88 @@
+# Validation by inference only: twins, more models, more data (plan)
+
+Fixed 2026-11-03, before any score of the new models or datasets exists. Background and reasoning:
+`validation-without-finetuning.html`. Rules as in earlier plans: every condition reported, nothing chosen after seeing
+the separation, changes reported with their reason.
+
+## 1. Score (one per output type)
+
+- **Quantile models** (Chronos-Bolt, TiRex 1.x, TiRex-2, Toto-2.0, TimesFM-2.0/2.5, Chronos-2):
+  - Primary: `pre_same_matched`: 384 values of other series of the same dataset in front of the own history (128),
+    each piece mapped to the own history's mean and std; scaled quantile loss over the levels 0.1–0.9.
+  - Dataset score = share of targets whose loss rises, averaged over 5 runs.
+  - Targets: 100 per dataset, target seeds 0 and 1 (`select_targets`, as in Q1/TA4).
+  - Secondary: `pre_noise_matched`, `pre_other_matched`, `pre_same` (native).
+- **Models that give samples or a mixture** (Moirai): quantiles 0.1–0.9 from 200 samples (seed 0), then exactly as
+  above. Exact log-likelihood is stored as secondary.
+- Chronos-T5 keeps its E2 score (log-prob based). It is not mixed with quantile models in any test.
+
+Static baselines from the same runs: loss, Min-K% (worst 20% of steps), and loss relative to a reference model where a
+twin exists.
+
+## 2. Labels
+
+`metadata/model_labels.csv`: one row per (model, dataset), with the label, the source document (paper table, model
+card, corpus listing) and a confidence flag (documented / inferred).
+- seen: the dataset (same source) is in the model's documented training data;
+- unseen: no documented exposure;
+- cousin: same source at another frequency or subset, or the same source in another collection.
+- Cousins and inferred labels are excluded from the primary tests and reported separately.
+
+**Fresh data** gets its own labels:
+- `fresh-new-source`: a source never in any documented corpus;
+- `fresh-seen-source`: a source seen in training, but values from a period after the model's release.
+
+## 3. Tests
+
+**T1, twin, one side unexposed** (Chronos-2 vs Chronos-2-Synth).
+- D(d) = score_A(d) − score_B(d).
+- Test: D on A-seen datasets > D on A-unseen datasets (one-sided Mann–Whitney; exact permutation of labels).
+- Done exploratorily on 2026-11-03 (+0.139 vs −0.012, p = 0.004); repeated as the primary T1 on the extended dataset
+  set.
+
+**T2, twin, both sides exposed differently** (TiRex 1.0 = A vs TiRex-1.1-gifteval = B; TiRex-2 fev-bench vs GIFT).
+- Primary: mean D on documented A-only datasets minus mean D on all other datasets (exact permutation over datasets).
+  For TiRex: A-only = m4_hourly, m4_daily, m4_weekly, m4_monthly, electricity_hourly, electricity_weekly,
+  kdd_cup_2018, temperature_rain (TiRex paper Table 5 vs 1.1's removal of GIFT-Eval datasets).
+- Secondary: the bidirectional contrast, A-only minus B-only, where B-only = traffic, dominick, nn5_daily, fred_md,
+  tourism_monthly, m3_monthly, weather (B-only inferred from "Chronos zero-shot datasets added").
+- Predicted direction: A higher on A-only.
+- Excluded: solar_1h, taxi_1h, wind_farms (frequency-ambiguous).
+
+**T3, released before/after** (Toto-2.0-2.5B base vs Toto-2.0-2.5B-FT).
+- The fine-tune covers almost all of our datasets, so the unexposed control is the fresh-new-source data (§4).
+- Test: D on our seen-after-FT datasets > D on fresh-new-source datasets (one-sided Mann–Whitney).
+
+**T4, corpus crossover within a family.** Only same-architecture pairs (lesson of the Chronos-T5 vs Bolt placebo,
+2026-11-03): different architectures differ in detector strength.
+- Moirai-1.x (LOTSA) vs Moirai variants, and the TiRex family.
+- Model: score[m, d] = model + dataset + γ·seen[m, d]; permutation of labels within dataset.
+
+**T5, fresh 2×2** (new source vs seen source, × old vs 2026 period), all quantile models. Predictions:
+- fresh-new-source is scored like unseen: the false-positive rate is measured as the share above the median seen score;
+- fresh-seen-source is scored like seen (the detector works at the source level).
+- Statistic: AUC(fresh-seen-source vs fresh-new-source), per model and pooled within a family.
+
+**Descriptive only:** the Figure 3 per model, with source-cluster bootstrap confidence intervals. No pooled cumulative
+headline.
+
+## 4. Data
+
+**Current:** the 34 datasets of `ts_data.CATALOGUE`.
+
+**Additions** (inference only; listed with labels in `model_labels.csv` before scoring):
+- favorita_sales, PEMS08 (or PEMS_BAY): seen for TimesFM and LOTSA models, unseen for the Chronos corpus;
+- electricity_15min, ushcn_daily, GIFT-Eval solar/H: unseen for LOTSA;
+- london_smart_meters, wiki_daily_100k: variety;
+- BOOM (Datadog): unseen for almost all models.
+
+**Fresh** (window entirely in the new period; hourly or daily only):
+- fresh-new-source: QuitoBench (hour), SG car parks, Energinet 2026, USGS discharge 2026;
+- fresh-seen-source: Wikipedia pageviews 2026, ERA5 2026 (Open-Meteo), NYC TLC 2026, Ecobici 2026.
+
+## 5. Jobs
+- `jobs/tw1_tirex.sh`: TiRex 1.0 and TiRex-1.1-gifteval, our 34 datasets (T2). No new code.
+- New wrappers, each smoke-tested before its job: Toto-2.0 (base, FT), TiRex-2 (four checkpoints), Moirai-1.0/1.1
+  (separate environment).
+- Dataset additions and fresh-data fetchers: loaders writing `data/extra/*.parquet`; catalogue entries added before
+  scoring.
