@@ -117,3 +117,8 @@ and settings):
   contain only 2026 values.
 - `metadata/model_labels.csv` covers 15 models × 50 datasets (473 cells documented, 277 inferred). Flagged judgement
   calls are listed in its `note` column. Primary tests use documented cells only, with inferred cells as sensitivity.
+- 2026-11-03: TW3's first run (job 580) sampled each input separately (13 inputs/s on the GPU: about 38 h for six
+  models). It was cancelled before any analysis. Its partial outputs (outputs/tw3_moirai) are not used.
+  - The wrapper now samples a whole batch on the device, seeded once per batch. On 40 m4_hourly targets, the signs of
+    Δ agree 100% with the old per-input version, and the log-likelihoods are identical.
+  - Output: outputs/tw3_moirai_v2.

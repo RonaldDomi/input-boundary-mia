@@ -1,5 +1,5 @@
 {
-  "out": "outputs/tw3_moirai",
+  "out": "outputs/tw3_moirai_v2",
   "models": [
     "Salesforce/moirai-1.1-R-small",
     "Salesforce/moirai-1.1-R-base",

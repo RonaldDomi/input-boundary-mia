@@ -24,8 +24,10 @@ Choices (each one keeps the target's forecast independent of things that change 
               scaler. NaN inside a context = missing (0 + unobserved, as gluonts' AddObservedValuesIndicator).
   scaling     uni2ts's PackedStdScaler over the observed context values (mean, std with correction 1, + 1e-5):
               "native" normalization of the whole row (prefix included).
-  samples     drawn on the CPU from each input's own distribution, with the generator reset to `seed` before each
-              input: results do not depend on the batch, the device's RNG or the order of inputs. Sampling noise
+  samples     drawn on the device for a whole batch at once, the generator seeded with `seed + batch start`
+              (batches are fixed by the length-sorted order, so results are reproducible for a given input list;
+              they are not invariant to batching). The first version sampled each input on the CPU with its own
+              seed reset, which was ~15x too slow for the job (13 inputs/s; job 580 cancelled). Sampling noise
               is small: on 50 m4_hourly targets (moirai-1.1-R-small), the sign of the delta (pre_same_matched - none)
               from 200 samples agreed with 20000 samples for 98-100% of targets (seeds 0-4). Quantiles =
               torch.quantile (linear interpolation, as numpy/gluonts).
@@ -140,22 +142,23 @@ class MoiraiForecaster:
                                               torch.tensor(observed, device=self.device)[..., None],
                                               torch.tensor(is_pad, device=self.device))
             # the future tokens are the last n_tok tokens; of each token's max_patch outputs only the first p count
-            # (0-d entries: constants that uni2ts adds to the dict, e.g. the fixed normal scale; rebuilt per row)
-            params = torch.utils._pytree.tree_map(lambda t: t[:, -n_tok:, :p].float().cpu() if t.ndim else t,
-                                                  self._params)
-            loc = distr.loc[:, -n_tok:].float().cpu()
-            scale = distr.scale[:, -n_tok:].float().cpu()
-            for r, i in enumerate(idx):
-                row = torch.utils._pytree.tree_map(lambda t: t[r] if t.ndim else t, params)
-                d = distr_output.distribution(row, loc=loc[r], scale=scale[r])
-                with torch.random.fork_rng(devices=[]):
-                    torch.manual_seed(self.seed)
-                    s = d.sample(torch.Size((self.num_samples,))).reshape(self.num_samples, -1)[:, :horizon]
-                    quantiles[i] = torch.quantile(s, levels, dim=0).numpy().astype(np.float32)
-                    if futures is not None:      # log_prob draws (unused) samples for out-of-support values
+            # (0-d entries: constants that uni2ts adds to the dict, e.g. the fixed normal scale)
+            params = torch.utils._pytree.tree_map(lambda t: t[:, -n_tok:, :p].float() if t.ndim else t, self._params)
+            d = distr_output.distribution(params, loc=distr.loc[:, -n_tok:].float(), scale=distr.scale[:, -n_tok:].float())
+            with torch.random.fork_rng(devices=[self.device] if str(self.device).startswith("cuda") else []):
+                torch.manual_seed(self.seed + b)            # one seed per batch (batches are fixed by the sorted order)
+                s = d.sample(torch.Size((self.num_samples,))).reshape(self.num_samples, len(idx), -1)[..., :horizon]
+                q = torch.quantile(s, levels.to(s.device), dim=0).cpu().numpy().astype(np.float32)   # (9, B, horizon)
+                if futures is not None:
+                    full = torch.zeros(len(idx), n_tok * p, device=s.device)
+                    lens = []
+                    for r, i in enumerate(idx):
                         y = np.asarray(futures[i], dtype=np.float32)[:horizon]
-                        full = torch.zeros(n_tok * p)
-                        full[:len(y)] = torch.from_numpy(y)
-                        logliks[i] = d.log_prob(full.reshape(n_tok, p)).reshape(-1)[:len(y)].numpy().astype(
-                            np.float32)
+                        full[r, :len(y)] = torch.from_numpy(y).to(s.device)
+                        lens.append(len(y))
+                    lp = d.log_prob(full.reshape(len(idx), n_tok, p)).reshape(len(idx), -1).cpu().numpy()
+            for r, i in enumerate(idx):
+                quantiles[i] = q[:, r]
+                if futures is not None:
+                    logliks[i] = lp[r, :lens[r]].astype(np.float32)
         return quantiles, (logliks if futures is not None else None)
