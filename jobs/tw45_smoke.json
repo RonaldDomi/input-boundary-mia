@@ -1,7 +1,6 @@
 {
-  "out": "outputs/smoke_tw45",
+  "out": "outputs/smoke_tw5",
   "models": [
-    "Datadog/Toto-2.0-2.5B",
     "NX-AI/TiRex-2-gifteval-zs"
   ],
   "target_seeds": [

@@ -13,6 +13,8 @@ Use this module's `load` for these names: ta_models.load would match "NX-AI/TiRe
 TiRex-2 lives in the `tirex2` module (package tirex-2), TiRex-1 in `tirex` (package tirex-ts): no file overlap.
 """
 
+import os
+
 import numpy as np
 import torch
 
@@ -106,6 +108,10 @@ class TiRex2Forecaster:
     """
 
     def __init__(self, name="NX-AI/TiRex-2", device=None, batch_size=256, tta_diff=None, pad_context=True):
+        # flashrnn (TiRex-2's sLSTM) reads CUDA_HOME at import time whenever a GPU is visible, and the job image has no
+        # CUDA toolkit. The model is built with the pure-PyTorch "vanilla" backend (device="cpu" below), which never
+        # compiles anything, so a placeholder path is enough (job 581 failed on this import).
+        os.environ.setdefault("CUDA_HOME", "/nonexistent-cuda-home")
         from tirex2.model.component.residual_block import ResidualBlock
         for attr in ("__call__", "_call_impl"):             # undo the class-level torch.compile (see docstring)
             if attr in vars(ResidualBlock):
