@@ -70,6 +70,12 @@ The fixed prefixes are the same for every target and every dataset (ReCaLL's des
   target and run. For Chronos-T5 the share condition stays as in E2/E4 (`same`, raw pieces, shared binning); its fixed
   prefixes are matched, then binned with the shared scale.
 
+Change before launch (2026-11-05): the USGS legacy data service (nwis/iv) answered HTTP 503 for every gauge, from
+the workspace and from the Mac (USGS is retiring that API). The prefix pool is therefore the 5 Alabama gauges fetched on
+2026-11-03 (`fetch_data.py usgs_discharge_2026 --limit 5`, identical file on Mac and workspace, MD5 5c8ed1fd…). Each
+prefix still uses 3 different gauges; prefixes differ by gauge combination and window. That is 5 gauges, 15 windows of
+real non-member data (ReCaLL used about 12 non-member samples).
+
 The prefixes actually used are written to `<out>/prefixes.parquet` (source, k, shot, series, start, values).
 
 ## 3. Surrogate datasets (the predictability test)
