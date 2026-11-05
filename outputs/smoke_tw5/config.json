@@ -1,0 +1,49 @@
+{
+  "out": "outputs/smoke_tw5",
+  "models": [
+    "NX-AI/TiRex-2-gifteval-zs"
+  ],
+  "target_seeds": [
+    0
+  ],
+  "n_targets": 4,
+  "runs": 1,
+  "max_rows": 1024,
+  "batch_size": 32,
+  "conditions": [
+    {
+      "name": "pre_same_matched",
+      "kind": "pre_same",
+      "length": 384,
+      "scaling": "matched"
+    },
+    {
+      "name": "pre_noise_matched",
+      "kind": "pre_noise",
+      "length": 384,
+      "scaling": "matched"
+    },
+    {
+      "name": "pre_other_matched",
+      "kind": "pre_other",
+      "length": 384,
+      "scaling": "matched"
+    },
+    {
+      "name": "pre_same",
+      "kind": "pre_same",
+      "length": 384,
+      "scaling": "native"
+    },
+    {
+      "name": "pre_noise",
+      "kind": "pre_noise",
+      "length": 384,
+      "scaling": "native"
+    }
+  ],
+  "datasets": [
+    "m4_hourly",
+    "traffic"
+  ]
+}

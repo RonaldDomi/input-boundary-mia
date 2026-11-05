@@ -1,0 +1,8 @@
+{
+ "electricity/H": {
+  "ets_calls": 50
+ },
+ "pretrain/kdd2022": {
+  "ets_calls": 50
+ }
+}

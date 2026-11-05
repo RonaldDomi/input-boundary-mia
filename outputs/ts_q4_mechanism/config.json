@@ -1,0 +1,73 @@
+{
+  "out": "outputs/ts_q4_mechanism",
+  "models": [
+    "autogluon/chronos-2",
+    "autogluon/chronos-2-synth"
+  ],
+  "n_targets": 30,
+  "conditions": [
+    {
+      "name": "grp_same",
+      "kind": "grp_same",
+      "k": 2
+    },
+    {
+      "name": "grp_noise",
+      "kind": "grp_noise",
+      "k": 2
+    },
+    {
+      "name": "grp_other",
+      "kind": "grp_other",
+      "k": 2
+    },
+    {
+      "name": "pre_same",
+      "kind": "pre_same",
+      "length": 384,
+      "scaling": "shared"
+    },
+    {
+      "name": "pre_noise",
+      "kind": "pre_noise",
+      "length": 384,
+      "scaling": "shared"
+    }
+  ],
+  "datasets": [
+    "m4_hourly",
+    "m4_daily",
+    "m4_weekly",
+    "m4_monthly",
+    "electricity_hourly",
+    "electricity_weekly",
+    "kdd_cup_2018",
+    "taxi_30min",
+    "uber_tlc_hourly",
+    "uber_tlc_daily",
+    "rideshare",
+    "temperature_rain",
+    "taxi_1h",
+    "wind_farms_hourly",
+    "wind_farms_daily",
+    "solar_1h",
+    "mexico_city_bikes",
+    "traffic",
+    "m5",
+    "dominick",
+    "nn5_daily",
+    "fred_md",
+    "covid_deaths",
+    "tourism_monthly",
+    "m3_monthly",
+    "loop_seattle",
+    "sz_taxi",
+    "bitbrains_fast_storage",
+    "bitbrains_rnd",
+    "hierarchical_sales",
+    "restaurant",
+    "m4_quarterly",
+    "m4_yearly",
+    "weather"
+  ]
+}

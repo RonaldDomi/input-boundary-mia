@@ -1,0 +1,173 @@
+{
+  "status": "completed",
+  "started_at": "2026-10-28T16:29:57+00:00",
+  "ended_at": "2026-10-28T16:30:18+00:00",
+  "duration_s": 21.3,
+  "script": "src/measure_q.py",
+  "working_dir": "/home/coder/codec-ts",
+  "config": {
+    "out": "outputs/smoke_q2",
+    "models": [
+      "google/timesfm-2.5-200m-pytorch"
+    ],
+    "datasets": [
+      "m4_hourly",
+      "traffic",
+      "weather"
+    ],
+    "target_seeds": [
+      0
+    ],
+    "n_targets": 4,
+    "runs": 2,
+    "max_rows": 256,
+    "batch_size": 16,
+    "max_context": 1152,
+    "conditions": [
+      {
+        "name": "pre_same",
+        "kind": "pre_same",
+        "length": 384,
+        "scaling": "native"
+      },
+      {
+        "name": "pre_noise",
+        "kind": "pre_noise",
+        "length": 384,
+        "scaling": "native"
+      },
+      {
+        "name": "pre_shuffled",
+        "kind": "pre_shuffled",
+        "length": 384,
+        "scaling": "native"
+      },
+      {
+        "name": "pre_other",
+        "kind": "pre_other",
+        "length": 384,
+        "scaling": "native"
+      },
+      {
+        "name": "pre_same_matched",
+        "kind": "pre_same",
+        "length": 384,
+        "scaling": "matched"
+      },
+      {
+        "name": "pre_noise_matched",
+        "kind": "pre_noise",
+        "length": 384,
+        "scaling": "matched"
+      },
+      {
+        "name": "pre_other_matched",
+        "kind": "pre_other",
+        "length": 384,
+        "scaling": "matched"
+      },
+      {
+        "name": "pre_same_1024",
+        "kind": "pre_same",
+        "length": 1024,
+        "scaling": "native"
+      },
+      {
+        "name": "pre_noise_1024",
+        "kind": "pre_noise",
+        "length": 1024,
+        "scaling": "native"
+      },
+      {
+        "name": "jit_1",
+        "kind": "jitter",
+        "sigma": 0.01
+      },
+      {
+        "name": "jit_5",
+        "kind": "jitter",
+        "sigma": 0.05
+      }
+    ]
+  },
+  "code": {
+    "commit": "78a8fb49d7157d98590a5b5dc1cc23eb79cff84e",
+    "branch": "master",
+    "uncommitted_changes": true,
+    "changed_files": [
+      "?? docs/downstream-tasks.html",
+      "?? docs/next-steps-ideas.html",
+      "?? docs/recall-vs-codec.html",
+      "?? docs/ts-landscape.html",
+      "?? docs/ts-mechanisms.html",
+      "?? notebooks/token_position.ipynb"
+    ]
+  },
+  "software": {
+    "python": "3.12.14",
+    "packages": {
+      "torch": "2.14.0",
+      "transformers": "5.17.0",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6",
+      "pyarrow": "25.0.1",
+      "huggingface-hub": "1.33.0"
+    },
+    "uv_lock_sha256": "515adf3ccf7f633454db2a893d897ca43ea5dec7fb9576253df6dcf1d146c50e"
+  },
+  "hardware": {
+    "hostname": "693292c8f9f5",
+    "user": "coder",
+    "platform": "Linux-7.0.0-31-generic-x86_64-with-glibc2.41",
+    "device": "cuda",
+    "gpus": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "cuda": "13.0",
+    "driver": "595.91.07"
+  },
+  "job_environment": {
+    "CUDA_VISIBLE_DEVICES": "0"
+  },
+  "data": {
+    "m4_hourly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/m4_hourly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "traffic": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_traffic",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "weather": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_weather",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "model:timesfm-2.5-200m-pytorch": {
+      "path": "google/timesfm-2.5-200m-pytorch",
+      "revision": null,
+      "bytes": null
+    }
+  },
+  "notes": {
+    "levels:timesfm-2.5-200m-pytorch": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ],
+    "peak_gpu_memory_gib:timesfm-2.5-200m-pytorch": 1.1,
+    "files_written": 3,
+    "files_skipped": 0,
+    "inputs": 276,
+    "inputs_per_s": 15.8
+  },
+  "error": null
+}

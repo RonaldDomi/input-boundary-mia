@@ -1,0 +1,46 @@
+====================================================================================================
+TimesFM 2.0 单模型微调实验
+配置: epochs=10, samples=50, windows=1
+配置: context=128, pred=24
+筛选: 样本数 >= 20
+====================================================================================================
+选择 GPU 0 (显存占用: 0.0%)
+设备: cuda:0
+加载 TimesFM 2.0...
+ See https://github.com/google-research/timesfm/blob/master/README.md for updated APIs.
+Loaded PyTorch TimesFM, likely because python version is 3.11.16 (main, Sep 24 2026, 17:56:40) [Clang 22.1.3 ].
+模型加载完成
+
+====================================================================================================
+数据集                            泄露   Init Loss    Final Loss   Decrease Rate
+====================================================================================================
+数据集总数: 24 (GiftEval: 23, Pretrain: 1)
+bitbrains_fast_storage/H       SKIP 序列不足 (0 < 20)
+bitbrains_rnd/H                SKIP 序列不足 (0 < 20)
+LOOP_SEATTLE/H                 SKIP 序列不足 (0 < 20)
+M_DENSE/H                      SKIP 序列不足 (0 < 20)
+SZ_TAXI/H                      SKIP 序列不足 (0 < 20)
+electricity/H                  Y    8239.5087    5411303.2013 -655.7507   
+electricity/W                  SKIP 序列不足 (0 < 20)
+hierarchical_sales/D           SKIP 序列不足 (0 < 20)
+kdd_cup_2018_with_missing/D    SKIP 序列不足 (0 < 20)
+kdd_cup_2018_with_missing/H    SKIP 序列不足 (0 < 20)
+solar/D                        SKIP 序列不足 (0 < 20)
+saugeenday/D                   SKIP 序列不足 (0 < 20)
+us_births/D                    SKIP 序列不足 (0 < 20)
+bizitobs_service               SKIP 序列不足 (0 < 20)
+covid_deaths                   SKIP 序列不足 (0 < 20)
+m4_daily                       SKIP 序列不足 (0 < 20)
+m4_hourly                      SKIP 序列不足 (0 < 20)
+m4_monthly                     SKIP 序列不足 (0 < 20)
+m4_quarterly                   SKIP 序列不足 (0 < 20)
+m4_weekly                      SKIP 序列不足 (0 < 20)
+m4_yearly                      SKIP 序列不足 (0 < 20)
+restaurant                     SKIP 序列不足 (0 < 20)
+temperature_rain_with_missing  SKIP 序列不足 (0 < 20)
+pretrain/kdd2022               N    1.1860       0.1175       0.9009      
+
+结果已保存到: /home/coder/codec-ts/outputs/smoke_ta2/timesfm2p0_sft
+====================================================================================================
+实验完成!
+[ta2_runner] wrote /home/coder/codec-ts/outputs/smoke_ta2/instrument/timesfm.json

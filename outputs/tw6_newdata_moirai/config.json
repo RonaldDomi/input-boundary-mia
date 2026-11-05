@@ -1,0 +1,70 @@
+{
+  "out": "outputs/tw6_newdata_moirai",
+  "models": [
+    "Salesforce/moirai-1.1-R-small",
+    "Salesforce/moirai-1.1-R-base",
+    "Salesforce/moirai-1.1-R-large",
+    "Salesforce/moirai-1.0-R-small",
+    "Salesforce/moirai-1.0-R-base",
+    "Salesforce/moirai-1.0-R-large"
+  ],
+  "target_seeds": [
+    0,
+    1
+  ],
+  "n_targets": 100,
+  "runs": 5,
+  "max_rows": 1024,
+  "batch_size": 256,
+  "conditions": [
+    {
+      "name": "pre_same_matched",
+      "kind": "pre_same",
+      "length": 384,
+      "scaling": "matched"
+    },
+    {
+      "name": "pre_noise_matched",
+      "kind": "pre_noise",
+      "length": 384,
+      "scaling": "matched"
+    },
+    {
+      "name": "pre_other_matched",
+      "kind": "pre_other",
+      "length": 384,
+      "scaling": "matched"
+    },
+    {
+      "name": "pre_same",
+      "kind": "pre_same",
+      "length": 384,
+      "scaling": "native"
+    },
+    {
+      "name": "pre_noise",
+      "kind": "pre_noise",
+      "length": 384,
+      "scaling": "native"
+    }
+  ],
+  "num_samples": 200,
+  "sample_seed": 0,
+  "datasets": [
+    "favorita_sales",
+    "pems08",
+    "electricity_15min",
+    "ushcn_daily",
+    "london_smart_meters",
+    "wiki_daily_100k",
+    "solar_gift_hourly",
+    "boom_hourly",
+    "quitobench_hourly",
+    "sg_carpark",
+    "energinet_2026",
+    "wiki_pageviews_2026",
+    "era5_2026",
+    "nyc_taxi_2026",
+    "ecobici_2026"
+  ]
+}

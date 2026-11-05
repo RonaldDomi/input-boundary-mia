@@ -1,0 +1,147 @@
+{
+  "status": "failed",
+  "started_at": "2026-11-03T13:15:38+00:00",
+  "ended_at": "2026-11-03T13:16:30+00:00",
+  "duration_s": 51.7,
+  "script": "src/measure_q.py",
+  "working_dir": "/home/coder/codec-ts",
+  "config": {
+    "out": "outputs/smoke_tw45",
+    "models": [
+      "Datadog/Toto-2.0-2.5B",
+      "NX-AI/TiRex-2-gifteval-zs"
+    ],
+    "target_seeds": [
+      0
+    ],
+    "n_targets": 4,
+    "runs": 1,
+    "max_rows": 1024,
+    "batch_size": 32,
+    "conditions": [
+      {
+        "name": "pre_same_matched",
+        "kind": "pre_same",
+        "length": 384,
+        "scaling": "matched"
+      },
+      {
+        "name": "pre_noise_matched",
+        "kind": "pre_noise",
+        "length": 384,
+        "scaling": "matched"
+      },
+      {
+        "name": "pre_other_matched",
+        "kind": "pre_other",
+        "length": 384,
+        "scaling": "matched"
+      },
+      {
+        "name": "pre_same",
+        "kind": "pre_same",
+        "length": 384,
+        "scaling": "native"
+      },
+      {
+        "name": "pre_noise",
+        "kind": "pre_noise",
+        "length": 384,
+        "scaling": "native"
+      }
+    ],
+    "datasets": [
+      "m4_hourly",
+      "traffic"
+    ]
+  },
+  "code": {
+    "commit": "83f609c0729ba076c5058226327166e656537588",
+    "branch": "master",
+    "uncommitted_changes": true,
+    "changed_files": [
+      "?? docs/downstream-tasks.html",
+      "?? docs/next-steps-ideas.html",
+      "?? docs/q-findings.html",
+      "?? docs/recall-vs-codec.html",
+      "?? docs/ts-landscape.html",
+      "?? docs/ts-mechanisms.html",
+      "?? notebooks/token_position.ipynb",
+      "?? src/fetch_data.py"
+    ]
+  },
+  "software": {
+    "python": "3.12.14",
+    "packages": {
+      "torch": "2.14.0",
+      "transformers": "5.17.0",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6",
+      "pyarrow": "25.0.1",
+      "huggingface-hub": "1.33.0"
+    },
+    "uv_lock_sha256": "fa55d63e5f65ca824467d68c4f31639b7aff3fc3af9cb9ac66f6df2711ed8661"
+  },
+  "hardware": {
+    "hostname": "000e03e2c710",
+    "user": "coder",
+    "platform": "Linux-7.0.0-31-generic-x86_64-with-glibc2.41",
+    "device": "cuda",
+    "gpus": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "cuda": "13.0",
+    "driver": "595.91.07"
+  },
+  "job_environment": {
+    "CUDA_VISIBLE_DEVICES": "0"
+  },
+  "data": {
+    "m4_hourly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/m4_hourly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "traffic": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_traffic",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "model:Toto-2.0-2.5B": {
+      "path": "Datadog/Toto-2.0-2.5B",
+      "revision": null,
+      "bytes": null
+    },
+    "model:TiRex-2-gifteval-zs": {
+      "path": "NX-AI/TiRex-2-gifteval-zs",
+      "revision": null,
+      "bytes": null
+    }
+  },
+  "notes": {
+    "levels:Toto-2.0-2.5B": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ],
+    "peak_gpu_memory_gib:Toto-2.0-2.5B": 9.5,
+    "levels:TiRex-2-gifteval-zs": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ]
+  },
+  "error": "9, in forward\n    for x in self._forward_layerwise(x, group_vector, target_mask, known_covariate_mask):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/tirex2/model/tirex2.py\", line 251, in _forward_layerwise\n    x, new_block_state = block(\n                         ^^^^^^\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/tirex2/model/component/variate_mixing_block.py\", line 167, in forward\n    self.time_mixer(x, target_mask=target_mask, known_covariate_mask=known_covariate_mask)\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/tirex2/model/component/bi_xlstm.py\", line 113, in forward\n    x_fwd = self.fwd_cell(x_fwd) if x_fwd.shape[0] > 0 else x_fwd\n            ^^^^^^^^^^^^^^^^^^^^\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py\", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/tirex2/model/component/flashrnn_slstm.py\", line 314, in forward\n    y, _ = self.recurrence(Wx)\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/tirex2/model/component/flashrnn_slstm.py\", line 237, in recurrence\n    return self.slstm_flashrnn(Wx, self.get_R(), self.get_bias(), self.config, states)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/tirex2/model/component/flashrnn_slstm.py\", line 247, in slstm_flashrnn\n    from flashrnn import flashrnn\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/flashrnn/__init__.py\", line 2, in <module>\n    from .flashrnn import flashrnn, FlashRNNConfig\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/flashrnn/flashrnn/__init__.py\", line 2, in <module>\n    from .flashrnn import flashrnn, FlashRNNConfig\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/flashrnn/flashrnn/flashrnn.py\", line 14, in <module>\n    from .cuda_init import load\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/flashrnn/flashrnn/cuda_init.py\", line 66, in <module>\n    os.path.split(torch.utils.cpp_extension.include_paths(device_type=\"cuda\")[-1])[0], \"lib\"\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/torch/utils/cpp_extension.py\", line 1752, in include_paths\n    cuda_home_include = _join_cuda_home('include')\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/coder/codec-ts/.venv/lib/python3.12/site-packages/torch/utils/cpp_extension.py\", line 3315, in _join_cuda_home\n    raise OSError('CUDA_HOME environment variable is not set. '\nOSError: CUDA_HOME environment variable is not set. Please set it to your CUDA install root.\n"
+}

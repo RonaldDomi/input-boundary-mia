@@ -1,0 +1,119 @@
+{
+  "status": "completed",
+  "started_at": "2026-10-28T17:12:57+00:00",
+  "ended_at": "2026-10-28T17:44:02+00:00",
+  "duration_s": 1865.7,
+  "script": "src/finetune_q.py",
+  "working_dir": "/home/coder/codec-ts",
+  "config": {
+    "out": "outputs/ts_q3/group_b",
+    "model": "autogluon/chronos-2",
+    "datasets": [
+      "bitbrains_fast_storage",
+      "bitbrains_rnd",
+      "hierarchical_sales",
+      "loop_seattle",
+      "m5",
+      "sz_taxi",
+      "tourism_monthly"
+    ],
+    "steps": [
+      250,
+      1000,
+      4000,
+      16000
+    ],
+    "batch_size": 64,
+    "learning_rate": 1e-05,
+    "weight_decay": 0.01,
+    "context_min": 128,
+    "context_max": 1024,
+    "cut_frac": 0.8,
+    "seed": 0,
+    "monitor_every": 500
+  },
+  "code": {
+    "commit": "8b4a7cc2ad4184914705aea3c507165e75362931",
+    "branch": "master",
+    "uncommitted_changes": true,
+    "changed_files": [
+      "?? docs/downstream-tasks.html",
+      "?? docs/next-steps-ideas.html",
+      "?? docs/recall-vs-codec.html",
+      "?? docs/ts-landscape.html",
+      "?? docs/ts-mechanisms.html",
+      "?? notebooks/token_position.ipynb"
+    ]
+  },
+  "software": {
+    "python": "3.12.14",
+    "packages": {
+      "torch": "2.14.0",
+      "transformers": "5.17.0",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6",
+      "pyarrow": "25.0.1",
+      "huggingface-hub": "1.33.0"
+    },
+    "uv_lock_sha256": "515adf3ccf7f633454db2a893d897ca43ea5dec7fb9576253df6dcf1d146c50e"
+  },
+  "hardware": {
+    "hostname": "d7f7fe4c47a2",
+    "user": "coder",
+    "platform": "Linux-7.0.0-31-generic-x86_64-with-glibc2.41",
+    "device": "cuda",
+    "gpus": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "cuda": "13.0",
+    "driver": "595.91.07"
+  },
+  "job_environment": {
+    "CUDA_VISIBLE_DEVICES": "0"
+  },
+  "data": {
+    "bitbrains_fast_storage": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/bitbrains_fast_storage/H/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 25312312
+    },
+    "bitbrains_rnd": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/bitbrains_rnd/H/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 10107496
+    },
+    "hierarchical_sales": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/hierarchical_sales/D/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 865936
+    },
+    "loop_seattle": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/LOOP_SEATTLE/H/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 11326584
+    },
+    "m5": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/m5",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "sz_taxi": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/SZ_TAXI/H/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 469400
+    },
+    "tourism_monthly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_tourism_monthly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    }
+  },
+  "notes": {
+    "loss_at_250": 5.7918,
+    "loss_at_1000": 5.4375,
+    "loss_at_4000": 5.2396,
+    "loss_at_16000": 4.346,
+    "peak_gpu_memory_gib": 6.8
+  },
+  "error": null
+}

@@ -1,0 +1,12 @@
+{
+ "electricity/H": {
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ },
+ "pretrain/kdd2022": {
+  "eval_calls": 12,
+  "eval_windows": 600,
+  "eval_scored": 600
+ }
+}
