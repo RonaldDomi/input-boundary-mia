@@ -292,7 +292,7 @@ def usgs_discharge_2026(limit=None, per_state=4, min_coverage=0.9):
                    f"&startDT={FRESH_START}T00:00Z&endDT={FRESH_END}T23:59Z")
             try:
                 df = _rdb(cached("usgs_discharge_2026", f"iv_{site}.rdb", url).read_text())
-            except urllib.error.HTTPError:
+            except (urllib.error.HTTPError, RuntimeError):   # RuntimeError: 503 after retries (site 09513860, 2026-11-05)
                 continue
             value_cols = [c for c in df.columns if c.endswith("_00060")]
             if df.empty or not value_cols:

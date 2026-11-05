@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prefix-Based Competitors</title>
+<style>
+:root {
+  --bg: #fbfaf7; --fg: #1d1f22; --muted: #5f6670; --line: #e3e0d8; --card: #ffffff;
+  --accent: #2f6db5; --green: #2e7d4f; --orange: #b4651d; --red: #b03a3a; --tint: #f2efe7;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17191c; --fg: #e6e6e3; --muted: #9aa1aa; --line: #30343a; --card: #1e2125;
+    --accent: #7fb0ea; --green: #6cc191; --orange: #e0a062; --red: #e38080; --tint: #24282d;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17191c; --fg: #e6e6e3; --muted: #9aa1aa; --line: #30343a; --card: #1e2125;
+  --accent: #7fb0ea; --green: #6cc191; --orange: #e0a062; --red: #e38080; --tint: #24282d;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 40px 16px 80px; }
+h1 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 6px; }
+h2 { font-size: 1.45rem; margin: 52px 0 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.1rem; margin: 28px 0 6px; }
+p, li { max-width: 82ch; }
+.sub { color: var(--muted); margin: 0 0 22px; }
+a { color: var(--accent); }
+code { font: 0.88em ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--tint); padding: 1px 5px; border-radius: 4px; }
+.box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin: 16px 0; }
+.box.key { border-left: 4px solid var(--accent); }
+.box.warn { border-left: 4px solid var(--orange); }
+.box.good { border-left: 4px solid var(--green); }
+.box.bad { border-left: 4px solid var(--red); }
+.box p:first-child, .box ul:first-child, .box ol:first-child { margin-top: 0; }
+.box p:last-child, .box ul:last-child, .box ol:last-child { margin-bottom: 0; }
+.tablewrap { overflow-x: auto; margin: 14px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; background: var(--card); }
+th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+th { background: var(--tint); font-weight: 600; }
+td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ok { color: var(--green); font-weight: 600; }
+.no { color: var(--red); font-weight: 600; }
+.mid { color: var(--orange); font-weight: 600; }
+.note { color: var(--muted); font-size: 0.88rem; }
+img { max-width: 100%; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.toc { columns: 2; column-gap: 32px; padding-left: 18px; }
+@media (max-width: 640px) { .toc { columns: 1; } h1 { font-size: 1.7rem; } }
+ol.plan > li { margin-bottom: 12px; }
+.tag { display: inline-block; font-size: 0.74rem; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: var(--tint); color: var(--muted); margin-left: 4px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Prefix-based competitors: literature and plan</h1>
+<p class="sub">5 Nov 2026. Has prefix-based membership inference been done on time-series models? What numbers do we have, and is it worth adding ReCaLL, Con-ReCall and a few cheap baselines? Framing: membership inference for TSFMs, exploring the prefix-disturbance family. Companion to <code>project-overview.html</code>.</p>
+
+<div class="box key">
+<p><b>Short answer.</b> As far as I can find, <b>nobody has applied prefix-based membership tests (ReCaLL, Con-ReCall, CoDeC) to time-series foundation models</b>. ReCaLL and Con-ReCall were made for and tested only on text models.</p>
+<p>So we can claim to be "the first study of prefix-based membership inference on TSFMs", but only if ReCaLL and Con-ReCall appear as <b>named, faithful baselines</b>. Otherwise the first reviewer question will be "isn't this just ReCaLL?", and right now we can't answer it.</p>
+</div>
+
+<h2>1. Literature: what exists</h2>
+<div class="tablewrap"><table>
+<tr><th>Work</th><th>Models</th><th>What it does</th><th>Prefix-based?</th></tr>
+<tr><td><b>ReCaLL</b> (Xie et al., EMNLP 2024, arXiv 2406.15968)</td><td>text LLMs (WikiMIA, MIMIR)</td><td>Puts a fixed <i>non-member</i> prefix in front of each text and scores the relative change in log-likelihood. Members lose more. Random or synthetic prefixes also work.</td><td>yes (text only)</td></tr>
+<tr><td><b>Con-ReCall</b> (Wang et al., COLING 2025, arXiv 2409.03363)</td><td>text LLMs</td><td>Contrast between a non-member and a member prefix: [LL(x|P<sub>NM</sub>) − γ·LL(x|P<sub>M</sub>)] / LL(x). Its gain over ReCaLL needs real member prefixes, and γ is swept.</td><td>yes (text only)</td></tr>
+<tr><td><b>CoDeC</b> (Zawalski et al., arXiv 2510.27055)</td><td>text LLMs</td><td>Same-dataset prefix; dataset score = share of targets the prefix does not help.</td><td>yes (text only)</td></tr>
+<tr><td><b>TSFMAudit</b> (Li et al., arXiv 2605.26161)</td><td>6 TSFMs</td><td>The only pretraining-data audit for TSFMs: probe fine-tuning plus a classifier. MCC 0.125. Its 10 baselines "adapted from the LLM literature": raw loss, loss-drop rate, 4 LiRA-style loss ratios (references: untrained CNN, untrained Transformer, a statistical forecaster, VisionTS), frequency-domain Min-K% (K = 10/20/30%), and "dynamics without reference". They call the static and LiRA baselines "weak" (MCC ≈ 0–0.06).</td><td><b>no</b>; ReCaLL and Con-ReCall are not mentioned</td></tr>
+<tr><td>Johansson et al. (arXiv 2509.04169)</td><td>LSTM, N-HiTS (EEG, electricity)</td><td>Record- and user-level MIA on task-specific forecasters: multi-signal LiRA (trend, seasonality, TS2Vec), a deep MIA.</td><td>no; not foundation models</td></tr>
+<tr><td>arXiv 2603.24213</td><td>imputation models</td><td>Membership and attribute inference with a reference model.</td><td>no; not foundation models</td></tr>
+<tr><td>Meyer et al. (arXiv 2510.13654)</td><td>TSFMs</td><td>Documents benchmark/corpus overlap and leakage pathways; no detector.</td><td>–</td></tr>
+</table></div>
+<p><b>Gap:</b> time-series MIA so far targets small task-specific models with shadow or reference models. The TSFM audit (TSFMAudit) uses fine-tuning probes and static baselines. The prefix family has not been tried on TSFMs.</p>
+
+<h2>2. What numbers we have (high level)</h2>
+<div class="tablewrap"><table>
+<tr><th></th><th></th></tr>
+<tr><td><b>Models</b></td><td>about 20 checkpoints from 7 families: Chronos-T5 (5 sizes), Chronos-Bolt, Chronos-2 (+ small, + Synth), TiRex 1.0 / 1.1, TiRex-2 (3), TimesFM-2.0 / 2.5, Toto-2.0 base / FT, Moirai 1.0 / 1.1 (3 sizes each)</td></tr>
+<tr><td><b>Datasets</b></td><td>34 classic datasets, plus 8 additions and 7 fresh 2026 / new-source sets, so 49 in total. Separately, TSFMAudit's 137-dataset pool</td></tr>
+<tr><td><b>Ground truth</b></td><td>documented seen/unseen per model; randomized fine-tuning (Chronos-T5 E4, Chronos-2 Q3); twins; fresh new sources</td></tr>
+<tr><td><b>Prefixes measured</b></td><td>same dataset (matched / native), other dataset, noise, shuffled; all with a no-prefix baseline</td></tr>
+<tr><td><b>Scores we report</b></td><td>share score (primary), plain loss, Min-K% (worst 20% of steps). Min-K%++ only for Chronos-T5. ReCaLL log-ratio only as an exploratory pass</td></tr>
+<tr><td><b>Main metric</b></td><td>dataset-level AUC (seen vs unseen); exact permutation tests for fine-tuning and twins; false-alarm count on fresh data</td></tr>
+</table></div>
+<p><b>In one line:</b> the share score beats loss on the Chronos family and TimesFM-2.5 (AUC 0.68–0.89 vs 0.53–0.68), it is causal, and it fails on Moirai, TimesFM-2.0 and brand-new sources.</p>
+
+<h2>3. Is it worth adding a few more numbers?</h2>
+<p>Yes, but only <b>three</b> cheap competitors, each chosen because it answers a specific question we have, not to fill a table.</p>
+
+<h3>3.1 ReCaLL, done faithfully <span class="tag">zero to small cost</span></h3>
+<ul>
+<li><b>What it is:</b> a fixed non-member prefix, scored by the log-ratio of the loss with vs without it.</li>
+<li><b>What we have:</b>
+  <ul>
+  <li>our noise prefix is close to ReCaLL's "synthetic prefix" variant;</li>
+  <li>our other-dataset prefix is close to its random prefix;</li>
+  <li>our exploratory log-ratio is the same calculation.</li>
+  </ul>
+  So most of ReCaLL can be computed from <b>saved outputs</b>.</li>
+<li><b>What's missing:</b> ReCaLL's actual design, one <i>fixed</i> prefix for every target. Ours draws a new prefix per target.</li>
+<li><b>Fix:</b> one extra prefix condition with a fixed, realistic synthetic prefix (KernelSynth-style series rather than white noise). Inference only, about one short job.</li>
+<li><b>Question it answers:</b> is our share score anything more than ReCaLL? If they tie, the honest framing is "ReCaLL transfers to time-series models, and here is when and why".</li>
+</ul>
+
+<h3>3.2 Con-ReCall <span class="tag">one inference job</span> <span class="tag">most interesting</span></h3>
+<ul>
+<li><b>What it is:</b> each target gets both a member prefix and a non-member prefix, and the score is the contrast between them. Both are compared <i>on the same target</i>, so how hard that target is to forecast cancels out.</li>
+<li><b>Why it matters:</b> our main open problem is the fresh-data false alarm, and our leading explanation is predictability. Con-ReCall is the natural prefix-family test that is built to remove predictability, so it tests our own hypothesis:
+  <ul>
+  <li>if it still separates seen from unseen <b>and</b> stops firing on new sources, it is the better membership test;</li>
+  <li>if it also fails on new sources, predictability isn't the whole story.</li>
+  </ul></li>
+<li><b>Cost:</b> two fixed prefixes per model:
+  <ul>
+  <li>member prefix: from a documented seen dataset;</li>
+  <li>non-member prefix: from the fresh new sources, or synthetic.</li>
+  </ul>
+  Both prefix datasets must be dropped from evaluation.</li>
+<li><b>Caveats:</b>
+  <ul>
+  <li>Con-ReCall's gain over ReCaLL disappears without <i>real</i> member prefixes. Our labels give us real ones for Chronos, TiRex, TimesFM-2.5 and Moirai, but not for Synth or Toto base.</li>
+  <li>The paper sweeps its contrast weight γ and reports the best value. We must fix γ = 1 in advance, or the comparison isn't fair.</li>
+  </ul></li>
+</ul>
+
+<h3>3.3 Loss relative to a classical forecaster <span class="tag">CPU only</span></h3>
+<ul>
+<li><b>What it is:</b> the model's loss divided by the loss of seasonal-naive or ETS on the same window.</li>
+<li><b>Why include it:</b>
+  <ul>
+  <li>it is TSFMAudit's "LiRA Ratio (Stat)", so it is also the bridge to the only time-series competitor;</li>
+  <li>it is the simplest difficulty calibration there is.</li>
+  </ul></li>
+<li><b>Question it answers:</b> if this static score already explains the fresh-data false alarms and the seen/unseen gap, our prefix method adds little. If not, it adds something.</li>
+</ul>
+
+<div class="box warn">
+<p><b>What I would not add:</b> zlib, DC-PDD, neighbourhood attacks, CAMIA and the like. Each costs little, but together they turn the results into a 10-column table where something always wins by chance. Min-K%++ stays as the one strong static baseline, since we already have the loss distribution for Chronos-T5 and Moirai.</p>
+</div>
+
+<h2>4. How to evaluate them so the numbers mean something</h2>
+<p><b>The same four testbeds for every method:</b></p>
+<div class="tablewrap"><table>
+<tr><th>Testbed</th><th>What it shows</th><th>Statistic</th></tr>
+<tr><td>Documented labels, 49 datasets</td><td>separation on real pretraining</td><td>AUC per model</td></tr>
+<tr><td>Randomized fine-tuning checkpoints (E4, Q3)</td><td>the cleanest ground truth (we chose the members)</td><td>exact permutation test</td></tr>
+<tr><td>Twins (TiRex 1.0 vs 1.1, Chronos-2 vs Synth)</td><td>dataset held fixed, only the training data differs</td><td>exact permutation test</td></tr>
+<tr><td>Fresh new sources</td><td>false alarms</td><td>false-alarm rate</td></tr>
+</table></div>
+<ul>
+<li><b>Pre-registered first:</b> one short plan section with:
+  <ul>
+  <li>one primary score per method;</li>
+  <li>fixed formulas (ε in log-ratios, γ = 1, the fixed prefixes);</li>
+  <li>the testbeds.</li>
+  </ul>
+  ReCaLL has already been looked at on these data, so it only counts on the randomized checkpoints and the fresh data.</li>
+<li><b>Expected outcome:</b>
+  <ul>
+  <li><b>the paper-worthy one:</b> "share score ≈ ReCaLL &gt; loss on Chronos-type models; Con-ReCall or difficulty calibration removes the false alarms (or doesn't)";</li>
+  <li><b>the other possibility:</b> "all prefix methods inherit the same predictability confound", which is still a clear, publishable negative.</li>
+  </ul></li>
+<li><b>Cost:</b> about a day of analysis code, one or two short GPU jobs, and a CPU pass for the classical forecasters.</li>
+</ul>
+
+<div class="box good">
+<p><b>Suggested order.</b></p>
+<ol>
+<li>ReCaLL (from saved outputs) and the classical-forecaster ratio (CPU). No GPU.</li>
+<li>In parallel, write the pre-registration for the fixed-prefix ReCaLL and Con-ReCall job.</li>
+<li>Run that job and evaluate all methods on the four testbeds.</li>
+</ol>
+</div>
+
+<h2>Sources</h2>
+<ul>
+<li><a href="https://arxiv.org/abs/2605.26161">TSFMAudit (arXiv 2605.26161)</a>, also the <a href="https://arxiv.org/html/2605.26161">HTML version</a>, which has the baseline list.</li>
+<li><a href="https://arxiv.org/abs/2406.15968">ReCaLL (arXiv 2406.15968)</a>, <a href="https://aclanthology.org/2024.emnlp-main.493.pdf">EMNLP 2024</a></li>
+<li><a href="https://arxiv.org/abs/2409.03363">Con-ReCall (arXiv 2409.03363)</a>, <a href="https://aclanthology.org/2025.coling-main.68">COLING 2025</a></li>
+<li><a href="https://arxiv.org/abs/2509.04169">Privacy Risks in Time Series Forecasting: User- and Record-Level MIA (arXiv 2509.04169)</a>, <a href="https://odr.chalmers.se/items/d300f7f4-f6c9-458d-9310-fd5ed5cf1e7f">Chalmers thesis</a></li>
+<li><a href="https://arxiv.org/abs/2603.24213">MIA on time-series imputation models (arXiv 2603.24213)</a></li>
+<li><a href="https://arxiv.org/html/2510.13654v3">Rethinking Evaluation in the Era of TSFMs: (Un)known Information Leakage (arXiv 2510.13654)</a></li>
+<li><a href="https://arxiv.org/pdf/2505.03490">LBRM: loss-based MIA with a reference model (arXiv 2505.03490)</a></li>
+<li><a href="https://arxiv.org/pdf/2607.02623">Electricity price forecasting with TSFMs: contamination risk (arXiv 2607.02623)</a></li>
+</ul>
+<p class="note">Literature search on 5 Nov 2026 (web search plus the TSFMAudit paper). "Nobody has done X" means none was found in that search, not proof that none exists.</p>
+
+</main>
+</body>
+</html>

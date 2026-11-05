@@ -1,0 +1,50 @@
+{
+  "out": "outputs/smoke_pm1_m",
+  "models": [
+    "Salesforce/moirai-1.0-R-small"
+  ],
+  "target_seeds": [
+    3
+  ],
+  "datasets": [
+    "m4_hourly",
+    "m4_hourly@iaaft",
+    "quitobench_hourly"
+  ],
+  "n_targets": 4,
+  "runs": 2,
+  "max_rows": 256,
+  "batch_size": 16,
+  "conditions": [
+    {
+      "name": "pre_same_matched",
+      "kind": "pre_same",
+      "length": 384,
+      "scaling": "matched"
+    },
+    {
+      "name": "fix_nm",
+      "kind": "pre_fixed",
+      "source": "usgs",
+      "length": 384,
+      "scaling": "matched"
+    },
+    {
+      "name": "fix_mem",
+      "kind": "pre_fixed",
+      "source": "london",
+      "length": 384,
+      "scaling": "matched"
+    },
+    {
+      "name": "fix_syn",
+      "kind": "pre_fixed",
+      "source": "synth",
+      "length": 384,
+      "scaling": "matched"
+    }
+  ],
+  "max_context": 1152,
+  "num_samples": 200,
+  "sample_seed": 0
+}

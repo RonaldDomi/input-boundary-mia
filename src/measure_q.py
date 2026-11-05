@@ -11,6 +11,8 @@ for every run, under each condition of the config:
   group    (Chronos-2 only) kind "grp_same" | "grp_other" | "grp_noise" | "grp_shuffled", "k" rows of other windows in
            the target's group, "form" "past" (whole windows as past-only rows, the default) | "hist" | "cov"
            (see group_rows)
+  fixed    kind "pre_fixed", "source" "usgs" | "london" | "synth", "length": a fixed prefix (src/prefixes.py), the
+           same for every target and dataset; run k uses fixed prefix k (ReCaLL / Con-ReCall, docs/prefix-mia-plan.md)
   jitter   kind "jitter", "sigma": Gaussian noise (sigma x the history's std) added to the own history; Chronos-2 keeps
            the clean history's normalization (as on Chronos-T5)
 
@@ -47,6 +49,7 @@ from codec_q import (HORIZON, LEVELS9, LEVELS13, Row, Task, TimesFMScorer, chron
                      native_loc_scale, own_scale, predict_chronos2, scaled_qloss)
 from measure_ts import check_same_settings, make_pieces, targets_table, write_parquet
 from run_record import REPO_ROOT, RunRecord
+from prefixes import SOURCES, base_name, fixed_pieces, is_surrogate, match_piece, prefixes_table, surrogate_targets
 from models_extra import FORECASTERS as EXTRA_FORECASTERS, load as load_extra_model
 from ta_models import FORECASTERS as TA_FORECASTERS, load as load_ta_model
 from ts_data import ALL_DATASETS, CATALOGUE, download, load, select_targets
@@ -90,7 +93,7 @@ def group_rows(cond, name, tg, i, run, seed, other_tg):
         src = other_tg
     else:
         order, src = group_order(tg, i, run, seed)[:k], tg
-    rng = np.random.default_rng([list(ALL_DATASETS).index(name), i, run, seed, 23])
+    rng = np.random.default_rng([list(ALL_DATASETS).index(base_name(name)), i, run, seed, 23])
     rows = []
     for j in order:
         hist, fut = src.history[j].copy(), src.future[j].copy()
@@ -118,22 +121,18 @@ QUANTILE_RUNS = 2   # raw quantiles are stored for the no-context row and runs 0
 PREFIX_KIND = {"pre_same": "same", "pre_noise": "noise", "pre_shuffled": "shuffled", "pre_other": "other"}
 
 
-def match_piece(piece, loc, scale):
-    """A context piece affinely mapped to the target history's mean and std (flat pieces: set to the mean)."""
-    p_loc, p_scale = native_loc_scale(piece)
-    z = (piece - p_loc) / p_scale if p_scale > 1e-5 else np.zeros_like(piece)
-    return (z * scale + loc).astype(np.float32)
-
-
 def condition_input(cond, name, tg, i, run, seed, other_tg, is_chronos2):
     """What the model gets for target i under a condition: a Task (Chronos-2) or a context array (TimesFM), and a
     dict of row facts (amount of context, the target row's normalization, extreme prefix values)."""
     h = tg.history[i]
     own = native_loc_scale(h)
     kind = cond["kind"]
-    if kind in PREFIX_KIND:
+    if kind in PREFIX_KIND or kind == "pre_fixed":
         scaling = cond.get("scaling", "shared")
-        pieces = make_pieces(PREFIX_KIND[kind], name, tg, i, run, seed, cond["length"], None, other_tg)
+        if kind == "pre_fixed":
+            pieces = fixed_pieces(cond["source"], run, cond["length"])
+        else:
+            pieces = make_pieces(PREFIX_KIND[kind], name, tg, i, run, seed, cond["length"], None, other_tg)
         if scaling == "matched":
             pieces = [match_piece(p, *own) for p in pieces]
         prefix = np.concatenate(pieces).astype(np.float32) if pieces else np.zeros(0, np.float32)
@@ -147,7 +146,7 @@ def condition_input(cond, name, tg, i, run, seed, other_tg, is_chronos2):
         facts.update(norm_loc=loc, norm_scale=scale)
         return (Task([Row(values)]) if is_chronos2 else values), facts
     if kind == "jitter":
-        rng = np.random.default_rng([list(ALL_DATASETS).index(name), i, run, seed, int(cond["sigma"] * 1000)])
+        rng = np.random.default_rng([list(ALL_DATASETS).index(base_name(name)), i, run, seed, int(cond["sigma"] * 1000)])
         noisy = (h + rng.normal(0, cond["sigma"] * (np.nanstd(h) + 1e-6), len(h))).astype(np.float32)
         facts = dict(n_context=0, prefix_z5=0.0, norm_loc=own[0], norm_scale=own[1])
         return (Task([Row(noisy, force=own)]) if is_chronos2 else noisy), facts
@@ -216,8 +215,14 @@ def main():
     with RunRecord(out, config) as record:
         check_same_settings(out, config)
         torch.backends.cuda.matmul.allow_tf32 = False
-        for name in datasets:
+        for name in dict.fromkeys(base_name(n) for n in datasets):
             record.add_data(name, download(name))
+        fixed = sorted({c["source"] for c in conditions if c["kind"] == "pre_fixed"})
+        for src in fixed:
+            if src in SOURCES:
+                record.add_data(SOURCES[src], download(SOURCES[src]))
+        if fixed:
+            write_parquet(prefixes_table(fixed, config["runs"]), out / "prefixes.parquet")
         written, skipped, inputs_done, seconds = 0, 0, 0, 0.0
         for model_name in config["models"]:
             tag = model_tag(model_name)
@@ -266,7 +271,9 @@ def main():
 
                 def targets_for(name):
                     if name not in cache:
-                        cache[name] = select_targets(name, load(name)[0], n=config["n_targets"], seed=seed)
+                        base_ds = base_name(name)
+                        tg = select_targets(base_ds, load(base_ds)[0], n=config["n_targets"], seed=seed)
+                        cache[name] = surrogate_targets(tg, name, seed) if is_surrogate(name) else tg
                     return cache[name]
 
                 for name in datasets:
@@ -283,14 +290,14 @@ def main():
                     rows, inputs = dataset_inputs(name, tg, conditions, config["runs"], seed, other_tg, is_chronos2)
                     t0 = time.time()
                     if is_moirai:   # patch size fixed per dataset; quantiles and exact log-likelihood in one pass
-                        scorer.set_dataset(name)
+                        scorer.set_dataset(base_name(name))
                         record.note(f"patch_size:{tag}:{name}", scorer.patch_size)
                         quantiles, loglik = scorer.forecast(inputs, HORIZON, [tg.future[r["target"]] for r in rows])
                     else:
                         quantiles, loglik = predict(inputs), None
                     seconds += time.time() - t0
                     inputs_done += len(inputs)
-                    write_parquet(targets_table(tg), base / "targets" / f"{name}.parquet")
+                    write_parquet(targets_table(tg, values=is_surrogate(name)), base / "targets" / f"{name}.parquet")
                     table = qloss_table(name, tg, rows, quantiles, levels)
                     if loglik is not None:   # per future step, log p(y_t) in original units
                         table = table.append_column("loglik", pa.array([x.tolist() for x in loglik],

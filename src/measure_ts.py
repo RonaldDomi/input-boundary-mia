@@ -7,6 +7,8 @@ without anything in front (condition "none"), then, for every run, with each con
   noise      each piece of the "same" context replaced by Gaussian noise with that piece's mean and spread
   shuffled   each piece of the "same" context with its values in random order
   other      windows of targets of another dataset (fixed pairing of datasets), rescaled to the target's level
+  fixed      a fixed prefix (src/prefixes.py, "source" usgs | london | synth), the same for every target and dataset,
+             each piece mapped to the own history's mean and std; run k uses fixed prefix k (docs/prefix-mia-plan.md)
   jitter     no context: the target's own history with Gaussian noise added (sigma = `sigma` x the history's
              standard deviation), binned with the ORIGINAL scale so the future's tokens stay the same
              (a perturbation of the target itself, as in Noisy Neighbors / MERLIN)
@@ -42,6 +44,8 @@ import torch
 
 from codec_ts import (bin_values, context_order, encoder_input, future_labels, future_logprobs, load_model,
                       own_scale, values_context)
+from codec_q import native_loc_scale
+from prefixes import SOURCES, base_name, fixed_pieces, is_surrogate, match_piece, prefixes_table, surrogate_targets
 from run_record import RunRecord
 from ts_data import ALL_DATASETS, CATALOGUE, MIN_FUTURE, OWN, Targets, cut, download, load, select_targets, valid_starts
 
@@ -110,18 +114,26 @@ def pool_of(name, series, seed, pool_size):
     return select_targets(name, series, n=pool_size, seed=seed + 1000)
 
 
-def targets_table(tg, parts=None):
+def targets_table(tg, parts=None, values=False):
+    """Which series and positions were chosen; with values=True (surrogates) also the history and future values."""
     cols = {"target": list(range(len(tg))), "pool_index": tg.pool_index, "start": tg.start,
             "future_len": [len(f) for f in tg.future]}
     if parts is not None:
         cols["part"] = parts
+    if values:
+        cols["history"] = pa.array([np.asarray(h).tolist() for h in tg.history], type=pa.list_(pa.float32()))
+        cols["future"] = pa.array([np.asarray(f).tolist() for f in tg.future], type=pa.list_(pa.float32()))
     return pa.table(cols)
 
 
 # ---------------------------------------------------------------- contexts
 
-def make_pieces(kind, name, tg, i, run, seed, length, pool, other_tg):
+def make_pieces(kind, name, tg, i, run, seed, length, pool, other_tg, source=None):
     """The context pieces for target i in this run, or None if the condition does not exist for it."""
+    if kind == "fixed":
+        own = native_loc_scale(tg.history[i])
+        return [match_piece(p, *own) for p in fixed_pieces(source, run, length)]
+    name = base_name(name)
     order = context_order(len(tg), i, run) if seed == 0 else np.random.default_rng([seed, run, i]).permutation(len(tg))
     order = np.array([j for j in order if tg.pool_index[j] != tg.pool_index[i]])   # never the target's own series
     if kind == "same":
@@ -150,7 +162,7 @@ def make_pieces(kind, name, tg, i, run, seed, length, pool, other_tg):
 def jitter_input(tok, name, tg, i, run, seed, sigma):
     """The target's own history plus Gaussian noise, binned with the original history's scale."""
     h = tg.history[i]
-    rng = np.random.default_rng([list(ALL_DATASETS).index(name), i, run, seed, int(sigma * 1000)])
+    rng = np.random.default_rng([list(ALL_DATASETS).index(base_name(name)), i, run, seed, int(sigma * 1000)])
     noisy = h + rng.normal(0, sigma * (np.nanstd(h) + 1e-6), len(h)).astype(np.float32)
     scale = own_scale(h)
     ids, mask = bin_values(tok, noisy, scale)
@@ -170,7 +182,8 @@ def dataset_rows(tok, name, tg, conditions, runs, seed, pool, other_tg, scaling,
                     rows.append(dict(target=i, run=run, condition=cond["name"], context_values=0, clipped=0.0))
                     pairs.append(dict(ids=ids, mask=mask, labels=future_labels(tok, tg.future[i], scale)))
                     continue
-                pieces = make_pieces(cond["kind"], name, tg, i, run, seed, cond["length"], pool, other_tg)
+                pieces = make_pieces(cond["kind"], name, tg, i, run, seed, cond["length"], pool, other_tg,
+                                     cond.get("source"))
                 if pieces is None:
                     continue
                 ids, mask, scale, n_ctx, clipped = encoder_input(tok, tg.history[i], pieces, separator, scaling=scaling)
@@ -228,12 +241,19 @@ def main():
     with RunRecord(out, config) as record:
         check_same_settings(out, config)
         torch.backends.cuda.matmul.allow_tf32 = False
-        for name in datasets:
+        for name in dict.fromkeys(base_name(n) for n in datasets):
             record.add_data(name, download(name))
+        fixed = sorted({c["source"] for c in conditions if c["kind"] == "fixed"})
+        for src in fixed:
+            if src in SOURCES:
+                record.add_data(SOURCES[src], download(SOURCES[src]))
+        if fixed:
+            write_parquet(prefixes_table(fixed, config["runs"]), out / "prefixes.parquet")
         written, skipped, windows, seconds = 0, 0, 0, 0.0
         for model_name in config["models"]:
             tok, model = load_model(model_name)
-            tag = Path(model_name).name
+            p = Path(model_name)   # checkpoint paths: "group_a_step-16000" (as measure_q.model_tag), so groups don't collide
+            tag = f"{p.parent.parent.name}_{p.name}" if p.exists() else p.name
             record.add_data(f"model:{tag}", model_name)
             print(f"{model_name} on {model.device}", flush=True)
             for seed in config["target_seeds"]:
@@ -241,12 +261,15 @@ def main():
                 cache = {}
                 def targets_for(name):
                     if name not in cache:
-                        series = load(name)[0]
+                        base_ds = base_name(name)
+                        series = load(base_ds)[0]
                         if config.get("target_mode", "random") == "split":
-                            tg, parts = split_targets(name, series, config["n_targets"], seed)
+                            tg, parts = split_targets(base_ds, series, config["n_targets"], seed)
                         else:
-                            tg, parts = select_targets(name, series, n=config["n_targets"], seed=seed), None
-                        pool = pool_of(name, series, seed, config.get("pool_size", 1000)) \
+                            tg, parts = select_targets(base_ds, series, n=config["n_targets"], seed=seed), None
+                        if is_surrogate(name):
+                            tg = surrogate_targets(tg, name, seed)
+                        pool = pool_of(base_ds, series, seed, config.get("pool_size", 1000)) \
                             if any(c["kind"] == "same_all" for c in conditions) else None
                         cache[name] = (tg, parts, pool)
                     return cache[name]
@@ -274,7 +297,7 @@ def main():
                         stats = (mus, sds)
                     seconds += time.time() - t0
                     windows += len(pairs)
-                    write_parquet(targets_table(tg, parts), base / "targets" / f"{name}.parquet")
+                    write_parquet(targets_table(tg, parts, is_surrogate(name)), base / "targets" / f"{name}.parquet")
                     write_parquet(logprob_table(name, rows, logprobs, parts, stats), path)
                     written += 1
                     print(f"  {tag} seed{seed} {name:24s} {len(pairs):6d} windows, "

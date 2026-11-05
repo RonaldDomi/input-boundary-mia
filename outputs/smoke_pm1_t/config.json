@@ -1,0 +1,44 @@
+{
+  "out": "outputs/smoke_pm1_t",
+  "models": [
+    "amazon/chronos-t5-small"
+  ],
+  "target_seeds": [
+    3
+  ],
+  "datasets": [
+    "m4_hourly",
+    "m4_hourly@iaaft",
+    "quitobench_hourly"
+  ],
+  "n_targets": 4,
+  "runs": 2,
+  "batch_size": 16,
+  "scaling": "shared",
+  "separator": "none",
+  "conditions": [
+    {
+      "name": "same",
+      "kind": "same",
+      "length": 384
+    },
+    {
+      "name": "fix_nm",
+      "kind": "fixed",
+      "source": "usgs",
+      "length": 384
+    },
+    {
+      "name": "fix_mem",
+      "kind": "fixed",
+      "source": "london",
+      "length": 384
+    },
+    {
+      "name": "fix_syn",
+      "kind": "fixed",
+      "source": "synth",
+      "length": 384
+    }
+  ]
+}

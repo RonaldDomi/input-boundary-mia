@@ -1,0 +1,134 @@
+{
+  "status": "completed",
+  "started_at": "2026-11-05T11:50:13+00:00",
+  "ended_at": "2026-11-05T11:50:15+00:00",
+  "duration_s": 2.6,
+  "script": "src/measure_ts.py",
+  "working_dir": "/Users/ronald/Desktop/Github/codec-ts",
+  "config": {
+    "out": "outputs/smoke_pm1_t",
+    "models": [
+      "amazon/chronos-t5-small"
+    ],
+    "target_seeds": [
+      3
+    ],
+    "datasets": [
+      "m4_hourly",
+      "m4_hourly@iaaft",
+      "quitobench_hourly"
+    ],
+    "n_targets": 4,
+    "runs": 2,
+    "batch_size": 16,
+    "scaling": "shared",
+    "separator": "none",
+    "conditions": [
+      {
+        "name": "same",
+        "kind": "same",
+        "length": 384
+      },
+      {
+        "name": "fix_nm",
+        "kind": "fixed",
+        "source": "usgs",
+        "length": 384
+      },
+      {
+        "name": "fix_mem",
+        "kind": "fixed",
+        "source": "london",
+        "length": 384
+      },
+      {
+        "name": "fix_syn",
+        "kind": "fixed",
+        "source": "synth",
+        "length": 384
+      }
+    ]
+  },
+  "code": {
+    "commit": "0cff0f65b1cfe111b55fc789d7f536781363efd6",
+    "branch": "master",
+    "uncommitted_changes": true,
+    "changed_files": [
+      "M src/fetch_data.py",
+      " M src/measure_q.py",
+      " M src/measure_ts.py",
+      "?? docs/prefix-competitors.html",
+      "?? docs/prefix-mia-plan.md",
+      "?? jobs/pm1_e4.json",
+      "?? jobs/pm1_e4.sh",
+      "?? jobs/pm1_main.json",
+      "?? jobs/pm1_main.sh",
+      "?? jobs/pm1_moirai.json",
+      "?? jobs/pm1_moirai.sh",
+      "?? jobs/pm1_q3.json",
+      "?? jobs/pm1_q3.sh",
+      "?? jobs/pm1_smoke_m.json",
+      "?? jobs/pm1_smoke_q.json",
+      "?? jobs/pm1_smoke_t.json",
+      "?? jobs/pm1_t5.json",
+      "?? jobs/pm1_t5.sh",
+      "?? jobs/pm1_tirex.json",
+      "?? jobs/pm1_tirex.sh",
+      "?? notebooks/token_position.ipynb",
+      "?? src/prefixes.py"
+    ]
+  },
+  "software": {
+    "python": "3.12.9",
+    "packages": {
+      "torch": "2.14.0",
+      "transformers": "5.17.0",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6",
+      "pyarrow": "25.0.1",
+      "huggingface-hub": "1.33.0"
+    },
+    "uv_lock_sha256": "fa55d63e5f65ca824467d68c4f31639b7aff3fc3af9cb9ac66f6df2711ed8661"
+  },
+  "hardware": {
+    "hostname": "staff-net-vpn-dhcp-2444.intern.ethz.ch",
+    "user": "ronald",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "device": "mps"
+  },
+  "job_environment": {},
+  "data": {
+    "m4_hourly": {
+      "path": "/Users/ronald/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/m4_hourly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "quitobench_hourly": {
+      "path": "/Users/ronald/Desktop/Github/codec-ts/data/extra/quitobench_hourly.parquet",
+      "revision": null,
+      "bytes": 368140
+    },
+    "london_smart_meters": {
+      "path": "/Users/ronald/Desktop/Github/codec-ts/data/extra/london_smart_meters.parquet",
+      "revision": null,
+      "bytes": 194099
+    },
+    "usgs_discharge_2026": {
+      "path": "/Users/ronald/Desktop/Github/codec-ts/data/extra/usgs_discharge_2026.parquet",
+      "revision": null,
+      "bytes": 98378
+    },
+    "model:chronos-t5-small": {
+      "path": "amazon/chronos-t5-small",
+      "revision": null,
+      "bytes": null
+    }
+  },
+  "notes": {
+    "files_written": 3,
+    "files_skipped": 0,
+    "windows": 108,
+    "windows_per_s": 47.7
+  },
+  "error": null
+}
