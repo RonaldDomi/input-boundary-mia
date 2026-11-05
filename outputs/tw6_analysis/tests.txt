@@ -1,0 +1,110 @@
+== AUC documented seen vs unseen (codec / loss / minK); old34 and all
+                    model n_old  codec_old  loss_old  mink_old n_all  codec_all  loss_all  mink_all
+                chronos-2 16/15       0.80      0.60      0.59 20/17       0.82      0.64      0.62
+          chronos-2-synth  0/31        NaN       NaN       NaN  0/38        NaN       NaN       NaN
+             chronos-bolt   0/0        NaN       NaN       NaN   0/0        NaN       NaN       NaN
+          moirai-1.0-base  24/6       0.45      0.61      0.62 27/10       0.46      0.60      0.61
+         moirai-1.0-large  24/6       0.47      0.62      0.62 27/10       0.50      0.60      0.61
+         moirai-1.0-small  24/6       0.48      0.61      0.65 27/10       0.51      0.60      0.62
+          moirai-1.1-base   0/0        NaN       NaN       NaN   0/0        NaN       NaN       NaN
+         moirai-1.1-large   0/0        NaN       NaN       NaN   0/0        NaN       NaN       NaN
+         moirai-1.1-small   0/0        NaN       NaN       NaN   0/0        NaN       NaN       NaN
+              timesfm-2.0  8/20       0.61      0.86      0.86 10/23       0.60      0.79      0.80
+              timesfm-2.5 11/18       0.70      0.54      0.52 14/22       0.63      0.52      0.50
+                tirex-1.0 17/13       0.72      0.68      0.67 23/14       0.76      0.70      0.69
+       tirex-1.1-gifteval   0/0        NaN       NaN       NaN   0/0        NaN       NaN       NaN
+         tirex-2-fevbench  28/6       0.58      0.50      0.49  34/6       0.58      0.51      0.50
+tirex-2-gifteval-pretrain   0/0        NaN       NaN       NaN   0/0        NaN       NaN       NaN
+      tirex-2-gifteval-zs   0/0        NaN       NaN       NaN   0/0        NaN       NaN       NaN
+            toto-2.0-base  0/34        NaN       NaN       NaN  0/41        NaN       NaN       NaN
+              toto-2.0-ft  33/0        NaN       NaN       NaN  33/0        NaN       NaN       NaN
+
+== T5: fresh-seen-source vs fresh-new-source (codec score), FP = new-source above median documented seen
+                    model   n       conf  auc  auc_loss fp_new seen_src_above_seen_med  med_seen  med_unseen                                                                           fresh_new                                      fresh_seen
+                chronos-2 4/3 documented 0.50      0.08    3/3                     2/4     0.748       0.590                                                 energi=0.86 quitob=0.78 sg_car=0.82 ecobic=0.87 era5_2=0.50 nyc_ta=0.94 wiki_p=0.63
+          chronos-2-synth 0/7             NaN       NaN    0/7                     0/0       NaN       0.600 ecobic=0.62 energi=0.47 era5_2=0.55 nyc_ta=0.52 quitob=0.62 sg_car=0.53 wiki_p=0.56                                                
+             chronos-bolt 4/3   inferred 0.50      0.08    0/3                     0/4       NaN         NaN                                                 energi=0.91 quitob=0.85 sg_car=0.82 ecobic=0.92 era5_2=0.56 nyc_ta=0.93 wiki_p=0.72
+          moirai-1.0-base 3/4 documented 0.00      0.25    4/4                     1/3     0.625       0.610                                     ecobic=0.97 energi=0.97 quitob=0.88 sg_car=0.97             era5_2=0.58 nyc_ta=0.87 wiki_p=0.52
+         moirai-1.0-large 3/4 documented 0.08      0.25    4/4                     1/3     0.565       0.592                                     ecobic=0.97 energi=0.95 quitob=0.85 sg_car=0.94             era5_2=0.56 nyc_ta=0.88 wiki_p=0.38
+         moirai-1.0-small 3/4 documented 0.08      0.25    4/4                     1/3     0.575       0.592                                     ecobic=0.96 energi=0.83 quitob=0.91 sg_car=0.97             era5_2=0.56 nyc_ta=0.88 wiki_p=0.28
+          moirai-1.1-base 3/4   inferred 0.00      0.25    0/4                     0/3       NaN         NaN                                     ecobic=0.98 energi=0.91 quitob=0.89 sg_car=0.97             era5_2=0.55 nyc_ta=0.82 wiki_p=0.64
+         moirai-1.1-large 3/4   inferred 0.00      0.25    0/4                     0/3       NaN         NaN                                     ecobic=0.98 energi=0.95 quitob=0.85 sg_car=0.90             era5_2=0.53 nyc_ta=0.84 wiki_p=0.55
+         moirai-1.1-small 3/4   inferred 0.00      0.25    0/4                     0/3       NaN         NaN                                     ecobic=0.97 energi=0.85 quitob=0.88 sg_car=0.91             era5_2=0.50 nyc_ta=0.84 wiki_p=0.55
+              timesfm-2.0 3/4 documented 0.17      0.25    4/4                     1/3     0.718       0.715                                     ecobic=0.95 energi=0.86 quitob=0.85 sg_car=0.90             era5_2=0.66 nyc_ta=0.89 wiki_p=0.71
+              timesfm-2.5 3/4 documented 0.08      0.25    2/4                     0/3     0.852       0.755                                     ecobic=0.97 energi=0.92 quitob=0.85 sg_car=0.85             era5_2=0.57 nyc_ta=0.85 wiki_p=0.68
+                tirex-1.0 4/3 documented 0.50      0.08    3/3                     2/4     0.785       0.640                                                 energi=0.89 quitob=0.84 sg_car=0.80 ecobic=0.93 era5_2=0.62 nyc_ta=0.91 wiki_p=0.58
+       tirex-1.1-gifteval 4/3   inferred 0.42      0.08    0/3                     0/4       NaN         NaN                                                 energi=0.92 quitob=0.81 sg_car=0.86 ecobic=0.93 era5_2=0.59 nyc_ta=0.88 wiki_p=0.60
+         tirex-2-fevbench 4/3 documented 0.17      0.08    3/3                     2/4     0.660       0.645                                                 energi=0.91 quitob=0.85 sg_car=0.81 ecobic=0.86 era5_2=0.49 nyc_ta=0.75 wiki_p=0.57
+tirex-2-gifteval-pretrain 4/3   inferred 0.50      0.08    0/3                     0/4       NaN         NaN                                                 energi=0.83 quitob=0.82 sg_car=0.85 ecobic=0.90 era5_2=0.60 nyc_ta=0.88 wiki_p=0.59
+      tirex-2-gifteval-zs 3/3   inferred 0.22      0.11    0/3                     0/3       NaN         NaN                                                 energi=0.89 quitob=0.79 sg_car=0.85             ecobic=0.87 era5_2=0.55 wiki_p=0.61
+            toto-2.0-base 0/7             NaN       NaN    0/7                     0/0       NaN       0.575 ecobic=0.73 energi=0.77 era5_2=0.54 nyc_ta=0.65 quitob=0.74 sg_car=0.76 wiki_p=0.49                                                
+              toto-2.0-ft 4/3   inferred 0.04      0.08    3/3                     2/4     0.595         NaN                                                 energi=0.89 quitob=0.85 sg_car=0.80 ecobic=0.80 era5_2=0.51 nyc_ta=0.76 wiki_p=0.50
+
+pooled (models with any fresh-seen-source): mean AUC 0.204
+
+== T3 Toto: D = FT - base; seen-after-FT (ft seen & base unseen, documented) vs fresh-new-source
+treated n 33 (any conf 40 ) control n 3 ['energinet_2026', 'quitobench_hourly', 'sg_carpark']
+  codec documented: mean D treated +0.023, control +0.090, fresh-seen +0.035; AUC 0.16, one-sided exact p 0.9766
+  codec any       : mean D treated +0.041, control +0.090, fresh-seen +0.035; AUC 0.20, one-sided exact p 0.9542
+  loss  documented: mean D treated +0.039, control +0.001, fresh-seen +0.007; AUC 0.60, one-sided exact p 0.3126
+  loss  any       : mean D treated +0.035, control +0.001, fresh-seen +0.007; AUC 0.62, one-sided exact p 0.2546
+  mink  documented: mean D treated +0.064, control +0.003, fresh-seen +0.022; AUC 0.52, one-sided exact p 0.4786
+  mink  any       : mean D treated +0.059, control +0.003, fresh-seen +0.022; AUC 0.57, one-sided exact p 0.3509
+  D codec on control: {'energinet_2026': 0.121, 'quitobench_hourly': 0.11, 'sg_carpark': 0.04}
+  D codec treated: share > 0: 0.64 median 0.02
+  labels of other datasets: {('fresh-seen-source', 'fresh-new-source'): 4, ('unseen', 'unseen'): 1, ('cousin', 'cousin'): 1}
+
+== T1 extended: D = Chronos-2 - Synth on Chronos-2 seen vs unseen (documented), all datasets
+  all    codec: n 20/17 mean D seen +0.183 unseen +0.009; AUC 0.80 p 0.0005
+  all    loss : n 20/17 mean D seen +0.043 unseen +0.016; AUC 0.71 p 0.0141
+  old34  codec: n 16/15 mean D seen +0.164 unseen +0.009; AUC 0.78 p 0.0033
+  old34  loss : n 16/15 mean D seen +0.045 unseen +0.017; AUC 0.68 p 0.0422
+  new    codec: n 4/2 mean D seen +0.260 unseen +0.003; AUC 1.00 p 0.0667
+  new    loss : n 4/2 mean D seen +0.039 unseen +0.003; AUC 0.88 p 0.1333
+  fresh rows: {'ecobici_2026': {'label': 'fresh-seen-source', 'codec': 0.245}, 'energinet_2026': {'label': 'fresh-new-source', 'codec': 0.394}, 'era5_2026': {'label': 'fresh-seen-source', 'codec': -0.05}, 'nyc_taxi_2026': {'label': 'fresh-seen-source', 'codec': 0.42}, 'quitobench_hourly': {'label': 'fresh-new-source', 'codec': 0.155}, 'sg_carpark': {'label': 'fresh-new-source', 'codec': 0.29}, 'wiki_pageviews_2026': {'label': 'fresh-seen-source', 'codec': 0.07}}
+
+== TiRex 1.0 - 1.1 on new datasets (descriptive)
+                         D                l10                l11
+dataset                                                         
+boom_hourly         -0.100             unseen             unseen
+ecobici_2026         0.000  fresh-seen-source  fresh-seen-source
+electricity_15min    0.365               seen             unseen
+energinet_2026      -0.030   fresh-new-source   fresh-new-source
+era5_2026            0.030  fresh-seen-source  fresh-seen-source
+favorita_sales       0.040               seen               seen
+london_smart_meters  0.035               seen               seen
+nyc_taxi_2026        0.030  fresh-seen-source  fresh-seen-source
+pems08               0.070               seen               seen
+quitobench_hourly    0.030   fresh-new-source   fresh-new-source
+sg_carpark          -0.060   fresh-new-source   fresh-new-source
+solar_gift_hourly    0.150          ambiguous             unseen
+ushcn_daily          0.025               seen               seen
+wiki_daily_100k      0.025               seen               seen
+wiki_pageviews_2026 -0.020  fresh-seen-source  fresh-seen-source
+
+== Median share score per label, hourly datasets only (H) and all
+                    model      H_seen    H_unseen H_fresh-new-source H_fresh-seen-source
+                chronos-2  0.86 (n=8)  0.63 (n=7)         0.82 (n=3)          0.87 (n=3)
+          chronos-2-synth   nan (n=0) 0.62 (n=16)         0.54 (n=6)           nan (n=0)
+             chronos-bolt   nan (n=0)   nan (n=0)         0.85 (n=3)          0.92 (n=3)
+          moirai-1.0-base  0.57 (n=7)  0.70 (n=6)         0.97 (n=4)          0.73 (n=2)
+         moirai-1.0-large  0.54 (n=7)  0.70 (n=6)         0.95 (n=4)          0.72 (n=2)
+         moirai-1.0-small  0.54 (n=7)  0.73 (n=6)         0.93 (n=4)          0.72 (n=2)
+          moirai-1.1-base   nan (n=0)   nan (n=0)         0.94 (n=4)          0.68 (n=2)
+         moirai-1.1-large   nan (n=0)   nan (n=0)         0.92 (n=4)          0.69 (n=2)
+         moirai-1.1-small   nan (n=0)   nan (n=0)         0.89 (n=4)          0.67 (n=2)
+              timesfm-2.0  0.98 (n=3)  0.74 (n=9)         0.88 (n=4)          0.77 (n=2)
+              timesfm-2.5  0.91 (n=3) 0.82 (n=10)         0.89 (n=4)          0.71 (n=2)
+                tirex-1.0  0.88 (n=9)  0.67 (n=5)         0.84 (n=3)          0.91 (n=3)
+       tirex-1.1-gifteval   nan (n=0)   nan (n=0)         0.86 (n=3)          0.88 (n=3)
+         tirex-2-fevbench 0.73 (n=12)  0.67 (n=2)         0.85 (n=3)          0.75 (n=3)
+tirex-2-gifteval-pretrain   nan (n=0)   nan (n=0)         0.83 (n=3)          0.88 (n=3)
+      tirex-2-gifteval-zs   nan (n=0)   nan (n=0)         0.85 (n=3)          0.71 (n=2)
+            toto-2.0-base   nan (n=0) 0.61 (n=15)         0.73 (n=6)           nan (n=0)
+              toto-2.0-ft 0.69 (n=14)   nan (n=0)         0.85 (n=3)          0.76 (n=3)
+
+== Twin differences (A - B, share score) on fresh datasets
+  chronos-2 - chronos-2-synth: quitobench_hourly=+0.155  sg_carpark=+0.290  energinet_2026=+0.394  wiki_pageviews_2026=+0.070  era5_2026=-0.050  nyc_taxi_2026=+0.420  ecobici_2026=+0.245
+  tirex-1.0 - tirex-1.1-gifteval: quitobench_hourly=+0.030  sg_carpark=-0.060  energinet_2026=-0.030  wiki_pageviews_2026=-0.020  era5_2026=+0.030  nyc_taxi_2026=+0.030  ecobici_2026=+0.000
+  tirex-2-gifteval-pretrain - tirex-2-gifteval-zs: quitobench_hourly=+0.025  sg_carpark=-0.005  energinet_2026=-0.061  wiki_pageviews_2026=-0.020  era5_2026=+0.045  nyc_taxi_2026=+0.000  ecobici_2026=+0.030
+  toto-2.0-ft - toto-2.0-base: quitobench_hourly=+0.110  sg_carpark=+0.040  energinet_2026=+0.121  wiki_pageviews_2026=+0.005  era5_2026=-0.040  nyc_taxi_2026=+0.105  ecobici_2026=+0.070

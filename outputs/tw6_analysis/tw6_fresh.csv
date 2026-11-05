@@ -1,0 +1,19 @@
+model,n,conf,auc,auc_loss,fp_new,seen_src_above_seen_med,med_seen,med_unseen,fresh_new,fresh_seen
+chronos-2,4/3,documented,0.5,0.08,3/3,2/4,0.748,0.59,energi=0.86 quitob=0.78 sg_car=0.82,ecobic=0.87 era5_2=0.50 nyc_ta=0.94 wiki_p=0.63
+chronos-2-synth,0/7,,,,0/7,0/0,,0.6,ecobic=0.62 energi=0.47 era5_2=0.55 nyc_ta=0.52 quitob=0.62 sg_car=0.53 wiki_p=0.56,
+chronos-bolt,4/3,inferred,0.5,0.08,0/3,0/4,,,energi=0.91 quitob=0.85 sg_car=0.82,ecobic=0.92 era5_2=0.56 nyc_ta=0.93 wiki_p=0.72
+moirai-1.0-base,3/4,documented,0.0,0.25,4/4,1/3,0.625,0.61,ecobic=0.97 energi=0.97 quitob=0.88 sg_car=0.97,era5_2=0.58 nyc_ta=0.87 wiki_p=0.52
+moirai-1.0-large,3/4,documented,0.08,0.25,4/4,1/3,0.565,0.592,ecobic=0.97 energi=0.95 quitob=0.85 sg_car=0.94,era5_2=0.56 nyc_ta=0.88 wiki_p=0.38
+moirai-1.0-small,3/4,documented,0.08,0.25,4/4,1/3,0.575,0.592,ecobic=0.96 energi=0.83 quitob=0.91 sg_car=0.97,era5_2=0.56 nyc_ta=0.88 wiki_p=0.28
+moirai-1.1-base,3/4,inferred,0.0,0.25,0/4,0/3,,,ecobic=0.98 energi=0.91 quitob=0.89 sg_car=0.97,era5_2=0.55 nyc_ta=0.82 wiki_p=0.64
+moirai-1.1-large,3/4,inferred,0.0,0.25,0/4,0/3,,,ecobic=0.98 energi=0.95 quitob=0.85 sg_car=0.90,era5_2=0.53 nyc_ta=0.84 wiki_p=0.55
+moirai-1.1-small,3/4,inferred,0.0,0.25,0/4,0/3,,,ecobic=0.97 energi=0.85 quitob=0.88 sg_car=0.91,era5_2=0.50 nyc_ta=0.84 wiki_p=0.55
+timesfm-2.0,3/4,documented,0.17,0.25,4/4,1/3,0.718,0.715,ecobic=0.95 energi=0.86 quitob=0.85 sg_car=0.90,era5_2=0.66 nyc_ta=0.89 wiki_p=0.71
+timesfm-2.5,3/4,documented,0.08,0.25,2/4,0/3,0.852,0.755,ecobic=0.97 energi=0.92 quitob=0.85 sg_car=0.85,era5_2=0.57 nyc_ta=0.85 wiki_p=0.68
+tirex-1.0,4/3,documented,0.5,0.08,3/3,2/4,0.785,0.64,energi=0.89 quitob=0.84 sg_car=0.80,ecobic=0.93 era5_2=0.62 nyc_ta=0.91 wiki_p=0.58
+tirex-1.1-gifteval,4/3,inferred,0.42,0.08,0/3,0/4,,,energi=0.92 quitob=0.81 sg_car=0.86,ecobic=0.93 era5_2=0.59 nyc_ta=0.88 wiki_p=0.60
+tirex-2-fevbench,4/3,documented,0.17,0.08,3/3,2/4,0.66,0.645,energi=0.91 quitob=0.85 sg_car=0.81,ecobic=0.86 era5_2=0.49 nyc_ta=0.75 wiki_p=0.57
+tirex-2-gifteval-pretrain,4/3,inferred,0.5,0.08,0/3,0/4,,,energi=0.83 quitob=0.82 sg_car=0.85,ecobic=0.90 era5_2=0.60 nyc_ta=0.88 wiki_p=0.59
+tirex-2-gifteval-zs,3/3,inferred,0.22,0.11,0/3,0/3,,,energi=0.89 quitob=0.79 sg_car=0.85,ecobic=0.87 era5_2=0.55 wiki_p=0.61
+toto-2.0-base,0/7,,,,0/7,0/0,,0.575,ecobic=0.73 energi=0.77 era5_2=0.54 nyc_ta=0.65 quitob=0.74 sg_car=0.76 wiki_p=0.49,
+toto-2.0-ft,4/3,inferred,0.04,0.08,3/3,2/4,0.595,,energi=0.89 quitob=0.85 sg_car=0.80,ecobic=0.80 era5_2=0.51 nyc_ta=0.76 wiki_p=0.50
