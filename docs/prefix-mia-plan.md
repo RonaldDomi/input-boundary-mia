@@ -183,3 +183,10 @@ shown in one multiverse table, and no p-value is picked afterwards.
 - At least 12 more brand-new sources, stratified by frequency and domain, list frozen first (fetching, not GPU).
 - Prefix-length dose response (96 / 384 / 768) on 3 models.
 - The placebo twin (two Chronos-T5 sizes) from saved outputs.
+
+## 9. Changes during the run
+
+- 2026-11-05, job 590 (`pm1_main`) failed in TimesFM-2.5 on favorita_sales, target seed 4, target 2: that target's
+  history has no observed value, and timesfm's own NaN interpolation crashes on it. `codec_q.TimesFMScorer` now feeds
+  a single 0 for a context with no observed value. The target is dropped in every analysis anyway (flat-history rule,
+  §7), so no score changes. The job was resumed (resumable: the finished files were kept).

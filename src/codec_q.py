@@ -212,5 +212,10 @@ class TimesFMScorer:
 
     def predict(self, contexts, horizon=HORIZON):
         """One (9, horizon) float32 array per input (levels 0.1 ... 0.9)."""
-        _, quantiles = self.model.forecast(horizon=horizon, inputs=[np.asarray(c, dtype=np.float32) for c in contexts])
+        # a context with no observed value crashes timesfm's own NaN interpolation (job 590: favorita_sales, seed 4,
+        # target 2, whose history is all missing); such a target is dropped in every analysis (flat history), so a
+        # single 0 is fed as a placeholder
+        inputs = [np.asarray(c, dtype=np.float32) for c in contexts]
+        inputs = [c if np.isfinite(c).any() else np.zeros(1, np.float32) for c in inputs]
+        _, quantiles = self.model.forecast(horizon=horizon, inputs=inputs)
         return [q[:horizon, 1:10].T.astype(np.float32) for q in quantiles]
