@@ -120,9 +120,10 @@ Checked before any score (30 targets each, seed 3):
   rebuilt with the same function).
 - Point forecast ŷ(t+h) = y(t+h−k·m), with k = ⌈h/m⌉. Quantile q = ŷ + Q_q(e_k), where e_k are the k·m-step seasonal
   differences inside the 128-value history.
-- Season m from the frequency (5min 288 → falls back, 15min 96, 30min 48, H 24, D 7, W 52 → falls back, M 12, Q 4,
-  Y 1), with the fallback rule: the largest m in {m, 24, 12, 7, 4, 1} with k·m ≤ 64 for every k needed and at least 32
-  residuals.
+- Season m per frequency (steps): 5min 12, 10min 6, 15min 96, 30min 48, hourly 24, daily 7, weekly 1, monthly 12,
+  quarterly 4, yearly 1. If the history leaves fewer than 32 residuals for the longest horizon
+  (128 − ⌈64/m⌉·m < 32), m = 1 (plain naive with h-step errors). Refined 2026-11-05 before any score: the first
+  draft's rule ("k·m ≤ 64") would have forced hourly data down to a 4-step "season".
 - Loss = the same scaled quantile loss (levels 0.1–0.9, the same scale s).
 - Chronos-T5 has no quantile output, so the classical ratio is not applicable for it. Moirai uses its quantiles.
 
