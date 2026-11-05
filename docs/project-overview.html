@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TSFM Membership Inference Overview</title>
+<style>
+:root {
+  --bg: #fbfaf7; --fg: #1d1f22; --muted: #5f6670; --line: #e3e0d8; --card: #ffffff;
+  --accent: #2f6db5; --green: #2e7d4f; --orange: #b4651d; --red: #b03a3a; --tint: #f2efe7;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17191c; --fg: #e6e6e3; --muted: #9aa1aa; --line: #30343a; --card: #1e2125;
+    --accent: #7fb0ea; --green: #6cc191; --orange: #e0a062; --red: #e38080; --tint: #24282d;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17191c; --fg: #e6e6e3; --muted: #9aa1aa; --line: #30343a; --card: #1e2125;
+  --accent: #7fb0ea; --green: #6cc191; --orange: #e0a062; --red: #e38080; --tint: #24282d;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 40px 16px 80px; }
+h1 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 6px; }
+h2 { font-size: 1.45rem; margin: 52px 0 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.1rem; margin: 28px 0 6px; }
+p, li { max-width: 82ch; }
+.sub { color: var(--muted); margin: 0 0 22px; }
+a { color: var(--accent); }
+code { font: 0.88em ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--tint); padding: 1px 5px; border-radius: 4px; }
+.box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin: 16px 0; }
+.box.key { border-left: 4px solid var(--accent); }
+.box.warn { border-left: 4px solid var(--orange); }
+.box.good { border-left: 4px solid var(--green); }
+.box.bad { border-left: 4px solid var(--red); }
+.box p:first-child, .box ul:first-child, .box ol:first-child { margin-top: 0; }
+.box p:last-child, .box ul:last-child, .box ol:last-child { margin-bottom: 0; }
+.tablewrap { overflow-x: auto; margin: 14px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; background: var(--card); }
+th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+th { background: var(--tint); font-weight: 600; }
+td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ok { color: var(--green); font-weight: 600; }
+.no { color: var(--red); font-weight: 600; }
+.mid { color: var(--orange); font-weight: 600; }
+.note { color: var(--muted); font-size: 0.88rem; }
+img { max-width: 100%; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.toc { columns: 2; column-gap: 32px; padding-left: 18px; }
+@media (max-width: 640px) { .toc { columns: 1; } h1 { font-size: 1.7rem; } }
+ol.plan > li { margin-bottom: 12px; }
+.tag { display: inline-block; font-size: 0.74rem; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: var(--tint); color: var(--muted); margin-left: 4px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Membership inference for time-series foundation models</h1>
+<p class="sub">Project overview for supervision (repository: <code>codec-ts</code>). Ronald Domi, UZH / ETH Agentic Systems Lab. Status 4 Nov 2026 (about 5 weeks of work). Written from a full review of the repository: every report, plan, notebook and output. Two agents fed in (project history; literature and metrics), and two critical reviews (supervisor view, external reviewer view) were folded in.</p>
+
+<div class="box key">
+<p><b>Summary.</b></p>
+<ul>
+<li><b>The goal:</b> membership inference for time-series foundation models (TSFMs). From a model's forecasts alone, can we tell whether a dataset was in its training data? Benchmark contamination is the main application. The project started as a port of CoDeC, a contamination detector for LLMs. Its in-context mechanism did not transfer, so we now frame the work as membership inference (see the box below).</li>
+<li><b>What we built:</b> a training-free, label-free, dataset-level membership score (a prefix test in the ReCaLL family). Other series of a dataset are put in front of a forecast window, and we measure whether the forecast gets worse. Datasets the model trained on get worse more often.</li>
+<li><b>Five things it shows:</b>
+  <ol>
+  <li>On the Chronos family and TimesFM-2.5 it separates documented seen from unseen datasets better than plain loss: AUC 0.68–0.89 vs 0.53–0.68 on the original 31 datasets. A new draw of targets from the same datasets gives similar numbers; that is resampling, not an independent replication. With the 15 new datasets added: Chronos-2 0.82, TiRex 0.76, but TimesFM-2.5 drops to 0.63.</li>
+  <li><b>Training causes the score to rise:</b> randomized fine-tuning on two model families, exact permutation tests.</li>
+  <li><b>In one documented same-architecture pair it follows each model's own training data:</b> TiRex 1.0 vs 1.1, pre-registered, exact p = 0.0002. The 8 datasets come from only 4 sources. The real-vs-synthetic pair Chronos-2 vs Synth also separates (AUC 0.80, p = 0.0005). Two other pairs show nothing: TiRex-2 (inferred labels) and Toto base vs its fine-tune.</li>
+  <li><b>CoDeC's own explanation does not transfer.</b> The signal is a ReCaLL-style "a prefix disturbs familiar data more", not in-context learning. That holds even on Chronos-2, a model built to read related series.</li>
+  <li><b>It detects familiarity, not memorized values.</b> Within a series, trained and held-out windows look the same.</li>
+  </ol></li>
+<li><b>Where it fails.</b>
+  <ul>
+  <li><b>Brand-new sources look seen</b> (new, 4 Nov, pre-registered).
+    <ul>
+    <li>On 3 datasets from sources no model is documented to have trained on, real-data models scored as high as on seen data: false alarms on 3/3 for Chronos-2 and TiRex, and 2/4 for TimesFM-2.5.</li>
+    <li>Plain loss also rates them as "seen": they are easy to forecast.</li>
+    <li>The cause is open: the score may track how predictable the data is, the sources may sit in undisclosed corpora, or our fetching may have produced unusually regular series.</li>
+    <li><b>Constructive part:</b> when both twins trained on real data (TiRex 1.0 vs 1.1, the TiRex-2 pair), the twin difference on the new sources is about zero (|D| ≤ 0.06). A single model's score cannot show that a dataset was <i>not</i> used; a twin difference may.</li>
+    </ul></li>
+  <li><b>Other corpora:</b> on Moirai and TimesFM-2.0, scored against their own training data, it loses to plain loss.</li>
+  <li><b>Toto's released fine-tune</b> shows no rise (p = 0.98).</li>
+  <li><b>TSFMAudit's benchmark:</b> neither method beats a description of the dataset.</li>
+  </ul>
+  <b>Results are real but model-dependent</b>, and the choice of metric changes some verdicts.</li>
+<li><b>Proposed next phase</b> (section 8):
+  <ul>
+  <li>consolidate the record;</li>
+  <li>fix in advance one primary metric per question, with the others (ReCaLL, Min-K%++, twin-calibrated loss, …) as secondary results;</li>
+  <li>first, find out why new sources look seen (predictability, undisclosed exposure, or our fetching), since this decides what the score can be used for;</li>
+  <li>then 1–2 downstream experiments on existing fine-tuned checkpoints (forecast inflation first), with no new fine-tuning.</li>
+  </ul></li>
+</ul>
+</div>
+
+<div class="box warn">
+<p><b>Framing and wording (from 5 Nov).</b> We stop calling this "adapting CoDeC" or "contamination detection". The work is <b>membership inference (MIA) for time-series models</b>, done at the level of whole datasets. Why:</p>
+<ul>
+<li><b>CoDeC's mechanism fails on TSFMs.</b> Its idea is that same-dataset examples <i>help</i> on unseen data, and that help term is at chance on every model (4.3). What works is a prefix-disturbance test, the idea behind ReCaLL and Con-ReCall. Those papers present the same kind of test as membership inference, not as contamination detection.</li>
+<li><b>"Contamination" claims more than we can show.</b> It means "this benchmark leaked into training". Our score responds to training (causal tests), but it also gives false alarms on predictable new data (4.5). "Membership signal" says what is measured. Contamination of a specific benchmark is one possible use, which needs extra controls (real-data twins).</li>
+<li><b>MIA comes with established evaluation rules</b> that answer our reviewers' points:
+  <ul>
+  <li>randomized member/non-member splits;</li>
+  <li>blind baselines and distribution-shift checks;</li>
+  <li>TPR at low FPR next to AUC;</li>
+  <li>reference-model calibration.</li>
+  </ul></li>
+</ul>
+<p><b>Wording guide:</b></p>
+<div class="tablewrap"><table>
+<tr><th>Instead of</th><th>Use</th></tr>
+<tr><td>contamination detection, contamination detector</td><td>membership inference (dataset-level MIA), membership score / membership test</td></tr>
+<tr><td>adapting CoDeC to time series</td><td>prefix-based membership inference for TSFMs (ReCaLL family); CoDeC is the starting point and one of the methods compared</td></tr>
+<tr><td>CoDeC score</td><td>share score (the share of targets hurt by the prefix; CoDeC's aggregation)</td></tr>
+<tr><td>contaminated / clean datasets</td><td>members / non-members (= documented seen / unseen)</td></tr>
+<tr><td>"the model is contaminated with X"</td><td>"X shows a membership signal"; "contamination" only for the application (benchmark leakage) and when quoting prior work</td></tr>
+</table></div>
+</div>
+
+<ol class="toc">
+<li><a href="#why">1. Problem and motivation</a></li>
+<li><a href="#method">2. Method in one page</a></li>
+<li><a href="#text">3. Reproducing CoDeC on text</a></li>
+<li><a href="#ts">4. Results on time-series models</a></li>
+<li><a href="#score">5. Scorecard: real signal or chance?</a></li>
+<li><a href="#tsfmaudit">6. Comparison with TSFMAudit</a></li>
+<li><a href="#assess">7. Assessment: contribution and weaknesses</a></li>
+<li><a href="#plan">8. Plan</a></li>
+<li><a href="#decide">9. Decisions for the supervisor</a></li>
+<li><a href="#onboard">10. Getting started (for new readers)</a></li>
+<li><a href="#appendix">Appendix: all experiments</a></li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="why">1. Problem and motivation</h2>
+<ul>
+<li><b>"Zero-shot" scores may not be zero-shot.</b> TSFMs (Chronos, TimesFM, Moirai, TiRex, Toto, …) report zero-shot accuracy on public benchmarks. Their training corpora are large, partly undisclosed, and overlap with those benchmarks: only about 6% of 401 public datasets were never used by some model (Meyer et al., arXiv 2510.13654). The leaderboards (GIFT-Eval, fev-bench) rely on self-reported leakage flags that nobody checks, and a 2–3% gain from leakage is worth dozens of leaderboard ranks.</li>
+<li><b>Starting point: CoDeC</b> (Zawalski et al., arXiv 2510.27055) detects contamination in LLMs without training or labels: put examples of a dataset in front of a target and see whether the model's confidence rises (unseen data) or falls (seen data). Dataset-level AUC is about 1.0 on text. The closest membership-inference relatives are ReCaLL (Xie et al., arXiv 2406.15968) and Con-ReCall (arXiv 2409.03363), which also put a prefix in front of the target, and dataset inference (Maini et al., arXiv 2406.06443), which aggregates membership scores over a whole dataset.</li>
+<li><b>The only time-series auditor</b>, TSFMAudit (Li et al., arXiv 2605.26161), fine-tunes models and fits a classifier on labelled datasets. Its published MCC is 0.125.</li>
+<li><b>Thesis question:</b> do prefix-based membership tests from LLMs transfer to TSFMs; why, or why not; and can they be used to audit real models for benchmark contamination?</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="method">2. The method in one page</h2>
+<div class="tablewrap"><table>
+<tr><th>Step</th><th>What we do</th></tr>
+<tr><td>Target</td><td>One window per series: 128 values of history plus 16–64 values of future. 100 series per dataset, two random draws of series (seeds 0 and 1).</td></tr>
+<tr><td>Prefix</td><td>384 values from <i>other</i> series of the same dataset, placed in front of the history. For quantile models each piece is mapped to the target's level ("matched"). 5 random draws per target.</td></tr>
+<tr><td>Loss</td><td>The forecast loss of the true future, with and without the prefix: log-probability for Chronos-T5, scaled quantile loss for the others, exact log-likelihood for Moirai.</td></tr>
+<tr><td>Score</td><td>Share of targets whose loss gets worse with the prefix (Δ &lt; 0): the share score, CoDeC's dataset-level aggregation.</td></tr>
+<tr><td>Evaluation</td><td>AUC between datasets each model documented as trained on (seen) and not (unseen). Baselines: plain loss, Min-K%, Min-K%++.</td></tr>
+<tr><td>Validity tools</td><td>
+  <ul>
+  <li>randomized fine-tuning (we choose which datasets a model trains on);</li>
+  <li>twin models: same architecture, different documented training data;</li>
+  <li>a synthetic-only model as a control;</li>
+  <li>blind dataset-description baselines;</li>
+  <li>pre-registered plans for every experiment since 16 Oct.</li>
+  </ul></td></tr>
+</table></div>
+<p class="note">Provenance: every GPU job writes a run record with the git commit, config, package versions and hardware. Numbers come only from job outputs. There are four pre-registration documents: <code>codec-t5-defaults.md</code>, <code>quantile-plan.md</code>, <code>tsfmaudit-plan.md</code>, <code>inference-validation-plan.md</code>.</p>
+
+<!-- ============================================================ -->
+<h2 id="text">3. Reproducing CoDeC on text (Pythia)</h2>
+<div class="tablewrap"><table>
+<tr><th>Paper result</th><th>Ours</th><th>Verdict</th></tr>
+<tr><td>Fig. 1: per-token Δ (gsm8k +, ArXiv −)</td><td class="n">+15.01 / −13.96 (paper ≈ +14 / −14.1)</td><td class="ok">reproduced</td></tr>
+<tr><td>Fig. 3 / Table 1: CoDeC AUC on Pythia-410M, 1.4B</td><td class="n">100% / 100% (5 seen + 4 unseen datasets)</td><td class="ok">reproduced</td></tr>
+<tr><td>Fig. 8a: Δ vs number of examples</td><td class="n">within 0.02 of the paper</td><td class="ok">reproduced</td></tr>
+<tr><td>Fig. 9a/b: context size, dataset size</td><td class="n">AUC 100% everywhere; 10 targets already separate</td><td class="ok">reproduced</td></tr>
+<tr><td>Table 1 baselines (loss / Min-K% / zlib)</td><td class="n">95 / 90 / 80 (paper 75 / 76 / 92)</td><td class="mid">differs; explained by our smaller dataset mix</td></tr>
+<tr><td>Table 3, gsm8k test on Pythia</td><td class="n">1.8% (paper 0%)</td><td class="mid">unresolved small gap</td></tr>
+</table></div>
+<p>The text reproduction is the verified reference implementation the time-series work builds on (<code>recap-day1..3.md</code>).</p>
+
+<!-- ============================================================ -->
+<h2 id="ts">4. Results on time-series models</h2>
+
+<h3>4.1 The score separates seen from unseen data, but not on every model</h3>
+<img src="../notebooks/figures/fig3_ts.png" alt="Time-series version of CoDeC Figure 3">
+<div class="tablewrap"><table>
+<tr><th>Model (labels)</th><th>Our score</th><th>Loss</th><th>Min-K%</th><th>Replicate (300 targets, new seed)</th></tr>
+<tr><td>Chronos-T5 tiny → large (Chronos corpus)</td><td class="n">0.82 → 0.89</td><td class="n">0.53–0.55</td><td class="n">0.62–0.63</td><td>–</td></tr>
+<tr><td>Chronos-Bolt base</td><td class="n">0.78</td><td class="n">0.68</td><td class="n">0.66</td><td class="n">0.75</td></tr>
+<tr><td>TiRex 1.0</td><td class="n">0.69</td><td class="n">0.67</td><td class="n">0.66</td><td class="n">0.68</td></tr>
+<tr><td>Chronos-2 small / base</td><td class="n">0.67 / 0.76</td><td class="n">0.60</td><td class="n">0.59</td><td class="n">0.72</td></tr>
+<tr><td>TimesFM-2.5 (GiftEvalPretrain)</td><td class="n">0.78</td><td class="n">0.54</td><td class="n">0.52</td><td class="n">0.73</td></tr>
+<tr><td>Chronos-2-Synth (control, saw no real data)</td><td class="n">0.42</td><td class="n">0.58</td><td class="n">0.59</td><td class="n">0.47</td></tr>
+<tr><td><b>TimesFM-2.0</b> (its own corpus: 8 seen / 20 unseen)</td><td class="n no">0.61</td><td class="n">0.86</td><td class="n">0.86</td><td>–</td></tr>
+<tr><td><b>Moirai-1.0</b> small/base/large (LOTSA: 24 / 6)</td><td class="n no">0.45–0.47</td><td class="n">0.61–0.63</td><td class="n">0.63–0.65</td><td>–</td></tr>
+<tr><td>Moirai-1.1 small/base/large (labels inferred)</td><td class="n">0.45 / 0.55 / 0.63</td><td class="n">0.64–0.65</td><td class="n">0.66–0.67</td><td>–</td></tr>
+</table></div>
+<p class="note">One AUC convention from now on: average each dataset's score over the two target seeds, then compute the AUC. The earlier pages sometimes averaged per-seed AUCs instead, which explains small differences such as Bolt 0.74 vs 0.78. About 31 datasets per model, so each AUC is uncertain by about ±0.15.</p>
+<p class="note">With the matched prefix for every model and the 15 new datasets added (<code>outputs/tw6_analysis/tests.txt</code>): Chronos-2 0.80 → 0.82, TiRex 0.72 → 0.76, TimesFM-2.5 0.70 → 0.63, TimesFM-2.0 0.61 → 0.60, Moirai-1.0 0.45–0.48 → 0.46–0.51. (Old 31 → all datasets. Chronos-2 and TimesFM-2.5 differ from the table above because their pre-registered primary used the "shared" prefix.)</p>
+<div class="box warn">
+<p><b>How to read the figure.</b> 9 of its 10 models are scored against (nearly) the same seen/unseen list, the Chronos corpus. So it shows the effect <i>repeats</i>, not that it follows <i>each model's own</i> training data. Twins (4.4) test that directly. On the two models with clearly different corpora (Moirai, TimesFM-2.0), our score loses to plain loss. Part of the separation could therefore come from the Chronos-seen datasets being "fragile types". The synthetic-only control (0.42) and the dataset-feature checks argue against that, but don't rule it out.</p>
+</div>
+
+<h3>4.2 Training causes it (randomized)</h3>
+<div class="tablewrap"><table>
+<tr><th>Experiment</th><th>Design</th><th>Effect on the score (treated − control)</th><th>Exact p</th></tr>
+<tr><td>E4, Chronos-T5-small</td><td>fine-tuned on 7 of 14 randomly chosen unseen datasets, two groups, 4 doses</td><td class="n">+0.20 (+0.085 after only 250 steps)</td><td class="n">0.001</td></tr>
+<tr><td>Q3, Chronos-2</td><td>same design, half the series, first 80% of time</td><td class="n">+0.12</td><td class="n">0.0023 (Holm 0.012)</td></tr>
+</table></div>
+<p>Side effects:</p>
+<ul>
+<li>Fine-tuning on other data makes genuinely seen data look less seen (0.94 → 0.75 on Chronos-T5; small with a gentle learning rate on Chronos-2).</li>
+<li>The randomized exposure is far stronger and narrower than real pretraining.</li>
+</ul>
+
+<h3>4.3 CoDeC's explanation does not transfer: it is a prefix-disturbance effect</h3>
+<ul>
+<li>CoDeC's idea is that examples from the same dataset <i>help</i> a model on unseen data. On Chronos-T5, putting noise, shuffled values or another dataset in front separates as well as same-dataset context. "Same minus noise" is at chance: AUC about 0.42–0.60, and after fine-tuning +0.03 (p = 0.49).</li>
+<li>On Chronos-2, which is built to read related series, same-dataset rows help a bit more than other rows, but equally for seen and unseen data (help-term AUC 0.50 in every form).</li>
+<li>That is the ReCaLL effect (Xie et al., arXiv 2406.15968): a prefix disturbs familiar data more.</li>
+<li>Likely mechanism (E5, correlational): training makes forecasts sharper, and a sharp forecast loses more from the same shift. Attention to the context is the same for seen and unseen data.</li>
+</ul>
+
+<h3>4.4 Holding the dataset fixed: twins</h3>
+<div class="tablewrap"><table>
+<tr><th>Twin (same architecture)</th><th>Test</th><th>Result</th><th>Status</th></tr>
+<tr><td>Chronos-2 vs Chronos-2-Synth (synthetic only)</td><td>Chronos-2 minus twin, seen vs unseen datasets</td><td class="n"><b>Pre-registered T1 (4 Nov), 37 datasets incl. the new additions: +0.183 vs +0.009, AUC 0.80, p = 0.0005</b> (loss: AUC 0.71, p = 0.014). Caveat: this compares real with synthetic training, not member with non-member. On brand-new sources the difference is just as large (+0.16 to +0.39).</td><td class="mid">effect, but not specific to membership</td></tr>
+<tr><td><b>TiRex 1.0 vs TiRex-1.1-gifteval</b></td><td>1.0 minus 1.1 on the 8 datasets only 1.0 trained on, vs all others</td><td class="n"><b>+0.113, exact p = 0.0002, 8/8</b>; reverse direction on the 1.1-only datasets (p = 0.0002). Loss p = 0.013, Min-K% p = 0.004. Caveat: the 8 datasets come from 4 sources (M4, UCI electricity, KDD Cup, temperature-rain), so the effective sample is small. On brand-new sources the difference is ≈ 0 (|D| ≤ 0.06), as it should be.</td><td class="ok">effect (pre-registered, documented labels)</td></tr>
+<tr><td>TiRex-2 gifteval-pretrain vs gifteval-zs</td><td>same design</td><td class="n">−0.048, p = 0.91</td><td class="no">no effect (labels inferred, unconfirmed)</td></tr>
+<tr><td>Toto-2.0-2.5B base vs its released fine-tune (T3)</td><td>FT minus base on the 33 datasets the fine-tune added, vs 3 fresh new-source datasets</td><td class="n">+0.023 vs +0.090, p = 0.98 (loss p = 0.31, Min-K% p = 0.48)</td><td class="no">no effect (control only 3 datasets, and those are the anomalous ones in 4.5)</td></tr>
+<tr><td class="note">Placebo: Chronos-T5 vs Bolt (same data, different architecture)</td><td class="note">should show no difference</td><td class="n">spurious difference, p = 0.006</td><td class="note">lesson: only same-architecture twins count</td></tr>
+</table></div>
+<p class="note">Missing: a same-data, same-architecture placebo pair (e.g. two Chronos-T5 sizes) to measure how often this twin test fires when the training data are the same.</p>
+
+<h3>4.5 What is detected? Not memorized values; the rest is open</h3>
+<p>Earlier evidence pointed to the <i>source</i> (a publisher or sensor network) as the unit:</p>
+<ul>
+<li>Within a series, the trained part and the held-out end look the same (E3, about 800 series: Δ ±0.01, p ≥ 0.17).</li>
+<li>After randomized fine-tuning, trained series score only slightly higher than held-out series of the same dataset (AUC 0.56–0.61).</li>
+<li>On TSFMAudit's benchmark, "unseen" datasets from a seen source (London smart meters, Caltrans traffic sensors, climate simulations) score as seen.</li>
+</ul>
+<p>The pre-registered <b>fresh-data test (T5, 4 Nov)</b> was the check on this, and the prediction failed.</p>
+<ul>
+<li><b>Fresh seen source:</b> Wikipedia, ERA5, NYC TLC and Ecobici, with 2026 values only.</li>
+<li><b>Fresh new source:</b> QuitoBench, Singapore car parks and Energinet 2026, which are in no documented corpus. The USGS download failed twice.</li>
+</ul>
+<div class="tablewrap"><table>
+<tr><th>Model (hourly datasets only)</th><th>Seen</th><th>Unseen</th><th>Fresh new source</th><th>Fresh seen source</th><th>New sources above the seen median</th></tr>
+<tr><td>Chronos-2</td><td class="n">0.86</td><td class="n">0.63</td><td class="n">0.82</td><td class="n">0.87</td><td class="n no">3/3</td></tr>
+<tr><td>TiRex 1.0</td><td class="n">0.88</td><td class="n">0.67</td><td class="n">0.84</td><td class="n">0.91</td><td class="n no">3/3</td></tr>
+<tr><td>TimesFM-2.5</td><td class="n">0.91</td><td class="n">0.82</td><td class="n">0.89</td><td class="n">0.71</td><td class="n mid">2/4</td></tr>
+<tr><td>Toto-2.0 base (no public data)</td><td>–</td><td class="n">0.61</td><td class="n">0.73 (all 6 fresh hourly)</td><td>–</td><td>–</td></tr>
+<tr><td>Chronos-2-Synth (synthetic only)</td><td>–</td><td class="n">0.62</td><td class="n">0.54 (all 6)</td><td>–</td><td>–</td></tr>
+</table></div>
+<p class="note">Medians of the share score (matched prefix), averaged over two target seeds; documented labels only. The table is not informative for Moirai-1.0 and TimesFM-2.0: they do not separate seen from unseen at all (seen and unseen medians nearly equal). The pre-registered statistic, AUC(fresh seen vs fresh new source), is 0.00–0.50 on every model (mean 0.20). Source: <code>outputs/tw6_analysis/tests.txt</code> (<code>src/tw6_scores.py</code>, <code>src/tw6_tests.py</code>).</p>
+<ul>
+<li><b>What is solid:</b>
+  <ul>
+  <li>on real-data models the single-model score gives false alarms on brand-new sources;</li>
+  <li>plain loss rates the new sources as "seen" too (AUC 0.08–0.25 for fresh seen vs fresh new): they are easy to forecast;</li>
+  <li>when both twins trained on real data, the difference cancels: TiRex 1.0 − 1.1 is −0.06 to +0.03 on the new sources, and the TiRex-2 pair −0.06 to +0.05.</li>
+  </ul></li>
+<li><b>Three explanations, none tested yet:</b>
+  <ol>
+  <li><b>Predictability.</b> Regular series get sharp forecasts from any real-data model, and (by the E5 mechanism) sharp forecasts lose more when a prefix shifts them. The score would then partly measure generalization, not exposure. This matches "loss fails too" and "Synth is not affected".</li>
+  <li><b>Undisclosed exposure:</b> the "new" sources may be in corpora we cannot see.</li>
+  <li><b>Our fetching:</b> our own aggregation may make the fresh series unusually regular.</li>
+  </ol>
+  "Familiarity with a kind of data" is a hypothesis, not a finding: 3 datasets, all hourly, fetched by us.</li>
+<li><b>For auditing:</b> a high single-model score is not evidence that a specific benchmark was used. Twin differences on real-data twins are the more promising audit statistic.</li>
+</ul>
+
+<h3>4.6 The choice of metric matters (exploratory preview, 3 Nov)</h3>
+<p>ReCaLL's continuous version is the median log-ratio of the loss with vs without the prefix. It is computed from the saved results, with no new runs:</p>
+<div class="tablewrap"><table>
+<tr><th>Model</th><th>Share score (current)</th><th>ReCaLL log-ratio</th></tr>
+<tr><td>Chronos-T5 large</td><td class="n">0.89</td><td class="n">0.88</td></tr>
+<tr><td>Bolt / TiRex / Chronos-2</td><td class="n">0.78 / 0.69 / 0.76</td><td class="n">0.75 / 0.76 / 0.75</td></tr>
+<tr><td>TimesFM-2.5</td><td class="n">0.78</td><td class="n">0.57</td></tr>
+<tr><td>TimesFM-2.0 (own labels)</td><td class="n">0.61</td><td class="n">0.78</td></tr>
+<tr><td>Moirai-1.0 large (own labels)</td><td class="n">0.47</td><td class="n">0.46</td></tr>
+<tr><td>Chronos-2-Synth (control)</td><td class="n">0.42</td><td class="n">0.58</td></tr>
+</table></div>
+<p>On some models the verdict depends on how the same raw data is summarised. That is the reason to fix one primary metric per question in advance (plan, Phase 2) rather than pick per model. ReCaLL has now been looked at on these data, so it can only be <i>confirmed</i> on new data or new models.</p>
+
+<!-- ============================================================ -->
+<h2 id="score">5. Scorecard: real signal or chance?</h2>
+<div class="tablewrap"><table>
+<tr><th>Test</th><th>Pre-registered?</th><th>Result</th><th>Verdict</th></tr>
+<tr><td>Chronos-T5 large, seen vs unseen (E2)</td><td>defaults fixed</td><td class="n">0.89 [0.76, 0.99], p ≤ 0.001</td><td class="ok">not chance</td></tr>
+<tr><td>Chronos-2 primary (Q-A)</td><td>yes</td><td class="n">0.75, Holm p = 0.024</td><td class="ok">not chance</td></tr>
+<tr><td>TimesFM-2.5 (own labels)</td><td>yes</td><td class="n">0.77, p = 0.006 (shared prefix); matched prefix 0.70, and 0.63 with the new datasets</td><td class="mid">not chance on the original set; weaker on more data</td></tr>
+<tr><td>Randomized fine-tuning E4 / Q3</td><td>yes</td><td class="n">p = 0.001 / 0.012</td><td class="ok">causal</td></tr>
+<tr><td>TiRex twin</td><td>yes</td><td class="n">p = 0.0002 (8 datasets, 4 sources)</td><td class="ok">not chance</td></tr>
+<tr><td>Help term (E2, E4, Q-B)</td><td>yes</td><td class="n">AUC ≈ 0.50, p ≥ 0.49</td><td class="no">chance (CoDeC's mechanism absent)</td></tr>
+<tr><td>Twin-calibrated loss (Q-C); crossover with TimesFM (Q-D)</td><td>yes</td><td class="n">Holm p = 0.14 / 0.13</td><td class="mid">inconclusive</td></tr>
+<tr><td>Window-level memorization (E3)</td><td>yes</td><td class="n">p ≥ 0.17</td><td class="no">chance</td></tr>
+<tr><td>Perturbing the target itself (E6, jitter)</td><td>yes</td><td class="n">0.46–0.55</td><td class="no">chance</td></tr>
+<tr><td>TSFMAudit's benchmark, ours (TA1)</td><td>yes</td><td class="n">0.45–0.58</td><td class="no">chance</td></tr>
+<tr><td>TSFMAudit's benchmark, theirs (TA2, documentation labels)</td><td>yes</td><td class="n">0.56–0.61, permutation p = 0.13–0.20</td><td class="no">chance</td></tr>
+<tr><td>Ours − TSFMAudit (H1)</td><td>yes</td><td class="n">−0.083 [−0.195, 0.026], p = 0.13</td><td class="mid">no difference detected</td></tr>
+<tr><td>TiRex-2 twin</td><td>yes (labels inferred)</td><td class="n">p = 0.91</td><td class="no">chance</td></tr>
+<tr><td>Moirai, TimesFM-2.0 (own labels)</td><td>after the fact</td><td class="n">0.45–0.61</td><td class="no">fails; loss is better</td></tr>
+<tr><td>Chronos-2 vs Synth twin, extended (T1)</td><td>yes</td><td class="n">AUC 0.80, p = 0.0005</td><td class="ok">not chance</td></tr>
+<tr><td>Toto-2.0 before/after its fine-tune (T3)</td><td>yes</td><td class="n">p = 0.98</td><td class="no">no effect</td></tr>
+<tr><td>Fresh data: new sources scored like unseen (T5)</td><td>yes</td><td class="n">AUC(fresh seen vs fresh new) 0.00–0.50; false alarms 2/4 to 3/3 on the models that separate</td><td class="no">prediction failed: new sources look seen</td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="tsfmaudit">6. Comparison with TSFMAudit</h2>
+<ul>
+<li><b>What we did:</b> rebuilt their 137-dataset benchmark (series counts match) and ran their released code unmodified (evaluation only, approved), under a plan frozen before their numbers existed and reviewed adversarially. Their evaluator is reproduced exactly (156/156 numbers).</li>
+<li><b>Forensics</b>, phrased as "differs from the description":
+  <ul>
+  <li>their labels are name matches: for Chronos, 6 zero-shot datasets are labelled leaked and 6 trained-on datasets are labelled clean;</li>
+  <li>the released Chronos-Bolt probe trains only a new output head (18,456 parameters);</li>
+  <li>the Moirai1 probe never calls Moirai.</li>
+  </ul></li>
+<li><b>Result:</b>
+  <ul>
+  <li>no significant difference between the methods (ours − theirs −0.08, CI [−0.20, +0.03]);</li>
+  <li>neither is reliably above chance on documentation labels;</li>
+  <li>neither beats a model-free description of the dataset;</li>
+  <li>their one clear signal (TiRex) shrinks with another random seed.</li>
+  </ul></li>
+<li><b>So the comparison exists but cannot decide between the methods.</b> Their benchmark cannot rank membership tests. The decisive comparison is on randomized exposure (Phase 3 option). A letter to the authors is drafted (<code>docs/tsfmaudit-author-letter.md</code>), not yet sent.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="assess">7. Assessment</h2>
+<div class="box good">
+<p><b>Contribution, as it stands.</b></p>
+<ol>
+<li>A careful, pre-registered characterization of prefix-based membership inference on TSFMs. It transfers as a <i>prefix-fragility</i> signal (ReCaLL-like), not as in-context learning. It responds to training (causal) but also gives false alarms on predictable new data.</li>
+<li>The first causal validation of a membership test for TSFMs: randomized fine-tuning on two families.</li>
+<li>A clean, replicated negative: CoDeC's mechanism fails even on a model designed to read context.</li>
+<li>A methodological result: benchmarks labelled by dataset names cannot validate TSFM membership tests. Shown with a faithful re-run of the only competitor and blind baselines.</li>
+<li>Reusable infrastructure: 10+ model wrappers, a 50-dataset catalogue with per-model documented labels (15 models), fresh 2026 data, controlled-contamination checkpoints, and provenance records.</li>
+</ol>
+</div>
+<div class="box bad">
+<p><b>Weaknesses, in order of importance.</b></p>
+<ol>
+<li><b>False alarms on new sources.</b> The pre-registered fresh-data test failed: sources no model trained on score like seen data. Until explained, a single-model score cannot support "this model trained on benchmark X".</li>
+<li><b>Predictability confound.</b> Seen datasets in the Chronos corpus are older, classic and regular. Unseen datasets are newer and more idiosyncratic. That is the same member/non-member distribution shift that fakes success for LLM membership tests (Duan et al. 2024; Das et al. 2024). E1's "properties don't differ (p &gt; 0.25)" is a non-significant result at n ≈ 31, not evidence that they are equal.</li>
+<li><b>Forking paths.</b> About 18 models, 2 scores, 3 prefix types, 3 label regimes, and one AUC convention changed after the fact. The share score and the matched prefix were fixed after exploring Chronos-T5, and pre-registration began on 16 Oct. The thesis needs a full table of every specification (a multiverse table).</li>
+<li><b>Mixed external validity.</b> The score works where labels come from the Chronos corpus, and fails or loses to loss on every new corpus tried (Moirai, TimesFM-2.0, TSFMAudit's benchmark, the TiRex-2 twin, Toto's fine-tune). "It beats static scores" does not hold in general.</li>
+<li><b>The "source" explanation was tested and failed.</b> "Labels follow names, the signal follows sources" was used after earlier failures. The fresh-data test was its falsification test, and it failed. Any new unit ("kind of data") must again be defined <i>before</i> scoring.</li>
+<li><b>Small, clustered samples:</b> about 31 datasets per model, CIs ±0.15. Cousin datasets are not independent, so the real uncertainty is larger.</li>
+<li><b>Exposure realism:</b> the randomized fine-tuning is stronger than real pretraining.</li>
+<li><b>Not an audit tool yet:</b> the share score saturates (MCC 0 at a strict threshold) and has no calibrated decision rule.</li>
+<li><b>Limited method novelty:</b> it is essentially ReCaLL for time series. The value is in validation and characterization, and the thesis should be framed that way.</li>
+<li><b>Documentation debt</b>: some key results and pages are uncommitted or stale (Phase 0 fixes this).</li>
+</ol>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="plan">8. Plan</h2>
+<p>Ordered by priority. Effort is rough. "GPU" means wurm jobs, inference only unless stated. Weeks count from 4 Nov. The thesis deadline still has to be entered here; the timeline is relative to it.</p>
+<div class="tablewrap"><table>
+<tr><th>Week</th><th>Work</th><th>Go / no-go at the end</th></tr>
+<tr><td>1 (4–10 Nov)</td><td>Phase 0, and the free checks of Phase 1 on saved outputs</td><td>If predictability explains most of the score (seen adds nothing beyond loss and regularity), reframe the thesis as "prefix fragility = familiarity, not exposure" and drop the audit claims.</td></tr>
+<tr><td>2 (11–17 Nov)</td><td>Freeze unit rules and new data; one job of new sources and surrogates; Moirai/TimesFM-2.0 diagnosis (one job)</td><td>If new sources still give false alarms after controlling for regularity, audits use only real-data twin differences.</td></tr>
+<tr><td>3–4</td><td>Phase 2 (primary metric per question, secondary metrics) and downstream #1</td><td>Freeze the thesis results.</td></tr>
+<tr><td>from 2</td><td>Write chapters 2–3 (stable now), then the rest</td><td>–</td></tr>
+</table></div>
+<p><b>Risks:</b></p>
+<ul>
+<li>more data fetches fail (USGS failed twice);</li>
+<li>the letters stay unanswered, so the TiRex-2 labels stay inferred;</li>
+<li>the explanation of the false alarms stays ambiguous: then report all three and say so;</li>
+<li>the workspace is down (it was, several times on 3 Nov).</li>
+</ul>
+
+<h3>Phase 0: consolidate (1–2 days, no GPU)</h3>
+<ol class="plan">
+<li><b>Commit and reconcile.</b>
+  <ul>
+  <li>Commit the Q results, the twin outputs and the uncommitted pages.</li>
+  <li>Use one AUC convention (seed-averaged scores).</li>
+  <li>Fix the stale passages in <code>tsfmaudit-comparison.html</code> (§2, §4, §5) and the README status.</li>
+  <li>Run <code>q_results.ipynb</code> and fill in its summary.</li>
+  </ul></li>
+<li><b>Send three letters:</b> TSFMAudit authors (configuration, their Stat CSV, the code differences); NX-AI (TiRex-2 and TiRex-1.1 training lists, to confirm or fix the inferred twin labels); Juncheng Liu (Moirai ablation corpora).</li>
+<li><b>Back up</b> the raw per-step outputs (they exist only on the Mac and the workspace).</li>
+</ol>
+
+<h3>Phase 1: close open experiments (≈ 1 week, little GPU)</h3>
+<ol class="plan">
+<li><b>Freeze the unit rules first.</b> Two rules, written before any new score: <i>source</i> (same publisher or sensor network) and <i>kind of data</i> (domain × frequency). Apply them blind to scores, and report every test under both.</li>
+<li><b>Explain the false alarms on new sources</b> (highest priority: it decides what the score can be used for). Free checks on saved outputs come first:
+  <ul>
+  <li><b>(0) Predictability, free:</b> regress the dataset score on no-prefix loss, forecast width and regularity (seasonal strength, spectral entropy). Does "seen" still add anything? Also: does the real-data twin difference keep its seen/unseen separation after the same adjustment?</li>
+  <li><b>(0b) Surrogates, one small job:</b> score phase-randomized (IAAFT) copies of seen, unseen and fresh datasets. They keep the spectrum but are new series. If surrogates score like the originals, the score measures regularity.</li>
+  <li><b>(a) Undisclosed exposure:</b> search the corpora we can read (LOTSA, the Chronos datasets, GiftEvalPretrain) for Energinet, Singapore and QuitoBench data.</li>
+  <li><b>(b) Our fetching:</b> compare regularity, seasonality and missing values of the fresh series with the old unseen datasets, and rebuild one fresh dataset without our aggregation.</li>
+  <li><b>(c) More new sources:</b> add at least 10 more, including daily and irregular ones, not just hourly energy and mobility. With 3 datasets, 3/3 false alarms is compatible with a true rate anywhere from about 30% to 100% (exact 95% interval); 13 datasets narrow that a lot. Freeze the list first. Inference only, about one job.</li>
+  </ul>
+  The Toto before/after test (null, 3 controls) is repeated with these new controls.</li>
+<li><b>Diagnose Moirai and TimesFM-2.0</b> (time-boxed: one job). Is the failure the model, our wrapper (Moirai patch size, sampling), the matched prefix, or the labels? Check the native prefix, the exact log-likelihood (stored for Moirai), and the alternative patch sizes, all in one small pre-registered job.</li>
+<li><b>Placebo twin:</b> two Chronos-T5 sizes (same data) through the twin test, to measure its false-positive rate. Saved outputs, free.</li>
+</ol>
+
+<h3>Phase 2: a holistic metric suite (≈ 1–2 weeks, mostly CPU)</h3>
+<p>Fix in advance <b>one primary metric, label set and test per hypothesis</b>, with exact formulas (k, the ε in log-ratios, median vs mean, seed handling) and exclusion rules. Every other metric is reported as a secondary specification curve, never chosen by result. ReCaLL has already been looked at, so it is confirmed only on new data or models. Most of it needs no new runs:</p>
+<div class="tablewrap"><table>
+<tr><th>Metric</th><th>What it is, for time series</th><th>Why</th><th>Cost</th></tr>
+<tr><td>Share score (current)</td><td>share of targets hurt by the prefix</td><td>pre-registered primary; CoDeC's aggregation</td><td>none</td></tr>
+<tr><td><b>ReCaLL</b> (arXiv 2406.15968)</td><td>median log((loss with prefix + ε) / (loss without + ε)), ε fixed in advance</td><td>continuous, no ceiling, adjusts for difficulty; unstable near zero loss without ε</td><td>none</td></tr>
+<tr><td><b>Con-ReCall</b> (arXiv 2409.03363)</td><td>contrast between a prefix from a dataset the model saw and one from fresh/unseen data</td><td>tests whether the prefix's own membership matters; a mechanism question that is already largely settled</td><td>optional; one GPU job</td></tr>
+<tr><td>Min-K% / <b>Min-K%++</b> (2310.16789 / 2404.02936)</td><td>worst-k% steps; Min-K%++ standardised by the predictive distribution (exact for Chronos-T5 and Moirai; PIT or CRPS-standardised steps for quantile models, since a density from 9 quantiles is ill-defined)</td><td>strongest training-free static baselines</td><td>none to small</td></tr>
+<tr><td><b>Reference-calibrated loss</b></td><td>score or loss minus the same-architecture twin's (real-data twins preferred: TiRex 1.1/1.0, TiRex-2 pair); a LiRA-style reference (Carlini et al.; Watson et al.)</td><td>removes dataset difficulty, the main confound; the only statistic that cancelled the false alarms</td><td>none (twins already run)</td></tr>
+<tr><td>Blind baseline + "adds beyond blind"</td><td>dataset features only (incl. a zlib-like regularity: permutation entropy, compression ratio); within-tier AUC</td><td>the decisive control</td><td>none</td></tr>
+<tr><td><b>Dataset-inference p-value</b> (Maini et al., 2406.06443)</td><td>combine the scores (weights fitted only on randomized E4/Q3), t-test against unseen series from the same distribution</td><td>a decision with an error rate. Needs IID suspect and validation splits, and a null check (two unseen halves give uniform p-values). Later, only if Phase 1 leaves a usable signal</td><td>none</td></tr>
+</table></div>
+<p>Statistics for the thesis tables:</p>
+<ul>
+<li>units = source clusters (not datasets);</li>
+<li>paired cluster bootstrap;</li>
+<li>exact randomization tests for E4/Q3;</li>
+<li>Holm across families;</li>
+<li>the power of every null stated;</li>
+<li>every variant reported, never best-of.</li>
+</ul>
+
+<h3>Phase 3: downstream tasks on a few models (≈ 1–2 weeks, inference only)</h3>
+<p>Priority: #1, then #5. #2–#4 are optional: novel, but they don't touch the core weakness.</p>
+<div class="tablewrap"><table>
+<tr><th>#</th><th>Experiment</th><th>Models</th><th>Question</th><th>Cost</th></tr>
+<tr><td>1</td><td><b>Membership vs inflation</b></td><td>Chronos-T5 E4 and Chronos-2 Q3 checkpoints (on disk)</td><td>How much does a detected membership improve forecasts (MASE/CRPS on held-out windows)? A calibration curve from score to "how much this benchmark number is inflated".</td><td>hours</td></tr>
+<tr><td>2 <span class="tag">optional</span></td><td><b>Merging and forgetting</b></td><td>same checkpoints</td><td>Does the membership signal survive weight averaging (base↔fine-tune, group A↔B) and continued training? No paper covers merging, even for LLMs.</td><td>merging free; forgetting a few GPU-hours (the only fine-tuning, optional)</td></tr>
+<tr><td>3</td><td><b>Released before/after</b></td><td>Toto-2.0-2.5B base vs FT</td><td>The authors' own documented fine-tune as a natural experiment: does the score rise on the fine-tuned data, against fresh-data controls?</td><td>done: null (p = 0.98) with 3 controls; repeat with the Phase-1 controls</td></tr>
+<tr><td>4 <span class="tag">optional</span></td><td><b>Quantization</b></td><td>Chronos-2, E4/Q3 checkpoints</td><td>Does the score survive int8/4-bit? In LLMs, quantization brings "unlearned" data back.</td><td>very cheap</td></tr>
+<tr><td>5</td><td><b>Does familiarity predict easy benchmarks?</b></td><td>Chronos-2 vs Synth, TiRex 1.0 vs 1.1, all 49 datasets</td><td>The fresh-data result says the score tracks familiarity with a kind of data. Does the same familiarity predict a model's zero-shot advantage over its twin? If yes, the score is a practical warning for leaderboards even when the specific dataset is not leaked. The score and the advantage both come from forecast losses, so the advantage must be measured on held-out windows.</td><td>small (held-out windows)</td></tr>
+<tr><td class="note">later</td><td class="note">Evasion by augmented fine-tuning</td><td class="note">Chronos-T5-small</td><td class="note">Can transformations (scaling, warping, mixing) hide membership but keep the benchmark gain?</td><td class="note">needs fine-tuning; only if time allows</td></tr>
+</table></div>
+
+<h3>Phase 4: write (chapters 2–3 now; the rest from week 2)</h3>
+<p>Proposed thesis structure:</p>
+<ol>
+<li>problem and related work;</li>
+<li>membership inference and contamination: background, CoDeC and the ReCaLL family; the text reproduction of CoDeC;</li>
+<li>prefix-based membership inference for time series: method and validity tools;</li>
+<li>where it works (Chronos family, TimesFM-2.5, causality, twins) and where it fails (Moirai, TimesFM-2.0, new sources), with the multiverse table;</li>
+<li>mechanism (prefix disturbance, not in-context learning; predictability vs exposure);</li>
+<li>evaluation methodology: why name-labelled benchmarks fail, and the TSFMAudit comparison;</li>
+<li>downstream: inflation, merging, before/after;</li>
+<li>limitations.</li>
+</ol>
+<p><b>Related work still to cover</b> (from the external review):</p>
+<ul>
+<li><b>Membership-test pitfalls:</b> Duan et al. 2024 (do membership attacks work on LLMs?); Das et al. 2024 (blind baselines); Meeus et al. (SoK on LLM membership attacks; argues for randomized member/non-member splits, as in E4/Q3).</li>
+<li><b>Reference models and calibration:</b> Carlini et al. (LiRA); Watson et al. (difficulty calibration).</li>
+<li><b>Aggregation:</b> Puerto et al. (collection-level membership inference); Maini et al. 2024 (dataset inference).</li>
+<li><b>Related attacks:</b> Mattern et al. (neighbourhood attack: E6 is a time-series version); Dong et al. (CDD, output peakedness, close to the sharpness mechanism).</li>
+<li><b>Contamination:</b> Oren et al. (exchangeability tests); Golchin &amp; Surdeanu; Fu et al. (critique of contamination detectors).</li>
+<li><b>Time series:</b> Koren et al. (membership attacks on time-series models); Meyer et al. 2510.13654 (benchmark overlap); TSFMAudit 2605.26161.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="decide">9. Decisions for the supervisor</h2>
+<ol>
+<li><b>The fresh-data result.</b> Should the next 1–2 weeks go to explaining it (Phase 1, item 1) before the metric suite and downstream work? Recommended: yes. Each explanation changes the thesis claim:
+  <ul>
+  <li>undisclosed exposure means the detector was right;</li>
+  <li>a fetching artefact means the result is our bug;</li>
+  <li>predictability means the single-model score is a familiarity score, not a membership test, and audits must use real-data twins.</li>
+  </ul></li>
+<li><b>Framing.</b> Is the thesis "a validated characterization of when prefix-based membership inference works for TSFMs" (recommended: matches the evidence), or should it push for a new, stronger membership test?</li>
+<li><b>Deadline.</b> Which date do we plan against? The timeline in section 8 is relative.</li>
+<li><b>Fine-tuning.</b> No new fine-tuning is planned; existing checkpoints cover causality and the downstream tasks. Is short fine-tuning acceptable if a reviewer asks for evasion or forgetting?</li>
+<li><b>Breadth vs depth.</b> More model families (each costs about 1 day of code), or a deeper metric suite and downstream work on the current 6 families?</li>
+<li><b>TSFMAudit.</b> Contact the authors now with the findings (recommended), and how prominently to present the code/paper differences.</li>
+<li><b>Publication.</b> Is a workshop paper (e.g. "Prefix-based membership inference for time-series foundation models: what transfers from LLMs and what does not") a goal before the thesis?</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="onboard">10. Getting started (for new readers)</h2>
+<h3>Glossary</h3>
+<ul>
+<li><b>Membership inference (MIA):</b> deciding from a model's outputs whether some data was in its training set. Here at the level of whole datasets (dataset-level MIA, related to "dataset inference").</li>
+<li><b>Member / non-member = seen / unseen:</b> a dataset is in / not in a model's documented training data.</li>
+<li><b>Contamination:</b> a <i>benchmark</i> was a member. It is the application, not the name of the method.</li>
+<li><b>Cousin:</b> same source at another frequency or subset (e.g. M4 quarterly vs M4 monthly).</li>
+<li><b>Prefix:</b> values put in front of the target's history. <b>Matched</b>: rescaled to the target's level. <b>Shared</b>: normalised with the target's own statistics.</li>
+<li><b>Δ:</b> loss without the prefix minus loss with it (negative = the prefix hurt). <b>Share score:</b> fraction of targets with Δ &lt; 0.</li>
+<li><b>Twin:</b> two models with the same architecture and different documented data.</li>
+<li><b>Help term:</b> CoDeC's claim that same-dataset examples help unseen data more than other context does.</li>
+<li><b>Pre-registration:</b> the plan, labels and tests are committed before the numbers exist.</li>
+</ul>
+<h3>Where things are</h3>
+<div class="tablewrap"><table>
+<tr><th>What</th><th>Where</th></tr>
+<tr><td>Results pages, by phase</td><td><code>docs/t5-findings.html</code> (Chronos-T5), <code>q-findings.html</code> (quantile models), <code>tsfmaudit-comparison.html</code>, <code>validation-without-finetuning.html</code>; full detail in <code>t5-all-results.html</code></td></tr>
+<tr><td>Plans (pre-registrations)</td><td><code>docs/codec-t5-defaults.md</code>, <code>quantile-plan.md</code>, <code>tsfmaudit-plan.md</code>, <code>inference-validation-plan.md</code></td></tr>
+<tr><td>Literature</td><td><code>docs/literature-t5-fragility.html</code>, <code>recall-vs-codec.html</code>, <code>ts-landscape.html</code>, <code>ts-mechanisms.html</code></td></tr>
+<tr><td>Code</td><td><code>src/</code>: <code>codec*.py</code> (method), <code>measure_*.py</code> (jobs), <code>ts_data.py</code> (50 datasets), <code>labels.py</code> + <code>metadata/model_labels.csv</code> (labels), <code>ta_models.py</code> / <code>models_extra.py</code> / <code>moirai_forecast.py</code> (model wrappers)</td></tr>
+<tr><td>Jobs and outputs</td><td><code>jobs/*.sh</code> (each starts with its purpose and submit line), <code>outputs/&lt;job&gt;/</code> with a run record per job</td></tr>
+<tr><td>How to run</td><td><code>CLAUDE.md</code> (environment, GPU cluster, sync commands); <code>uv run</code>; jobs via <code>wrun submit</code> from the repo root</td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="appendix">Appendix: all experiments</h2>
+<div class="tablewrap"><table>
+<tr><th>ID</th><th>Question</th><th>Main number</th><th>Verdict</th></tr>
+<tr><td>Fig 1/3/8a/9</td><td>Text reproduction (Pythia)</td><td class="n">AUC 100%; Fig. 1 exact</td><td class="ok">holds</td></tr>
+<tr><td>E1</td><td>Is it dataset properties?</td><td class="n">properties don't differ (p &gt; 0.25); CoDeC 0.78–0.87 under controls</td><td class="ok">holds</td></tr>
+<tr><td>E2</td><td>Size sweep and controls (Chronos-T5)</td><td class="n">0.82 → 0.89; loss 0.54; help term at chance</td><td class="ok">holds</td></tr>
+<tr><td>E3</td><td>Window-level memorization</td><td class="n">Δ ±0.01, p ≥ 0.17</td><td class="no">null</td></tr>
+<tr><td>E4</td><td>Randomized fine-tuning (Chronos-T5)</td><td class="n">+0.20, p = 0.001</td><td class="ok">causal</td></tr>
+<tr><td>E5</td><td>Mechanism</td><td class="n">attention equal; sharpness and copying correlate</td><td>descriptive</td></tr>
+<tr><td>E6</td><td>Target jitter</td><td class="n">0.46–0.55</td><td class="no">null</td></tr>
+<tr><td>Q1–Q4</td><td>Quantile models (Chronos-2, -small, -Synth, TimesFM-2.5)</td><td class="n">0.75 / 0.67 / 0.42 / 0.77; Q3 +0.12 (p 0.012); help term 0.50</td><td class="ok">holds (help term fails)</td></tr>
+<tr><td>TA1, D1, D2</td><td>Our score on TSFMAudit's benchmark; late windows; same models on ours</td><td class="n">0.45–0.58; TiRex late 0.65; Bolt / TiRex on ours 0.74 / 0.69</td><td class="no">fails there, holds on ours</td></tr>
+<tr><td>TA2</td><td>TSFMAudit head-to-head</td><td class="n">−0.083, p = 0.13</td><td class="mid">inconclusive</td></tr>
+<tr><td>fig3_ts, TW2</td><td>Figure 3 for TSFMs; precision replicate</td><td class="n">0.67–0.89 (Synth 0.42); replicate 0.68–0.75</td><td class="ok">holds (shared labels caveat)</td></tr>
+<tr><td>TW1</td><td>TiRex 1.0 vs 1.1 twin</td><td class="n">+0.113, p = 0.0002</td><td class="ok">holds</td></tr>
+<tr><td>TW3</td><td>Moirai-1.0/1.1</td><td class="n">0.45–0.63; loss 0.61–0.65</td><td class="no">fails</td></tr>
+<tr><td>TW4 + T3</td><td>Toto-2.0 base vs FT</td><td class="n">+0.023 vs +0.090, p = 0.98</td><td class="no">null</td></tr>
+<tr><td>TW5</td><td>TiRex-2 twin</td><td class="n">−0.048, p = 0.91</td><td class="no">null (inferred labels)</td></tr>
+<tr><td>TW6 (T1, T5)</td><td>All 18 quantile models on 15 new datasets (8 additions, 7 fresh)</td><td class="n">Chronos-2 vs Synth AUC 0.80 (p 0.0005); fresh new sources score like seen</td><td class="mid">twin holds; source story fails</td></tr>
+</table></div>
+<p class="note">Sources: all pages in <code>docs/</code>, <code>outputs/</code>, git history. The ReCaLL preview, the Moirai and TimesFM-2.0 results and the twins come from 3 Nov analyses of saved job outputs.</p>
+
+</main>
+</body>
+</html>

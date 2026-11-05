@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Downstream Tasks</title>
+<style>
+:root {
+  --bg: #fbfaf7; --fg: #1d1f22; --muted: #5f6670; --line: #e3e0d8; --card: #ffffff;
+  --accent: #2f6db5; --green: #2e7d4f; --orange: #b4651d; --red: #b03a3a; --tint: #f2efe7; --purple: #6b4fa8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17191c; --fg: #e6e6e3; --muted: #9aa1aa; --line: #30343a; --card: #1e2125;
+    --accent: #7fb0ea; --green: #6cc191; --orange: #e0a062; --red: #e38080; --tint: #24282d; --purple: #b39ce6;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17191c; --fg: #e6e6e3; --muted: #9aa1aa; --line: #30343a; --card: #1e2125;
+  --accent: #7fb0ea; --green: #6cc191; --orange: #e0a062; --red: #e38080; --tint: #24282d; --purple: #b39ce6;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+main { max-width: 940px; margin: 0 auto; padding: 40px 16px 80px; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 6px; }
+h2 { font-size: 1.4rem; margin: 52px 0 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.1rem; margin: 30px 0 6px; }
+p, li { max-width: 80ch; }
+.sub { color: var(--muted); margin: 0 0 24px; }
+a { color: var(--accent); }
+code { font: 0.88em ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--tint); padding: 1px 5px; border-radius: 4px; }
+.box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin: 16px 0; }
+.box.key { border-left: 4px solid var(--accent); }
+.box.warn { border-left: 4px solid var(--orange); }
+.box.good { border-left: 4px solid var(--green); }
+.box.idea2 { border-left: 4px solid var(--purple); }
+.box p:first-child, .box ul:first-child { margin-top: 0; }
+.box p:last-child, .box ul:last-child, .box ol:last-child { margin-bottom: 0; }
+.tablewrap { overflow-x: auto; margin: 14px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; background: var(--card); }
+th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+th { background: var(--tint); font-weight: 600; }
+.tag { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 1px 7px; border-radius: 999px; margin-right: 4px; white-space: nowrap; }
+.free { background: #dff1e6; color: #1f5e39; }
+.cheap { background: #e3ecf8; color: #234f86; }
+.mid { background: #fbecd9; color: #7a4512; }
+.big { background: #f6dede; color: #7c2525; }
+.new { background: #ece4f8; color: #4b3384; }
+.idea { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin: 12px 0; }
+.idea h4 { margin: 0 0 4px; font-size: 1rem; }
+.idea p { margin: 5px 0; }
+.idea ul { margin: 5px 0; }
+.why { color: var(--muted); font-size: 0.93rem; }
+.toc { columns: 2; column-gap: 32px; padding-left: 18px; }
+@media (max-width: 640px) { .toc { columns: 1; } h1 { font-size: 1.6rem; } }
+.unv { color: var(--orange); font-size: 0.85em; font-weight: 600; }
+.note { color: var(--muted); font-size: 0.88rem; }
+svg text { font-family: inherit; }
+.plane { width: 100%; max-width: 560px; display: block; margin: 10px auto; }
+ol.path > li { margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>What contamination detection is for</h1>
+<p class="sub">Downstream tasks, today's problems in time-series evaluation, and OpenTSLM. CoDeC-TS, 2026-10-26. A companion to <code>next-steps-ideas.html</code>, which is about making the detector itself better. This page is about what to <i>do</i> with it. Based on four literature and code searches done today (benchmarks and leaderboards, downstream uses of membership detection, LLMs and time-series memorization, OpenTSLM) and our own results.</p>
+
+<div class="box key">
+<p><b>The short version.</b></p>
+<ol>
+<li><b>Time-series evaluation has a real, current trust problem.</b>
+  <ul>
+  <li>The two main leaderboards (GIFT-Eval, fev-bench) rely on <i>self-reported</i> leakage flags that nobody checks.</li>
+  <li>Only ~6% of 401 public datasets were never used to train some model.</li>
+  <li>The top single models of late 2026 have partly undisclosed training data.</li>
+  <li>A training-free auditing tool is explicitly asked for in recent papers.</li>
+  </ul></li>
+<li><b>Most downstream questions share one recipe:</b> contaminate a model on purpose, do something to it (keep training, compress, unlearn, distill, augment), then measure two things: <i>can we still detect it</i>, and <i>does it still inflate the score</i>. The E4 code already does the first and last step. One pipeline, many questions.</li>
+<li><b>OpenTSLM is a good second target</b>, for a different reason than forecasters. Its Sleep benchmark is split at random by 30-second window, so the test set shares subjects and nights with training. I checked this in their code. The curriculum checkpoints also give a ready-made "seen / not-yet-seen" ladder.</li>
+</ol>
+</div>
+
+<ol class="toc">
+<li><a href="#now">1. What's broken right now</a></li>
+<li><a href="#plane">2. The central idea: detection vs inflation</a></li>
+<li><a href="#life">3. Lifecycle: does contamination survive?</a></li>
+<li><a href="#adv">4. Adversarial: can it be hidden?</a></li>
+<li><a href="#audit">5. Auditing real models and leaderboards</a></li>
+<li><a href="#owners">6. Data owners and privacy</a></li>
+<li><a href="#llm">7. The LLM side</a></li>
+<li><a href="#otslm">8. OpenTSLM</a></li>
+<li><a href="#rank">9. Ranking</a></li>
+<li><a href="#months">10. A shape for the next months</a></li>
+<li><a href="#decide">11. Decisions</a></li>
+</ol>
+
+<p class="note">Cost tags: <span class="tag free">free</span> no GPU / reuses results. <span class="tag cheap">cheap</span> short jobs, existing code. <span class="tag mid">medium</span> new code paths, a week or more. <span class="tag big">big</span> several weeks. <span class="tag new">gap</span> = the search found no time-series version of this. <span class="unv">[to check]</span> = from a search agent, not yet confirmed by us.</p>
+
+<!-- ============================================================ -->
+<h2 id="now">1. What's broken right now in time-series evaluation</h2>
+
+<h3>The benchmarks people use (late 2026)</h3>
+<div class="tablewrap"><table>
+<tr><th>Benchmark</th><th>What it is</th><th>How it handles leakage</th></tr>
+<tr><td><b>GIFT-Eval</b> (Salesforce)</td><td>97 tasks, 7 domains. The main leaderboard.</td><td>A <b>self-declared</b> Yes/No "test data leakage" flag, added in Aug 2025 after requests from other groups. Training on GIFT-Eval's <i>train split</i> (earlier windows of the same series) does <b>not</b> count as leakage.</td></tr>
+<tr><td><b>fev-bench</b> (AutoGluon / AWS)</td><td>100 tasks, 46 with covariates.</td><td>Each model self-reports per task whether it trained on that dataset. Leaky tasks are replaced by Chronos-Bolt's result. Self-reported shares: Moirai-2 28%, TimesFM-2.5 10%, all 2026 releases 0%.</td></tr>
+<tr><td><b>TIME</b> (ICML 2026)</td><td>50 "fresh" datasets.</td><td>Leakage-free by construction (new data). Already receives fine-tuned derivatives of other models.</td></tr>
+<tr><td><b>TS-Arena</b>, <b>LiveHouse-TS</b></td><td>Live forecasting: predictions are submitted before the data exists.</td><td>Rules out test leakage, but not "the model knows this kind of data". LiveHouse reports rankings "dramatically reshuffle" under live evaluation.</td></tr>
+<tr><td><b>BOOM</b> (Datadog)</td><td>Observability metrics.</td><td>Toto trains on Datadog production data; BOOM comes from Datadog staging, hence "no leakage". Same platform, possibly the same services: the correlated-series case.</td></tr>
+</table></div>
+
+<h3>The problems people are actually discussing</h3>
+<ul>
+<li><b>Lineage chaos.</b> Meyer et al. (arXiv 2510.13654) traced 401 datasets: only 6% were never used in any model's training. The same dataset is pretraining data for one model, train/test for another, and "zero-shot evaluation" for a third. Their conclusion: "the benchmark, not the model, must guarantee separation."</li>
+<li><b>Flags are trust-based.</b> GIFT-Eval re-runs submitted code to check scores, but the leakage flag is taken on trust. There are public disputes:
+  <ul>
+  <li>a GitHub discussion on Moirai 2.0 using the train split ("a highly misleading advantage… risks undermining the credibility of the benchmark");</li>
+  <li>an ensemble submitted as "no leakage" that turned out to use other submissions' test outputs, caught only by a reviewer <span class="unv">[to check]</span>.</li>
+  </ul></li>
+<li><b>Small gaps, big ranks.</b> On GIFT-Eval, rank 3 to rank 70 spans only ~6% in relative MASE. A search agent's own calculation from the leaderboard files found:
+  <ul>
+  <li>using the train split gives ~2–3% (Chronos-2 vs Chronos-2-Synth 0.969; TiRex-2 pretrained vs zero-shot 0.972). That's worth tens of ranks.</li>
+  <li>on fev-bench, TimesFM-2.5 scores 0.58× Chronos-2's error on its 10 self-declared leaky tasks, vs 1.08× elsewhere.</li>
+  </ul>
+  These are correlations, not causal, and should be recomputed by us <span class="unv">[to check]</span>.</li>
+<li><b>"Familiarity" decides outcomes.</b> "A Later Test Set Is Not a New Domain" (arXiv 2609.10357, Sep 2026) tested 13 models on data published after their release. Pretrained models win big only where the domain is in their corpus (Wikipedia pageviews: −26–28% MASE), and not on electricity or FX. Their words: "the decisive experiment is a benchmark whose domains are stratified by membership in each model's disclosed corpus, which requires disclosure the field does not currently provide."</li>
+<li><b>The top models are the murkiest.</b>
+  <ul>
+  <li>Timestral-209M (Mistral): top single model on GIFT-Eval, fev and TIME, with an undisclosed real-data stage.</li>
+  <li>TimesFM-3 (Google): removed only fev-bench overlaps from its corpus.</li>
+  <li>Toto 2.0 (Datadog): proprietary telemetry.</li>
+  <li>TimeH2O.</li>
+  </ul>
+  All have open weights (some non-commercial) and mostly <b>quantile outputs only</b>.</li>
+</ul>
+
+<div class="box good">
+<p><b>Why this matters for us.</b> The demand is real and documented, the only existing tool (TSFMAudit) needs fine-tuning and labelled data, and its best result is MCC 0.125. A training-free detector with causal validation fits a gap the field itself has named.</p>
+</div>
+
+<div class="box warn">
+<p><b>Our own E3 result changes how an audit has to be read.</b> Our detector sees the <i>source</i>, not the exact values: a trained window and the held-out end of the same series look the same.</p>
+<ul>
+<li>So a model trained on GIFT-Eval's <b>train split</b> (allowed) will look "seen" on the GIFT-Eval <b>test</b>, just like a model trained on the test itself (not allowed). The detector can't tell the two apart.</li>
+<li>That is a limitation for policing the current rule. But it is exactly the leakage Meyer et al. argue the rule <i>should</i> forbid.</li>
+<li>In practice: models that declare train-split use (Moirai 2, TiRex-2 pretrained) are <b>positive controls</b>, and a high score on a model labelled <b>zero-shot</b> (no shared datasets at all) is the real red flag.</li>
+</ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="plane">2. The central idea: two axes, detection and inflation</h2>
+<p>Almost every downstream question below asks the same thing about a contaminated model: <b>"after X, can we still see the contamination, and does it still help the model cheat?"</b> These are two different numbers:</p>
+<ul>
+<li><b>Detectability</b>: our score, e.g. the CoDeC difference-in-differences vs controls (as in E4).</li>
+<li><b>Inflation</b>: how much better the model forecasts the contaminated data because of the contamination (ΔMASE or ΔCRPS vs controls). Magar &amp; Schwartz (ACL 2022) call this "exploitation" and showed the two need not move together.</li>
+</ul>
+
+<svg class="plane" viewBox="0 0 560 360" role="img" aria-label="Detection vs inflation plane">
+  <rect x="70" y="20" width="460" height="280" fill="none" stroke="currentColor" opacity="0.25"/>
+  <line x1="300" y1="20" x2="300" y2="300" stroke="currentColor" opacity="0.15" stroke-dasharray="4 4"/>
+  <line x1="70" y1="160" x2="530" y2="160" stroke="currentColor" opacity="0.15" stroke-dasharray="4 4"/>
+  <text x="300" y="335" text-anchor="middle" font-size="14" fill="currentColor">score inflation (forecast gain on contaminated data) →</text>
+  <text x="22" y="160" text-anchor="middle" font-size="14" fill="currentColor" transform="rotate(-90 22 160)">detectability →</text>
+  <text x="185" y="60" text-anchor="middle" font-size="13" fill="currentColor" opacity="0.8">seen but harmless</text>
+  <text x="415" y="60" text-anchor="middle" font-size="13" fill="#2e7d4f" font-weight="600">caught cheating</text>
+  <text x="185" y="270" text-anchor="middle" font-size="13" fill="currentColor" opacity="0.8">clean</text>
+  <text x="415" y="270" text-anchor="middle" font-size="13" fill="#b03a3a" font-weight="600">hidden cheating (evasion)</text>
+  <circle cx="440" cy="85" r="7" fill="#2f6db5"/><text x="452" y="90" font-size="12" fill="currentColor">E4, 16k steps</text>
+  <circle cx="400" cy="120" r="7" fill="#2f6db5" opacity="0.6"/>
+  <path d="M440 85 Q 470 180 430 230" fill="none" stroke="#b4651d" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="472" y="190" font-size="12" fill="#b4651d">augmented?</text>
+  <path d="M440 85 Q 330 120 250 230" fill="none" stroke="#6b4fa8" stroke-width="2" marker-end="url(#ar2)"/>
+  <text x="300" y="215" font-size="12" fill="#6b4fa8">forgetting?</text>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b4651d"/></marker>
+    <marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b4fa8"/></marker>
+  </defs>
+</svg>
+<p class="note" style="text-align:center">Every manipulation (keep training, augment, quantize, unlearn, distill) moves a contaminated model somewhere in this plane. The dangerous corner is bottom-right.</p>
+
+<p>E4 already measured both for one point: log-prob DiD +0.23 (the model got better on the treated data) and CoDeC DiD +0.20 (we see it). <b>The step to take: always record forecast error (MASE, CRPS) next to the detector score</b>, for treated and control datasets, at every checkpoint. Then every experiment below produces a point or a path in this plane, and the thesis gets one unifying figure.</p>
+
+<div class="box idea2">
+<p><b>One engine, many experiments.</b> Generalize E4's fine-tuning job into a "scenario runner":</p>
+<ol>
+<li>take a base model;</li>
+<li>contaminate a random half of the datasets (with a chosen dose and form);</li>
+<li>apply a manipulation;</li>
+<li>score detection and inflation on treated, control and genuinely-seen datasets.</li>
+</ol>
+<p>Each section below is then mostly a new config, not new code. Randomized groups and exact permutation p-values carry over from E4.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="life">3. Lifecycle: does contamination survive what happens to models?</h2>
+<p>Real models don't stay as trained. They are fine-tuned further, compressed, merged, distilled. Each step might erase the evidence while keeping the advantage, or the reverse.</p>
+
+<div class="idea">
+<h4>L1. Forgetting half-life <span class="tag cheap">cheap</span></h4>
+<p>Contaminate, then keep training on unrelated data (or on Chronos's own corpus, which is closer to a real pretraining continuation). Score at log-spaced steps. Fit a "half-life" of detectability and of inflation, as a function of steps, learning rate and the size of the contaminated share.</p>
+<p><b>Already seen in E4:</b> fine-tuning on other data took the 4 genuinely seen datasets from 0.94 → 0.75–0.78. Bordt et al. (ICML 2025, arXiv 2410.03249) found LLM contamination is largely forgotten when training continues far enough, with weight decay as the mechanism.</p>
+<p class="why">Practical meaning: "a model that was later fine-tuned can look clean". The key question is whether inflation fades at the same speed. If detection fades faster, an audit after fine-tuning gives false comfort.</p>
+</div>
+
+<div class="idea">
+<h4>L2. Compression and merging <span class="tag cheap">cheap</span> <span class="tag new">merging: gap</span></h4>
+<ul>
+<li><b>Quantization</b> (int8, 4-bit): for LLMs, 4-bit quantization brought "unlearned" knowledge back (21% → 83%, arXiv 2410.16454). Does it amplify, keep or erase our signal?</li>
+<li><b>Merging</b>: average the weights of the group-A and group-B fine-tunes from E4 (both exist already). Is each group still detectable in the merged model? Is the inflation kept? No paper on contamination surviving merges was found, even for LLMs.</li>
+<li><b>Distillation into a smaller model</b>: see L4.</li>
+</ul>
+<p class="why">Very cheap: E4 checkpoints exist, quantization and merging are a few lines, scoring is inference only.</p>
+</div>
+
+<div class="idea">
+<h4>L3. Unlearning verification <span class="tag mid">medium</span></h4>
+<p>Contaminate, then "unlearn" the treated datasets: gradient ascent, or continued training on the rest only. Compare with a model trained without them (the gold standard).</p>
+<ul>
+<li>Does our score go back to the retrained level?</li>
+<li>Does quantization bring it back?</li>
+</ul>
+<p>LLM work (MUSE arXiv 2407.06460, TOFU 2401.06121, Hayes et al. 2403.01218) found weak membership tests overstate unlearning success. No time-series version exists. Practical relevance: a data owner asks a provider to remove their data. How would anyone check?</p>
+</div>
+
+<div class="idea">
+<h4>L4. Synthetic-data laundering <span class="tag mid">medium</span> <span class="tag new">gap</span></h4>
+<p>Synthetic data is the field's proposed fix for leakage (Chronos-2-Synth, TempoPFN, Timestral's "synthetic-first" stage). But synthetic data can be generated <i>by a model that saw real data</i>.</p>
+<p>Experiment:</p>
+<ol>
+<li>contaminate a teacher on group A;</li>
+<li>let it generate series (unconditional, or conditioned on other data);</li>
+<li>train a student only on those.</li>
+</ol>
+<p>Does the student look "seen" on A, and is it better on A? For LLMs, "data laundering" through distillation gave up to +75% on a benchmark (arXiv 2412.15255).</p>
+<p class="why">This tests the field's main fix directly. A positive result means "trained on synthetic data" doesn't guarantee clean.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="adv">4. Adversarial: can contamination be hidden?</h2>
+
+<div class="idea">
+<h4>V1. Evasion by augmentation <span class="tag cheap">cheap</span> <span class="tag new">gap</span></h4>
+<p>The time-series version of "rephrasing the benchmark" (Dekoninck et al. 2402.02823; Yang et al. 2311.04850). Contaminate with <b>transformed</b> copies of the treated data, one transformation at a time:</p>
+<ul>
+<li>rescaling and offset;</li>
+<li>jitter;</li>
+<li>time warping;</li>
+<li>resampling to another frequency;</li>
+<li>reversing;</li>
+<li>mixing with other series (TSMixup, which is how Chronos itself saw its data);</li>
+<li>adding seasonal noise.</li>
+</ul>
+<p>For each, measure the point in the detection–inflation plane. The goal is a map: which transformations keep the advantage but hide it?</p>
+<p class="why">Time series has a natural "paraphrase" family with tunable strength, which text doesn't. Mean-scaling makes Chronos invariant to rescaling by design, so rescaled contamination should be both detected and useful. That is a built-in sanity check.</p>
+</div>
+
+<div class="idea">
+<h4>V2. Detection-aware training <span class="tag mid">medium</span></h4>
+<p>The strongest adversary knows the detector. Can a model be trained on the treated data while being penalized for being "fragile to a prefix" on it? If yes, how much inflation does it keep? This tells us how robust the method is and what its limits are.</p>
+</div>
+
+<div class="idea">
+<h4>V3. Correlated-series leakage <span class="tag cheap">cheap</span></h4>
+<p>Contaminate with <b>sister series</b> instead of the target series: same source, other sensors (e.g. the other stations of a traffic dataset), or the same period of a correlated domain. Meyer et al.'s S&amp;P 500 example: leaked series that were only ~1.6% of training gave up to ~37% gains <span class="unv">[to check]</span>. Do we detect it? Does the target get inflated? This is the BOOM / Toto situation (production vs staging of the same platform), and E2-from-last-page (ETTh1 → ETTh2).</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="audit">5. Auditing real models and leaderboards</h2>
+
+<div class="idea">
+<h4>A1. Validate on known pairs first <span class="tag cheap">cheap</span> (needs a quantile score)</h4>
+<p>Before accusing anyone, show the detector reads published pairs correctly:</p>
+<ul>
+<li><b>Chronos-2 vs Chronos-2-Synth</b> (real + synthetic vs synthetic only);</li>
+<li><b>TiRex-2 pretrained vs zero-shot</b> (with vs without GIFT-Eval train splits);</li>
+<li><b>Toto-2.0 base vs fine-tuned</b>;</li>
+<li><b>Moirai 2</b> (declared train-split use).</li>
+</ul>
+<p>Each is a natural experiment where the authors themselves say what changed. Most are quantile models, so this needs the quantile version of our score (C1 of the other page).</p>
+</div>
+
+<div class="idea">
+<h4>A2. Audit the self-reported flags <span class="tag big">big</span>, highest impact</h4>
+<p>Score GIFT-Eval and fev-bench datasets under each open-weight model, and compare against what each model declares. Top-priority targets by how unclear their data is:</p>
+<ul>
+<li>Timestral-209M (undisclosed real-data stage, claims zero-shot);</li>
+<li>TimesFM-3;</li>
+<li>Toto 2.0;</li>
+<li>TimeH2O.</li>
+</ul>
+<p>Report <i>where a model scores as "seen" while it declares zero-shot</i>. Thresholds come from the validated pairs (A1) and from TSFMAudit's FP-0 rule (no clean calibration dataset flagged).</p>
+<p class="why">One true positive would reorder a leaderboard where 2–3% means dozens of ranks. This needs care in wording and should go to the maintainers or authors before anything public. A wrong accusation is worse than none.</p>
+</div>
+
+<div class="idea">
+<h4>A3. Inflation calibration and contamination-adjusted rankings <span class="tag mid">medium</span> <span class="tag new">gap</span></h4>
+<p>From the scenario runner we get pairs of (detector score, inflation). Fit the relation, then use it to estimate how much of a model's leaderboard advantage on a dataset is plausibly contamination. ConStat (arXiv 2405.16281) does this for LLMs by comparing with reference models. Practical output: a leaderboard computed only on datasets each model scores as clean, instead of fev-bench's blanket "replace leaky tasks with Chronos-Bolt".</p>
+</div>
+
+<div class="idea">
+<h4>A4. Vetting "fresh" datasets <span class="tag cheap">cheap</span></h4>
+<p>Benchmarks like TIME and LiveHouse need datasets that no model has seen. A training-free score over a panel of open models is a cheap pre-release screen. TSFMAudit reports 95%+ of TIME as clean; we could check that independently.</p>
+</div>
+
+<div class="idea">
+<h4>A5. Lineage: who trained on what, who fine-tuned from whom <span class="tag big">big</span></h4>
+<p>A model × dataset score matrix (rows: open models; columns: datasets) has a structure:</p>
+<ul>
+<li>models that share a corpus have similar rows;</li>
+<li>a fine-tuned derivative inherits its parent's row plus its own fine-tuning data. TIME already receives "fine-tuned Chronos-2 derivatives".</li>
+</ul>
+<p>Infer undisclosed corpora from the matrix, the substitute for disclosure that 2609.10357 says the field lacks.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="owners">6. Data owners and privacy</h2>
+
+<div class="idea">
+<h4>P1. "Did you train on my data?" as a statistical test <span class="tag cheap">cheap</span></h4>
+<p>Turn the score into a p-value. Compare the suspect dataset against a held-out set <i>from the same source</i> that surely wasn't used, as LLM Dataset Inference does (Maini et al. 2406.06443). The output is "your smart-meter data was used, p = 0.003", not an AUC. A data owner can't run an AUC over 31 datasets, but they can run this.</p>
+<p class="why">E3 matters here too. Since the signal is about the source, the held-out set must come from the same source but not the same series (e.g. other households). Otherwise both sides look "seen".</p>
+</div>
+
+<div class="idea">
+<h4>P2. Radioactive time series: canaries in training data <span class="tag mid">medium</span> <span class="tag new">gap</span></h4>
+<p>A data owner could mark their series before publishing: a keyed, low-amplitude periodic or pseudo-random motif. After a model trains on it, the owner tests whether the model "expects" the motif.</p>
+<ul>
+<li>For text, data watermarks are detectable with a hypothesis test (arXiv 2402.10892).</li>
+<li>For time series, watermarking exists only for model <i>outputs</i> (TimeWak, Waltz), not training data.</li>
+</ul>
+<p>Compare with our passive detector: how much signal does an active mark add, and at what cost to the data's usefulness?</p>
+</div>
+
+<div class="idea">
+<h4>P3. Subject-level membership in health and smart-meter data <span class="tag mid">medium</span></h4>
+<p>Fine-tune a forecaster on a subset of households (smart meters) or patients (wearables, ECG). Can the score tell <i>which people</i> were in the training set?</p>
+<ul>
+<li>Johansson et al. (2509.04169) found user-level attacks on small forecasters are often perfect.</li>
+<li>Nobody has tested foundation models.</li>
+</ul>
+<p>This is the privacy face of the same tool, and it connects to OpenTSLM (section 8).</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="llm">7. The LLM side: language models and time series</h2>
+<p>General LLMs are used as forecasters (LLMTime) and as the backbone of time-series language models. They saw the web, which includes many famous time series.</p>
+
+<div class="idea">
+<h4>M1. Do open LLMs know the classic benchmarks? <span class="tag cheap">cheap</span> <span class="tag new">gap</span></h4>
+<p><b>What's known:</b></p>
+<ul>
+<li>GPT-3.5/4 reproduce popular tables verbatim, and their stock and FX forecast error jumps after their training cutoff ("Elephants Never Forget", 2404.06209).</li>
+<li>GPT-4 reproduces blocks of a HAR sensor dataset (2406.05900).</li>
+</ul>
+<p><b>The gap:</b> nobody has tested open LLMs (Llama, Qwen, Gemma) on ETTh1, Electricity, Traffic, Weather, M4, Air Passengers or sunspots.</p>
+<p><b>Experiment:</b> run our prefix score on LLMTime-style serialized series vs series published after each model's cutoff. Feasible on one GPU up to 70B in 4-bit.</p>
+</div>
+
+<div class="idea">
+<h4>M2. A known-cutoff validation <span class="tag cheap">cheap</span></h4>
+<p>Score monthly windows of stock or FX series under LLMs with known training cutoffs. The detector score should show a <b>step change at the cutoff</b>. That is a validation where the answer is known in advance, using the same logic as lookahead-bias papers in finance (2512.23847, 2504.14765). For Chronos-T5, the analogue is series that continue past the end of its corpus.</p>
+</div>
+
+<div class="idea">
+<h4>M3. An order test: is the true time order "too likely"? <span class="tag cheap">cheap</span> <span class="tag new">gap</span></h4>
+<p>Oren et al. (2310.17623) prove contamination by showing a benchmark's canonical order is more likely than shuffled orders. For time series you can't shuffle points (that destroys the dynamics), but you can <b>swap same-season blocks</b>, e.g. the weeks of a year. For an unseen series the true order and the swaps should be about equally likely; for a memorized one the true order wins.</p>
+<p>It is a second, independent training-free test, for TSFMs and LLMs alike. It also gives a p-value per dataset, though only an approximate one.</p>
+</div>
+
+<div class="idea">
+<h4>M4. Format robustness <span class="tag cheap">cheap</span></h4>
+<p>In LLMs, memorization is tied to the exact string: change decimals, separators or scaling, and the "memory" may vanish (seen in Elephants). Chronos's mean-scaling and binning makes it largely format-invariant, so this is a point where TSFM detection could be <i>more</i> robust than LLM detection. Worth showing side by side.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="otslm">8. OpenTSLM</h2>
+
+<h3>What it is</h3>
+<ul>
+<li><b>Paper:</b> Langer et al., "OpenTSLM", arXiv 2510.02410, ICML 2026. Stanford BDHG with ETH Zurich (CDHI) and others.</li>
+<li><b>Code:</b> MIT licence.</li>
+<li><b>Models:</b> about 50 checkpoints on Hugging Face (Llama-3.2 1B/3B and Gemma-3 270M/1B backbones with LoRA). The base Llama and Gemma weights are gated.</li>
+<li><b>How the series enter:</b> scaled to [−1, 1], patched and encoded. <b>SoftPrompt</b> adds them as extra tokens; <b>Flamingo</b> uses cross-attention. The original mean and std are given in the text prompt.</li>
+<li><b>Output:</b> a written rationale ending in "Answer: &lt;label&gt;".</li>
+<li><b>Curriculum, 5 stages,</b> each starting from the previous checkpoint:
+  <ol>
+  <li>TSQA (synthetic Q&amp;A);</li>
+  <li>M4 captioning;</li>
+  <li>HAR-CoT (activity recognition);</li>
+  <li>Sleep-CoT (sleep staging, SleepEDF);</li>
+  <li>ECG-QA-CoT (PTB-XL).</li>
+  </ol></li>
+<li><b>Rationales:</b> written by GPT-4o from a plot <i>given the correct label</i>.</li>
+<li><b>Likelihood:</b> the code's <code>compute_loss</code> already scores answer tokens with teacher forcing, so the likelihood of a rationale given a series is ~10 lines away.</li>
+</ul>
+<p class="note">A follow-up, OpenTSLM TeeMoE (Qwen-27B plus an ensemble of forecasters, 2609.40265), is a poor target: it is large and its data is poorly documented.</p>
+
+<h3>The problem we can point at</h3>
+<div class="box warn">
+<p><b>Sleep-CoT is split at random by 30-second window, not by person.</b> I checked this in their code (<code>sleepedf_cot_loader.py</code>, commit 2968f4b):</p>
+<pre style="overflow-x:auto;font-size:0.85rem;background:var(--tint);padding:10px;border-radius:6px">train_val_df, test_df = train_test_split(df, test_size=0.1, random_state=seed, stratify=df['label'])</pre>
+<ul>
+<li>Windows from the same night of the same person, often neighbouring windows, land in both train and test. Sleep stages are strongly autocorrelated, so a test window can have a near-twin in training.</li>
+<li>Sleep is OpenTSLM's headline result (F1 69.9). On a window-level split, that number mixes generalization with recognizing the same recordings.</li>
+<li><b>Still to check:</b> whether the released CSV carries subject or night IDs (needed to measure the overlap). And how HAR-CoT was split: it ships as ready-made CSVs and the paper doesn't say.</li>
+<li><b>The clean contrast:</b> ECG-QA-CoT keeps ECG-QA's original split, which is by <b>patient</b> (8:2 by PTB-XL patient ID). It is the built-in control.</li>
+<li>The paper has no discussion of leakage or subject overlap.</li>
+</ul>
+<p>This is a common mistake in sleep and HAR work, not a scandal. OpenTSLM is co-authored by ETH people, so the natural first step is a friendly conversation, not a "gotcha" paper.</p>
+</div>
+
+<h3>Three experiments</h3>
+<div class="idea">
+<h4>O1. The curriculum ladder: seen and not-yet-seen, from the authors <span class="tag cheap">cheap</span></h4>
+<p>Take the five stage checkpoints of one model (e.g. Llama-1B SoftPrompt: <code>-tsqa</code>, <code>-m4</code>, <code>-har</code>, <code>-sleep</code>, <code>-ecg</code>). Score train and test data of every stage under every checkpoint, with the prefix score and with plain loss, Min-K% and zlib as baselines.</p>
+<p><b>Prediction:</b> each dataset's score jumps exactly at the checkpoint where it enters the curriculum. This is the same causal design as E4, but released by the authors, so nobody can say we tuned it.</p>
+<p><span class="unv">[to check]</span> that the released stage checkpoints really are the curriculum chain (the code suggests it).</p>
+</div>
+
+<div class="idea">
+<h4>O2. Sleep evaluation integrity and subject membership <span class="tag mid">medium</span></h4>
+<p>Reproduce the seed-42 split exactly. Then add <b>fresh SleepEDF subjects</b> (the full dataset on PhysioNet has many more nights than Sleep-CoT uses). Compare three groups under the trained model:</p>
+<ol>
+<li>train windows;</li>
+<li>test windows from subjects that are also in train;</li>
+<li>windows from subjects never used.</li>
+</ol>
+<p>Accuracy and our score are measured on all three.</p>
+<ul>
+<li><b>If test sits with train rather than with fresh subjects</b>, the headline number is partly memorization, and the model leaks which people were in its training set. That is a privacy finding for a medical model.</li>
+<li><b>ECG</b> (patient-split) is run the same way as a negative control.</li>
+</ul>
+<p><b>Practical detail:</b> fresh windows need rationales for scoring. Score the label tokens only ("Answer: N2"), or generate rationales the same way the paper did.</p>
+</div>
+
+<div class="idea">
+<h4>O3. Sample-level membership on rationales <span class="tag cheap">cheap</span></h4>
+<p>Train vs test rationales for HAR and ECG: prefix score vs loss, Min-K% and zlib. Also score only the "Answer: label" part to separate memorizing <i>text</i> from memorizing <i>labels</i>.</p>
+</div>
+
+<div class="box key">
+<p><b>Honest verdict on OpenTSLM.</b></p>
+<ul>
+<li><b>For:</b> small open models, exact labels, a built-in checkpoint ladder, trivial teacher forcing, a real and unreported evaluation weakness, a medical privacy angle, and a connection to ETH.</li>
+<li><b>Against:</b> here our method scores the likelihood of <i>GPT-4o text and labels given a series</i>, not the future of a series. It becomes a ReCaLL-style text membership test with time-series input, so a different object from the forecasting thesis. Training ran for many epochs, so plain loss will probably separate train from test on its own. The contribution must come from the subject-level and evaluation-integrity framing, not from "our detector beats loss".</li>
+<li><b>Fit:</b> a strong <b>extension chapter</b> ("the same question for time-series language models"), built on O1 and O2. Not a replacement for the forecasting line.</li>
+</ul>
+</div>
+
+<h3>Other time-series language models, for reference</h3>
+<div class="tablewrap"><table>
+<tr><th>Model</th><th>One line</th><th>Open weights</th></tr>
+<tr><td>ChatTS (2412.03104)</td><td>Qwen-14B plus a series encoder, trained on <b>synthetic</b> data</td><td>Yes</td></tr>
+<tr><td>Time-MQA (2503.01875)</td><td>~200k Q&amp;A pairs built from public datasets in 12 domains</td><td><span class="unv">[to check]</span></td></tr>
+<tr><td>TimeOmni-1 (2509.24803)</td><td>RL-trained reasoning model (NVIDIA)</td><td>Yes</td></tr>
+<tr><td>LLaSA (2406.14498)</td><td>IMU encoder plus Llama, Q&amp;A on sensor data</td><td>Yes</td></tr>
+<tr><td>SensorLLM, ITFormer, Time-R1</td><td>Sensor alignment, engine Q&amp;A, forecasting by reasoning</td><td><span class="unv">[to check]</span></td></tr>
+</table></div>
+<p class="note">TS-Agent (2510.07432) reports that LLMs answer time-series reasoning benchmarks at 78–92% <i>without seeing the series</i>. The questions themselves leak the answers. "Semantics or Structure?" (2608.22321) finds that swapping the text in a multimodal forecasting benchmark changes error by &lt;0.5%. Multimodal time-series benchmarks have their own integrity problems; our method addresses only part of them.</p>
+
+<!-- ============================================================ -->
+<h2 id="rank">9. Ranking</h2>
+<p>Each idea is scored on four criteria: does a time-series version already exist (novelty), feasibility on our setup (one 96 GB GPU, existing E4 code), practical relevance, and how well it fits the thesis question.</p>
+<div class="tablewrap"><table>
+<tr><th>#</th><th>Idea</th><th>Novelty</th><th>Feasibility</th><th>Relevance</th><th>Why</th></tr>
+<tr><td>1</td><td>V1 Evasion by augmentation</td><td>gap</td><td>high</td><td>high</td><td>Natural "paraphrase" family for time series; reuses E4; maps the limits of every detector, ours and TSFMAudit's</td></tr>
+<tr><td>2</td><td>L1 + L2 Forgetting, quantization, merging</td><td>merging: gap</td><td>very high</td><td>high</td><td>E4 checkpoints exist; mostly inference</td></tr>
+<tr><td>3</td><td>A1 → A2 Validate on known pairs, then audit flags</td><td>first training-free audit</td><td>medium (needs quantile score)</td><td><b>highest</b></td><td>What the field asks for; needs careful handling</td></tr>
+<tr><td>4</td><td>O1 + O2 OpenTSLM ladder and Sleep integrity</td><td>unreported issue</td><td>high / medium</td><td>high (medical, privacy)</td><td>Concrete, checkable, connected to ETH</td></tr>
+<tr><td>5</td><td>A3 Inflation calibration and adjusted rankings</td><td>gap</td><td>medium</td><td>high</td><td>Falls out of the scenario runner</td></tr>
+<tr><td>6</td><td>L4 Synthetic-data laundering</td><td>gap</td><td>medium</td><td>high</td><td>Tests the field's main fix</td></tr>
+<tr><td>7</td><td>M3 Order test</td><td>gap</td><td>high</td><td>medium</td><td>A second independent detector, cheap</td></tr>
+<tr><td>8</td><td>P1 / P2 Dataset inference test and radioactive series</td><td>P2: gap</td><td>medium</td><td>medium–high</td><td>The data-owner framing</td></tr>
+<tr><td>9</td><td>M1 / M2 Open LLMs on classic benchmarks, cutoff step</td><td>M1: gap</td><td>high</td><td>medium</td><td>Further from the core thesis</td></tr>
+<tr><td>10</td><td>L3 Unlearning, V2 detection-aware training, A5 lineage</td><td>gap</td><td>medium–low</td><td>medium</td><td>Later, if time allows</td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="months">10. A shape for the next months</h2>
+<p>A sketch to react to, not a schedule. It assumes the "make the detector solid" basics from <code>next-steps-ideas.html</code> (more datasets, a quantile score, the free re-analyses) run alongside.</p>
+<ol class="path">
+<li><b>Build the engine (first weeks).</b>
+  <ul>
+  <li>Turn E4's fine-tuning job into the scenario runner: config in (contaminate what, how, then which manipulation), detection plus MASE/CRPS out, for treated, control and seen datasets.</li>
+  <li>Add the quantile version of the score (needed for every 2026 model).</li>
+  <li>Re-express E4 as the first point in the detection–inflation plane.</li>
+  </ul></li>
+<li><b>Lifecycle and adversarial track (cheap, many results).</b>
+  <ul>
+  <li>Forgetting half-life.</li>
+  <li>Quantization and merging of the existing E4 checkpoints.</li>
+  <li>Augmentation evasion (one transformation per config).</li>
+  <li>Correlated-series leakage.</li>
+  </ul>
+  Mostly configs; each gives a path in the plane.</li>
+<li><b>OpenTSLM track (parallel, in a separate code path).</b>
+  <ul>
+  <li>O1, the curriculum ladder: inference only, small models.</li>
+  <li>Then O2, after a conversation with the authors and a check of subject IDs.</li>
+  </ul></li>
+<li><b>Real-world audit track (later, needs 1 and the quantile score).</b>
+  <ul>
+  <li>Validate on published pairs (Chronos-2 / Synth, TiRex-2 pretrained / zero-shot, Moirai 2).</li>
+  <li>Then score the top models' benchmark datasets.</li>
+  <li>Then inflation-adjusted rankings.</li>
+  </ul>
+  Findings go to maintainers or authors first.</li>
+<li><b>Stretch:</b> synthetic-data laundering, the order test, radioactive series, LLM memorization of classic benchmarks.</li>
+</ol>
+
+<h2 id="decide">11. Decisions for you and your supervisor</h2>
+<ol>
+<li><b>Which story leads?</b> "Detection under real-world conditions" (lifecycle and evasion: controlled, publishable, low risk) or "auditing the leaderboards" (highest impact, needs care and more models)? They share the engine, so the question is order, not choice.</li>
+<li><b>OpenTSLM:</b> an extension chapter, or a separate side project? And who talks to the authors first, given the ETH connection?</li>
+<li><b>Quantile score:</b> almost every 2026 model gives only quantiles. Building that version early unlocks the audit track and TSFMAudit's models.</li>
+<li><b>Publishing findings about others' models:</b> agree a rule before starting, e.g. results about a specific model go to its authors before any write-up.</li>
+<li><b>Scope of "contamination":</b> train-split use is allowed by GIFT-Eval's rules but looks the same to our detector as test use (E3). Do we argue the rule is wrong (as Meyer et al. do), or only flag what violates the current rule?</li>
+</ol>
+
+<p class="note" style="margin-top:40px"><b>Sources</b> (arXiv ids; checked on abstract pages by the search agents unless marked):</p>
+<ul class="note">
+<li><b>Benchmarks:</b> GIFT-Eval 2410.10393 and its GitHub (results configs, discussions #46/#47, PR #129); fev-bench 2509.26468; TIME 2602.12147; TS-Arena 2512.20761; LiveHouse-TS 2608.17299; BOOM/Toto 2505.14766; Later Test Set 2609.10357; Meyer et al. 2510.13654; No Champions in LTSF 2502.14045; TSFMAudit 2605.26161.</li>
+<li><b>Downstream:</b> Bordt et al. 2410.03249; Jagielski et al. 2207.00099; quantization MIA 2502.06567; quantization un-unlearning 2410.16454; Dekoninck et al. 2402.02823; Yang et al. 2311.04850; translation contamination 2406.13236; MUSE 2407.06460; TOFU 2401.06121; Hayes et al. 2403.01218; Dataset Inference 2406.06443; data watermarks 2402.10892; radioactivity 2402.14904; CDI 2411.12858; TimeWak 2506.06407; Waltz 2507.20762; HuRef 2312.04828; model independence tests 2502.12292; ConStat 2405.16281; Data Contamination Quiz 2311.06233; Oren et al. 2310.17623; Time Travel 2308.08493; Johansson et al. 2509.04169; Koren et al. 2407.02870; user inference 2310.09266; Duan et al. 2402.07841; blind baselines 2406.16201; Meeus et al. 2406.17975; FSD 2410.10880; data laundering 2412.15255; Magar &amp; Schwartz 2203.08242.</li>
+<li><b>LLMs and time series:</b> LLMTime 2310.07820; Elephants Never Forget 2404.06209; LLMs memorize sensor datasets 2406.05900; Tan et al. 2406.16964; Memorization Problem 2504.14765; Lookahead Propensity 2512.23847; ForecastBench 2409.19839; Context is Key 2410.18959; TS-Agent 2510.07432; Semantics or Structure 2608.22321.</li>
+<li><b>OpenTSLM:</b> 2510.02410, github.com/StanfordBDHG/OpenTSLM (split code checked by me at commit 2968f4b), huggingface.co/OpenTSLM, TeeMoE 2609.40265; ECG-QA split 2306.15681.</li>
+</ul>
+<p class="note">Numbers marked [to check] or described as a search agent's own calculation (GIFT-Eval and fev-bench ratios) should be recomputed before they appear in any text.</p>
+
+</main>
+</body>
+</html>

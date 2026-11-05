@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time-Series Mechanisms</title>
+<style>
+  :root { --bg:#f6f7f5; --paper:#ffffff; --ink:#1c2321; --muted:#5b6662; --rule:#d4dad7; --strong:#1c2321; --accent:#2c5d8a;
+          --good:#2f6b45; --bad:#8a3b4a; --note:#f6efe3; --notebar:#a8661a; --key:#e7f1ea; --keybar:#2f6b45; --code:#e8eef2; }
+  @media (prefers-color-scheme: dark) { :root { color-scheme: dark; --bg:#141918; --paper:#1b2120; --ink:#e4e9e6; --muted:#9aa5a1;
+          --rule:#2f3836; --strong:#9aa5a1; --accent:#8ab6dc; --good:#8fcaa3; --bad:#d98a99; --note:#2a241b; --notebar:#e0a85c;
+          --key:#1b2a20; --keybar:#8fcaa3; --code:#1f2d3a; } }
+  body { background:var(--bg); color:var(--ink); font-family: Georgia, "Times New Roman", serif; font-size:17px; line-height:1.62;
+         margin:0; padding:40px 16px 80px; }
+  main { max-width:48rem; margin:0 auto; }
+  h1 { font-size:2rem; margin:0 0 .3rem; line-height:1.2; }
+  .sub { color:var(--muted); margin:0 0 1.4rem; }
+  h2 { font-size:1.3rem; margin:2.3rem 0 .6rem; padding-top:1rem; border-top:1px solid var(--rule); line-height:1.3; }
+  h3 { font-size:1.02rem; margin:1.2rem 0 .3rem; }
+  p { margin:0 0 .8rem; } ul, ol { margin:0 0 .8rem; padding-left:1.3rem; } li { margin-bottom:.3rem; }
+  code { background:var(--code); padding:0 .25em; border-radius:3px; font-size:.86em; font-family: Menlo, monospace; }
+  .key { background:var(--key); border-left:3px solid var(--keybar); padding:.8rem 1rem; border-radius:0 6px 6px 0; margin:.6rem 0 1rem; }
+  .note { background:var(--note); border-left:3px solid var(--notebar); padding:.7rem 1rem; border-radius:0 6px 6px 0; margin:.6rem 0 1rem; }
+  .scroll { overflow-x:auto; margin:.4rem 0 1rem; }
+  table { border-collapse:collapse; width:100%; font-size:.88rem; line-height:1.4; }
+  th, td { text-align:left; vertical-align:top; padding:.4rem .55rem; border-bottom:1px solid var(--rule); }
+  thead th { border-bottom:1.5px solid var(--strong); color:var(--muted); font-weight:600; font-size:.78rem; text-transform:uppercase; letter-spacing:.03em; }
+  pre { background:var(--code); padding:.7rem .9rem; border-radius:6px; overflow-x:auto; font-size:.84rem; line-height:1.45; font-family: Menlo, monospace; }
+  .src { font-size:.85rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+
+<h1>How time-series models use their context</h1>
+<p class="sub">Running notes on mechanisms in time-series foundation models, started 28 October 2026, for the thesis writing. One idea per section, with the sources it rests on and how firm the evidence is. Companion to <code>recall-vs-codec.html</code> (prefix-based detection on text) and <code>literature-t5-fragility.html</code> (the earlier literature review).</p>
+
+<h2>1. Induction heads and context parroting</h2>
+
+<div class="key"><b>The idea.</b> An <b>induction head</b> is the transformer circuit that does <code>[A][B] … [A] → [B]</code>: when the current token appeared earlier, predict the token that followed it then. <b>Context parroting</b> is the multi-token version for time series: match the last several values against the context and copy what followed the best match. This would also explain why language models trained only on text can forecast time series: their induction heads can be reused for it.</div>
+
+<h3>Induction heads (text)</h3>
+<p>Olsson et al. (Anthropic, 2022) describe a two-step attention circuit that emerges during training of language models: one head marks, for every position, which token came just before it; a second head then looks for an earlier position whose preceding token matches the current one and copies the token found there. In a sequence such as</p>
+<pre>... Harry Potter went to ... Harry → Potter</pre>
+<p>the model predicts "Potter" after the second "Harry" because it saw "Harry Potter" earlier <i>in the same input</i>. Olsson et al. link the appearance of these heads during training to the appearance of in-context learning. Their diagnostic: on a random token sequence repeated twice, a model with induction heads predicts the second copy almost perfectly.</p>
+
+<h3>Context parroting (time series)</h3>
+<p>Zhang &amp; Gilpin (ICLR 2026) observed that Chronos often forecasts chaotic systems by copying from its input, and wrote the strategy down as a baseline:</p>
+<ol>
+  <li>take the last <i>D</i> values of the context (the query motif);</li>
+  <li>find the length-<i>D</i> stretch elsewhere in the context closest to it (Euclidean distance);</li>
+  <li>copy the values that followed that stretch as the forecast, repeating until the horizon is reached.</li>
+</ol>
+<pre>context:  ... 3 5 8 6 2 ...........  3 5 8   → forecast: 6 2 ...
+                 match ↑                query</pre>
+<p>The correspondence with induction heads, in their words: "the query lookup acts as a copy head, the nearest-neighbor match is a selector, and the exact repetition is the aggregation operation". The difference is the length of the match: an induction head matches one token, parroting matches <i>D</i> consecutive values, and "it is easy to imagine context parroting emerging naturally from combining multiple induction heads".</p>
+<p>The same algorithm has an older name in nonlinear dynamics: a nearest-neighbour forecast in a delay embedding (Takens' theorem). In limiting cases it coincides with simplex projection and the S-map (Sugihara &amp; May 1990).</p>
+
+<h3>Why text models can forecast time series</h3>
+<p>Language models used without any time-series training (numbers written out as text, e.g. LLMTime, Gruver et al. 2024) forecast surprisingly well. Zhang &amp; Gilpin's explanation: the induction heads a model learns on text are generic copy machinery. Applied to a serialized series, "the induction heads formed from training on natural language happen to be also effective for predicting time series and can be easily repurposed to implement strategies such as context parroting". Their scaling argument supports this indirectly: parroting reproduces the in-context scaling law Liu et al. (2024) reported for LLMs on dynamical systems (forecast error falling as a power of context length), with the exponent set by the fractal dimension of the system's attractor.</p>
+
+<h3>How firm the evidence is</h3>
+<div class="scroll"><table>
+  <thead><tr><th>claim</th><th>status</th><th>source</th></tr></thead>
+  <tbody>
+    <tr><td>Induction heads exist in text transformers and go with in-context learning</td><td>shown (circuits, training dynamics)</td><td>Olsson et al. 2022</td></tr>
+    <tr><td>Chronos often forecasts chaotic systems by copying from its context</td><td>shown on examples and benchmarks</td><td>Zhang &amp; Gilpin 2024; 2026, Fig. 1</td></tr>
+    <tr><td>A parroting algorithm beats leading TS foundation models on chaotic and several scientific systems</td><td>shown (135 chaotic systems; turbulence, ECG, circuits, oscillators)</td><td>Zhang &amp; Gilpin 2026, §5</td></tr>
+    <tr><td>The copying in Chronos is done by a few sharp cross-attention heads; removing one can break it</td><td>shown by ablation</td><td>Bao et al. 2026</td></tr>
+    <tr><td>Parroting is built from induction heads</td><td><b>proposed parallel</b>, not tested on a TS model</td><td>Zhang &amp; Gilpin 2026, §2</td></tr>
+    <tr><td>LLMs forecast time series by reusing their induction heads</td><td><b>hypothesis</b>, consistent with the scaling-law result</td><td>Zhang &amp; Gilpin 2026, §2, §5.2</td></tr>
+  </tbody>
+</table></div>
+
+<h3>What follows for the thesis</h3>
+<ul>
+  <li><b>What "in-context learning" means for a forecaster.</b> For Chronos-type models, the best-documented use of the context is copying matching motifs, not learning the properties of a dataset from examples. A context helps when it contains a motif whose continuation is right, and can mislead when a look-alike motif continues differently.</li>
+  <li><b>Copying from the context is not memory of training data.</b> Parroting copies from the input. A context-based contamination test uses this machinery (it is what makes the prediction move), but the copying itself says nothing about what was trained on. The two should be kept apart in the writing.</li>
+  <li><b>Model families should differ.</b> Zhang &amp; Gilpin find that Chronos (cross-entropy over value bins) parrots most, while models trained with squared error (TimesFM, Time-MoE) or quantile loss (Chronos-Bolt) tend to regress to the mean. A prefix may therefore act differently across families (our inference; the paper does not test prefixes).</li>
+  <li><b>A shared vocabulary with text.</b> The same circuit links the text side (induction heads, ReCaLL and CoDeC on LLMs) and the time-series side (parroting in Chronos), which gives one mechanism to discuss across both modalities.</li>
+</ul>
+
+<h3>Open questions</h3>
+<ul>
+  <li>Do Chronos's copying heads (Bao et al.) pass the induction-head test of Olsson et al. (a repeated random token sequence)?</li>
+  <li>Does removing them change how a prefix moves the likelihood of the true future, and differently for seen and unseen data?</li>
+  <li>Do models trained with squared-error or quantile losses copy at all when given a look-alike context?</li>
+</ul>
+
+<p class="src">Sources: Olsson et al., "In-context Learning and Induction Heads", Anthropic 2022, arXiv 2209.11895. Zhang &amp; Gilpin, "Context parroting: A simple but tough-to-beat baseline for foundation models in scientific machine learning", ICLR 2026, arXiv 2505.11349 (read in full, v3). Bao, Vattikuti, Lai, Gilpin, "Universal Redundancies in Time Series Foundation Models", 2026, arXiv 2602.01605 (from the literature review, not re-read). Gruver et al., "Large Language Models Are Zero-Shot Time Series Forecasters", NeurIPS 2023 (LLMTime), arXiv 2310.07820. Liu et al. 2024a, in-context scaling law for LLMs on dynamical systems (as cited by Zhang &amp; Gilpin; not read). Sugihara &amp; May, Nature 1990 (simplex projection).</p>
+
+</main>
+</body>
+</html>

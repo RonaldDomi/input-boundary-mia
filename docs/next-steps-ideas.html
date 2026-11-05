@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next Steps: Ideas</title>
+<style>
+:root {
+  --bg: #fbfaf7; --fg: #1d1f22; --muted: #5f6670; --line: #e3e0d8; --card: #ffffff;
+  --accent: #2f6db5; --green: #2e7d4f; --orange: #b4651d; --red: #b03a3a; --tint: #f2efe7;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17191c; --fg: #e6e6e3; --muted: #9aa1aa; --line: #30343a; --card: #1e2125;
+    --accent: #7fb0ea; --green: #6cc191; --orange: #e0a062; --red: #e38080; --tint: #24282d;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17191c; --fg: #e6e6e3; --muted: #9aa1aa; --line: #30343a; --card: #1e2125;
+  --accent: #7fb0ea; --green: #6cc191; --orange: #e0a062; --red: #e38080; --tint: #24282d;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+main { max-width: 920px; margin: 0 auto; padding: 40px 16px 80px; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 6px; }
+h2 { font-size: 1.4rem; margin: 48px 0 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.08rem; margin: 28px 0 6px; }
+p, li { max-width: 78ch; }
+.sub { color: var(--muted); margin: 0 0 24px; }
+a { color: var(--accent); }
+code { font: 0.88em ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--tint); padding: 1px 5px; border-radius: 4px; }
+.box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin: 16px 0; }
+.box.key { border-left: 4px solid var(--accent); }
+.box.warn { border-left: 4px solid var(--orange); }
+.box.good { border-left: 4px solid var(--green); }
+.box p:first-child, .box ul:first-child { margin-top: 0; }
+.box p:last-child, .box ul:last-child { margin-bottom: 0; }
+.tablewrap { overflow-x: auto; margin: 14px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; background: var(--card); }
+th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+th { background: var(--tint); font-weight: 600; }
+.tag { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 1px 7px; border-radius: 999px; margin-right: 4px; white-space: nowrap; }
+.free { background: #dff1e6; color: #1f5e39; }
+.cheap { background: #e3ecf8; color: #234f86; }
+.mid { background: #fbecd9; color: #7a4512; }
+.big { background: #f6dede; color: #7c2525; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tag { filter: brightness(0.85) saturate(1.2); } }
+.idea { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin: 12px 0; }
+.idea h4 { margin: 0 0 4px; font-size: 1rem; }
+.idea p { margin: 4px 0; }
+.idea .why { color: var(--muted); font-size: 0.93rem; }
+.toc { columns: 2; column-gap: 32px; padding-left: 18px; }
+@media (max-width: 640px) { .toc { columns: 1; } h1 { font-size: 1.6rem; } }
+.unv { color: var(--orange); font-size: 0.85em; font-weight: 600; }
+ol.path > li { margin-bottom: 12px; }
+small, .note { color: var(--muted); font-size: 0.88rem; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Next steps: ideas</h1>
+<p class="sub">CoDeC-TS, written 2026-10-26, after E1–E6 on Chronos-T5. Based on our results (<code>t5-findings.html</code>, <code>t5-all-results.html</code>), the literature review (<code>literature-t5-fragility.html</code>) and three new literature searches done today (TSFMAudit in depth, the landscape of time-series models, newer membership-inference methods). This is a menu to discuss, not a decided plan.</p>
+
+<div class="box key">
+<p><b>Where we stand, in three lines.</b></p>
+<ul>
+<li>On Chronos-T5, putting <i>anything</i> in front of a series lowers the model's confidence more on datasets it was trained on. That separates seen from unseen datasets well (AUC 0.89 at large), and fine-tuning causes it (E4).</li>
+<li>CoDeC's own explanation, "examples of the same dataset help a model that hasn't seen it", does not hold on Chronos-T5. It behaves like ReCaLL ("a prefix disturbs familiar data more").</li>
+<li>The evidence rests on 31 datasets, one model family and one kind of prefix.</li>
+</ul>
+<p><b>The goal</b> (README): does CoDeC transfer to time-series models, where does it work and where does it fail, and can it be used to audit real models on real benchmarks?</p>
+</div>
+
+<p>The ideas fall into six directions. Each one answers a different question; they are not alternatives, but they compete for time.</p>
+
+<ol class="toc">
+<li><a href="#map">The map: all ideas in one table</a></li>
+<li><a href="#a">A. Make the Chronos-T5 evidence solid</a></li>
+<li><a href="#b">B. Make the detector better</a></li>
+<li><a href="#c">C. Other models</a></li>
+<li><a href="#d">D. Compare against TSFMAudit</a></li>
+<li><a href="#e">E. New questions</a></li>
+<li><a href="#f">F. Things that could become the thesis's "product"</a></li>
+<li><a href="#path">A suggested order</a></li>
+<li><a href="#decide">Decisions for you and your supervisor</a></li>
+</ol>
+
+<p class="note">Cost tags: <span class="tag free">free</span> = reuses saved results, no GPU, hours to a day of work. <span class="tag cheap">cheap</span> = a short GPU job or a few days of code. <span class="tag mid">medium</span> = a week or more, new code paths. <span class="tag big">big</span> = several weeks or a new model family. <span class="unv">[to check]</span> = taken from a literature search and not yet confirmed by us.</p>
+
+<!-- ============================================================ -->
+<h2 id="map">The map</h2>
+
+<div class="tablewrap"><table>
+<tr><th>#</th><th>Idea</th><th>Question it answers</th><th>Cost</th></tr>
+<tr><td>A1</td><td>Fewer targets per dataset → many more datasets</td><td>Can we get from 31 to ~100 datasets?</td><td><span class="tag free">free</span> check, then <span class="tag cheap">cheap</span></td></tr>
+<tr><td>A2</td><td>Label audit (Meyer et al. lineage, overlaps)</td><td>Are our "unseen" datasets really unseen?</td><td><span class="tag free">free</span></td></tr>
+<tr><td>A3</td><td>Blind baseline and synthetic probes</td><td>Could a model-free classifier do as well?</td><td><span class="tag free">free</span> / <span class="tag cheap">cheap</span></td></tr>
+<tr><td>A4</td><td>Realistic exposure in E4 (TSMixup-style, held-out series, more splits)</td><td>Does the signal survive a pretraining-like dose?</td><td><span class="tag mid">medium</span></td></tr>
+<tr><td>B1</td><td>Re-score the saved log-probs (ratio, horizon, Min-K%++ under a prefix)</td><td>Is the current score the best use of what we have?</td><td><span class="tag free">free</span></td></tr>
+<tr><td>B2</td><td>Search over what to put in front, tuned on E4</td><td>Which prefix detects best?</td><td><span class="tag cheap">cheap</span></td></tr>
+<tr><td>B3</td><td>"Own past" in front: CoDeC's logic with the right context</td><td>Does relevant context help unseen data more?</td><td><span class="tag cheap">cheap</span></td></tr>
+<tr><td>B4</td><td>Gentler perturbations (embedding noise, ±1 bin)</td><td>Settles finding 3</td><td><span class="tag cheap">cheap</span></td></tr>
+<tr><td>B5</td><td>Combine many weak scores (dataset inference)</td><td>Does a combination beat CoDeC alone?</td><td><span class="tag cheap">cheap</span></td></tr>
+<tr><td>B6</td><td>White-box sharpness (gradient norm, curvature)</td><td>Is "sharpness" directly measurable?</td><td><span class="tag mid">medium</span></td></tr>
+<tr><td>C1</td><td>Chronos-Bolt (same corpus, quantiles only)</td><td>Does it work without a likelihood?</td><td><span class="tag cheap">cheap</span></td></tr>
+<tr><td>C2</td><td>Chronos-2 vs Chronos-2-Synth</td><td>Does CoDeC's in-context story hold when the model is built for it?</td><td><span class="tag mid">medium</span></td></tr>
+<tr><td>C3</td><td>Moirai 1.1 (exact likelihood, LOTSA labels, 3 sizes)</td><td>A different architecture and corpus</td><td><span class="tag mid">medium</span></td></tr>
+<tr><td>C4</td><td>The model × dataset matrix</td><td>When does it work, and why?</td><td><span class="tag big">big</span></td></tr>
+<tr><td>D1</td><td>TSFMAudit on our ground truth (incl. E4)</td><td>Who wins on the same labels?</td><td><span class="tag mid">medium</span></td></tr>
+<tr><td>D2</td><td>Our method on their benchmark</td><td>Who wins on their labels?</td><td><span class="tag mid">medium</span> (needs C1)</td></tr>
+<tr><td>E1</td><td>Forgetting and "covering up" contamination</td><td>Can later training hide earlier exposure?</td><td><span class="tag cheap">cheap</span></td></tr>
+<tr><td>E2</td><td>Transfer to related datasets (ETTh1 → ETTh2)</td><td>Does contamination spread to cousins?</td><td><span class="tag cheap">cheap</span></td></tr>
+<tr><td>E3</td><td>Evasion: augmented contamination</td><td>Can someone hide contamination?</td><td><span class="tag mid">medium</span></td></tr>
+<tr><td>E4</td><td>Audit published zero-shot claims (GIFT-Eval leaderboard)</td><td>Which reported results look suspicious?</td><td><span class="tag big">big</span></td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="a">A. Make the Chronos-T5 evidence solid</h2>
+<p>Everything we found rests on 17 seen vs 14 unseen datasets. One dataset moves an AUC by about 0.07, and the 95% interval for CoDeC at large is [0.76, 0.99]. Before building on the result, it is worth making it harder to knock over. These ideas are mostly cheap.</p>
+
+<div class="idea">
+<h4>A1. Fewer targets per dataset, many more datasets <span class="tag free">free</span> then <span class="tag cheap">cheap</span></h4>
+<p>We require 100 targets per dataset, one per series. That is why datasets with fewer than 100 series are left out (ETT, exchange rate, Jena weather, ERCOT, …). TSFMAudit uses <b>at most 50</b> series per dataset and requires only 30, which lets them use 137 datasets.</p>
+<p><b>Step 1 (free):</b> subsample our saved 100 targets to 10, 20, 30 and 50 per dataset, recompute CoDeC, and watch the AUC. This is the time-series version of the paper's Fig. 9b (target dataset size). If the AUC holds at 30, the minimum can drop.</p>
+<p><b>Step 2 (cheap):</b> add datasets. Every GIFT-Eval or GIFT-Eval-Pretrain (LOTSA) dataset that is <i>not</i> in Chronos's corpus is unseen for Chronos-T5, so the unseen side could grow a lot. The seen side is limited to Chronos's 28 training datasets, so lowering the minimum mostly helps there.</p>
+<p class="why">Why it matters: every later comparison (better prefixes, other models, TSFMAudit) is limited by statistical power. With ~100 datasets, intervals shrink by about half. This respects the earlier decision not to count several windows of one series as separate targets.</p>
+</div>
+
+<div class="idea">
+<h4>A2. Label audit <span class="tag free">free</span></h4>
+<p>Our labels come from the Chronos paper's Table 3. Two independent sources can check them:</p>
+<ul>
+<li>Meyer et al. 2025 (arXiv 2510.13654) give a dataset lineage table across 16 models.</li>
+<li>TSFMAudit's per-model labels: their Chronos labels disagree with Chronos-T5's documented corpus in both directions (see D).</li>
+</ul>
+<p>Also check "soft" overlap: an unseen dataset that shares a source or time period with a seen one (e.g. two traffic datasets from the same sensors).</p>
+<p class="why">Why it matters: a wrong label costs ~0.07 AUC. A clean, documented label table for Chronos-T5 is also a small contribution in itself, because TSFMAudit's labels for Chronos are noisy.</p>
+</div>
+
+<div class="idea">
+<h4>A3. Blind baseline and synthetic probes <span class="tag free">free</span> / <span class="tag cheap">cheap</span></h4>
+<p><b>Blind baseline</b> (Das, Zhang, Tramèr 2024): a classifier that never looks at the model, only at dataset features (frequency, length, seasonality, sparsity, domain), with leave-one-dataset-out validation. E1 checked these features one at a time; a combined classifier is the stronger, standard check. If it reaches ~0.85, our AUC means little. If it stays near 0.5–0.6, that is a strong sentence for the thesis.</p>
+<p><b>Synthetic probes</b>: Chronos-T5 trained on 1M KernelSynth series. New KernelSynth samples are "seen distribution, never-seen samples". Pure sines, random walks and AR(1) series are unseen and very regular. Where do they land on the CoDeC scale? This separates "regular" from "familiar" with zero label noise.</p>
+</div>
+
+<div class="idea">
+<h4>A4. A realistic exposure in E4 <span class="tag mid">medium</span></h4>
+<p>E4 fine-tuned on 7 datasets only, for up to 16k steps, with no mixing. That is a much stronger and narrower dose than real pretraining, and it caused clear forgetting. Variants, each answering one question:</p>
+<ul>
+<li><b>TSMixup-style</b>: mix the treated datasets into Chronos's own data at a low share, as in real pretraining. Does the score still rise?</li>
+<li><b>Hold out half the series</b> of each treated dataset. If the held-out series also rise, contamination is at the source level. That would be the causal version of E3.</li>
+<li><b>More random splits</b> (3–5 instead of 2), so no single unlucky split decides the result.</li>
+<li><b>Two sizes</b> (tiny vs small): larger models are expected to memorize faster (Tirumala et al. 2022).</li>
+</ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="b">B. Make the detector better</h2>
+
+<div class="box warn">
+<p><b>One rule first: don't tune on the test.</b> With 31 datasets, trying 20 prefixes and keeping the best one will find a "winner" by chance. A clean design:</p>
+<ul>
+<li>Tune on the <b>E4 checkpoints</b>. They have randomized, causal labels (treated vs control), and they are a different setting from the natural seen/unseen split.</li>
+<li>Then test the chosen setting <b>once</b> on the natural 31 (or ~100) datasets.</li>
+<li>Write the choice down before the test, as was done with <code>codec-t5-defaults.md</code>.</li>
+</ul>
+</div>
+
+<div class="idea">
+<h4>B1. Re-score what we already have <span class="tag free">free</span></h4>
+<p>All per-step log-probs are saved. These are computed from them, with no GPU:</p>
+<ul>
+<li><b>Ratio instead of difference.</b> ReCaLL's score is LL(with prefix) / LL(without), not the difference. A ratio normalizes for how hard a dataset is, and difficulty is the classic confound.</li>
+<li><b>Mean Δ, median Δ, or a trimmed mean</b> instead of "share of targets with Δ &lt; 0". The share throws away size; on Chronos almost all Δ are negative, so the sign carries little information.</li>
+<li><b>Which future steps to score</b> (Tag&amp;Tab, CAMIA): only the hard steps (peaks, high-entropy steps), only late steps, or the slope of Δ over the horizon.</li>
+<li><b>Min-K%++ computed under the prefix</b>, and its change with vs without the prefix. Min-K%++ is our best static score (0.65), so "Min-K%++ with a prefix" is a natural combination.</li>
+<li><b>Several prefixes combined</b>: average Δ over same, noise, shuffled and other (all saved in E2). ReCaLL reports that ensembles of prefixes help.</li>
+</ul>
+<p class="why">Report every variant, not only the best one. Even "nothing beats the plain score" is a useful sentence.</p>
+</div>
+
+<div class="idea">
+<h4>B2. What to put in front: a small design search <span class="tag cheap">cheap</span></h4>
+<p>Our early Mac run (Chronos-T5-small, 8 datasets, <code>context_effects.ipynb</code>) already shows that the kind of prefix matters a lot for the <i>gap</i> between seen and unseen data:</p>
+<div class="tablewrap"><table>
+<tr><th>in front (Mac, small, 8 datasets)</th><th>mean Δ seen</th><th>mean Δ unseen</th><th>gap</th></tr>
+<tr><td>same dataset, each piece rescaled</td><td>−0.211</td><td>−0.058</td><td><b>0.153</b></td></tr>
+<tr><td>seasonal sine</td><td>−0.197</td><td>−0.115</td><td>0.082</td></tr>
+<tr><td>same dataset (default)</td><td>−0.073</td><td>−0.053</td><td>0.020</td></tr>
+<tr><td>noise at the target's level</td><td>−0.135</td><td>−0.182</td><td><b>reversed</b></td></tr>
+</table></div>
+<p>A bigger mean gap does not automatically mean a better AUC; the spread across datasets matters too. Per-piece rescaling actually <i>lowered</i> the AUC in <code>codec_t5_steps.ipynb</code> (0.86 → 0.66). Still, the prefix is a real lever. The design space has four dimensions:</p>
+<ul>
+<li><b>Content:</b> noise, flat, sine, another dataset, same dataset, synthetic (KernelSynth), samples generated by Chronos itself.</li>
+<li><b>Level:</b> the target's scale, a fixed multiple, per piece.</li>
+<li><b>Length:</b> 32 to 384. Harm grows roughly linearly with length.</li>
+<li><b>Fixed vs drawn per target.</b> ReCaLL found one fixed prefix for all targets beats a per-target one, because every target then faces the same disturbance.</li>
+</ul>
+<p>Tune on E4, test once (see the rule above). This is the direction you mentioned: "which perturbation is the best way to detect".</p>
+</div>
+
+<div class="idea">
+<h4>B3. The target's own past in front: CoDeC's logic, with the right context <span class="tag cheap">cheap</span></h4>
+<p>One row of the Mac run stands out. Putting the target's <b>own earlier history</b> in front (more of the same series) <i>raised</i> confidence, and <b>about twice as much on unseen data</b>: +0.119 vs +0.061 nats per step.</p>
+<p>This is exactly CoDeC's original idea: useful context helps data the model doesn't know, and adds little to data it already knows. On Chronos-T5 the failure was the <i>kind</i> of context. Other series glued in front are foreign to a model trained on single series, but its own longer past is not.</p>
+<p>Related method: ICP-MIA (arXiv 2512.16292, NDSS 2026) uses the same logic. It builds contexts that "imitate fine-tuning" and measures how much loss can still drop, and members have less room to improve.</p>
+<p><b>Test:</b> the score is the gain from 128 → 512 values of own history, computed on all datasets at every size. Only series long enough can be used, so check that series length doesn't drive the result. Check also that the gain isn't simply larger for harder datasets (difficulty again), with a ratio score and E1's controls.</p>
+<p class="why">Why it is promising: this one would rescue the <i>in-context</i> story, rather than replace it with ReCaLL.</p>
+</div>
+
+<div class="idea">
+<h4>B4. Gentler perturbations of the target <span class="tag cheap">cheap</span></h4>
+<p>E6's smallest wiggle (2% of the spread) cost ~0.45 nats per step, 10× more than a prefix, probably because Chronos copies exact past values. Two gentler versions:</p>
+<ul>
+<li><b>±1 bin</b>: move a few tokens of the own history one bin up or down. This is the smallest possible change in Chronos's own units.</li>
+<li><b>Noise in embedding space</b> (Noisy Neighbors, arXiv 2406.16565): add small noise to the token embeddings instead of the values. Value noise gets quantized and rescaled, while embedding noise can be made arbitrarily small. Sweep σ until the cost per step is comparable to a prefix, then compare AUCs at equal cost.</li>
+</ul>
+</div>
+
+<div class="idea">
+<h4>B5. Combine many weak scores into one test <span class="tag cheap">cheap</span></h4>
+<p>Maini et al. 2024 (LLM Dataset Inference) found that single membership scores are weak, but a combination plus a statistical test works at dataset level. Features we already have or can get: Δ for several prefixes, Min-K%++, entropy, the gap between the top bin and the true bin (Gap-K%), the horizon slope, and loss. Fit a simple logistic model on E4 (or with leave-one-dataset-out), then test on the natural split.</p>
+<p>A specific version that targets our mechanism is ETD (arXiv 2609.21888): a decision boundary in (loss, entropy) space instead of a loss threshold. E5 showed exposure lowers entropy, so this directly tests "sharpness".</p>
+</div>
+
+<div class="idea">
+<h4>B6. Measure sharpness directly (white-box) <span class="tag mid">medium</span></h4>
+<p>Our explanation is "training makes predictions sharper, and sharp predictions lose more from a shift". It can be measured without any prefix:</p>
+<ul>
+<li>the gradient norm of the loss for each series (one backward pass);</li>
+<li>the curvature with respect to the input embeddings (a Hutchinson estimate of the Hessian trace).</li>
+</ul>
+<p>Either way, the question is whether it separates seen from unseen data, and whether it correlates with Δ. This is more about confirming the mechanism than improving the AUC. Natural follow-up: the head ablation from the E5 follow-ups (remove the copying heads and see if the gap shrinks).</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="c">C. Other models</h2>
+<p>"Works on Chronos-T5" is one point. The thesis question is about time-series models in general. A second model of a <i>different design</i> turns the result into "when does this work". Three things matter when choosing:</p>
+<ol>
+<li><b>Can we score the true future?</b> An exact likelihood is best (as with Chronos-T5's bins). Quantile models allow only a quantile score or CRPS.</li>
+<li><b>Are the seen/unseen labels clean?</b> That needs a public list of training data.</li>
+<li><b>Was it trained to read other series?</b> Chronos-T5 was not, which is probably why same-dataset context did nothing. A model built for cross-series context is the fair test of CoDeC's story.</li>
+</ol>
+
+<div class="tablewrap"><table>
+<tr><th>Model</th><th>Scores the future via</th><th>Labels</th><th>Reads other series?</th><th>Why test it</th></tr>
+<tr><td><b>Chronos-Bolt</b><br><small>9–205M, 4 sizes</small></td><td>9 quantiles</td><td>Chronos corpus, same as T5 <span class="unv">[to check]</span></td><td>No (univariate)</td><td>Same labels as our work, so it isolates "likelihood vs quantiles". It is also TSFMAudit's "Chronos".</td></tr>
+<tr><td><b>Chronos-2</b><br><small>120M; small 28M</small></td><td>21 quantiles</td><td>Real + synthetic; exact list in the paper appendix <span class="unv">[to check]</span></td><td><b>Yes</b>, group attention, trained for it</td><td><b>Chronos-2-Synth</b> is the same model trained on synthetic data only: a built-in seen/unseen twin for every real dataset.</td></tr>
+<tr><td><b>Moirai 1.1</b><br><small>14/91/311M</small></td><td><b>Exact likelihood</b> (mixture)</td><td>LOTSA (public list)</td><td><b>Yes</b>, any-variate attention</td><td>Different architecture (masked encoder), exact likelihood, 3 sizes on the same data. CC-BY-NC is fine for a thesis.</td></tr>
+<tr><td><b>Toto 1.0</b><br><small>151M</small></td><td>Exact likelihood (Student-t mixture)</td><td>Partly proprietary, so the seen side is murky</td><td>Yes, variate attention</td><td>Decoder-only with exact likelihood, but the labels are weaker.</td></tr>
+<tr><td>TiRex</td><td>quantiles</td><td>Separate leak-free checkpoints per benchmark</td><td>No</td><td>A ready-made seen/unseen checkpoint pair.</td></tr>
+<tr><td>Lag-Llama</td><td>Exact likelihood (Student-t)</td><td>27 public datasets, held-out set in the paper</td><td>No</td><td>Tiny, cheap sanity check.</td></tr>
+</table></div>
+<p class="note">From today's model survey; sizes and licences were taken from model cards. No time-series model publishes intermediate training checkpoints like Pythia. The closest substitutes are size ladders (Moirai, Toto 2.0, Chronos-Bolt) and data-ablation twins (Chronos-2 / -Synth, TiRex).</p>
+
+<div class="idea">
+<h4>C1. Chronos-Bolt: does it work without a likelihood? <span class="tag cheap">cheap</span></h4>
+<p>Same training corpus and the same 31 datasets, so labels and targets are reused unchanged. What changes: Δ becomes a change in quantile loss (or CRPS), and Bolt reads 2048 values, so the prefix can be longer. This is the bridge to every quantile model (Chronos-2, TiRex, TimesFM, Moirai 2) <i>and</i> to TSFMAudit, whose "Chronos" is Bolt-base.</p>
+</div>
+
+<div class="idea">
+<h4>C2. Chronos-2 vs Chronos-2-Synth: the in-context question, done right <span class="tag mid">medium</span></h4>
+<p>Two experiments in one:</p>
+<ul>
+<li><b>The CoDeC story.</b> Chronos-2 was trained to use related series (group attention). Put same-dataset series in the group instead of glued in front. Does same-dataset context now help unseen data more than noise does? If yes, CoDeC's mechanism works on models built for it, and fails on models that aren't. That would be a clean, general finding.</li>
+<li><b>A reference model.</b> Chronos-2-Synth saw no real data. "Score on Chronos-2 minus score on Synth" removes dataset difficulty, the trick TSFMAudit and the MIA literature use (reference calibration), and it comes for free here.</li>
+</ul>
+</div>
+
+<div class="idea">
+<h4>C3–C4. Moirai, and the model × dataset matrix <span class="tag mid">medium</span> → <span class="tag big">big</span></h4>
+<p>Moirai 1.1 gives an exact likelihood, a public corpus and three sizes, so it is the most direct replication of what we did on T5, on a different architecture. Once 3–4 models are done, the result becomes a matrix: models (rows) × datasets (columns), each cell a score with a label. That allows questions no single model can answer. Does the signal depend on the output type, on architecture (decoder-only vs encoder-decoder vs masked encoder), on whether the model reads other series, or on size?</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="d">D. Compare against TSFMAudit</h2>
+
+<h3>What TSFMAudit actually is (from reading the paper and its code)</h3>
+<div class="tablewrap"><table>
+<tr><th></th><th>TSFMAudit (Li et al. 2026, arXiv 2605.26161)</th><th>Ours (CoDeC on Chronos-T5)</th></tr>
+<tr><td>Idea</td><td>Fine-tune briefly on the dataset. Contaminated data is learned faster, with less weight movement.</td><td>Put something in front. Familiar data loses more confidence.</td></tr>
+<tr><td>Needs labels to work?</td><td><b>Yes.</b> A logistic regression per model is trained on known leaked/clean datasets, and the threshold is set so no clean calibration dataset is flagged ("FP-0").</td><td>No. Training-free; labels are only used for evaluation.</td></tr>
+<tr><td>Cost</td><td>Candidate + 4 reference models × 10 fine-tuning epochs per dataset (compute not reported).</td><td>Forward passes only.</td></tr>
+<tr><td>Models</td><td>Chronos (<b>Bolt-base</b>, not T5), TiRex, Moirai 1 and 2 (small), TimesFM 2.0, Kairos 50M.</td><td>Chronos-T5, 5 sizes.</td></tr>
+<tr><td>Data</td><td>137 datasets (GIFT-Eval + GIFT-Eval-Pretrain), ≤50 series each, context 128 + horizon 24. Plus 50 TIME datasets as a negative control.</td><td>31 datasets, 100 series, 128 + up to 64.</td></tr>
+<tr><td>Headline metric</td><td>MCC 0.125 averaged over models (0.498 pooled). AUROC is computed in the code but not reported as a number. No Chronos-specific number.</td><td>AUC 0.89 at large.</td></tr>
+<tr><td>Positives for Chronos</td><td>19 of 137.</td><td>17 of 31.</td></tr>
+<tr><td>Code</td><td>GitHub, <b>no license</b> (placeholder file). No data, labels only as name lists.</td><td>Our repo.</td></tr>
+</table></div>
+
+<div class="box warn">
+<p><b>Two things found in their code, to verify ourselves before saying anything about them</b> (the search agent read the code but did not run it):</p>
+<ul>
+<li><b>Chronos labels come from name matching</b> against the list of the <code>autogluon/chronos_datasets</code> hub. That hub also holds Chronos's <i>zero-shot</i> datasets. Compared with Chronos-T5's documented corpus (Table 3 of the Chronos paper):
+  <ul>
+  <li>several of our unseen datasets are marked leaked: covid_deaths, fred_md, m5, nn5_daily, tourism_monthly, m4_quarterly/yearly;</li>
+  <li>some seen ones are marked clean (kdd_cup_2018, rideshare, temperature_rain, london_smart_meters, wind_farms), because the names don't match as substrings.</li>
+  </ul>
+  Whether Bolt's corpus equals T5's is not confirmed.</li>
+<li><b>For Chronos, the probe may train only a new random output head</b>, not the model. The pipeline object is not a PyTorch module, so the optimizer would only see the new head. If true, their "Chronos" signal measures how easily a random linear head fits Bolt's frozen features.</li>
+</ul>
+<p>Both would be important for a fair comparison. They should be confirmed by running the code, and phrased carefully (or raised with the authors) before going in writing.</p>
+</div>
+
+<h3>Three ways to compare, from cheapest to strongest</h3>
+
+<div class="idea">
+<h4>D0. Compare on paper only <span class="tag free">free</span></h4>
+<p>A related-work paragraph and a table: training-free vs supervised, cost, metrics. Numbers are not comparable (different models, labels, metric, datasets), so this can't say who is better. It is the minimum, and fine for an early draft.</p>
+</div>
+
+<div class="idea">
+<h4>D1. Run TSFMAudit on our ground truth <span class="tag mid">medium</span></h4>
+<p>What needs to be done:</p>
+<ol>
+<li><b>Port their wrapper to Chronos-T5.</b> It expects raw values; T5 needs tokens. Decide whether the probe fine-tunes the whole model (as the paper describes) or only a head (as the code seems to do), and maybe report both.</li>
+<li><b>Run the four reference probes</b> (scratch CNN, scratch Transformer, statistical, VisionTS) on our datasets.</li>
+<li><b>Supply our labels and refit their classifier</b> with leave-one-dataset-out (or leave-one-family-out), because it is supervised. With 31 datasets it has very little to learn from; that is a real disadvantage of their method, not unfairness on our side, but it should be said.</li>
+<li><b>Evaluate both on the same three grounds:</b>
+  <ul>
+  <li>(a) the natural 17/14 split;</li>
+  <li>(b) the <b>E4 checkpoints</b>: randomized, causal contamination. Neither paper has this, and it is the cleanest possible head-to-head;</li>
+  <li>(c) a negative control (data published after the model, e.g. the TIME benchmark they use).</li>
+  </ul></li>
+<li><b>Report AUROC</b> (threshold-free), plus MCC at their FP-0 threshold, and the compute of both.</li>
+</ol>
+<p>Note the licence: with no licence, their code can't be redistributed. Reimplementing from the paper, or asking the authors, is cleaner.</p>
+</div>
+
+<div class="idea">
+<h4>D2. Run our method on their benchmark <span class="tag mid">medium</span>, needs C1</h4>
+<p>Their models are quantile or point forecasters except Moirai 1, so ours needs the quantile version (C1) first. Then:</p>
+<ul>
+<li>score their 137 datasets with the same 128 + 24 windows;</li>
+<li>use their labels, plus a corrected version for Chronos;</li>
+<li>convert our score to a decision with their FP-0 rule (threshold = highest score of a clean calibration dataset) so MCC is comparable.</li>
+</ul>
+<p>Moirai 1 has an exact likelihood and is in their set, so it is the most natural first model for this.</p>
+<p class="why">A combined D1 + D2 table would read: "on their labels, on our labels, and on randomized contamination, a training-free method vs a supervised one". That is a strong section.</p>
+</div>
+
+<div class="idea">
+<h4>D3. Combine instead of compete <span class="tag cheap">cheap</span> once D1 runs</h4>
+<p>FSD (arXiv 2410.10880, ICLR 2025) fine-tunes on a little unseen data and watches how a score <i>changes</i>. Non-members change more. Our prefix score after a short probe is exactly this combination: "CoDeC before vs after a few fine-tuning steps on known-unseen data". Possibly stronger than both.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="e">E. New questions</h2>
+
+<div class="idea">
+<h4>E1. Forgetting: can later training hide earlier contamination? <span class="tag cheap">cheap</span></h4>
+<p>E4 already showed it: after fine-tuning on other data, the 4 genuinely seen datasets dropped from 0.94 to 0.75–0.78. Continue fine-tuning the E4 checkpoints on unrelated data and track the treated datasets' score. How fast does the signal fade? Bordt et al. (ICML 2025) found the same for LLMs. For auditing, this is the key practical limit: a model fine-tuned after pretraining may look clean.</p>
+</div>
+
+<div class="idea">
+<h4>E2. Does contamination spread to related data? <span class="tag cheap">cheap</span></h4>
+<p>Fine-tune on ETTh1. Does ETTh2 (same kind of sensors, other station) light up, and Electricity (same domain)? CoDeC's paper has a text version (MMLU → related benchmarks). E3 suggests the answer is yes, because the signal is about the source, not the values. For benchmarks this matters a lot: a "zero-shot" score on ETTh2 is not zero-shot if ETTh1 was in training.</p>
+</div>
+
+<div class="idea">
+<h4>E3. Evasion <span class="tag mid">medium</span></h4>
+<p>Fine-tune on augmented versions of the treated data (rescaled, jittered, mixed with other series as TSMixup does). Does the detector still fire? This is how Chronos actually saw its data. Dekoninck et al. 2024 showed text detectors are easy to evade this way.</p>
+</div>
+
+<div class="idea">
+<h4>E4. Audit real claims <span class="tag big">big</span></h4>
+<p>The original goal's last step: run the (best) detector on widely used models and benchmarks (GIFT-Eval, ETT, Electricity, Traffic, Weather, M4, Monash), and report which "zero-shot" results look contaminated. This needs a detector that works on several models (C) and a calibrated threshold (D2's FP-0 rule, or a score relative to a reference model). It's the most visible outcome and the most dependent on everything else.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="f">F. Things that could become the thesis's "product"</h2>
+<ul>
+<li><b>A finding:</b> "Context-based contamination detection transfers to time-series models as a prefix-disturbance effect. The in-context story only holds for models trained to read related series" (if C2 confirms it).</li>
+<li><b>A method:</b> the best prefix design or combination (B2–B5), training-free, beating static scores and the supervised TSFMAudit on the same labels.</li>
+<li><b>A testbed:</b> the E4-style randomized contamination checkpoints plus clean labels, released so others can evaluate detectors. Time series has no MIMIR-like benchmark. TSFMAudit has no controlled ground truth, and the SoK of Meeus et al. calls randomized designs the gold standard.</li>
+<li><b>An audit:</b> E4 above.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="path">A suggested order</h2>
+<p>Each step is useful on its own, and each makes the next one cheaper or more trustworthy.</p>
+<ol class="path">
+<li><b>Free re-analysis (days, no GPU):</b> B1 (re-scoring), A1 step 1 (how many targets are needed), A2 (labels), A3 blind baseline. These are pure notebook work on saved results, and they decide how much the dataset count can grow.</li>
+<li><b>Grow the dataset set (A1 step 2):</b> more datasets give more power for everything after. Re-run E2's main conditions on the larger set.</li>
+<li><b>Two cheap probes of the mechanism:</b> B3 (own past in front) and B4 (gentle perturbations). Both are short GPU jobs with the existing code, and B3 could change the story.</li>
+<li><b>Chronos-Bolt (C1):</b> the quantile version of the score, on the same labels. It unlocks every quantile model and TSFMAudit's setup.</li>
+<li><b>Chronos-2 vs Chronos-2-Synth (C2):</b> the in-context question on a model built for it.</li>
+<li><b>TSFMAudit head-to-head (D1, then D2):</b> on our labels, on E4, then on their benchmark.</li>
+<li><b>Prefix design search (B2/B5) on E4, tested once on the natural split</b>, and E1/E2 (forgetting, transfer) on the same fine-tuning code.</li>
+</ol>
+<p class="note">Things not recommended right now: a large audit (E4) before at least two models work, and the white-box curvature (B6) before the cheaper mechanism probes.</p>
+
+<h2 id="decide">Decisions for you and your supervisor</h2>
+<ol>
+<li><b>Framing.</b> Is the thesis "CoDeC transfers, but as a ReCaLL-style detector", or does it need a model where the in-context story holds (C2, B3)? This decides whether C2 comes early or late.</li>
+<li><b>Depth vs breadth.</b> Deepen on Chronos-T5 (A + B), or go wide across models (C) first? The suggested order does a little depth first, because more datasets help everything that follows.</li>
+<li><b>Likelihood vs quantiles.</b> Most current models give only quantiles. Is a quantile-based score acceptable as "CoDeC", or should the thesis stay with exact-likelihood models (Chronos-T5, Moirai, Toto, Lag-Llama)?</li>
+<li><b>TSFMAudit.</b> Reimplement it, or contact the authors (for code licence, labels, and the two code questions above)?</li>
+<li><b>Changing the defaults.</b> Lowering the minimum targets per dataset (A1) changes a setting fixed in <code>codec-t5-defaults.md</code>. If it is done, it should be written down as a change with its reason, before looking at the new AUC.</li>
+</ol>
+
+<p class="note" style="margin-top:40px">Sources: our results pages; <code>literature-t5-fragility.html</code>; today's searches. Key papers: ReCaLL 2406.15968, Con-ReCall 2409.03363, ICP-MIA 2512.16292, Noisy Neighbors 2406.16565, Min-K%++ 2404.02936, Tag&amp;Tab 2501.08454, CAMIA 2409.13745, ETD 2609.21888, Gap-K% 2601.19936, LLM Dataset Inference 2406.06443, Blind baselines 2406.16201, FSD 2410.10880, TSFMAudit 2605.26161 (code: github.com/kkevin117/TSFMAudit), Meyer et al. 2510.13654, Chronos-2 2510.15821, Toto 2505.14766, Moirai 2.0 2511.11698, TIME 2602.12147, Bordt et al. 2410.03249, Dekoninck et al. 2402.02823. Arxiv IDs and model facts from the searches were checked on abstract pages or model cards by the search agents, not by re-reading every paper; items marked [to check] are less certain.</p>
+
+</main>
+</body>
+</html>

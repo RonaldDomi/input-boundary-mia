@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time-Series Landscape</title>
+<style>
+  :root { --bg:#f6f7f5; --paper:#ffffff; --ink:#1c2321; --muted:#5b6662; --rule:#d4dad7; --strong:#1c2321; --accent:#2c5d8a;
+          --good:#2f6b45; --bad:#8a3b4a; --note:#f6efe3; --notebar:#a8661a; --key:#e7f1ea; --keybar:#2f6b45; --code:#e8eef2; }
+  @media (prefers-color-scheme: dark) { :root { color-scheme: dark; --bg:#141918; --paper:#1b2120; --ink:#e4e9e6; --muted:#9aa5a1;
+          --rule:#2f3836; --strong:#9aa5a1; --accent:#8ab6dc; --good:#8fcaa3; --bad:#d98a99; --note:#2a241b; --notebar:#e0a85c;
+          --key:#1b2a20; --keybar:#8fcaa3; --code:#1f2d3a; } }
+  body { background:var(--bg); color:var(--ink); font-family: Georgia, "Times New Roman", serif; font-size:17px; line-height:1.62;
+         margin:0; padding:40px 16px 80px; }
+  main { max-width:52rem; margin:0 auto; }
+  h1 { font-size:2rem; margin:0 0 .3rem; line-height:1.2; }
+  .sub { color:var(--muted); margin:0 0 1.4rem; }
+  h2 { font-size:1.3rem; margin:2.3rem 0 .6rem; padding-top:1rem; border-top:1px solid var(--rule); line-height:1.3; }
+  h3 { font-size:1.02rem; margin:1.2rem 0 .3rem; }
+  p { margin:0 0 .8rem; } ul, ol { margin:0 0 .8rem; padding-left:1.3rem; } li { margin-bottom:.3rem; }
+  code { background:var(--code); padding:0 .25em; border-radius:3px; font-size:.86em; font-family: Menlo, monospace; }
+  .key { background:var(--key); border-left:3px solid var(--keybar); padding:.8rem 1rem; border-radius:0 6px 6px 0; margin:.6rem 0 1rem; }
+  .note { background:var(--note); border-left:3px solid var(--notebar); padding:.7rem 1rem; border-radius:0 6px 6px 0; margin:.6rem 0 1rem; }
+  .scroll { overflow-x:auto; margin:.4rem 0 1rem; }
+  table { border-collapse:collapse; width:100%; font-size:.85rem; line-height:1.4; }
+  th, td { text-align:left; vertical-align:top; padding:.4rem .5rem; border-bottom:1px solid var(--rule); }
+  thead th { border-bottom:1.5px solid var(--strong); color:var(--muted); font-weight:600; font-size:.76rem; text-transform:uppercase; letter-spacing:.03em; }
+  td.n, th.n { text-align:right; font-family: Menlo, monospace; font-variant-numeric: tabular-nums; }
+  .src { font-size:.84rem; color:var(--muted); }
+  .toc a { color:var(--accent); }
+  .tag { font-size:.75rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+
+<h1>The time-series landscape, late 2026</h1>
+<p class="sub">Where CoDeC-TS fits: models, benchmarks, data, and the state of contamination detection. Written 28 October 2026 from four parallel literature and code searches (models; benchmarks and scores; contamination and ground truth; the nature of TS data), cross-checked against each other. Leaderboard numbers were recomputed by the search agents from the committed result files of GIFT-Eval and fev (both last updated 23 October 2026), with the leaderboards' own aggregation rules, and reproduce published values. <span class="tag">[unverified]</span> marks claims a search could not confirm from a primary source.</p>
+
+<div class="key"><b>In one paragraph.</b> Time-series foundation models are now a crowded, fast-moving field dominated by TS→TS forecasters (Chronos, TimesFM, Moirai, Toto, TiRex, and since August–October 2026 TimesFM-3, Timestral, TimeH2O, t0). Time-series language models such as OpenTSLM are a separate, much smaller niche. The field's own evaluation has a documented trust problem: the same few hundred public datasets are recycled across pretraining corpora and benchmarks (only 6% of 401 were never used for training), leakage on the two main leaderboards is self-reported, the best models are among the least transparent about their data, and the top 70 entries of GIFT-Eval are within 6% of each other, so small leaks reorder rankings. There is exactly one contamination-audit paper for these models (TSFMAudit, May 2026: supervised, fine-tuning-based, MCC 0.125), and no context-, prefix- or ReCaLL-style detector at all. Ground truth for an AUC exists in specific places (Chronos-T5's exact corpus and held-out windows, MOMENT's splits, data-ablation twins such as Chronos-2 vs Chronos-2-Synth, Toto 2.0 as a model that saw no public data), but nobody has assembled it into a benchmark. The main adaptation the topic needs: almost every 2026 model outputs only quantiles, so a likelihood-based score works only on the 2023–2025 generation.</div>
+
+<p class="toc"><a href="#answers">Short answers</a> · <a href="#models">1. Models</a> · <a href="#bench">2. Benchmarks and scores</a> · <a href="#data">3. TS data vs text</a> · <a href="#mia">4. Contamination and MIA</a> · <a href="#gt">5. Where ground truth exists</a> · <a href="#position">6. Positioning</a> · <a href="#sources">Sources</a></p>
+
+<h2 id="answers">Short answers to the questions</h2>
+<div class="scroll"><table>
+  <thead><tr><th>question</th><th>short answer</th><th>section</th></tr></thead>
+  <tbody>
+    <tr><td>Are the prominent models TS→TS or TS-language models?</td><td>Mostly <b>TS→TS forecasters</b>. TS-language models (OpenTSLM, ChatTS, TimeOmni, …) answer questions in text about series; they are a separate, smaller field with their own benchmarks. LLMs appear on forecasting leaderboards mainly as "agents" that pick or combine TS forecasters.</td><td>1</td></tr>
+    <tr><td>What are the benchmarks?</td><td><b>GIFT-Eval</b> (Salesforce, 97 configurations) and <b>fev-bench</b> (AWS, 100 tasks) are the two main leaderboards; <b>TIME</b> (50 fresh datasets), <b>BOOM</b> (observability), live benchmarks (<b>TS-Arena</b>, LiveHouse-TS) and the old LTSF set (ETT, Electricity, Traffic, Weather) around them.</td><td>2</td></tr>
+    <tr><td>What are the scores?</td><td>Best single models: about <b>0.65 MASE / 0.44 CRPS relative to seasonal naive</b> on GIFT-Eval (35% better than "repeat last cycle"), about 50% skill on fev-bench. Entries #3 to #70 on GIFT-Eval differ by only 6%.</td><td>2</td></tr>
+    <tr><td>What problems do they have?</td><td>Self-reported leakage, dataset reuse under different names, opaque training data of the top models, tiny gaps between entries, top places held by agentic ensembles without code, unstable rankings.</td><td>2, 3</td></tr>
+    <tr><td>Is TS data easy to work with, like text?</td><td>Each file is easy (numbers in a table). The corpus is not: 1–2 orders of magnitude smaller than text, dominated by a few huge sources, recycled, renamed, rescaled per window, partly private, and heavily synthetic.</td><td>3</td></tr>
+    <tr><td>Is MIA even relevant for TS models?</td><td>Yes, at the <b>dataset level</b>: benchmark contamination is the field's live problem, and measured effects are large. Sample-level privacy MIA matters for small fine-tuned forecasters (medical, smart meters). For foundation models, detection is almost unstudied.</td><td>4</td></tr>
+    <tr><td>Is there a train/test split where a ReCaLL-style AUC can be computed?</td><td>Yes, in a few places, none packaged as a benchmark: Chronos-T5 (exact corpus + held-out last H steps), MOMENT (train/test splits), GIFT-Eval (train part vs last 10%), data-ablation twins, and fresh or post-cutoff data as non-members.</td><td>5</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="models">1. Models</h2>
+
+<h3>Three families</h3>
+<ol>
+  <li><b>TS→TS foundation models (forecasters).</b> Input: a numeric history (and in 2026 often covariates and related series). Output: a forecast. This is where almost all the activity, the leaderboards and the downloads are.</li>
+  <li><b>Time-series language models (TSLMs).</b> Input: series plus a text question. Output: text (an explanation, a label, sometimes numbers). Examples: OpenTSLM (Stanford + ETH, ICML 2026), ChatTS (ByteDance, VLDB 2025), TimeOmni-1 (ICLR 2026), Time-MQA, SensorLLM, ITFormer, ChatTime. Evaluated on QA and reasoning benchmarks (TSQA, TimeSeriesExam, MTBench, TSRBench), not on forecasting leaderboards. Tiny usage by comparison (HF downloads in the hundreds to low thousands per month).</li>
+  <li><b>LLMs used directly as forecasters.</b> LLMTime (numbers as text; gives an exact per-digit likelihood), Time-LLM, GPT4TS. A NeurIPS 2024 critique (Tan et al.) found removing the LLM usually does as well; in 2026 frontier LLMs still lose to TimesFM-2.5 as direct forecasters. On GIFT-Eval, LLMs now appear as <b>agentic systems</b> that choose and combine TS forecasters, and these hold the top overall places.</li>
+</ol>
+
+<h3>The main forecasters</h3>
+<div class="scroll"><table>
+  <thead><tr><th>model</th><th>org, date</th><th>size</th><th>output</th><th>multivariate / covariates</th><th>training data disclosed?</th><th>twins / ladders</th></tr></thead>
+  <tbody>
+    <tr><td><b>Chronos-T5</b></td><td>Amazon, Mar 2024</td><td>8M–710M (5)</td><td><b>exact likelihood</b> (4096 bins)</td><td>no</td><td><b>yes, exactly</b>: 28 datasets + the TSMixup/KernelSynth corpus on HF; zero-shot set held out</td><td>size ladder</td></tr>
+    <tr><td>Chronos-Bolt</td><td>Amazon, Nov 2024</td><td>9M–205M (4)</td><td>quantiles</td><td>no</td><td>weak ("~100B observations"; Amazon says the corpus will not be released)</td><td>size ladder</td></tr>
+    <tr><td><b>Chronos-2</b></td><td>Amazon, Oct 2025</td><td>120M; small 28M</td><td>21 quantiles</td><td>yes (group attention, covariates)</td><td>good (real-dataset table + named generators; partial overlap with GIFT-Eval train portions)</td><td><b>Chronos-2-Synth</b> (synthetic only)</td></tr>
+    <tr><td>TimesFM-2.5</td><td>Google, Sep 2025</td><td>200M</td><td>point + quantiles</td><td>covariates (XReg)</td><td>medium (GiftEvalPretrain, Wiki pageviews to Nov 2023, Trends to end 2022, synthetic)</td><td>–</td></tr>
+    <tr><td><b>TimesFM-3</b></td><td>Google, Aug 2026</td><td>330M</td><td>9 quantiles</td><td>yes</td><td>medium (">1T points", sources at a high level); non-commercial weights; no paper</td><td>–</td></tr>
+    <tr><td>Moirai 1.x</td><td>Salesforce, Feb 2024</td><td>14M–311M (3)</td><td><b>exact likelihood</b> (mixture)</td><td>yes</td><td><b>yes</b> (LOTSA, public)</td><td>size ladder</td></tr>
+    <tr><td>Moirai 2.0</td><td>Salesforce, Aug 2025</td><td>11.4M</td><td>9 quantiles</td><td>no (dropped)</td><td>excellent mixture table, incl. GIFT-Eval train split and internal Salesforce data</td><td>–</td></tr>
+    <tr><td>Toto 1.0</td><td>Datadog, May 2025</td><td>151M</td><td><b>exact likelihood</b> (Student-t mixture)</td><td>yes</td><td>partial (43% private Datadog telemetry)</td><td>–</td></tr>
+    <tr><td><b>Toto 2.0</b></td><td>Datadog, May 2026</td><td>4M–2.5B (5)</td><td>9 quantiles</td><td>yes</td><td>percentages; pretraining saw <b>no public forecasting data</b> (Datadog + synthetic)</td><td>5-size same-recipe ladder</td></tr>
+    <tr><td>TiRex / <b>TiRex-2</b></td><td>NXAI, May 2025 / Jul 2026</td><td>35M / 38–44M (xLSTM, recurrent)</td><td>quantiles</td><td>TiRex-2 yes</td><td>medium</td><td><b>TiRex-2-gifteval-zs vs -gifteval-pretrain vs -fevbench</b></td></tr>
+    <tr><td>Sundial</td><td>Tsinghua, 2025</td><td>128M</td><td>samples (flow matching)</td><td>no</td><td>medium ("all evaluated datasets excluded", no list)</td><td>–</td></tr>
+    <tr><td>Time-MoE / Timer-S1</td><td>2024 / Mar 2026</td><td>up to 2.4B / 8.3B (MoE)</td><td>point / quantiles</td><td>no</td><td>medium (Time-300B public / TimeBench)</td><td>sizes</td></tr>
+    <tr><td>MOMENT</td><td>CMU, 2024</td><td>40M–385M</td><td>reconstruction</td><td>channel-independent</td><td><b>yes</b>, incl. which splits were trained on</td><td>sizes</td></tr>
+    <tr><td>Lag-Llama</td><td>2023</td><td>~2.4M</td><td><b>exact likelihood</b> (Student-t)</td><td>no</td><td>yes (27 datasets)</td><td>–</td></tr>
+    <tr><td><b>Timestral</b></td><td>Mistral, Oct 2026</td><td>5M–209M (4)</td><td>21 quantiles</td><td>yes, 32k context</td><td><b>weak</b>: "majority synthetic", real post-training data unnamed</td><td>size ladder</td></tr>
+    <tr><td>TimeH2O-v1</td><td>H2O.ai, Oct 2026</td><td>108M; tiny 5.8M</td><td>9 quantiles</td><td>covariates</td><td>good (dataset list; fev-bench, GIFT-Eval and TIME excluded); non-commercial</td><td>2 sizes</td></tr>
+    <tr><td>t0</td><td>The Forecasting Company, Sep 2026</td><td>~100–256M</td><td>21 quantiles</td><td>yes</td><td>medium ("curated public data" + synthetic)</td><td>3 generations</td></tr>
+  </tbody>
+</table></div>
+
+<h3>Trends</h3>
+<ul>
+  <li><b>Quantiles have won.</b> Every major 2026 release outputs quantiles. Two families switched <i>away</i> from a likelihood: Moirai 1 → 2, Toto 1 → 2. Exact likelihoods survive only in the 2023–2025 generation (Chronos-T5, Moirai 1.x/MoE, Toto 1.0, Lag-Llama). For CoDeC this is the biggest practical fact in this report.</li>
+  <li><b>Synthetic-first training.</b> Timestral is mostly synthetic; Toto 2.0 pretraining is 57.5% synthetic; Chronos-2-Synth, TabPFN-TS and TempoPFN are fully synthetic and still competitive.</li>
+  <li><b>Multivariate, covariates and cross-series context</b> are standard in 2026 (Chronos-2, TimesFM-3, Toto 2.0, TiRex-2, Timestral, t0). This is the in-context ability Chronos-T5 lacked.</li>
+  <li><b>Longer context</b> (512 → 32k) and <b>small models stay competitive</b> (5–40M models beat older 200M ones; Moirai 2.0's authors say the small model already exhausts the available data).</li>
+  <li><b>Usage is dominated by Chronos.</b> Chronos-2: about 33M downloads in the last 30 days across its two HF copies; chronos-t5-small 334M all-time. Next: TimesFM-2.5 (1.8M/month). New 2026 models are still in the thousands.</li>
+  <li><b>Most cited:</b> Chronos (~1,200), TimesFM (~1,000), Moirai (~860), MOMENT, Time-MoE (Semantic Scholar, 28 Oct 2026).</li>
+  <li><b>No Pythia-style intermediate checkpoints</b> for any TS model. The substitutes are size ladders (Chronos-T5, Chronos-Bolt, Toto 2.0, Timestral) and data-ablation twins.</li>
+</ul>
+
+<h2 id="bench">2. Benchmarks and scores</h2>
+
+<h3>The benchmarks</h3>
+<div class="scroll"><table>
+  <thead><tr><th>benchmark</th><th>who, when</th><th>size</th><th>metrics</th><th>leakage handling</th></tr></thead>
+  <tbody>
+    <tr><td><b>GIFT-Eval</b></td><td>Salesforce, Oct 2024</td><td>23 datasets, 97 configurations (dataset × frequency × horizon), 144k series</td><td>MASE and CRPS relative to seasonal naive, geometric mean; ranking by average rank</td><td>Ships a non-leaking pretraining corpus (GIFT-Eval-Pretrain, ~230B points) and per-series train/test splits (test = last 10%). Self-declared "test leakage" flag since Aug 2025; types zero-shot / pretrained (may use the train split) / agentic / fine-tuned. Training on the train split is <i>not</i> leakage.</td></tr>
+    <tr><td><b>fev-bench</b></td><td>AWS/AutoGluon, Sep 2025</td><td>100 tasks, 46 with covariates</td><td>scaled quantile loss and MASE; win rate and skill score with bootstrap intervals</td><td>Each model self-reports per task whether it trained on that dataset; such tasks get Chronos-Bolt's score instead. Self-reported shares: Moirai-2.0 28%, TimesFM-2.5 10%, every 2026 model 0%.</td></tr>
+    <tr><td>TIME</td><td>Salesforce et al., ICML 2026</td><td>50 fresh datasets, 98 tasks</td><td>MASE, CRPS</td><td>Leakage-free by construction (new data).</td></tr>
+    <tr><td>BOOM</td><td>Datadog, May 2025</td><td>2,807 observability series</td><td>MASE, CRPS</td><td>"Staging vs production" separation: same platform, possibly correlated.</td></tr>
+    <tr><td>TS-Arena, LiveHouse-TS, Impermanent, TempusBench</td><td>2025–2026</td><td>live or new data</td><td>MASE, Elo, prequential</td><td>Forecasts made before the data exists. Removes test leakage, not familiarity with the domain.</td></tr>
+    <tr><td>Classic LTSF set (ETT, Electricity, Traffic, Weather, Exchange, ILI)</td><td>2021</td><td>~9 datasets</td><td>MSE/MAE</td><td>None; several are in pretraining corpora. Criticised as unrealistic ("No Champions in LTSF", 2025).</td></tr>
+    <tr><td>Monash archive, M4/M5, Chronos Benchmark I/II</td><td>2018–2024</td><td>tens of datasets</td><td>MASE, sMAPE, WQL</td><td>None or by design (Chronos II held out); heavily reused as training data.</td></tr>
+    <tr><td>TSLM benchmarks: TSQA, TimeSeriesExam, MTBench, TSRBench, Context is Key, ECG-QA</td><td>2024–2026</td><td>hundreds to 200k questions</td><td>accuracy, LLM judge</td><td>Mostly none; built from public datasets.</td></tr>
+  </tbody>
+</table></div>
+
+<h3>Current scores (recomputed from the result files, 23 Oct 2026)</h3>
+<p>GIFT-Eval scores are errors divided by seasonal naive ("repeat the last cycle"): 1.0 = as good as seasonal naive, 0.65 = 35% better. fev-bench skill = 1 − that ratio (in %), so higher is better.</p>
+<div class="scroll"><table>
+  <thead><tr><th>model</th><th>type</th><th class="n">GIFT MASE</th><th class="n">GIFT CRPS</th><th class="n">GIFT position</th><th class="n">fev skill %</th></tr></thead>
+  <tbody>
+    <tr><td>STRIDE w/ Synapse (Google Cloud), agentic, no code</td><td>agentic</td><td class="n">0.625</td><td class="n">0.423</td><td class="n">1</td><td class="n">–</td></tr>
+    <tr><td>EXAONE-Forecast-Agent (LG), no code</td><td>agentic</td><td class="n">0.610</td><td class="n">0.419</td><td class="n">4</td><td class="n">–</td></tr>
+    <tr><td>Timestral-209M (Mistral)</td><td>zero-shot</td><td class="n">0.658</td><td class="n">0.446</td><td class="n">8</td><td class="n">50.4</td></tr>
+    <tr><td>TimeH2O-v1 (H2O.ai)</td><td>zero-shot</td><td class="n">0.654</td><td class="n">0.441</td><td class="n">10</td><td class="n">50.8</td></tr>
+    <tr><td>TimesFM-3 (Google)</td><td>zero-shot</td><td class="n">0.667</td><td class="n">0.456</td><td class="n">22</td><td class="n">49.0</td></tr>
+    <tr><td>t0-gamma</td><td>pretrained</td><td class="n">0.661</td><td class="n">0.452</td><td class="n">27</td><td class="n">49.4</td></tr>
+    <tr><td>Chronos-2</td><td>pretrained</td><td class="n">0.698</td><td class="n">0.485</td><td class="n">61</td><td class="n">47.3</td></tr>
+    <tr><td>TimesFM-2.5</td><td>–</td><td class="n">0.705</td><td class="n">0.490</td><td class="n">78</td><td class="n">42.2</td></tr>
+    <tr><td>Moirai 2.0</td><td>pretrained</td><td class="n">0.728</td><td class="n">0.516</td><td class="n">98</td><td class="n">39.3</td></tr>
+    <tr><td>Chronos-Bolt-base (flagged leaky)</td><td>–</td><td class="n">0.808</td><td class="n">0.574</td><td class="n">–</td><td class="n">38.9</td></tr>
+    <tr><td>Chronos-T5-large (flagged leaky)</td><td>–</td><td class="n">–</td><td class="n">0.647</td><td class="n">–</td><td class="n">–</td></tr>
+    <tr><td>AutoARIMA</td><td>statistical</td><td class="n">1.074</td><td class="n">0.912</td><td class="n">–</td><td class="n">21.3</td></tr>
+    <tr><td>Seasonal naive</td><td>baseline</td><td class="n">1.000</td><td class="n">1.000</td><td class="n">152</td><td class="n">0</td></tr>
+  </tbody>
+</table></div>
+<ul>
+  <li><b>Who leads.</b> GIFT-Eval: 21 of the top 25 entries are agentic systems; 15 of the top 25 (6 of the top 10) declare no replication code. The best single models are Timestral-209M, TimeH2O-v1 and TimesFM-3. fev-bench: a closed API (TimeRSI-1.5, 51.8%) first, then TimeH2O-v1, Timestral-209M, t0-gamma, TimesFM-3.</li>
+  <li><b>The gaps are small.</b> GIFT-Eval entry #3 (MASE 0.654) to entry #70 (0.693) is 6%. Timestral-209M is 5.8% better than Chronos-2, which sits at position 61.</li>
+  <li><b>Rankings are fragile.</b> A bootstrap over GIFT-Eval's 97 configurations moves top-10 entries by up to ~13 places. GIFT-Eval's two orderings (by geometric-mean MASE vs by average rank) agree only weakly within the top 30 (Kendall τ 0.60). fev-bench is more stable, but the top 12 overlap within their confidence intervals. LiveHouse-TS reports rankings "dramatically reshuffle" under live evaluation.</li>
+</ul>
+
+<h3>What is wrong with them</h3>
+<ol>
+  <li><b>Leakage is self-reported and revised after the fact.</b> GIFT-Eval's git history shows flags changing (TiRex, TimeCopilot, several relabellings). Discussion #47 (Aug 2025) disputed Moirai 2.0's use of the train split ("a highly misleading advantage… risks undermining the credibility of the benchmark"). PR #129 (May 2026): an ensemble submitted as non-leaky had chosen its components using other entries' test results; it was caught in review and relabelled. PR #239 (21 Oct 2026, by a TSFMAudit co-author) argues over a leakage flag using an embedding nearest-neighbour audit; the maintainer replied that embedding search "can be lossy".</li>
+  <li><b>Suspicious ratios</b> (correlations, not proof): on fev-bench, TimesFM-2.5's error relative to Chronos-2 is 0.58× on its 10 self-declared trained-on tasks vs 1.08× elsewhere. On GIFT-Eval, using the train split is worth ~3%: Chronos-2 / Chronos-2-Synth 0.969, TiRex-2 pretrained / zero-shot 0.972, each worth 15–27 positions.</li>
+  <li><b>Reuse under different names</b> (Section 3), so name-based exclusion misses overlaps.</li>
+  <li><b>Familiarity is not removed by a later test set.</b> "A Later Test Set Is Not a New Domain" (2609.10357): on data published after every model's release, pretrained models win big only in domains in their corpora (Wikipedia pageviews: TimesFM 28% better than Theta), not on electricity or FX.</li>
+  <li><b>Opacity at the top.</b> The best single models (Timestral, TimesFM-3) disclose least; closed APIs and code-less agents fill the top places.</li>
+</ol>
+<p>The field's own conclusion (Meyer et al.): "The benchmark, not the model, must guarantee separation." Their proposed fix is a common test period after every model's training cutoff, which the same group built as TS-Arena.</p>
+
+<h2 id="data">3. Time-series data vs text</h2>
+
+<h3>How much data</h3>
+<div class="scroll"><table>
+  <thead><tr><th>corpus</th><th>model</th><th>size</th><th>notes</th></tr></thead>
+  <tbody>
+    <tr><td>Chronos corpus</td><td>Chronos-T5</td><td>~84B real observations, 890k series; + 10M TSMixup, 1M KernelSynth series</td><td>public, incl. the exact training corpus</td></tr>
+    <tr><td>LOTSA</td><td>Moirai 1.x</td><td>27.6B observations (231B counting each variate)</td><td>public; 72% hourly data</td></tr>
+    <tr><td>GIFT-Eval-Pretrain</td><td>Moirai 2.0, TimesFM-2.5/3, Toto, TiRex, Chronos-2 (parts)</td><td>~230B (per variate), 88 datasets</td><td>public; LOTSA minus GIFT-Eval test datasets</td></tr>
+    <tr><td>Time-300B</td><td>Time-MoE</td><td>309B points</td><td>public; 90.5% "nature" (weather, climate)</td></tr>
+    <tr><td>TimesFM corpus</td><td>TimesFM</td><td>v1 ~381B points (~98% Wiki pageviews); 2.5: &gt;400B; 3: &gt;1T</td><td>not released as a corpus</td></tr>
+    <tr><td>TimeBench</td><td>Sundial</td><td>~1.03T points</td><td>~62% ERA5 weather reanalysis</td></tr>
+    <tr><td>Toto corpus</td><td>Toto 1.0 / 2.0</td><td>2.36T / 3.4–5T points</td><td>largely private Datadog telemetry + synthetic</td></tr>
+    <tr><td><i>for comparison:</i> the Pile</td><td>Pythia</td><td>~300B tokens</td><td>modern LLMs: 15–36T tokens</td></tr>
+  </tbody>
+</table></div>
+<p>Most TS models turn a patch of 16–64 points into one token, so even 1T points is only about 15–60B model tokens, less than the Pile. The point counts also overstate diversity: one or two huge sources (ERA5 weather, Wikipedia pageviews) dominate most corpora.</p>
+
+<h3>TS vs text as data, in plain terms</h3>
+<div class="scroll"><table>
+  <thead><tr><th>property</th><th>text</th><th>time series</th><th>consequence for detection</th></tr></thead>
+  <tbody>
+    <tr><td>vocabulary</td><td>shared: "the" means the same everywhere; a 13-word run can be searched for</td><td>none: 17.3 could be degrees, megawatts or page views</td><td>no n-gram overlap test; overlap must be judged after normalization</td></tr>
+    <tr><td>scale</td><td>fixed</td><td>every window is rescaled (mean scaling, instance norm)</td><td>a series at another scale, or shifted, looks identical to the model; different series can become near-duplicates</td></tr>
+    <tr><td>tokens</td><td>words or subwords</td><td>one point (Chronos), a patch of 8–128 points (most), lag features (Lag-Llama)</td><td>a "per-token log-prob" means different things across models</td></tr>
+    <tr><td>the unit of a "sample"</td><td>a document</td><td>source, dataset, dataset × frequency, series, window, or shape after scaling</td><td>"member" must be defined explicitly</td></tr>
+    <tr><td>shared structure</td><td>common phrases, boilerplate</td><td>daily/weekly cycles everywhere (electricity, traffic, web, pedestrians)</td><td>a large "predictable without memory" background; unseen data can look familiar</td></tr>
+    <tr><td>time</td><td>a sentence means the same whenever written</td><td>when a series was observed is shared with every other series of that period (COVID, a market crash)</td><td>leakage through correlated series of the same period, with no shared values</td></tr>
+    <tr><td>how often seen</td><td>mostly ~1 epoch</td><td>small datasets up-sampled; small classic benchmarks (M4, ETT, Electricity, Tourism) likely seen many times [inference from sampling schemes]</td><td>good for detection, bad for clean evaluation</td></tr>
+    <tr><td>availability</td><td>the web</td><td>"most time series are unavailable on open websites" (Sundial); industrial, financial, telemetry data is private</td><td>large private shares (Datadog, Salesforce) cannot be audited</td></tr>
+  </tbody>
+</table></div>
+
+<h3>Reuse, provenance, deduplication</h3>
+<ul>
+  <li><b>401 datasets across 22 models, only 6% never used for training</b> (Meyer et al., 2510.13654). The same dataset is pretraining data for one model, train/test for another, and "zero-shot" evaluation for a third (example: Australian Electricity Demand).</li>
+  <li><b>Same data, different names:</b> ElectricityLoadDiagrams = Electricity = ECL; Monash "Elecdemand" is a 1/1000-scaled subset of Australian Electricity Demand; "Solar" exists at several frequencies and state subsets.</li>
+  <li><b>No standard decontamination.</b> Practice is dataset-name exclusion (GIFT-Eval-Pretrain, fev-bench flags). Value-level near-duplicate detection is rare and ad hoc.</li>
+  <li><b>Measured effects are large.</b> Leaking about 0.1% of GIFT-Eval's held-out data into Moirai's pretraining lowered MAPE by 8 / 15 / 29 points at short / medium / long horizons, more for larger models (small 4, base 13, large 34 points). Correlated series from the same period lowered MAE from 439 to 248 in a transport experiment.</li>
+  <li><b>Scaling.</b> Power laws exist (Edwards et al. 2024; Yao et al., ICLR 2025), but the data runs out early: small models match large ones, which points to a data-limited regime where memorizing the limited data is plausible. No study of verbatim memorization in TS foundation models was found.</li>
+</ul>
+
+<h2 id="mia">4. Contamination and membership inference</h2>
+
+<h3>Is it relevant?</h3>
+<p>Yes, and for a reason the field states itself: evaluation depends on self-declared flags that nobody can check from outside. A detector that works on a model's behaviour is exactly what is missing. The relevant level is mainly the <b>dataset</b> (was this benchmark in training?), which is CoDeC's level. Sample-level membership matters for privacy in small, task-specific forecasters (medical, smart meters).</p>
+
+<h3>What exists</h3>
+<div class="scroll"><table>
+  <thead><tr><th>work</th><th>what it does</th><th>relation to CoDeC-TS</th></tr></thead>
+  <tbody>
+    <tr><td><b>TSFMAudit</b> (Li et al., 2605.26161, May 2026)</td><td>The only contamination audit for TS foundation models. Fine-tunes briefly on each dataset, reads the training dynamics, normalizes by 4 reference models, fits a supervised classifier per model. 6 models, 137 datasets, labels from documentation. MCC 0.125; static loss-type baselines near zero.</td><td>The direct competitor. Supervised, expensive, weak. <b>Its code trains only a new random head for Chronos</b> (the backbone is not registered as a submodule) and labels Chronos/TiRex datasets by substring matching, which marks some Chronos zero-shot sets as leaked and some training sets as clean. No context-based method among its baselines.</td></tr>
+    <tr><td>Meyer et al. (2510.13654)</td><td>Lineage of 22 models and 401 datasets; two leakage types (dataset reuse; correlated series in time); controlled leakage experiments.</td><td>Motivation and labels (their lineage table is on GitHub).</td></tr>
+    <tr><td>GIFT-Eval App. F.2</td><td>Moirai trained with vs without 0.1% leaked data.</td><td>Evidence that leakage changes scores, and more for larger models.</td></tr>
+    <tr><td>"A Later Test Set Is Not a New Domain" (2609.10357)</td><td>Post-release data; pretrained models still win in their corpus domains.</td><td>Familiarity is the effect to detect; a time split alone does not give clean non-members.</td></tr>
+    <tr><td>Privacy MIA on forecasters: Johansson et al. (2509.04169), Koren et al. (ACML 2024), Taleb et al. (2603.24213)</td><td>LiRA-style attacks on LSTM / N-HiTS / imputation models; user-level attacks often perfect; seasonality and trend features help.</td><td>Sample-level, small models, shadow models; not foundation models.</td></tr>
+    <tr><td>LLMs and time series: Elephants Never Forget (2404.06209), HAR memorization (2406.05900), lookahead bias (2309.17322, 2512.23847, Look-Ahead-Bench 2601.13770), MemGuard-Alpha (2603.26797)</td><td>GPT models reproduce or "know" famous series; forecast accuracy drops after the training cutoff. MemGuard-Alpha: finance-LLM MIA scores mostly track scale differences (AUC ~0.5 after controls).</td><td>The LLM side; also a warning about confounds.</td></tr>
+    <tr><td>LTSV (2511.11648)</td><td>Values TS data through in-context fine-tuning on TS foundation models.</td><td>The closest "context as a probe" idea in TS, but for data valuation.</td></tr>
+  </tbody>
+</table></div>
+<div class="note"><b>No context-, prefix-, ReCaLL- or CoDeC-style membership or contamination method for time series was found</b>, after searches combining ReCaLL, CoDeC, relative likelihood, prefix and in-context with TS contamination. Absence from a search is not proof, but the niche looks open.</div>
+
+<h3>Why it is harder than on text</h3>
+<ul>
+  <li><b>Outputs:</b> exact likelihoods only in older models; modern models need a quantile-loss or CRPS-based score; Sundial needs a sample-based one.</li>
+  <li><b>Augmentation dilutes membership:</b> TSMixup (mixes of up to 3 series), amplitude modulation, large synthetic shares.</li>
+  <li><b>Confounds:</b> seen and unseen groups differ in regularity and domain; a time split brings drift; shared seasonality makes unseen data look familiar. A blind baseline (dataset features only) and drift controls are mandatory, as on text after the 2024 critiques. None of the TS contamination work uses them yet.</li>
+  <li><b>Context design</b> is a choice text does not have: whether the model can use other series at all (Chronos-T5 cannot; Chronos-2, TiRex-2, Toto, Timestral can) decides whether CoDeC's "same-dataset context" assumption can hold.</li>
+</ul>
+
+<h2 id="gt">5. Where ground truth exists</h2>
+<div class="scroll"><table>
+  <thead><tr><th>resource</th><th>level</th><th>what it gives</th><th>reliability</th></tr></thead>
+  <tbody>
+    <tr><td><b>Chronos-T5</b></td><td>dataset · window · sample</td><td>Dataset lists (Table 3); the last H steps of every in-domain series held out (H per dataset); the <b>exact</b> TSMixup and KernelSynth training corpus on HF</td><td>high; the held-out windows must be rebuilt (the HF "train" split is the full series)</td></tr>
+    <tr><td><b>Chronos-2 vs Chronos-2-Synth</b></td><td>dataset (twin)</td><td>Same model, with vs without real data</td><td>high</td></tr>
+    <tr><td><b>TiRex-2 -gifteval-pretrain vs -gifteval-zs</b> (and -fevbench)</td><td>dataset (twin)</td><td>Cards say the only difference is GIFT-Eval-Pretrain in training</td><td>medium–high</td></tr>
+    <tr><td><b>Toto 2.0</b> (4M–2.5B)</td><td>all public data = non-member</td><td>A negative-control family; same-recipe size ladder</td><td>high</td></tr>
+    <tr><td><b>MOMENT</b></td><td>series / window</td><td>Trained only on the train splits of its public corpus (predefined or seeded random splits)</td><td>high in principle (reconstruction model)</td></tr>
+    <tr><td>Moirai 1.x</td><td>dataset · window</td><td>LOTSA public; Monash final horizons held out; exact likelihood</td><td>high</td></tr>
+    <tr><td>GIFT-Eval</td><td>dataset · time</td><td>Pretrain corpus separable from test by construction; train = earlier part, test = last 10% (main text and appendix word it differently)</td><td>medium; time drift between parts</td></tr>
+    <tr><td>TimesFM-2.5/3</td><td>time cutoff on one source</td><td>Wiki pageviews to Nov 2023, Trends to end 2022: later data = non-member [inference]</td><td>medium</td></tr>
+    <tr><td>fev <code>trained_on_datasets</code>, Meyer lineage table, TSFMAudit name lists</td><td>dataset × model</td><td>Label tables for many models</td><td>medium (partly self-reported; TSFMAudit's noisy)</td></tr>
+    <tr><td>TIME, TempusBench, post-release data (2609.10357)</td><td>non-members</td><td>Guaranteed unseen for models released before</td><td>high for non-membership; domain familiarity remains</td></tr>
+  </tbody>
+</table></div>
+<p><b>Can ReCaLL's AUC be computed?</b> At the sample level, in a few places: Chronos-T5 (training windows vs held-out last H steps of the same series; the exact corpus for direct membership), MOMENT (train vs test splits), GIFT-Eval train vs test parts for models labelled "pretrained". Each needs a drift control, because members and non-members of the same series come from different times. At the dataset level (CoDeC's level): the dataset lists and twins above. <b>No TS analogue of WikiMIA or MIMIR exists.</b> Assembling one from these pieces would itself be a contribution.</p>
+
+<h2 id="position">6. What this means for positioning the thesis</h2>
+
+<h3>The gap</h3>
+<ul>
+  <li>The field has a named, current problem (unverifiable leakage flags, recycled data, opaque top models) and asks for separation it cannot check.</li>
+  <li>The only detector is supervised, expensive, weak, and has implementation problems for Chronos.</li>
+  <li>Training-free, forward-pass-only, context-based detection is untested for TS models, as are controlled-injection designs, blind baselines and drift controls.</li>
+</ul>
+
+<h3>Adaptations the current situation requires</h3>
+<ol>
+  <li><b>A quantile-based score.</b> Without it, the method applies only to Chronos-T5, Moirai 1.x, Toto 1.0 and Lag-Llama, none of which is a 2026 model. With it, every current model and every leaderboard is in reach.</li>
+  <li><b>Dataset level as the main unit</b>, matching both CoDeC and the field's question ("was this benchmark in training?"), with window level as a secondary experiment where holdouts exist.</li>
+  <li><b>Ground truth from the strongest sources:</b> Chronos-T5 (exact corpus), the twins (Chronos-2 / Synth, TiRex-2 variants), Toto 2.0 as a negative control, own fine-tuning (as in E4) for causal labels, fresh data for non-members.</li>
+  <li><b>A model that can read other series</b> (Chronos-2, TiRex-2, Toto 2.0, Timestral) to test CoDeC's in-context premise fairly; Chronos-T5 cannot.</li>
+  <li><b>Confound controls by default:</b> a blind baseline, drift controls for time splits, and difficulty normalization. These are what the 2024 text critiques demanded and what TS contamination work still lacks.</li>
+  <li><b>Comparison with TSFMAudit on the same labels</b>, including its Chronos-head issue, with care in wording and ideally a conversation with its authors.</li>
+</ol>
+
+<h3>Risks to keep in view</h3>
+<ul>
+  <li>The field is moving fast: the top single models are from the last 10 weeks, and their training data is the least documented, which limits validation exactly where an audit would matter most.</li>
+  <li>Synthetic-first training may make membership signals weaker (less real data seen, more mixing).</li>
+  <li>Correlated-series leakage (same period, different series) has no shared values; whether a context-based detector sees it is open.</li>
+  <li>Familiarity with a domain and membership of a dataset are hard to separate; the detector may measure the former.</li>
+</ul>
+
+<h3>Possible framings</h3>
+<div class="scroll"><table>
+  <thead><tr><th>framing</th><th>what it needs</th></tr></thead>
+  <tbody>
+    <tr><td>A training-free contamination detector for TS foundation models, validated on documented ground truth and controlled injection, compared with TSFMAudit</td><td>quantile score; 2–3 model families; the ground-truth sources above</td></tr>
+    <tr><td>A TS membership/contamination benchmark ("TS-MIMIR") built from the Chronos-T5 corpus and holdouts, the twins, Toto 2.0 and fresh data, plus baselines</td><td>careful data engineering; less dependent on the detector working well</td></tr>
+    <tr><td>An audit of the leaderboards' self-reported flags with a validated detector</td><td>both of the above; careful wording; findings to maintainers first</td></tr>
+  </tbody>
+</table></div>
+
+<h2>Caveats</h2>
+<ul>
+  <li>This report is assembled from four agent searches on 28 October 2026. Numbers from the GIFT-Eval and fev result files were recomputed by the agents and reproduce published values; other numbers come from papers, model cards and blogs, and some from summaries (marked).</li>
+  <li>One search reports a Timestral technical report on arXiv (2610.37585, 27 Oct 2026) whose numbers match the leaderboard; another found only "coming soon" on the Mistral blog. Not cross-checked.</li>
+  <li>HF download counts include automated pulls; citations are Semantic Scholar counts.</li>
+  <li>The TSFMAudit code findings come from reading its repository (commit 81d16df), not from running it.</li>
+</ul>
+
+<h2 id="sources">Sources</h2>
+<p class="src"><b>Leaderboards and benchmarks:</b> GIFT-Eval arXiv 2410.10393, github.com/SalesforceAIResearch/gift-eval (results/, discussion #47, PRs #129, #239), huggingface.co/spaces/Salesforce/GIFT-Eval; fev-bench arXiv 2509.26468, github.com/autogluon/fev; TIME 2602.12147; BOOM / Toto 2505.14766; TS-Arena 2512.20761; LiveHouse-TS 2608.17299; Impermanent 2603.08707; TempusBench 2604.11529; No Champions in LTSF 2502.14045; A Later Test Set Is Not a New Domain 2609.10357.<br>
+<b>Models:</b> Chronos 2403.07815; Chronos-2 2510.15821; TimesFM 2310.10688 and HF cards google/timesfm-2.5-200m-pytorch, google/timesfm-3.0-pytorch; Moirai 2402.02592; Moirai 2.0 2511.11698; Toto 2.0 2605.20119; TiRex 2505.23719; TiRex-2 2607.01204; Sundial 2502.00816; Time-MoE 2409.16040; Timer-S1 2603.04791; MOMENT 2402.03885; Lag-Llama 2310.08278; TabPFN-TS 2501.02945; TempoPFN 2510.25502; t0 2609.24559; Timestral (mistral.ai/news/timestral); TimeH2O (huggingface.co/h2oai/timeh2o-v1). TSLMs: OpenTSLM 2510.02410; TeeMoE 2609.40265; ChatTS 2412.03104; TimeOmni-1 2509.24803; LLMTime 2310.07820; Tan et al. 2406.16964.<br>
+<b>Data:</b> Monash 2105.06643; LOTSA (HF Salesforce/lotsa_data); chronos_datasets (HF autogluon); Edwards et al. 2405.13867; Yao et al. 2410.12360; Meyer et al. 2510.13654 and github.com/DAG-UPB/rethinking-tsfm-evaluation.<br>
+<b>Contamination and MIA:</b> TSFMAudit 2605.26161 and github.com/kkevin117/TSFMAudit; Johansson et al. 2509.04169; Koren et al. 2407.02870; Taleb et al. 2603.24213; Elephants Never Forget 2404.06209; HAR memorization 2406.05900; lookahead bias 2309.17322, 2512.23847, 2601.13770; MemGuard-Alpha 2603.26797; LTSV 2511.11648; CoDeC 2510.27055; ReCaLL 2406.15968; Con-ReCall 2409.03363.</p>
+
+</main>
+</body>
+</html>

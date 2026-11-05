@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantile Model Findings</title>
+<style>
+:root {
+  --bg: #fbfaf7; --fg: #1d1f22; --muted: #5f6670; --line: #e3e0d8; --card: #ffffff;
+  --accent: #2f6db5; --green: #2e7d4f; --orange: #b4651d; --red: #b03a3a; --tint: #f2efe7;
+  --c2: #2a78d6; --synth: #eb6834; --small: #7aa6dc;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17191c; --fg: #e6e6e3; --muted: #9aa1aa; --line: #30343a; --card: #1e2125;
+    --accent: #7fb0ea; --green: #6cc191; --orange: #e0a062; --red: #e38080; --tint: #24282d;
+    --c2: #6fa8ee; --synth: #f08a5d; --small: #9cc0ea;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17191c; --fg: #e6e6e3; --muted: #9aa1aa; --line: #30343a; --card: #1e2125;
+  --accent: #7fb0ea; --green: #6cc191; --orange: #e0a062; --red: #e38080; --tint: #24282d;
+  --c2: #6fa8ee; --synth: #f08a5d; --small: #9cc0ea;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+main { max-width: 920px; margin: 0 auto; padding: 40px 16px 80px; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 6px; }
+h2 { font-size: 1.4rem; margin: 48px 0 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.08rem; margin: 26px 0 6px; }
+p, li { max-width: 80ch; }
+.sub { color: var(--muted); margin: 0 0 24px; }
+a { color: var(--accent); }
+code { font: 0.88em ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--tint); padding: 1px 5px; border-radius: 4px; }
+.box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin: 16px 0; }
+.box.key { border-left: 4px solid var(--accent); }
+.box.warn { border-left: 4px solid var(--orange); }
+.box.good { border-left: 4px solid var(--green); }
+.box p:first-child, .box ul:first-child, .box ol:first-child { margin-top: 0; }
+.box p:last-child, .box ul:last-child, .box ol:last-child { margin-bottom: 0; }
+.tablewrap { overflow-x: auto; margin: 14px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; background: var(--card); }
+th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+th { background: var(--tint); font-weight: 600; }
+td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ok { color: var(--green); font-weight: 600; }
+.no { color: var(--red); font-weight: 600; }
+.note { color: var(--muted); font-size: 0.88rem; }
+.chart { width: 100%; max-width: 760px; display: block; margin: 12px auto; }
+.chart text { fill: currentColor; font-family: inherit; }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; font-size: 0.88rem; color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
+ol.path > li { margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>CoDeC on quantile models: findings</h1>
+<p class="sub">Results of Q1–Q4 (GPU jobs 498–503, 28 Oct 2026) on Chronos-2, Chronos-2-Synth, Chronos-2-small and TimesFM-2.5. Analysed 30 Oct 2026 with the code of <code>notebooks/q_results.ipynb</code> (run as a script; the notebook itself is not executed). Plan, labels and primary tests were fixed beforehand in <code>docs/quantile-plan.md</code>. Earlier results: <code>t5-findings.html</code>.</p>
+
+<div class="box key">
+<p><b>In four sentences.</b></p>
+<ol>
+<li><b>The detector transfers.</b> Two new models with quantile outputs show the effect: Chronos-2 (AUC 0.75 with the pre-registered score, up to ~0.80 in variants) and TimesFM-2.5 (0.77). Plain loss is near chance (0.60 and 0.53).</li>
+<li><b>Training causes it.</b> Fine-tuning Chronos-2 on random datasets raises their score (+0.12, p = 0.012 after correction). That's the third model where we've shown this.</li>
+<li><b>CoDeC's own explanation fails again.</b> It fails even on Chronos-2, a model built to read related series. Same-dataset context helps more than other context, but equally for seen and unseen data.</li>
+<li><b>The synthetic-only twin rules out dataset properties as the explanation.</b> On it, the same scores give AUC 0.34–0.44.</li>
+</ol>
+</div>
+
+<!-- ============================================================ -->
+<h2>1. What was run</h2>
+<div class="tablewrap"><table>
+<tr><th>Job</th><th>What</th><th>Models</th><th>Size</th></tr>
+<tr><td>Q1 (500)</td><td>Size and twin sweep: 24 kinds of context, as a prefix or as extra rows of the target's group</td><td>Chronos-2 (120M), -Synth, -small (28M)</td><td>34 datasets × 100 targets × 2 seeds × 5 runs; 6.2 h</td></tr>
+<tr><td>Q2 (503)</td><td>The same on another architecture and training corpus</td><td>TimesFM-2.5 (200M)</td><td>11 conditions; 9 min</td></tr>
+<tr><td>Q3 (501, 502)</td><td>Controlled contamination: fine-tune on 7 random unseen datasets (group A or B), on half their series and the first 80% of time; checkpoints at 250 / 1k / 4k / 16k steps</td><td>Chronos-2</td><td>~35 min each</td></tr>
+<tr><td>Q4 (503)</td><td>Attention to the context</td><td>Chronos-2, -Synth</td><td>30 targets per dataset; 3 min</td></tr>
+</table></div>
+<p class="note">All jobs completed and their run records say "completed". Score: scaled mean quantile loss (a CRPS approximation). Δ = loss without context − loss with context (positive = helped). CoDeC score = share of targets with Δ &lt; 0. AUC is computed at the dataset level. Chronos-2 labels: 16 seen, 15 unseen. TimesFM-2.5 labels: 11 seen, 18 unseen (weaker labels).</p>
+
+<!-- ============================================================ -->
+<h2>2. The five pre-registered tests</h2>
+<div class="tablewrap"><table>
+<tr><th>Question</th><th>Test</th><th>Result</th><th>p</th><th>p Holm</th><th></th></tr>
+<tr><td><b>Q-A</b> transfer</td><td>Chronos-2, prefix of same-dataset values (shared scale), seen vs unseen</td><td class="n">AUC 0.75 [0.58, 0.90]</td><td class="n">0.006</td><td class="n">0.024</td><td class="ok">✔</td></tr>
+<tr><td><b>Q-B</b> help term</td><td>Same-dataset rows minus other-dataset rows: helps unseen more?</td><td class="n">AUC 0.50 [0.35, 0.67]</td><td class="n">0.49</td><td class="n">0.49</td><td class="no">✗</td></tr>
+<tr><td><b>Q-C</b> twin</td><td>Synth's loss minus Chronos-2's loss (no context)</td><td class="n">AUC 0.64 [0.46, 0.83]</td><td class="n">0.071</td><td class="n">0.14</td><td class="no">✗</td></tr>
+<tr><td><b>Q-D</b> crossover</td><td>On the 15 datasets whose labels differ between the two models: does the score follow each model's own labels?</td><td class="n">+0.30 (right direction)</td><td class="n">0.044</td><td class="n">0.13</td><td class="no">✗</td></tr>
+<tr><td><b>Q-E</b> causality</td><td>Fine-tuning difference-in-differences of the prefix score, 16k steps, groups A+B, exact over 3,432 splits</td><td class="n">+0.12</td><td class="n">0.0023</td><td class="n">0.012</td><td class="ok">✔</td></tr>
+</table></div>
+<p>Q-C and Q-D point the right way but don't survive the correction. With 31 datasets (and only 15 discordant ones for Q-D) this is most likely a lack of power, not a lack of effect. They should be reported as "consistent, not significant".</p>
+
+<!-- ============================================================ -->
+<h2>3. Detection: Chronos-2 vs its twin</h2>
+<p>AUC per score, seen vs unseen, with Chronos-2's labels for all three models. The twin never saw any real data, so its bars show what dataset properties alone can do.</p>
+
+<svg class="chart" viewBox="0 0 760 420" role="img" aria-label="AUC per score for Chronos-2, Chronos-2-small and Chronos-2-Synth">
+  <g font-size="12">
+    <!-- axis: x from 230 (AUC 0) to 730 (AUC 1) -->
+    <line x1="230" y1="20" x2="230" y2="380" stroke="currentColor" opacity="0.3"/>
+    <line x1="480" y1="20" x2="480" y2="380" stroke="currentColor" opacity="0.35" stroke-dasharray="4 4"/>
+    <text x="480" y="400" text-anchor="middle">0.5 (chance)</text>
+    <text x="230" y="400" text-anchor="middle">0</text>
+    <text x="730" y="400" text-anchor="middle">1</text>
+    <line x1="730" y1="20" x2="730" y2="380" stroke="currentColor" opacity="0.15"/>
+  </g>
+  <g font-size="13">
+    <!-- rows: y center = 40 + i*42 ; bars: c2 at -10, small at 0, synth at +10 ; scale 500 px per AUC -->
+    <text x="220" y="44" text-anchor="end">plain loss</text>
+    <rect x="230" y="30" width="301" height="8" fill="var(--c2)"/><rect x="230" y="40" width="297" height="8" fill="var(--small)"/><rect x="230" y="50" width="289" height="8" fill="var(--synth)"/>
+    <text x="220" y="86" text-anchor="end">Min-K%</text>
+    <rect x="230" y="72" width="296" height="8" fill="var(--c2)"/><rect x="230" y="82" width="296" height="8" fill="var(--small)"/><rect x="230" y="92" width="295" height="8" fill="var(--synth)"/>
+    <text x="220" y="128" text-anchor="end">prefix, same (primary)</text>
+    <rect x="230" y="114" width="374" height="8" fill="var(--c2)"/><rect x="230" y="124" width="335" height="8" fill="var(--small)"/><rect x="230" y="134" width="214" height="8" fill="var(--synth)"/>
+    <text x="220" y="170" text-anchor="end">prefix, same, matched</text>
+    <rect x="230" y="156" width="400" height="8" fill="var(--c2)"/><rect x="230" y="166" width="368" height="8" fill="var(--small)"/><rect x="230" y="176" width="221" height="8" fill="var(--synth)"/>
+    <text x="220" y="212" text-anchor="end">prefix, noise</text>
+    <rect x="230" y="198" width="348" height="8" fill="var(--c2)"/><rect x="230" y="208" width="272" height="8" fill="var(--small)"/><rect x="230" y="218" width="216" height="8" fill="var(--synth)"/>
+    <text x="220" y="254" text-anchor="end">group, same, 2 rows</text>
+    <rect x="230" y="240" width="387" height="8" fill="var(--c2)"/><rect x="230" y="250" width="348" height="8" fill="var(--small)"/><rect x="230" y="260" width="196" height="8" fill="var(--synth)"/>
+    <text x="220" y="296" text-anchor="end">group, same, 32 rows</text>
+    <rect x="230" y="282" width="407" height="8" fill="var(--c2)"/><rect x="230" y="292" width="347" height="8" fill="var(--small)"/><rect x="230" y="302" width="211" height="8" fill="var(--synth)"/>
+    <text x="220" y="338" text-anchor="end">group, other, 8 rows</text>
+    <rect x="230" y="324" width="406" height="8" fill="var(--c2)"/><rect x="230" y="334" width="331" height="8" fill="var(--small)"/><rect x="230" y="344" width="170" height="8" fill="var(--synth)"/>
+    <text x="220" y="372" text-anchor="end">jitter own history 5%</text>
+    <rect x="230" y="358" width="254" height="6" fill="var(--c2)"/><rect x="230" y="365" width="279" height="6" fill="var(--small)"/><rect x="230" y="372" width="243" height="6" fill="var(--synth)"/>
+  </g>
+</svg>
+<div class="legend"><span style="--c: var(--c2)">Chronos-2 (120M)</span><span style="--c: var(--small)">Chronos-2-small (28M)</span><span style="--c: var(--synth)">Chronos-2-Synth (twin, synthetic only)</span></div>
+
+<div class="tablewrap"><table>
+<tr><th>Score</th><th>Chronos-2</th><th>-small</th><th>-Synth (properties only)</th><th>TimesFM-2.5 (own labels)</th></tr>
+<tr><td>plain loss</td><td class="n">0.60 [0.40, 0.79]</td><td class="n">0.59</td><td class="n">0.58</td><td class="n">0.53 [0.31, 0.73]</td></tr>
+<tr><td>prefix, same dataset (primary)</td><td class="n"><b>0.75</b> [0.58, 0.90]</td><td class="n">0.67</td><td class="n">0.43</td><td class="n"><b>0.77</b> [0.56, 0.93]</td></tr>
+<tr><td>prefix, same, matched to the target's level</td><td class="n"><b>0.80</b> [0.63, 0.95]</td><td class="n">0.74</td><td class="n">0.44</td><td class="n">0.71</td></tr>
+<tr><td>prefix, noise</td><td class="n">0.70</td><td class="n">0.54</td><td class="n">0.43</td><td class="n">0.75</td></tr>
+<tr><td>group rows, same dataset, K = 2</td><td class="n">0.77 [0.60, 0.92]</td><td class="n">0.70</td><td class="n">0.39</td><td>–</td></tr>
+<tr><td>group rows, same dataset, K = 32</td><td class="n"><b>0.81</b> [0.66, 0.94]</td><td class="n">0.69</td><td class="n">0.42</td><td>–</td></tr>
+<tr><td>group rows, other dataset, K = 8</td><td class="n">0.81</td><td class="n">0.66</td><td class="n">0.34</td><td>–</td></tr>
+<tr><td>jitter on own history (5%)</td><td class="n">0.51</td><td class="n">0.56</td><td class="n">0.49</td><td class="n">0.63</td></tr>
+</table></div>
+<ul>
+<li><b>It works on both quantile models</b>, weaker on Chronos-2 than on Chronos-T5 (0.89), as predicted. Bigger is better again (small 0.67 → 0.75).</li>
+<li><b>The twin is below 0.5 on almost every context score.</b> Seen and unseen datasets don't differ in a way that creates the signal; if anything their properties push the other way. That answers the "is it just the datasets?" worry more directly than the E1 analysis did on Chronos-T5. Calibrating against the twin (Chronos-2's Δ minus Synth's Δ) gives AUC 0.77, p = 0.001 (exploratory).</li>
+<li><b>One exception:</b> noise matched to the target's level separates on the twin too (0.76). That variant measures dataset properties and should be dropped.</li>
+<li><b>Perturbing the target's own history separates nothing</b>, as on Chronos-T5 (E6).</li>
+<li>The 0.80–0.81 scores are the best of 24 conditions, so they are exploratory. Only the primary (0.75) counts as a test.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2>4. The help term: CoDeC's own story, on a model built for it</h2>
+<p>Chronos-2 can read other series through group attention, so this was the fairest test of CoDeC's idea that "examples of the same dataset help a model that hasn't seen it".</p>
+<div class="tablewrap"><table>
+<tr><th>Mean Δ on Chronos-2 (positive = helped)</th><th>seen</th><th>unseen</th></tr>
+<tr><td>group rows, same dataset</td><td class="n">−0.008</td><td class="n">+0.007</td></tr>
+<tr><td>group rows, other dataset</td><td class="n">−0.011</td><td class="n">+0.008</td></tr>
+<tr><td>group rows, noise</td><td class="n">−0.011</td><td class="n">+0.014</td></tr>
+<tr><td><b>same minus other</b> (the help term)</td><td class="n">+0.003</td><td class="n">−0.000</td></tr>
+<tr><td>prefix, same dataset</td><td class="n">−0.031</td><td class="n">−0.020</td></tr>
+<tr><td>prefix, noise</td><td class="n">−0.032</td><td class="n">−0.036</td></tr>
+</table></div>
+<ul>
+<li><b>Group rows flip sign:</b> they <i>help</i> unseen datasets and <i>hurt</i> seen ones. That is CoDeC's original picture, and the first time we see it on a time-series model. A prefix, by contrast, hurts both, as on Chronos-T5.</li>
+<li><b>But it is not about the content.</b> Rows from another dataset, or noise, do exactly the same. Same-dataset rows help a bit more than other rows (on 74% of datasets), but equally for seen and unseen. The help-term AUC is 0.50 for every form and number of rows (K = 2, 8, 32; histories only; as covariates).</li>
+<li><b>On the twin, group rows help almost everywhere</b> (90% of datasets with same-dataset rows). So the "hurt" on seen data appears only once the model has trained on real data.</li>
+<li><b>"Room to improve" doesn't explain it away.</b> Relative to the loss without context, the help term is still not larger on unseen data (0.012 seen vs 0.008 unseen).</li>
+</ul>
+<div class="box good">
+<p><b>Conclusion for the thesis.</b> Two model families now agree: one never trained to read other series (Chronos-T5) and one built for it (Chronos-2). On time-series foundation models, the context method detects training data through a <i>disturbance</i> that hurts familiar data, not through examples helping unfamiliar data. CoDeC's detector transfers; its explanation does not.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>5. Causality: controlled contamination of Chronos-2 (Q3)</h2>
+<div class="tablewrap"><table>
+<tr><th>Difference-in-differences, groups A+B (treated − control)</th><th>250</th><th>1,000</th><th>4,000</th><th>16,000 steps</th></tr>
+<tr><td>prefix score (primary)</td><td class="n">+0.06 (p 0.03)</td><td class="n">+0.05 (p 0.09)</td><td class="n">+0.12 (p 0.0006)</td><td class="n"><b>+0.12 (p 0.002)</b></td></tr>
+<tr><td>group-rows score</td><td class="n">+0.09 (p 0.03)</td><td class="n">+0.06 (p 0.05)</td><td class="n">+0.10 (p 0.004)</td><td class="n"><b>+0.16 (p 0.002)</b></td></tr>
+<tr><td>loss without context (lower = learned)</td><td class="n">−0.34 (p 0.0006)</td><td class="n">−0.19 (p 0.0006)</td><td class="n">−0.37 (p 0.73)</td><td class="n">−0.21 (p 0.0006)</td></tr>
+<tr><td>help term, prefix (same − noise)</td><td class="n">+0.01</td><td class="n">+0.01</td><td class="n">+0.04</td><td class="n">+0.11 (p 0.91)</td></tr>
+<tr><td>help term, group rows (same − other)</td><td class="n">+0.03</td><td class="n">+0.12</td><td class="n">+0.04</td><td class="n">+0.01 (p 0.18)</td></tr>
+</table></div>
+<ul>
+<li><b>Treated datasets' prefix score:</b> group A 0.61 → 0.75, group B 0.68 → 0.79. Most of the rise comes early, as on Chronos-T5.</li>
+<li><b>The help terms don't respond to training</b>, again as on Chronos-T5.</li>
+<li><b>Forgetting is small:</b> the 4 genuinely seen datasets go 0.835 → 0.80 / 0.815. With E4's stronger fine-tuning on Chronos-T5 it was 0.94 → 0.75. The gentler learning rate here (1e-5) is closer to how real models are adapted.</li>
+<li><b>A first series-level signal.</b> Within the treated datasets, comparing series that were trained on with held-out series of the same dataset, in the same period:
+  <ul>
+  <li>plain loss can't tell them apart (AUC 0.55 / 0.53, p 0.18 / 0.31);</li>
+  <li>the context scores can, weakly: group rows 0.57 / 0.61 (p 0.04 / &lt;0.001), prefix 0.56 / 0.57 (p 0.09 / 0.004).</li>
+  </ul>
+  On Chronos-T5 (E3, natural training) there was none. The effect is small, and training on half a dataset also teaches the other half its period, so this is a lower bound.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2>6. TimesFM-2.5 and the crossover</h2>
+<ul>
+<li><b>On its own labels</b> (seen = in GiftEvalPretrain by name), TimesFM-2.5 separates with the prefix score: 0.77 [0.56, 0.93], p = 0.006. Plain loss: 0.53. Noise and another dataset work as well (0.75, 0.74), the same "any prefix" pattern.</li>
+<li><b>Crossover</b> (pre-registered Q-D): on the 15 datasets one model saw and the other didn't, a dataset's rank tends to be higher under the model that saw it (statistic +0.30, p 0.044, Holm 0.13). Four cases fit clearly: fred_md, nn5_daily, tourism_monthly and m3_monthly rank much higher under TimesFM, which saw them. Two go against: m5 and traffic. A suggestive sign that the score follows <i>membership</i>, not the dataset itself, but not significant after correction.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2>7. Mechanism and controls</h2>
+<ul>
+<li><b>Attention</b> to the context is the same for seen and unseen data. Group rows get ~0.73 of the target's group attention (same dataset), and the prefix ~0.74 of a uniform share, on both models. As on Chronos-T5, attention doesn't explain the difference.</li>
+<li><b>Blind baseline:</b> a classifier on dataset features (frequency, length, seasonality, zeros, variability, loss) cannot tell seen from unseen. Its leave-one-dataset-out AUC is 0.42 for Chronos-2 and 0.17 for TimesFM. Values far below 0.5 are a known artefact of leave-one-out with few points.</li>
+<li><b>Sensitivity set</b> (pre-registered: without traffic, sz_taxi and rideshare): prefix score 0.76, group rows 0.78. The result doesn't hinge on the uncertain labels.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2>8. Current problems</h2>
+<div class="box warn">
+<ol>
+<li><b>"Native" scaling breaks the loss.</b> When the model normalizes the whole input including the prefix, the target's own values look different, and mean Δ explodes: −6 to −33 on Chronos-2, −2 to −21 on TimesFM. The share-based scores survive, but mean-Δ numbers for native conditions are unusable. TimesFM only allows native or matched scaling, so for it the <b>matched</b> form is the clean one.</li>
+<li><b>"Shared" scaling is often out of range.</b> In fred_md and m4_daily ~77% of prefix values lie beyond 5 standard deviations of the target's history (m4_weekly 61%, bitbrains 58%). The pre-registered primary condition is partly a test of extreme inputs. Matched scaling avoids this and separates at least as well (0.80, twin 0.44).</li>
+<li><b>The scaled loss has heavy tails.</b> Series with a near-flat history get a tiny scale, so a few targets dominate means. Example: the loss difference-in-differences at 4,000 steps has p = 0.73 only because one checkpoint jumps (group B: treated 1.69, control 1.84, vs ~1.1 / 0.9 at the neighbouring checkpoints). The share-based score is immune; mean Δ needs the pre-registered median and trimmed versions next to it.</li>
+<li><b>Statistical power.</b> 31 datasets (TimesFM: 11 seen, weaker labels), CIs roughly ±0.15. Q-C and Q-D probably fail for this reason.</li>
+<li><b>Many conditions.</b> 24 conditions × 3 models. Only the five primary tests are confirmatory; "best of" numbers need a held-out confirmation (more datasets, or a new model).</li>
+<li><b>Labels for Chronos-2.</b> Its card mentions "select datasets" from wider collections (GiftEvalPretrain, chronos_datasets). The sensitivity set holds, but the labels are not perfect.</li>
+<li><b>Housekeeping.</b> The Q outputs are on the Mac (13 GB, of which the per-step losses are git-ignored) but not committed. Also uncommitted: the idea pages and the other session's <code>recall-vs-codec.html</code>, <code>ts-landscape.html</code>, <code>ts-mechanisms.html</code>, <code>token_position.ipynb</code>.</li>
+</ol>
+</div>
+
+<!-- ============================================================ -->
+<h2>9. Next steps</h2>
+<ol class="path">
+<li><b>Commit and fill in the notebook summary.</b> Commit the small Q outputs and the docs, then run <code>q_results.ipynb</code> yourself and write its section I from these numbers.</li>
+<li><b>A robustness pass (no GPU).</b> Median and trimmed Δ everywhere; matched scaling as the default for quantile models; drop matched noise (measures properties). Write it as plan v3, with reasons, before looking at what changes.</li>
+<li><b>Close the help-term question.</b> Two model families agree, so this is a thesis finding. The open question becomes <i>why</i> seen data is hurt. Training on real data creates the hurt and the twin doesn't show it, which fits the sharpness explanation. A direct sharpness measure (interval width before and after fine-tuning, already stored) can test it.</li>
+<li><b>Follow the series-level hint.</b> Repeat Q3 with more series per dataset and add the time-split cells (trained period vs last 20%). This matters for GIFT-Eval's "train split" rule and for privacy.</li>
+<li><b>Use Q3 as the downstream engine</b> (<code>downstream-tasks.html</code>). The quantile loss is already a forecast-error measure, so Q3 gives both axes of the detection–inflation plane: score DiD +0.12 alongside loss DiD −0.21. Next configs:
+  <ul>
+  <li>forgetting (continue training on other data);</li>
+  <li>evasion by augmentation (rescale, warp, jitter, mix);</li>
+  <li>merging the group-A and group-B fine-tunes (both exist).</li>
+  </ul></li>
+<li><b>More datasets</b> for power, especially for TimesFM. Also check how few targets per dataset are needed (subsampling, free).</li>
+<li><b>Toward auditing.</b> Chronos-2 vs its twin and the TimesFM crossover are the first validated pairs. Next: TiRex-2 (pretrained vs zero-shot), and Moirai 2 (declares GIFT-Eval train-split use) as a positive control.</li>
+</ol>
+
+<p class="note" style="margin-top:40px">Numbers: <code>outputs/ts_q1_sweep</code>, <code>ts_q2_timesfm</code>, <code>ts_q3</code>, <code>ts_q4_mechanism</code>; helpers <code>src/q_analysis.py</code>; labels <code>src/labels.py</code>. AUCs are averaged over the two target seeds, with bootstrap 95% CIs over datasets and permutation p-values. Q3 p-values are exact over all 3,432 splits of the 14 unseen datasets (resolution 0.0006).</p>
+
+</main>
+</body>
+</html>

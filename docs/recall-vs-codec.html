@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReCaLL, Con-ReCall, CoDeC</title>
+<style>
+  :root { --bg:#f6f7f5; --paper:#ffffff; --ink:#1c2321; --muted:#5b6662; --rule:#d4dad7; --strong:#1c2321; --accent:#2c5d8a;
+          --good:#2f6b45; --bad:#8a3b4a; --note:#f6efe3; --notebar:#a8661a; --key:#e7f1ea; --keybar:#2f6b45; --code:#e8eef2;
+          --rc:#dfe9f3; --rcbar:#2c5d8a; --cd:#f3e3d2; --cdbar:#a8661a; --cr:#dcf1e8; --crbar:#1b8a62; }
+  @media (prefers-color-scheme: dark) { :root { color-scheme: dark; --bg:#141918; --paper:#1b2120; --ink:#e4e9e6; --muted:#9aa5a1;
+          --rule:#2f3836; --strong:#9aa5a1; --accent:#8ab6dc; --good:#8fcaa3; --bad:#d98a99; --note:#2a241b; --notebar:#e0a85c;
+          --key:#1b2a20; --keybar:#8fcaa3; --code:#1f2d3a; --rc:#1c2a38; --rcbar:#8ab6dc; --cd:#33281b; --cdbar:#e0a85c; --cr:#16302a; --crbar:#5fcfa3; } }
+  body { background:var(--bg); color:var(--ink); font-family: Georgia, "Times New Roman", serif; font-size:17px; line-height:1.62;
+         margin:0; padding:40px 16px 80px; }
+  main { max-width:48rem; margin:0 auto; }
+  h1 { font-size:2rem; margin:0 0 .3rem; line-height:1.2; }
+  .sub { color:var(--muted); margin:0 0 1.4rem; }
+  h2 { font-size:1.3rem; margin:2.3rem 0 .6rem; padding-top:1rem; border-top:1px solid var(--rule); line-height:1.3; }
+  h3 { font-size:1.02rem; margin:1.2rem 0 .3rem; }
+  p { margin:0 0 .8rem; } ul, ol { margin:0 0 .8rem; padding-left:1.3rem; } li { margin-bottom:.3rem; }
+  code { background:var(--code); padding:0 .25em; border-radius:3px; font-size:.86em; font-family: Menlo, monospace; }
+  .key { background:var(--key); border-left:3px solid var(--keybar); padding:.8rem 1rem; border-radius:0 6px 6px 0; margin:.6rem 0 1rem; }
+  .note { background:var(--note); border-left:3px solid var(--notebar); padding:.7rem 1rem; border-radius:0 6px 6px 0; margin:.6rem 0 1rem; }
+  .scroll { overflow-x:auto; margin:.4rem 0 1rem; }
+  table { border-collapse:collapse; width:100%; font-size:.88rem; line-height:1.4; }
+  th, td { text-align:left; vertical-align:top; padding:.4rem .55rem; border-bottom:1px solid var(--rule); }
+  thead th { border-bottom:1.5px solid var(--strong); color:var(--muted); font-weight:600; font-size:.78rem; text-transform:uppercase; letter-spacing:.03em; }
+  td.n, th.n { text-align:right; font-family: Menlo, monospace; font-variant-numeric: tabular-nums; }
+  .good { color:var(--good); font-weight:600; } .bad { color:var(--bad); font-weight:600; }
+
+  /* the two 2x2 grids */
+  .grids { display:flex; flex-wrap:wrap; gap:1.2rem; margin:1rem 0 1.2rem; }
+  .gridbox { flex:1 1 14rem; min-width:0; }
+  .gridbox h3 { margin:0 0 .4rem; }
+  table.g2 { table-layout:fixed; font-size:.85rem; }
+  table.g2 th, table.g2 td { text-align:center; vertical-align:middle; border:1px solid var(--rule); padding:.55rem .3rem; }
+  table.g2 th { color:var(--muted); font-weight:600; font-size:.74rem; text-transform:uppercase; letter-spacing:.03em; background:transparent; }
+  table.g2 td { height:4.2rem; }
+  table.g2 td b { font-family: Menlo, monospace; font-size:.95rem; }
+  td.rc { background:var(--rc); outline:2px solid var(--rcbar); outline-offset:-2px; }
+  td.cr { background:var(--cr); outline:2px solid var(--crbar); outline-offset:-2px; }
+  td.cd { background:var(--cd); outline:2px solid var(--cdbar); outline-offset:-2px; }
+  td.off { color:var(--muted); }
+  .small { font-size:.82rem; color:var(--muted); display:block; margin-top:.15rem; }
+  .src { font-size:.85rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+
+<h1>ReCaLL, Con-ReCall and CoDeC: same table, different slices</h1>
+<p class="sub">Notes for the thesis writing, 28 October 2026. Why ReCaLL's "member prefixes do not work" does not contradict CoDeC, how the three prefix methods relate, and what our Chronos-T5 results say about which mechanism is at work. Sources: ReCaLL (Xie et al., EMNLP 2024, arXiv 2406.15968v2), Con-ReCall (Wang et al., COLING 2025, arXiv 2409.03363v2), CoDeC (Zawalski et al., arXiv 2510.27055), our text reproduction (<code>recap-day3.md</code>) and E2 (<code>t5-findings.html</code>).</p>
+
+<div class="key"><b>In one paragraph.</b> Every prefix experiment fills a 2×2 table: the target is a member or not, and the prefix is a member or not. <b>ReCaLL compares within a column</b>: it fixes a non-member prefix and asks whether members lose more likelihood than non-members (M|NM vs NM|NM). <b>CoDeC compares the diagonal</b>: its context always comes from the target's own dataset, so seen data gets member context and unseen data gets non-member context (M|M vs NM|NM). ReCaLL's finding that a member prefix changes almost nothing is about the other column (M|M vs NM|M), and it actually <i>confirms</i> CoDeC's claim for seen data (M|M ≈ 0). The two methods read opposite sides of the same picture: ReCaLL measures how much a foreign prefix <i>disturbs</i> familiar data, CoDeC measures how much a related prefix <i>helps</i> unfamiliar data. On Chronos-T5 the help is missing, so CoDeC's diagonal separates seen from unseen for ReCaLL's reason. <b>Con-ReCall compares within a row</b>: it scores the same target under a non-member and a member prefix and takes the weighted difference, so it reads both terms at once. Its gain on WikiMIA needs real member texts as the prefix, and it disappears on MIMIR.</div>
+
+<h2>1. The 2×2 table</h2>
+<p>Notation: <b>target | prefix</b>. "M" = member (in the training data), "NM" = non-member. Each cell is the change in the target's log-likelihood when the prefix is put in front (with − without).</p>
+
+<div class="grids">
+  <div class="gridbox">
+    <h3>ReCaLL: one column</h3>
+    <table class="g2">
+      <thead><tr><th></th><th>member prefix</th><th>non-member prefix</th></tr></thead>
+      <tbody>
+        <tr><th>member target</th><td class="off"><b>M|M</b></td><td class="rc"><b>M|NM</b><span class="small">drops</span></td></tr>
+        <tr><th>non-member target</th><td class="off"><b>NM|M</b></td><td class="rc"><b>NM|NM</b><span class="small">≈ unchanged</span></td></tr>
+      </tbody>
+    </table>
+    <p class="src">Same prefix for every target; the targets are compared with each other.</p>
+  </div>
+  <div class="gridbox">
+    <h3>CoDeC: the diagonal</h3>
+    <table class="g2">
+      <thead><tr><th></th><th>member prefix</th><th>non-member prefix</th></tr></thead>
+      <tbody>
+        <tr><th>member target</th><td class="cd"><b>M|M</b><span class="small">≈ 0 or below</span></td><td class="off"><b>M|NM</b></td></tr>
+        <tr><th>non-member target</th><td class="off"><b>NM|M</b></td><td class="cd"><b>NM|NM</b><span class="small">rises</span></td></tr>
+      </tbody>
+    </table>
+    <p class="src">The prefix comes from the target's own dataset, so it always has the target's membership.</p>
+  </div>
+  <div class="gridbox">
+    <h3>Con-ReCall: the rows</h3>
+    <table class="g2">
+      <thead><tr><th></th><th>member prefix</th><th>non-member prefix</th></tr></thead>
+      <tbody>
+        <tr><th>member target</th><td class="cr"><b>M|M</b><span class="small">minimal shift</span></td><td class="cr"><b>M|NM</b><span class="small">drops</span></td></tr>
+        <tr><th>non-member target</th><td class="cr"><b>NM|M</b><span class="small">drops</span></td><td class="cr"><b>NM|NM</b><span class="small">rises</span></td></tr>
+      </tbody>
+    </table>
+    <p class="src">Each target is scored under both prefixes; the two are subtracted within its row.</p>
+  </div>
+</div>
+
+<p>ReCaLL's §5.3 sentence, "conditioning both member and non-member data with a member prefix does not result in significant changes in LL compared to their unconditional LL", is about the <b>left column</b> (M|M and NM|M). Since both barely move, a member prefix cannot separate the targets. That rules out the left column as a ReCaLL design; it says nothing against the diagonal.</p>
+<p>Con-ReCall uses all four cells but compares them per target, across the row. For a member, the two prefixes give "minimal shift" vs "drops"; for a non-member, "drops" vs "rises". The difference between the two prefixes points in opposite directions for the two kinds of target, and the score amplifies exactly that. The labels in its grid are Con-ReCall's own claims (§3.2, Fig. 5); for NM|M and NM|NM they disagree with ReCaLL (section 2).</p>
+
+<h2>2. What each paper reports per cell</h2>
+<div class="scroll"><table>
+  <thead><tr><th>cell</th><th>ReCaLL (WikiMIA, Pythia)</th><th>Con-ReCall (WikiMIA, §3.2, Fig. 5)</th><th>CoDeC / our text reproduction (Pythia-1.4B)</th><th>role</th></tr></thead>
+  <tbody>
+    <tr><td><b>M|M</b></td><td>almost no change (§5.3, Fig. 4)</td><td>minimal shift (observation 1; the opening of §3.2 says member prefixes "boost" member data, which contradicts it)</td><td>slightly negative: full_pile mean Δ −0.08 per token (1 example; paper −0.075, Fig. 8a)</td><td>CoDeC's seen side: "context adds nothing"</td></tr>
+    <tr><td><b>NM|NM</b></td><td>almost no change on the sequence mean (Fig. 1, right); the largest gain of all four cells on the first ~10 tokens (Fig. 5)</td><td><b>positive</b> shift</td><td>clearly positive: gsm8k mean Δ +0.21 (paper +0.23, Fig. 8a)</td><td>CoDeC's unseen side: "context helps"; ReCaLL's reference</td></tr>
+    <tr><td><b>M|NM</b></td><td>drops (Fig. 1, left): the ReCaLL signal</td><td>significant negative shift</td><td>not measured</td><td>ReCaLL's member side</td></tr>
+    <tr><td><b>NM|M</b></td><td>almost no change (§5.3, Fig. 4)</td><td><b>negative</b> shift</td><td>not measured</td><td>unused by ReCaLL and CoDeC; Con-ReCall's non-member contrast</td></tr>
+  </tbody>
+</table></div>
+<p>The M|M cell agrees across all three: a familiar prefix in front of familiar data changes little (on text it is ≈ 0 or slightly negative). The papers <b>disagree on NM|NM</b> (flat in ReCaLL, positive in Con-ReCall and CoDeC) and <b>on NM|M</b> (flat in ReCaLL, negative in Con-ReCall), on the same benchmark and largely the same models. Con-ReCall's principle, "contextually similar content increases the log-likelihood, dissimilar content decreases it", is CoDeC's premise stated a year earlier (September 2024 vs October 2025). Section 3 explains why ReCaLL's NM|NM looks flat.</p>
+
+<h2>3. Why NM|NM is flat in ReCaLL and positive in CoDeC</h2>
+<ol>
+  <li><b>How uniform the dataset is.</b> gsm8k is one tight format (school math word problems), so one example teaches the model a lot about the next. WikiMIA's non-members are the openings of articles about unrelated 2023 events; one random article teaches little about another. CoDeC's own appendix anticipates this: for very diverse datasets, in-context examples "act like random noise".</li>
+  <li><b>The skip.</b> ReCaLL's Fig. 5 shows that <i>every</i> prefix raises confidence strongly on the first ~10 tokens (without a prefix the model has nothing to go on at the start of a text), then the effect dips slightly below zero and vanishes. ReCaLL averages over all tokens; CoDeC skips the first 10, which removes this effect common to all cells and keeps what differs between them.</li>
+  <li><b>The question.</b> ReCaLL scores single texts and ranks them against one threshold, so small effects per text are lost in the spread between texts. CoDeC asks a dataset-level question (the share of targets that context did not help), which accumulates small, consistent effects.</li>
+</ol>
+<p class="note">Interpretation (ours, not ReCaLL's): ReCaLL reads the high NM|NM curve in Fig. 5 as "the model prefers to continue text of the same membership". On WikiMIA the non-member prefix and the non-member targets share recent topics (2023 events), so the more likely explanation is that the prefix genuinely helps them, which is CoDeC's mechanism. If so, part of ReCaLL's WikiMIA signal is the CoDeC effect plus topic shift.</p>
+
+<h2>4. Why ReCaLL keeps the first tokens and CoDeC skips them</h2>
+<p>ReCaLL does not select the beginning on purpose: it scores every token equally (the mean log-likelihood of the whole text), and its Fig. 5 shows that most of the change happens in the first ~10 tokens. CoDeC removes exactly those tokens. The reason is how each method reads its score: <b>ReCaLL ranks texts against each other, CoDeC compares every text with 0.</b></p>
+
+<h3>The cold start</h3>
+<p>Without anything in front, the model predicts the first tokens of a text from nothing. For the first word ("The" in "The 2014 FIFA World Cup…") it does not know whether it is reading an email, code or an encyclopedia entry, so it spreads its probability widely and the true token gets little. A few words later, the target's own earlier tokens tell it where it is. Any paragraph in front, even an unrelated one, fills this void at the start: the model knows it is reading English prose, and the first tokens become far more likely. After about 10 tokens the target supplies its own context, the prefix becomes redundant and the change fades to ≈ 0.</p>
+<p>This is the shape of ReCaLL's Fig. 5: all four curves (M|M, M|NM, NM|M, NM|NM) start high, about +0.65 to +1.7 on the first token, and fall to 0. The gain is mostly <b>generic</b>: it does not depend on whether the target was trained on.</p>
+
+<h3>Why it breaks CoDeC's score but not ReCaLL's</h3>
+<div class="scroll"><table>
+  <thead><tr><th></th><th>ReCaLL</th><th>CoDeC</th></tr></thead>
+  <tbody>
+    <tr><td>each score is compared with</td><td>the other texts (ranking, AUC)</td><td><b>0</b> (is Δ below 0?)</td></tr>
+    <tr><td>a gain shared by all texts</td><td>shifts all scores together; the ranking, and so the AUC, barely changes</td><td>shifts every Δ upward: almost every target looks "helped", so even seen datasets score low</td></tr>
+    <tr><td>first tokens</td><td>kept: harmless for a ranking, and the part that differs between cells (NM|NM ≈ +1.7 vs M|NM ≈ +0.65 at the start) may even add signal, at the cost of more noise</td><td><b>skipped</b>: removes the shared offset, so the sign answers "does context help <i>beyond</i> the cold start?"</td></tr>
+  </tbody>
+</table></div>
+<p>Our text reproduction shows the offset at work (<code>recap-day3.md</code>): without the skip, scores drop because more Δ come out positive, most for short texts, where the cold start is a larger share of the scored tokens. Amazon reviews: 9% (skip 0) → 36% (skip 10); gsm8k: 1.2% → 1.8%.</p>
+
+<h3>Time series</h3>
+<p>Chronos-T5 has no cold start in our setup: each target brings 128 values of its own history, so the decoder always knows what kind of series it is forecasting before the first scored value. That is why <code>codec-t5-defaults.md</code> uses no skip: <b>the own history does the skip's job</b> (the same argument as point 1 of the adaptation notes, <code>point1-target.html</code>).</p>
+<p>Thesis sentence: "Prefixes produce a large, membership-independent gain on the first tokens of a target (a cold-start effect). A ranking-based score such as ReCaLL is largely invariant to such a shared offset, whereas a sign-based score such as CoDeC is not, which is why CoDeC excludes the first tokens; in forecasting, the target's own history removes the cold start by construction."</p>
+
+<h2>5. The three methods side by side</h2>
+<div class="scroll"><table>
+  <thead><tr><th></th><th>ReCaLL</th><th>Con-ReCall</th><th>CoDeC</th></tr></thead>
+  <tbody>
+    <tr><td>cells compared</td><td>one column: M|NM vs NM|NM</td><td>the rows: for each target, its NM-prefix cell vs its M-prefix cell</td><td>the diagonal: M|M vs NM|NM</td></tr>
+    <tr><td>where the signal comes from</td><td>the <b>member</b> side: a foreign prefix pushes familiar data off its known pattern, members <b>drop</b></td><td><b>both</b>: members drop under a non-member prefix and stay put under a member prefix; non-members rise under a non-member prefix and drop under a member prefix</td><td>the <b>non-member</b> side: a related prefix teaches unfamiliar data, non-members <b>rise</b></td></tr>
+    <tr><td>claimed mechanism</td><td>distribution shift from a non-member prefix hits memorized data harder</td><td>similar content raises the likelihood, dissimilar content lowers it</td><td>in-context learning helps only where the model lacks the information</td></tr>
+    <tr><td>unit</td><td>single text (sample-level membership)</td><td>single text</td><td>dataset (one score per dataset)</td></tr>
+    <tr><td>score</td><td>ratio LL(x | P) / LL(x), thresholded across texts</td><td>[LL(x | P<sub>NM</sub>) − γ·LL(x | P<sub>M</sub>)] / LL(x); γ = 0 is ReCaLL; γ swept 0.1–1.0 and the best reported</td><td>share of targets with Δ &lt; 0 (Δ averaged over 5 context draws)</td></tr>
+    <tr><td>prefix</td><td>one fixed prefix of known non-members for all targets (fixed beats per-target prefixes: AUC ~88 vs 57–78, Table 3)</td><td>two fixed prefixes: 7 known members and 7 known non-members taken from the test set (App. B)</td><td>a different random draw from the same dataset for each target and run</td></tr>
+    <tr><td>needs</td><td>a few known non-member texts (random or GPT-4o-generated ones work almost as well, Tables 4–6)</td><td>known non-members <b>and</b> known members; without real members the gain over ReCaLL vanishes (section 6)</td><td>nothing beyond the dataset itself</td></tr>
+    <tr><td>start of the target</td><td>all tokens scored</td><td>all tokens scored</td><td>first 10 tokens skipped</td></tr>
+  </tbody>
+</table></div>
+<p>All three rest on the same picture of the model: <b>context helps only where the model lacks information, and foreign context disturbs where the model is locked onto a known pattern.</b> ReCaLL measures the disturbance, CoDeC the help, Con-ReCall both at once. CoDeC's practical advantage is that it needs no known member or non-member data, which is usually the hardest thing to get.</p>
+
+<h3>From a per-text score to a "seen / not seen" flag</h3>
+<p>ReCaLL and Con-ReCall give every text a score and compare scores <i>across texts</i>: members should rank higher. The papers report AUC, which measures the ranking itself and needs no cut-off. To flag a single text in practice, a threshold has to be chosen, and it is set with texts known to be non-members:</p>
+<div class="key"><b>Flag only what scores higher than 99% of known non-members.</b> Score a set of texts you know the model never saw, take the score that 99% of them stay below, and use it as the threshold. By construction, about 1% of genuine non-members are then flagged by mistake (a false-positive rate of 1%).</div>
+<p>This is why the papers also report the <b>true-positive rate at a low false-positive rate</b>: the share of real members caught when the threshold is set so that only 1% (ReCaLL, App. I), 5% (Con-ReCall) or even 0.1% and 0.01% (Neighbourhood attack, Mattern et al. 2023) of non-members are flagged. A method can have a good AUC and still catch few members at such strict thresholds. CoDeC needs no such calibration: each text is compared with itself (Δ against 0), so the dataset score has a meaning of its own, and the paper gives fixed thresholds (above 80% contaminated, below 60% clean).</p>
+
+<h2>6. Con-ReCall: what the row view adds, and its limits</h2>
+<p><b>What it adds.</b> Contrasting the two prefixes on the same target cancels whatever the target brings on its own (its length, its difficulty), as a within-target difference always does. On WikiMIA this lifts AUC from ReCaLL's 88 / 91 / 90 to 96 / 98 / 96 (lengths 32 / 64 / 128, average over four models, Table 2), and TPR at 5% FPR from about 45–49 to 75–84.</p>
+<p><b>The gain needs real members (Table 4, App. B–C).</b> The headline numbers use 7 real members from the test set as the member prefix. Without them ("zero access"), member-like text is generated by letting the model complete GPT-4o descriptions of famous pre-2020 events. Then Con-ReCall is about where ReCaLL is (Pythia-6.9B):</p>
+<div class="scroll"><table>
+  <thead><tr><th>AUC</th><th class="n">WikiMIA-32</th><th class="n">-64</th><th class="n">-128</th></tr></thead>
+  <tbody>
+    <tr><td>ReCaLL</td><td class="n">87.0</td><td class="n">90.6</td><td class="n">90.7</td></tr>
+    <tr><td>Con-ReCall, zero access (generated member-like prefix)</td><td class="n">87.5</td><td class="n">91.8</td><td class="n">91.2</td></tr>
+    <tr><td>Con-ReCall, real members as prefix</td><td class="n">96.1</td><td class="n">98.2</td><td class="n">96.6</td></tr>
+  </tbody>
+</table></div>
+<p><b>No gain without distribution shift (App. D).</b> On MIMIR, average AUC at Pythia-2.8B / 6.9B / 12B:</p>
+<div class="scroll"><table>
+  <thead><tr><th>setting</th><th>loss</th><th>ReCaLL</th><th>Con-ReCall</th></tr></thead>
+  <tbody>
+    <tr><td>13-gram (members and non-members alike)</td><td class="n">53.6 / 54.4 / 55.0</td><td class="n">54.4 / 56.3 / 56.7</td><td class="n">55.0 / 56.6 / 57.1</td></tr>
+    <tr><td>7-gram (shift brought back by the filter)</td><td class="n">73.9 / 74.7 / 75.1</td><td class="n">74.5 / 75.2 / 75.5</td><td class="n">74.7 / 75.2 / 75.7</td></tr>
+  </tbody>
+</table></div>
+<p>All within about 2 points of plain loss; the paper's text calls this "consistently top-tier".</p>
+<p class="note">Interpretation (ours, not the paper's): on WikiMIA, members are about older events and non-members about events from 2023 on. A member prefix is old-era Wikipedia text and a non-member prefix new-era text, so asking "does the target fit the member prefix better than the non-member prefix?" amounts to asking whether the text reads like old-era or new-era Wikipedia: an era classifier built from prompts. That fits the large gain on WikiMIA (where a model-free text classifier reaches 98.7, ReCaLL Table 8), the weak zero-access version (its prompts are "famous events before 2020", a rough era cue), and the absence of any gain on MIMIR.</p>
+
+<h2>7. Chronos-T5: which side carries the signal?</h2>
+<p>Mean Δ per future step on Chronos-T5-large (E2, mean over datasets; nats per step):</p>
+<div class="scroll"><table>
+  <thead><tr><th>prefix</th><th class="n">seen target</th><th class="n">unseen target</th><th>cells</th></tr></thead>
+  <tbody>
+    <tr><td>same dataset (CoDeC)</td><td class="n">−0.058</td><td class="n">−0.007</td><td>the diagonal: M|M, NM|NM</td></tr>
+    <tr><td>noise matched to the context</td><td class="n">−0.077</td><td class="n">−0.036</td><td>a non-member prefix: M|NM, NM|NM-like</td></tr>
+    <tr><td>another dataset's series</td><td class="n">−0.114</td><td class="n">−0.053</td><td>a foreign prefix</td></tr>
+  </tbody>
+</table></div>
+<ul>
+  <li><b>The help term is missing.</b> NM|NM never becomes positive: same-dataset context does not help unseen data (−0.007). Chronos-T5 was trained on single series and never learned to use other series in its input.</li>
+  <li><b>The separation comes from the disturbance term.</b> Seen targets lose more from <i>every</i> prefix. That is ReCaLL's mechanism; CoDeC's diagonal works on Chronos-T5 for ReCaLL's reason. The relative scores agree: same-dataset context minus noise separates at chance (AUC 0.42–0.62).</li>
+  <li><b>ReCaLL's ordering holds.</b> A familiar prefix (same seen dataset) disturbs seen targets less than foreign ones do (−0.058 vs −0.077 and −0.114), as §5.3 says. Unlike text, the M|M cell is clearly below 0 here, not ≈ 0.</li>
+  <li><b>One difference from text.</b> On text, a prefix from a distant domain loses ~15 AUC points (ReCaLL Table 5: Wikipedia prefix ~85, GitHub ~70). On Chronos-T5-large, another dataset in front separates as well as same-dataset context (0.89 vs 0.89): the prefix acts as a generic disturbance.</li>
+</ul>
+
+<h2>8. Sentences for the thesis</h2>
+<ul>
+  <li>"Prefix-based detectors can be placed in a 2×2 design of target membership × prefix membership. ReCaLL contrasts targets under a fixed non-member prefix (a column); CoDeC pairs each target with context of its own membership (the diagonal)."</li>
+  <li>"ReCaLL's observation that member prefixes leave the likelihood almost unchanged (M|M ≈ NM|M ≈ 0) is consistent with CoDeC's premise for seen data and does not bear on CoDeC's comparison."</li>
+  <li>"The two methods read complementary terms: a disturbance term (familiar data loses more under a foreign prefix; ReCaLL) and a help term (unfamiliar data gains from related context; CoDeC)."</li>
+  <li>"On Chronos-T5 the help term is absent (same-dataset context does not raise confidence on unseen data); the seen/unseen separation comes entirely from the disturbance term."</li>
+  <li>"Con-ReCall reads the third slice of the same design: it contrasts a member and a non-member prefix on the same target (the rows), combining the disturbance and the help term."</li>
+  <li>"Contrasting member and non-member prefixes improves AUC on WikiMIA only when real members are available (Con-ReCall, Table 4), and not on MIMIR (App. D), where members and non-members come from the same distribution."</li>
+</ul>
+
+<h2>Caveats</h2>
+<ul>
+  <li>ReCaLL's per-cell statements come mostly from WikiMIA with one model (Pythia-12B in §5, Pythia-6.9B in Fig. 1). Fig. 4 shows six overlapping distributions and is hard to read; the M|M ≈ NM|M claim rests more on the text than on the figure.</li>
+  <li>WikiMIA has strong distribution shift between members and non-members (a model-free text classifier reaches 98.7 AUC there, ReCaLL Table 8), and the number of shots was tuned on the test set (§4.1, App. N). On MIMIR, where members and non-members come from the same source, ReCaLL is near chance like every other method.</li>
+  <li>The text numbers for M|M and NM|NM (full_pile, gsm8k) come from CoDeC-style dataset-level experiments, not from ReCaLL's setup; the cells are comparable in kind, not in size.</li>
+  <li>Con-ReCall's cell directions are its own claims from §3.2 and Fig. 5 (signed Wasserstein distances between score distributions, i.e. a shift of the whole distribution, not per text). Its γ, its number of shots on MIMIR and the baselines' k were all tuned on the test data, with the best value reported.</li>
+  <li>On Chronos-T5, "noise" and "another dataset" are not literally non-member <i>data</i>; they are prefixes the model has not seen in that position, which is the property ReCaLL's argument needs.</li>
+</ul>
+
+</main>
+</body>
+</html>

@@ -10,10 +10,17 @@ This project adapts that idea to time-series models (CoDeC-TS). The two open pro
 
 The first step is a reduced reproduction of the original CoDeC on text: Pythia-1.4B on nine of the paper's ten ablation datasets (five from the Pile, four published after its cutoff), targeting the same clean separation between seen and unseen data. That reproduction serves as a verified reference implementation and a regression test before any of the time-series work begins.
 
-## Status (2026-10-26)
+## Status (2026-11-05)
+
+**Start here: `docs/project-overview.html`** (whole project, results, problems, plan).
+
+Framing is moving from "contamination detection / adapting CoDeC" to **membership inference (MIA) for time-series models**. The overview's wording box explains why; this README's intro and the `.md` plans are still to be updated.
 
 - **Text reproduction done** (Pythia, Fig. 1/3/8a/9): `docs/recap-day1.md` … `recap-day3.md`.
-- **CoDeC on Chronos-T5 done** (experiments E1–E6): the detection transfers and is causal, but works as a prefix disturbance, not as in-context learning. Short version `docs/t5-findings.html`, everything `docs/t5-all-results.html`, overview and next steps `docs/recap-day4.md`.
+- **Chronos-T5 done** (E1–E6): the signal transfers and is causal, but as a prefix disturbance (ReCaLL-like), not as in-context learning. `docs/t5-findings.html`, `docs/t5-all-results.html`, `docs/recap-day4.md`.
+- **Quantile models done** (Q1–Q4: Chronos-2, -Synth, -small, TimesFM-2.5): transfers (AUC 0.75 / 0.77), causal on Chronos-2; CoDeC's help term at chance. `docs/q-findings.html`.
+- **TSFMAudit comparison done**: ran their released code on a rebuilt benchmark; inconclusive, neither method beats a blind baseline. `docs/tsfmaudit-comparison.html` (§6 current), `docs/tsfmaudit-plan.md`.
+- **Inference-only validation done** (TW1–TW6, `docs/inference-validation-plan.md`): TiRex 1.0 vs 1.1 twin p = 0.0002; Chronos-2 vs Synth twin AUC 0.80; fails on Moirai, TimesFM-2.0, Toto's fine-tune; brand-new sources give false alarms. Analysis: `src/tw6_scores.py`, `src/tw6_tests.py` → `outputs/tw6_analysis/`.
 
 ## Repo layout
 
