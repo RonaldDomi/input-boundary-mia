@@ -116,6 +116,7 @@ def windows(job, tag, seed, name):
         return [np.asarray(v, np.float32) for v in t.history], [np.asarray(v, np.float32) for v in t.future]
     base = base_name(name)
     if base not in _series_cache:
+        _series_cache.clear()                     # one dataset per worker at a time (memory: wiki/m5/favorita are big)
         _series_cache[base] = load(base)[0]
     H = ALL_DATASETS[base]["H"]
     hist, fut = [], []
@@ -186,10 +187,11 @@ def step_scores():
             sub = "qloss" if RUNS[(job, tag)][1] == "q" else "logprobs"
             for p in sorted((seed_dir / sub).glob("*.parquet")):
                 jobs.append((job, tag, int(seed_dir.name[4:]), p.stem))
+    jobs.sort(key=lambda a: (base_name(a[3]), a[0], a[1], a[2], a[3]))   # same dataset together (cache)
     print(f"{len(jobs)} files", flush=True)
     rows = []
-    with ProcessPoolExecutor(32) as ex:
-        for part in ex.map(target_scores, jobs, chunksize=2):
+    with ProcessPoolExecutor(12) as ex:
+        for part in ex.map(target_scores, jobs, chunksize=8):
             rows.extend(part)
     T = pd.DataFrame(rows)
     RES.mkdir(parents=True, exist_ok=True)

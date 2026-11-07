@@ -1,0 +1,67 @@
+{
+  "out": "outputs/pm1_q3",
+  "models": [
+    "autogluon/chronos-2",
+    "outputs/ts_q3/group_a/checkpoints/step-16000",
+    "outputs/ts_q3/group_b/checkpoints/step-16000"
+  ],
+  "target_seeds": [
+    0,
+    3
+  ],
+  "datasets": [
+    "traffic",
+    "m5",
+    "dominick",
+    "nn5_daily",
+    "fred_md",
+    "covid_deaths",
+    "tourism_monthly",
+    "m3_monthly",
+    "loop_seattle",
+    "sz_taxi",
+    "bitbrains_fast_storage",
+    "bitbrains_rnd",
+    "hierarchical_sales",
+    "restaurant",
+    "rideshare",
+    "m4_hourly",
+    "electricity_hourly",
+    "taxi_1h",
+    "m4_daily"
+  ],
+  "n_targets": 100,
+  "runs": 5,
+  "max_rows": 1024,
+  "batch_size": 512,
+  "conditions": [
+    {
+      "name": "pre_same_matched",
+      "kind": "pre_same",
+      "length": 384,
+      "scaling": "matched"
+    },
+    {
+      "name": "fix_nm",
+      "kind": "pre_fixed",
+      "source": "usgs",
+      "length": 384,
+      "scaling": "matched"
+    },
+    {
+      "name": "fix_mem",
+      "kind": "pre_fixed",
+      "source": "london",
+      "length": 384,
+      "scaling": "matched"
+    },
+    {
+      "name": "fix_syn",
+      "kind": "pre_fixed",
+      "source": "synth",
+      "length": 384,
+      "scaling": "matched"
+    }
+  ],
+  "max_context": 1152
+}

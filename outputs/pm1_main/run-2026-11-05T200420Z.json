@@ -1,0 +1,498 @@
+{
+  "status": "completed",
+  "started_at": "2026-11-05T20:04:20+00:00",
+  "ended_at": "2026-11-05T20:35:58+00:00",
+  "duration_s": 1897.8,
+  "script": "src/measure_q.py",
+  "working_dir": "/home/coder/codec-ts",
+  "config": {
+    "out": "outputs/pm1_main",
+    "models": [
+      "autogluon/chronos-2",
+      "autogluon/chronos-2-synth",
+      "google/timesfm-2.5-200m-pytorch",
+      "Datadog/Toto-2.0-2.5B",
+      "google/timesfm-2.0-500m-pytorch"
+    ],
+    "target_seeds": [
+      3,
+      4
+    ],
+    "datasets": [
+      "m4_hourly",
+      "m4_daily",
+      "m4_weekly",
+      "m4_monthly",
+      "electricity_hourly",
+      "electricity_weekly",
+      "kdd_cup_2018",
+      "taxi_30min",
+      "uber_tlc_hourly",
+      "uber_tlc_daily",
+      "rideshare",
+      "temperature_rain",
+      "taxi_1h",
+      "wind_farms_hourly",
+      "wind_farms_daily",
+      "solar_1h",
+      "mexico_city_bikes",
+      "traffic",
+      "m5",
+      "dominick",
+      "nn5_daily",
+      "fred_md",
+      "covid_deaths",
+      "tourism_monthly",
+      "m3_monthly",
+      "loop_seattle",
+      "sz_taxi",
+      "bitbrains_fast_storage",
+      "bitbrains_rnd",
+      "hierarchical_sales",
+      "restaurant",
+      "m4_quarterly",
+      "m4_yearly",
+      "weather",
+      "favorita_sales",
+      "pems08",
+      "electricity_15min",
+      "ushcn_daily",
+      "wiki_daily_100k",
+      "solar_gift_hourly",
+      "boom_hourly",
+      "quitobench_hourly",
+      "sg_carpark",
+      "energinet_2026",
+      "wiki_pageviews_2026",
+      "era5_2026",
+      "nyc_taxi_2026",
+      "ecobici_2026",
+      "m4_hourly@iaaft",
+      "m4_daily@iaaft",
+      "m4_weekly@iaaft",
+      "m4_monthly@iaaft",
+      "electricity_hourly@iaaft",
+      "electricity_weekly@iaaft",
+      "kdd_cup_2018@iaaft",
+      "taxi_30min@iaaft",
+      "uber_tlc_hourly@iaaft",
+      "uber_tlc_daily@iaaft",
+      "rideshare@iaaft",
+      "temperature_rain@iaaft",
+      "taxi_1h@iaaft",
+      "wind_farms_hourly@iaaft",
+      "wind_farms_daily@iaaft",
+      "solar_1h@iaaft",
+      "mexico_city_bikes@iaaft",
+      "traffic@iaaft",
+      "m5@iaaft",
+      "dominick@iaaft",
+      "nn5_daily@iaaft",
+      "fred_md@iaaft",
+      "covid_deaths@iaaft",
+      "tourism_monthly@iaaft",
+      "m3_monthly@iaaft",
+      "loop_seattle@iaaft",
+      "sz_taxi@iaaft",
+      "bitbrains_fast_storage@iaaft",
+      "bitbrains_rnd@iaaft",
+      "hierarchical_sales@iaaft",
+      "restaurant@iaaft",
+      "m4_quarterly@iaaft",
+      "m4_yearly@iaaft",
+      "weather@iaaft",
+      "favorita_sales@iaaft",
+      "pems08@iaaft",
+      "electricity_15min@iaaft",
+      "ushcn_daily@iaaft",
+      "wiki_daily_100k@iaaft",
+      "solar_gift_hourly@iaaft",
+      "boom_hourly@iaaft",
+      "quitobench_hourly@iaaft",
+      "sg_carpark@iaaft",
+      "energinet_2026@iaaft",
+      "wiki_pageviews_2026@iaaft",
+      "era5_2026@iaaft",
+      "nyc_taxi_2026@iaaft",
+      "ecobici_2026@iaaft"
+    ],
+    "n_targets": 100,
+    "runs": 5,
+    "max_rows": 1024,
+    "batch_size": 512,
+    "conditions": [
+      {
+        "name": "pre_same_matched",
+        "kind": "pre_same",
+        "length": 384,
+        "scaling": "matched"
+      },
+      {
+        "name": "fix_nm",
+        "kind": "pre_fixed",
+        "source": "usgs",
+        "length": 384,
+        "scaling": "matched"
+      },
+      {
+        "name": "fix_mem",
+        "kind": "pre_fixed",
+        "source": "london",
+        "length": 384,
+        "scaling": "matched"
+      },
+      {
+        "name": "fix_syn",
+        "kind": "pre_fixed",
+        "source": "synth",
+        "length": 384,
+        "scaling": "matched"
+      }
+    ],
+    "max_context": 1152
+  },
+  "code": {
+    "commit": "5896125f98a18feb8f7fb881db8cb906ef08a8c1",
+    "branch": "master",
+    "uncommitted_changes": true,
+    "changed_files": [
+      "?? notebooks/token_position.ipynb"
+    ]
+  },
+  "software": {
+    "python": "3.12.14",
+    "packages": {
+      "torch": "2.14.0",
+      "transformers": "5.17.0",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6",
+      "pyarrow": "25.0.1",
+      "huggingface-hub": "1.33.0"
+    },
+    "uv_lock_sha256": "fa55d63e5f65ca824467d68c4f31639b7aff3fc3af9cb9ac66f6df2711ed8661"
+  },
+  "hardware": {
+    "hostname": "455780399fac",
+    "user": "coder",
+    "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.41",
+    "device": "cuda",
+    "gpus": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "cuda": "13.0",
+    "driver": "595.91.07"
+  },
+  "job_environment": {
+    "CUDA_VISIBLE_DEVICES": "0"
+  },
+  "data": {
+    "m4_hourly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/m4_hourly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "m4_daily": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/m4_daily",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "m4_weekly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/m4_weekly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "m4_monthly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/m4_monthly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "electricity_hourly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_electricity_hourly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "electricity_weekly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_electricity_weekly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "kdd_cup_2018": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_kdd_cup_2018",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "taxi_30min": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/taxi_30min",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "uber_tlc_hourly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/uber_tlc_hourly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "uber_tlc_daily": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/uber_tlc_daily",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "rideshare": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_rideshare",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "temperature_rain": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_temperature_rain",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "taxi_1h": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/taxi_1h",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "wind_farms_hourly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/wind_farms_hourly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "wind_farms_daily": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/wind_farms_daily",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "solar_1h": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/solar_1h",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "mexico_city_bikes": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/mexico_city_bikes",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "traffic": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_traffic",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "m5": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/m5",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "dominick": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/dominick",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "nn5_daily": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/nn5",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "fred_md": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_fred_md",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "covid_deaths": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_covid_deaths",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "tourism_monthly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_tourism_monthly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "m3_monthly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_m3_monthly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "loop_seattle": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/LOOP_SEATTLE/H/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 11326584
+    },
+    "sz_taxi": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/SZ_TAXI/H/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 469400
+    },
+    "bitbrains_fast_storage": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/bitbrains_fast_storage/H/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 25312312
+    },
+    "bitbrains_rnd": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/bitbrains_rnd/H/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 10107496
+    },
+    "hierarchical_sales": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/hierarchical_sales/D/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 865936
+    },
+    "restaurant": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/restaurant/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 1191320
+    },
+    "m4_quarterly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/m4_quarterly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "m4_yearly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/m4_yearly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "weather": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_weather",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "favorita_sales": {
+      "path": "/home/coder/codec-ts/data/extra/favorita_sales.parquet",
+      "revision": null,
+      "bytes": 2483607
+    },
+    "pems08": {
+      "path": "/home/coder/codec-ts/data/extra/pems08.parquet",
+      "revision": null,
+      "bytes": 3522281
+    },
+    "electricity_15min": {
+      "path": "/home/coder/codec-ts/data/extra/electricity_15min.parquet",
+      "revision": null,
+      "bytes": 74078762
+    },
+    "ushcn_daily": {
+      "path": "/home/coder/codec-ts/data/extra/ushcn_daily.parquet",
+      "revision": null,
+      "bytes": 43823405
+    },
+    "wiki_daily_100k": {
+      "path": "/home/coder/codec-ts/data/extra/wiki_daily_100k.parquet",
+      "revision": null,
+      "bytes": 9154044
+    },
+    "solar_gift_hourly": {
+      "path": "/home/coder/codec-ts/data/extra/solar_gift_hourly.parquet",
+      "revision": null,
+      "bytes": 1216399
+    },
+    "boom_hourly": {
+      "path": "/home/coder/codec-ts/data/extra/boom_hourly.parquet",
+      "revision": null,
+      "bytes": 5556158
+    },
+    "quitobench_hourly": {
+      "path": "/home/coder/codec-ts/data/extra/quitobench_hourly.parquet",
+      "revision": null,
+      "bytes": 29538119
+    },
+    "sg_carpark": {
+      "path": "/home/coder/codec-ts/data/extra/sg_carpark.parquet",
+      "revision": null,
+      "bytes": 2162109
+    },
+    "energinet_2026": {
+      "path": "/home/coder/codec-ts/data/extra/energinet_2026.parquet",
+      "revision": null,
+      "bytes": 1241621
+    },
+    "wiki_pageviews_2026": {
+      "path": "/home/coder/codec-ts/data/extra/wiki_pageviews_2026.parquet",
+      "revision": null,
+      "bytes": 156788
+    },
+    "era5_2026": {
+      "path": "/home/coder/codec-ts/data/extra/era5_2026.parquet",
+      "revision": null,
+      "bytes": 1269204
+    },
+    "nyc_taxi_2026": {
+      "path": "/home/coder/codec-ts/data/extra/nyc_taxi_2026.parquet",
+      "revision": null,
+      "bytes": 695063
+    },
+    "ecobici_2026": {
+      "path": "/home/coder/codec-ts/data/extra/ecobici_2026.parquet",
+      "revision": null,
+      "bytes": 1464619
+    },
+    "london_smart_meters": {
+      "path": "/home/coder/codec-ts/data/extra/london_smart_meters.parquet",
+      "revision": null,
+      "bytes": 47639719
+    },
+    "usgs_discharge_2026": {
+      "path": "/home/coder/codec-ts/data/extra/usgs_discharge_2026.parquet",
+      "revision": null,
+      "bytes": 98378
+    },
+    "model:timesfm-2.5-200m-pytorch": {
+      "path": "google/timesfm-2.5-200m-pytorch",
+      "revision": null,
+      "bytes": null
+    },
+    "model:Toto-2.0-2.5B": {
+      "path": "Datadog/Toto-2.0-2.5B",
+      "revision": null,
+      "bytes": null
+    },
+    "model:timesfm-2.0-500m-pytorch": {
+      "path": "google/timesfm-2.0-500m-pytorch",
+      "revision": null,
+      "bytes": null
+    }
+  },
+  "notes": {
+    "levels:timesfm-2.5-200m-pytorch": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ],
+    "peak_gpu_memory_gib:timesfm-2.5-200m-pytorch": 7.6,
+    "levels:Toto-2.0-2.5B": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ],
+    "peak_gpu_memory_gib:Toto-2.0-2.5B": 11.6,
+    "levels:timesfm-2.0-500m-pytorch": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ],
+    "peak_gpu_memory_gib:timesfm-2.0-500m-pytorch": 9.2,
+    "files_written": 446,
+    "files_skipped": 514,
+    "inputs": 922530,
+    "inputs_per_s": 587.2
+  },
+  "error": null
+}

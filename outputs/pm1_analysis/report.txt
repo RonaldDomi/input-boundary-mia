@@ -1,0 +1,71 @@
+PM1 analysis (docs/prefix-mia-plan.md); 975 dataset scores; eps 0.0001
+== F1: detection on randomized exposure (E4 + Q3), exact stratified permutation, one-sided
+  share      pooled mean D +0.1770  p 0.0000   (pm1_e4: mean D +0.2030; pm1_q3: mean D +0.1509)
+  recall_nm  pooled mean D +0.1296  p 0.0015   (pm1_e4: mean D +0.0440; pm1_q3: mean D +0.2152)
+  conrecall  pooled mean D +0.0525  p 0.0822   (pm1_e4: mean D +0.0101; pm1_q3: mean D +0.0948)
+  classical  pooled mean D +0.2897  p 0.0003   (pm1_e4: n/a; pm1_q3: mean D +0.2897)
+  loss       pooled mean D +0.2520  p 0.0000   (pm1_e4: mean D +0.2335; pm1_q3: mean D +0.2704)
+  mink       pooled mean D +0.4878  p 0.0000   (pm1_e4: mean D +0.4947; pm1_q3: mean D +0.4808)
+  Holm: share 0.0000, recall_nm 0.0031, conrecall 0.0822, classical 0.0009, loss 0.0000, mink 0.0000
+== F2: surrogate difference, AUC(seen vs unseen) of score(d) - score(d@iaaft); pooled = mean over the primary models, permutation of labels within model
+  share      mean AUC 0.748  p 0.0000   per model: chronos-t5-large 0.86 (20/17), chronos-2 0.73 (19/17), TiRex 0.71 (22/14), timesfm-2.5-200m-pytorch 0.70 (13/22)
+  recall_nm  mean AUC 0.736  p 0.0000   per model: chronos-t5-large 0.83 (20/17), chronos-2 0.77 (19/17), TiRex 0.69 (22/14), timesfm-2.5-200m-pytorch 0.65 (13/22)
+  conrecall  mean AUC 0.482  p 0.6433   per model: chronos-t5-large 0.62 (20/17), chronos-2 0.61 (19/17), TiRex 0.31 (22/14), timesfm-2.5-200m-pytorch 0.38 (13/22)
+  loss       mean AUC 0.544  p 0.1856   per model: chronos-t5-large 0.42 (20/17), chronos-2 0.60 (19/17), TiRex 0.61 (22/14), timesfm-2.5-200m-pytorch 0.54 (13/22)
+  Holm: share 0.0002, recall_nm 0.0002, conrecall 0.6433, loss 0.3713
+
+== Descriptive: AUC documented seen vs unseen, real datasets (originals) / surrogates
+                   model  surrogate     n  share  recall_nm  conrecall  classical  loss  mink  recall_syn  share_fixnm  recall_same  conrecall_log  conrecall_g05  nll_recall_nm
+                   TiRex      False 22/14   0.76       0.77       0.43       0.70  0.68  0.68        0.76         0.68         0.83           0.44           0.69            NaN
+                   TiRex       True 22/14   0.55       0.55       0.56       0.56  0.67  0.64        0.59         0.53         0.56           0.55           0.56            NaN
+      TiRex-1.1-gifteval      False   0/0    NaN        NaN        NaN        NaN   NaN   NaN         NaN          NaN          NaN            NaN            NaN            NaN
+      TiRex-1.1-gifteval       True   0/0    NaN        NaN        NaN        NaN   NaN   NaN         NaN          NaN          NaN            NaN            NaN            NaN
+           Toto-2.0-2.5B      False  0/40    NaN        NaN        NaN        NaN   NaN   NaN         NaN          NaN          NaN            NaN            NaN            NaN
+           Toto-2.0-2.5B       True  0/40    NaN        NaN        NaN        NaN   NaN   NaN         NaN          NaN          NaN            NaN            NaN            NaN
+               chronos-2      False 19/17   0.79       0.80       0.62       0.57  0.59  0.60        0.81         0.69         0.80           0.61           0.76            NaN
+               chronos-2       True 19/17   0.61       0.63       0.67       0.52  0.61  0.59        0.55         0.59         0.62           0.67           0.66            NaN
+         chronos-2-synth      False  0/37    NaN        NaN        NaN        NaN   NaN   NaN         NaN          NaN          NaN            NaN            NaN            NaN
+         chronos-2-synth       True  0/37    NaN        NaN        NaN        NaN   NaN   NaN         NaN          NaN          NaN            NaN            NaN            NaN
+        chronos-t5-large      False 20/17   0.79       0.75       0.53        NaN  0.55  0.63        0.77         0.86         0.80           0.53           0.72            NaN
+        chronos-t5-large       True 20/17   0.44       0.50       0.49        NaN  0.58  0.67        0.40         0.45         0.41           0.49           0.51            NaN
+       moirai-1.0-R-base      False 26/10   0.44       0.55       0.36       0.40  0.61  0.62        0.48         0.52         0.45           0.37           0.46           0.36
+       moirai-1.0-R-base       True 26/10   0.25       0.28       0.43       0.43  0.60  0.63        0.30         0.34         0.24           0.43           0.32           0.23
+timesfm-2.0-500m-pytorch      False  9/23   0.62       0.80       0.82       0.58  0.80  0.82        0.67         0.68         0.66           0.77           0.86            NaN
+timesfm-2.0-500m-pytorch       True  9/23   0.42       0.47       0.56       0.35  0.79  0.80        0.47         0.49         0.39           0.56           0.50            NaN
+timesfm-2.5-200m-pytorch      False 13/22   0.69       0.58       0.34       0.76  0.52  0.51        0.63         0.71         0.61           0.36           0.56            NaN
+timesfm-2.5-200m-pytorch       True 13/22   0.39       0.38       0.44       0.43  0.47  0.49        0.38         0.42         0.37           0.43           0.37            NaN
+
+== Descriptive: false alarms on fresh new sources (score >= median of documented-seen originals)
+                   model share recall_nm conrecall classical loss mink
+                   TiRex   3/3       3/3       2/3       2/3  3/3  3/3
+               chronos-2   2/3       3/3       3/3       2/3  3/3  3/3
+        chronos-t5-large   2/3       1/3       3/3       NaN  2/3  2/3
+       moirai-1.0-R-base   3/3       3/3       3/3       2/3  3/3  3/3
+timesfm-2.0-500m-pytorch   3/3       3/3       2/3       2/3  3/3  3/3
+timesfm-2.5-200m-pytorch   0/3       2/3       3/3       2/3  3/3  3/3
+
+== Descriptive: twins
+  TiRex - TiRex-1.1-gifteval, A-only vs other (TW1): share +0.066 (AUC 0.76); recall_nm +0.048 (AUC 0.82); conrecall +0.060 (AUC 0.55); classical +0.090 (AUC 0.83); loss +0.029 (AUC 0.62); mink +0.066 (AUC 0.67)
+  chronos-2 - chronos-2-synth, Chronos-2 seen vs unseen: share +0.162 (AUC 0.77); recall_nm +0.119 (AUC 0.76); conrecall +0.047 (AUC 0.62); classical +0.092 (AUC 0.78); loss +0.002 (AUC 0.76); mink +0.000 (AUC 0.63)
+
+== Descriptive: 2x2 (prefix redrawn vs fixed x share vs median log-ratio), AUC on originals
+                   model  share_redrawn  share_fixed  logratio_redrawn  logratio_fixed
+                   TiRex           0.76         0.68              0.83            0.77
+      TiRex-1.1-gifteval            NaN          NaN               NaN             NaN
+           Toto-2.0-2.5B            NaN          NaN               NaN             NaN
+               chronos-2           0.79         0.69              0.80            0.80
+         chronos-2-synth            NaN          NaN               NaN             NaN
+        chronos-t5-large           0.79         0.86              0.80            0.75
+       moirai-1.0-R-base           0.44         0.52              0.45            0.55
+timesfm-2.0-500m-pytorch           0.62         0.68              0.66            0.80
+timesfm-2.5-200m-pytorch           0.69         0.71              0.61            0.58
+
+== Descriptive: predictability-adjusted share score (fit on non-members only: unseen + fresh)
+  TiRex                        AUC raw 0.76  residual 0.71
+  TiRex-1.1-gifteval           AUC raw nan  residual nan
+  Toto-2.0-2.5B                AUC raw nan  residual nan
+  chronos-2                    AUC raw 0.79  residual 0.72
+  chronos-2-synth              AUC raw nan  residual nan
+  moirai-1.0-R-base            AUC raw 0.44  residual 0.37
+  timesfm-2.0-500m-pytorch     AUC raw 0.62  residual 0.60
+  timesfm-2.5-200m-pytorch     AUC raw 0.69  residual 0.69
