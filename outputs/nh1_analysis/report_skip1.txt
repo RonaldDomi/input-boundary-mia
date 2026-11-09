@@ -1,0 +1,37 @@
+NH1 (docs/nohist-plan.md), chronos-t5-small, 39 datasets (seen 16, unseen 20, cousins 3 left out); first 1 target value(s) left out (post hoc, not pre-registered)
+
+== Primary: help term AUC(unseen > seen) of mean(Δ_same − Δ_other); Holm across versions
+  s1 target scale           AUC 0.48  p 0.5647  Holm 1.0000   (same − noise: AUC 0.47, p 0.6031)
+  s2 dataset scale          AUC 0.50  p 0.5012  Holm 1.0000   (same − noise: AUC 0.50, p 0.5235)
+  s3 context-sample scale   AUC 0.49  p 0.5589  Holm 1.0000   (same − noise: AUC 0.50, p 0.5177)
+  s4 history 10             AUC 0.46  p 0.6638  Holm 1.0000   (same − noise: AUC 0.47, p 0.6152)
+
+== Secondary: share score AUC(seen > unseen); Holm across versions
+  s1 target scale           AUC 0.55  p 0.2999  Holm 1.0000
+  s2 dataset scale          AUC 0.55  p 0.3033  Holm 1.0000
+  s3 context-sample scale   AUC 0.56  p 0.2804  Holm 1.0000
+  s4 history 10             AUC 0.54  p 0.3355  Holm 1.0000
+
+== Descriptive: medians over datasets (seen / unseen)
+version  label  n  d_same  d_other  d_noise  d_shuffled  help_other  help_noise  share  helps  target_clipped  ctx_clipped
+     s1   seen 16  -0.131   -0.509   -0.962      -0.445       0.319       0.724  0.910  0.090           0.000        0.031
+     s1 unseen 20  -0.100   -0.473   -0.871      -0.403       0.340       0.807  0.834  0.166           0.000        0.019
+     s2   seen 16  -0.070   -0.450   -1.015      -0.395       0.264       0.866  0.795  0.205           0.000        0.000
+     s2 unseen 20  -0.057   -0.403   -0.872      -0.317       0.374       0.909  0.698  0.302           0.000        0.000
+     s3   seen 16  -0.057   -0.443   -1.156      -0.330       0.300       1.027  0.740  0.260           0.031        0.000
+     s3 unseen 20  -0.036   -0.406   -1.035      -0.271       0.435       1.012  0.680  0.320           0.023        0.000
+     s4   seen 16  -0.080   -0.400   -0.624      -0.232       0.194       0.434  0.787  0.212           0.001        0.063
+     s4 unseen 20  -0.100   -0.292   -0.616      -0.231       0.242       0.481  0.853  0.148           0.001        0.030
+  d_* = mean Δ (log-prob with context − without; > 0 = the context helped); helps = share of targets with Δ_same > 0
+
+== Unseen datasets where same-dataset context helps on average (d_same > 0)
+  s1: unseen 5/20, seen 5/16
+  s2: unseen 6/20, seen 6/16
+  s3: unseen 7/20, seen 6/16
+  s4: unseen 4/20, seen 3/16
+
+== Sensitivity (descriptive): AUCs without the 30–99 datasets / skip-10 / targets with >20% clipped values out
+  s1: main: help 0.48 share 0.55 | no-flagged: help 0.45 share 0.52 | skip10: help 0.48 share 0.55 | clip<=20%: help 0.48 share 0.55
+  s2: main: help 0.50 share 0.55 | no-flagged: help 0.47 share 0.53 | skip10: help 0.50 share 0.53 | clip<=20%: help 0.50 share 0.55
+  s3: main: help 0.49 share 0.56 | no-flagged: help 0.47 share 0.55 | skip10: help 0.50 share 0.54 | clip<=20%: help 0.50 share 0.58
+  s4: main: help 0.46 share 0.54 | no-flagged: help 0.42 share 0.50 | skip10: help 0.46 share 0.55 | clip<=20%: help 0.47 share 0.55

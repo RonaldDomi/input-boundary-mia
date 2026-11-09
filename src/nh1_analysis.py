@@ -8,6 +8,7 @@ targets with Δ_same < 0), mean Δ per condition, and the help terms (mean over 
     uv run python src/nh1_analysis.py           # Chronos-T5-small -> outputs/nh1_analysis/report.txt, dataset_scores.csv
     uv run python src/nh1_analysis.py large     # Chronos-T5-large -> report_large.txt, dataset_scores_large.csv
     uv run python src/nh1_analysis.py e4        # E4 checkpoints   -> report_e4.txt (H-E4: exact test over 924 splits)
+    uv run python src/nh1_analysis.py small 1   # the same without the first target value (post hoc) -> report_skip1.txt
 """
 
 import itertools
@@ -90,14 +91,14 @@ def holm(ps):
     return adj
 
 
-def main(run="small"):
+def main(run="small", skip=0):
     tag = {"small": "chronos-t5-small", "large": "chronos-t5-large"}[run]
-    suffix = "" if run == "small" else f"_{run}"
+    suffix = ("" if run == "small" else f"_{run}") + (f"_skip{skip}" if skip else "")
     RES.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(0)
     rep, help_res, share_res, all_D = [], [], [], []
     for v, what in VERSIONS.items():
-        D = dataset_scores(v, run=run, tag=tag)
+        D = dataset_scores(v, skip=skip, run=run, tag=tag)
         D["version"] = v
         all_D.append(D)
         s, u = D[D.label == "seen"], D[D.label == "unseen"]
@@ -106,7 +107,8 @@ def main(run="small"):
         a_s, p_s = perm_p(s.share, u.share, rng)                 # share score: seen higher
         help_res.append((v, a_h, p_h, a_n, p_n)); share_res.append((v, a_s, p_s))
     h_adj = holm([r[2] for r in help_res]); s_adj = holm([r[2] for r in share_res])
-    rep.append(f"NH1 (docs/nohist-plan.md), {tag}, 39 datasets (seen 16, unseen 20, cousins 3 left out)")
+    rep.append(f"NH1 (docs/nohist-plan.md), {tag}, 39 datasets (seen 16, unseen 20, cousins 3 left out)"
+               + (f"; first {skip} target value(s) left out (post hoc, not pre-registered)" if skip else ""))
     rep.append("\n== Primary: help term AUC(unseen > seen) of mean(Δ_same − Δ_other); Holm across versions")
     for (v, a_h, p_h, a_n, p_n), adj in zip(help_res, h_adj):
         rep.append(f"  {v} {VERSIONS[v]:22s} AUC {a_h:.2f}  p {p_h:.4f}  Holm {adj:.4f}   (same − noise: AUC {a_n:.2f}, p {p_n:.4f})")
@@ -138,7 +140,7 @@ def main(run="small"):
         for label, Dx in [("main", D[D.version == v]),
                         ("no-flagged", D[(D.version == v) & ~D.dataset.isin(FLAGGED)]),
                         ("skip10", dataset_scores(v, skip=10, run=run, tag=tag).assign(version=v)),
-                        ("clip<=20%", dataset_scores(v, max_clip=0.2, run=run, tag=tag).assign(version=v))]:
+                        ("clip<=20%", dataset_scores(v, skip=skip, max_clip=0.2, run=run, tag=tag).assign(version=v))]:
             s, u = Dx[Dx.label == "seen"], Dx[Dx.label == "unseen"]
             parts.append(f"{label}: help {auc(u.help_other, s.help_other):.2f} share {auc(s.share, u.share):.2f}")
         rep.append(f"  {v}: " + " | ".join(parts))
@@ -185,4 +187,4 @@ def e4():
 
 if __name__ == "__main__":
     arg = sys.argv[1] if len(sys.argv) > 1 else "small"
-    e4() if arg == "e4" else main(arg)
+    e4() if arg == "e4" else main(arg, int(sys.argv[2]) if len(sys.argv) > 2 else 0)
