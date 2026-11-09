@@ -18,6 +18,8 @@ tokens are identical with and without context:
   dataset  median over all series of the dataset of their mean |value| (trained part)
   context  mean |value| of the run's same-dataset context datapoint (no-context row per run)
   history  mean |value| of the own history (the 10 values before the datapoint), as Chronos itself does
+  independent  (S5) the target binned with its own scale (as "target"), every context binned with its own scale
+           (mean |value| of that context), so neither is clipped by the other's size
 
     CONFIG=jobs/nh1_small_s1.json uv run python src/measure_nohist.py
 
@@ -163,14 +165,15 @@ def clipped_share(tok, ids, mask):
     return float(np.mean((ids[real] == lo) | (ids[real] == hi)))
 
 
-def encode(tok, ctx, history, target, scale, ctx_len):
-    """Encoder ids/mask for [ctx][history][end] and the target's labels, all binned with one scale."""
+def encode(tok, ctx, history, target, scale, ctx_len, ctx_scale=None):
+    """Encoder ids/mask for [ctx][history][end] and the target's labels, binned with one scale (the context with
+    ctx_scale instead, if given: S5)."""
     eos = tok.config.eos_token_id
     parts_ids, parts_mask = [], []
     n_ctx = 0
     if ctx is not None and len(ctx):
         c = ctx[-ctx_len:]
-        ci, cm = bin_values(tok, c, scale)
+        ci, cm = bin_values(tok, c, scale if ctx_scale is None else ctx_scale)
         parts_ids.append(ci); parts_mask.append(cm)
         n_ctx = int(cm.sum())
         ctx_clip = clipped_share(tok, ci, cm)
@@ -193,7 +196,7 @@ def dataset_rows(tok, config, name, other_name, series, dps, other_series, other
         target = tg.future[i]
         history = tg.history[i] if own else None
         per_run_none = mode == "context"
-        if mode == "target":
+        if mode in ("target", "independent"):
             fixed_scale = own_scale(target)
         elif mode == "dataset":
             fixed_scale = dscale
@@ -216,7 +219,8 @@ def dataset_rows(tok, config, name, other_name, series, dps, other_series, other
                                  ctx_clipped=cc, target_clipped=tc, ctx_same_series=0))
                 pairs.append(dict(ids=ids, mask=mask, labels=lab))
             for kind in kinds:
-                ids, mask, lab, n, cc, tc = encode(tok, ctxs[kind], history, target, scale, ctx_len)
+                cs = own_scale(ctxs[kind][-ctx_len:]) if mode == "independent" else None
+                ids, mask, lab, n, cc, tc = encode(tok, ctxs[kind], history, target, scale, ctx_len, cs)
                 rows.append(dict(target=i, run=run, condition=kind, scale=scale, context_values=n,
                                  ctx_clipped=cc, target_clipped=tc, ctx_same_series=same_series if kind != "other" else 0))
                 pairs.append(dict(ids=ids, mask=mask, labels=lab))

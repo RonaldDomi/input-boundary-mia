@@ -27,6 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "outputs"
 RES = OUT / "nh1_analysis"
 VERSIONS = {"s1": "target scale", "s2": "dataset scale", "s3": "context-sample scale", "s4": "history 10"}
+EXTRA = {"s5": "independent scales"}   # added 2026-11-09, reported on its own (not in the Holm family of S1-S4)
 FLAGGED = {"nn5_daily", "ett1", "ett2", "saugeenday"}       # 30-99 target datapoints
 N_PERM = 20000
 
@@ -97,7 +98,8 @@ def main(run="small", skip=0):
     RES.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(0)
     rep, help_res, share_res, all_D = [], [], [], []
-    for v, what in VERSIONS.items():
+    extra = {v: w for v, w in EXTRA.items() if (OUT / f"nh1_{run}_{v}" / tag).exists()}
+    for v, what in {**VERSIONS, **extra}.items():
         D = dataset_scores(v, skip=skip, run=run, tag=tag)
         D["version"] = v
         all_D.append(D)
@@ -106,22 +108,25 @@ def main(run="small", skip=0):
         a_n, p_n = perm_p(u.help_noise, s.help_noise, rng)
         a_s, p_s = perm_p(s.share, u.share, rng)                 # share score: seen higher
         help_res.append((v, a_h, p_h, a_n, p_n)); share_res.append((v, a_s, p_s))
-    h_adj = holm([r[2] for r in help_res]); s_adj = holm([r[2] for r in share_res])
+    nv = len(VERSIONS)
+    h_adj = list(holm([r[2] for r in help_res[:nv]])) + [np.nan] * (len(help_res) - nv)
+    s_adj = list(holm([r[2] for r in share_res[:nv]])) + [np.nan] * (len(share_res) - nv)
+    names = {**VERSIONS, **EXTRA}
     rep.append(f"NH1 (docs/nohist-plan.md), {tag}, 39 datasets (seen 16, unseen 20, cousins 3 left out)"
                + (f"; first {skip} target value(s) left out (post hoc, not pre-registered)" if skip else ""))
     rep.append("\n== Primary: help term AUC(unseen > seen) of mean(Δ_same − Δ_other); Holm across versions")
     for (v, a_h, p_h, a_n, p_n), adj in zip(help_res, h_adj):
-        rep.append(f"  {v} {VERSIONS[v]:22s} AUC {a_h:.2f}  p {p_h:.4f}  Holm {adj:.4f}   (same − noise: AUC {a_n:.2f}, p {p_n:.4f})")
+        rep.append(f"  {v} {names[v]:22s} AUC {a_h:.2f}  p {p_h:.4f}  Holm {adj:.4f}   (same − noise: AUC {a_n:.2f}, p {p_n:.4f})")
     rep.append("\n== Secondary: share score AUC(seen > unseen); Holm across versions")
     for (v, a_s, p_s), adj in zip(share_res, s_adj):
-        rep.append(f"  {v} {VERSIONS[v]:22s} AUC {a_s:.2f}  p {p_s:.4f}  Holm {adj:.4f}")
+        rep.append(f"  {v} {names[v]:22s} AUC {a_s:.2f}  p {p_s:.4f}  Holm {adj:.4f}")
     D = pd.concat(all_D)
     D.to_csv(RES / f"dataset_scores{suffix}.csv", index=False)
     rep.append("\n== Descriptive: medians over datasets (seen / unseen)")
     cols = ["d_same", "d_other", "d_noise", "d_shuffled", "help_other", "help_noise", "share", "helps",
             "target_clipped", "ctx_clipped"]
     rows = []
-    for v in VERSIONS:
+    for v in {**VERSIONS, **extra}:
         g = D[D.version == v]
         for lab in ["seen", "unseen"]:
             h = g[g.label == lab]
@@ -130,12 +135,12 @@ def main(run="small", skip=0):
     rep.append("  d_* = mean Δ (log-prob with context − without; > 0 = the context helped); helps = share of targets "
                "with Δ_same > 0")
     rep.append("\n== Unseen datasets where same-dataset context helps on average (d_same > 0)")
-    for v in VERSIONS:
+    for v in {**VERSIONS, **extra}:
         u = D[(D.version == v) & (D.label == "unseen")]
         s = D[(D.version == v) & (D.label == "seen")]
         rep.append(f"  {v}: unseen {int((u.d_same > 0).sum())}/{len(u)}, seen {int((s.d_same > 0).sum())}/{len(s)}")
     rep.append("\n== Sensitivity (descriptive): AUCs without the 30–99 datasets / skip-10 / targets with >20% clipped values out")
-    for v in VERSIONS:
+    for v in {**VERSIONS, **extra}:
         parts = []
         for label, Dx in [("main", D[D.version == v]),
                         ("no-flagged", D[(D.version == v) & ~D.dataset.isin(FLAGGED)]),

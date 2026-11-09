@@ -1,0 +1,102 @@
+{
+  "status": "completed",
+  "started_at": "2026-11-09T14:48:52+00:00",
+  "ended_at": "2026-11-09T14:48:56+00:00",
+  "duration_s": 3.6,
+  "script": "src/measure_nohist.py",
+  "working_dir": "/Users/ronald/Desktop/Github/codec-ts",
+  "config": {
+    "out": "outputs/smoke_nh1_s5",
+    "models": [
+      "amazon/chronos-t5-small"
+    ],
+    "target_seeds": [
+      0
+    ],
+    "n_targets": 4,
+    "runs": 2,
+    "batch_size": 16,
+    "scale": "independent",
+    "own": 0,
+    "ctx_len": 512,
+    "conditions": [
+      "same",
+      "other",
+      "noise",
+      "shuffled"
+    ],
+    "datasets": [
+      "m4_hourly",
+      "traffic",
+      "exchange_rate",
+      "saugeenday"
+    ]
+  },
+  "code": {
+    "commit": "5a46a6d76799cd122b924ba514400f073d52710a",
+    "branch": "master",
+    "uncommitted_changes": true,
+    "changed_files": [
+      "M src/measure_nohist.py",
+      " M src/nh1_analysis.py",
+      "?? docs/conversation-history.html",
+      "?? jobs/nh1_small_s5.json",
+      "?? jobs/nh1_small_s5.sh",
+      "?? jobs/nh1_smoke_s5.json",
+      "?? notebooks/token_position.ipynb"
+    ]
+  },
+  "software": {
+    "python": "3.12.9",
+    "packages": {
+      "torch": "2.14.0",
+      "transformers": "5.17.0",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6",
+      "pyarrow": "25.0.1",
+      "huggingface-hub": "1.33.0"
+    },
+    "uv_lock_sha256": "fa55d63e5f65ca824467d68c4f31639b7aff3fc3af9cb9ac66f6df2711ed8661"
+  },
+  "hardware": {
+    "hostname": "staff-net-als-1095.intern.ethz.ch",
+    "user": "ronald",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "device": "mps"
+  },
+  "job_environment": {},
+  "data": {
+    "m4_hourly": {
+      "path": "/Users/ronald/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/m4_hourly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "traffic": {
+      "path": "/Users/ronald/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_traffic",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "exchange_rate": {
+      "path": "/Users/ronald/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/exchange_rate",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "saugeenday": {
+      "path": "/Users/ronald/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/saugeenday/D/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 96016
+    },
+    "model:chronos-t5-small": {
+      "path": "amazon/chronos-t5-small",
+      "revision": null,
+      "bytes": null
+    }
+  },
+  "notes": {
+    "files_written": 4,
+    "files_skipped": 0,
+    "windows": 144,
+    "windows_per_s": 45.4
+  },
+  "error": null
+}

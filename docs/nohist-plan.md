@@ -121,3 +121,12 @@ Chronos-T5-small, 39 datasets. Pre-registered tests: no effect in any scale vers
 - E4 (randomized fine-tunes, 6 + 6 datasets, exact test over 924 splits): no effect of training on the help term
   (p ≥ 0.48) or the share score (p ≥ 0.13, S4 lowest) in any version. Fine-tuning makes every context hurt less
   (+0.23 to +0.33 in Δ_same on trained and control datasets alike), so the change is not specific to the trained data.
+
+## S5: independent scales (added 2026-11-09, before any S5 score)
+
+Chronos-T5-small, the same 39 datasets, targets, contexts, conditions and tests as S1–S4. The only change: the target
+is binned with its own scale (as S1) and **every context with its own scale** (mean |value| of that context), as each
+text sample is tokenized on its own. No context value is clipped by the target's size, and the level mismatch between
+context and target is removed. Reported on its own (not in the Holm family of S1–S4).
+Prediction (written now): again no separation (help term and share score AUC near 0.5), since S1–S3 handled the
+scale three ways with the same null and the prefix's identity barely matters; the first-value jump should shrink.
