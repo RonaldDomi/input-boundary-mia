@@ -88,3 +88,14 @@ than 20% clipped target values excluded as a sensitivity check.
 Code: `src/measure_nohist.py`. The no-context row is the end token only (S1–S3), checked in the smoke test, as are:
 the target's tokens identical in every condition, batched = single-pass scoring, targets = first 64 values of their
 datapoint, S4's history = the 10 values before it, contexts never the target's own datapoint or a neighbour.
+
+## Results (2026-11-09, jobs 648–651; `outputs/nh1_analysis/report.txt`)
+
+Chronos-T5-small, 39 datasets. Pre-registered tests: no effect in any scale version.
+- Help term (same − other), AUC unseen > seen: 0.49 / 0.51 / 0.51 / 0.46 (S1–S4), Holm p = 1.0 everywhere.
+- Share score, AUC seen > unseen: 0.50 / 0.51 / 0.53 / 0.55, Holm p = 1.0.
+- Every context hurts almost every target (share of targets hurt by same-dataset context 0.79–0.98; it helps on
+  average on only 3–5 of 20 unseen and 3–5 of 16 seen datasets).
+- Same-dataset context hurts clearly less than other-dataset context (+0.2 to +0.4 log-prob per value) or noise
+  (+0.4 to +0.9), but equally on seen and unseen data.
+- Unchanged without the 30–99 datasets, with the first 10 values skipped, and without heavily clipped targets.
