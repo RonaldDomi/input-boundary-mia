@@ -130,3 +130,11 @@ text sample is tokenized on its own. No context value is clipped by the target's
 context and target is removed. Reported on its own (not in the Holm family of S1–S4).
 Prediction (written now): again no separation (help term and share score AUC near 0.5), since S1–S3 handled the
 scale three ways with the same null and the prefix's identity barely matters; the first-value jump should shrink.
+
+### S5 result (2026-11-09, job 664)
+
+Against the written prediction, S5 separates somewhat: share score AUC 0.68 (p 0.032; 0.75 without the first 10
+values, 0.62 without the 30–99 datasets), help term AUC 0.64 (p 0.073, same − noise 0.55). Every context still hurts
+almost every target (share 1.00 seen / 0.98 unseen); the separation comes from *how much*: median Δ_same −0.39 on seen
+vs −0.23 on unseen datasets (the disturbance pattern, now without own past). S5 was added after S1–S4 were seen, so it
+is exploratory (one of five scale versions); it needs confirmation on Chronos-T5-large and on the E4 checkpoints.
