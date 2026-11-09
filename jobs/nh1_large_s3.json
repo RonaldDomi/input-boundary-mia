@@ -1,0 +1,63 @@
+{
+  "out": "outputs/nh1_large_s3",
+  "models": [
+    "amazon/chronos-t5-large"
+  ],
+  "batch_size": 128,
+  "datasets": [
+    "m4_hourly",
+    "m4_daily",
+    "m4_weekly",
+    "m4_monthly",
+    "electricity_hourly",
+    "kdd_cup_2018",
+    "taxi_30min",
+    "uber_tlc_hourly",
+    "uber_tlc_daily",
+    "rideshare",
+    "temperature_rain",
+    "taxi_1h",
+    "wind_farms_hourly",
+    "solar_1h",
+    "mexico_city_bikes",
+    "traffic",
+    "m5",
+    "dominick",
+    "nn5_daily",
+    "fred_md",
+    "covid_deaths",
+    "tourism_monthly",
+    "loop_seattle",
+    "sz_taxi",
+    "bitbrains_fast_storage",
+    "bitbrains_rnd",
+    "restaurant",
+    "m4_quarterly",
+    "m4_yearly",
+    "weather",
+    "pedestrian_counts",
+    "ercot",
+    "exchange_rate",
+    "australian_electricity",
+    "ett1",
+    "ett2",
+    "m_dense",
+    "bizitobs_service",
+    "saugeenday"
+  ],
+  "target_seeds": [
+    0,
+    1
+  ],
+  "n_targets": 100,
+  "runs": 5,
+  "scale": "context",
+  "own": 0,
+  "ctx_len": 512,
+  "conditions": [
+    "same",
+    "other",
+    "noise",
+    "shuffled"
+  ]
+}

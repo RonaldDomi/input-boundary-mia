@@ -1,0 +1,42 @@
+{
+  "out": "outputs/nh1_e4_s1",
+  "models": [
+    "amazon/chronos-t5-small",
+    "outputs/ts_e4/group_a/checkpoints/step-16000",
+    "outputs/ts_e4/group_b/checkpoints/step-16000"
+  ],
+  "batch_size": 256,
+  "datasets": [
+    "traffic",
+    "m5",
+    "dominick",
+    "nn5_daily",
+    "fred_md",
+    "covid_deaths",
+    "tourism_monthly",
+    "loop_seattle",
+    "sz_taxi",
+    "bitbrains_fast_storage",
+    "bitbrains_rnd",
+    "restaurant",
+    "m4_hourly",
+    "electricity_hourly",
+    "taxi_1h",
+    "m4_daily"
+  ],
+  "target_seeds": [
+    0,
+    1
+  ],
+  "n_targets": 100,
+  "runs": 5,
+  "scale": "target",
+  "own": 0,
+  "ctx_len": 512,
+  "conditions": [
+    "same",
+    "other",
+    "noise",
+    "shuffled"
+  ]
+}

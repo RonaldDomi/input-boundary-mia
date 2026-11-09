@@ -75,8 +75,10 @@ Expected pattern across versions: help most likely in S2 and S3 (the level is no
 
 **Secondary family (Holm across the 4 versions):**
 - H-share: share score (share of targets with mean Δ_same < 0), AUC seen > unseen.
-- H-E4 (later run): on E4, difference-in-differences of the help term and of the share score (trained group vs
-  control), exact permutation over the 3,432 group splits, as in E4.
+- H-E4: on E4, difference-in-differences of the help term and of the share score (trained group vs control), exact
+  permutation over the group splits, as in E4. Fixed 2026-11-09 before the E4 run: m3_monthly (group A) and
+  hierarchical_sales (group B) have no usable datapoints, so the groups are 6 + 6 datasets and the exact test runs
+  over all C(12,6) = 924 splits (minimum p = 2/924).
 
 **Descriptive:** mean Δ per condition on seen and unseen (does any context help unseen data, i.e. Δ > 0?), the same
 on Chronos-T5-small, clipping per version, the skip-10 variant (computed from the stored steps), targets with more
@@ -99,3 +101,14 @@ Chronos-T5-small, 39 datasets. Pre-registered tests: no effect in any scale vers
 - Same-dataset context hurts clearly less than other-dataset context (+0.2 to +0.4 log-prob per value) or noise
   (+0.4 to +0.9), but equally on seen and unseen data.
 - Unchanged without the 30–99 datasets, with the first 10 values skipped, and without heavily clipped targets.
+
+## Second run (2026-11-09, before any of its scores): Chronos-T5-large and E4
+
+- `jobs/nh1_large_s1..s4.sh`: Chronos-T5-large, the same 39 datasets and four versions; same tests (Holm across the
+  4 versions) on T5-large as the confirmatory model.
+- `jobs/nh1_e4.sh`: Chronos-T5-small and the E4 checkpoints (group A, B at 16k steps), 16 datasets, four versions.
+- Jobs now set `OMP_NUM_THREADS=8` (and MKL/OpenBLAS): jobs do not inherit the workspace's thread setting, and the
+  first run spent 40–117 s per dataset outside the model (about 2 s inside it). No effect on numbers.
+- From the first run (figure notebook `notebooks/nh1_fig1.ipynb`): single targets can look exactly like CoDeC's
+  Figure 1 (seen falling, unseen rising) while the dataset-level score says the opposite; only dataset-level numbers
+  count.
