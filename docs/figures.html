@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Figure Guide</title>
+<style>
+:root {
+  --bg: #fbfaf7; --fg: #1d1f22; --muted: #5f6670; --line: #e3e0d8; --card: #ffffff;
+  --accent: #2f6db5; --green: #2e7d4f; --orange: #b4651d; --red: #b03a3a; --tint: #f2efe7;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17191c; --fg: #e6e6e3; --muted: #9aa1aa; --line: #30343a; --card: #1e2125;
+    --accent: #7fb0ea; --green: #6cc191; --orange: #e0a062; --red: #e38080; --tint: #24282d;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+header { max-width: 1280px; margin: 0 auto; padding: 28px 16px 8px; }
+h1 { font-size: 1.8rem; margin: 0 0 4px; }
+.sub { color: var(--muted); margin: 0; }
+nav { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.tabs { max-width: 1280px; margin: 0 auto; padding: 8px 16px; display: flex; gap: 6px; flex-wrap: wrap; }
+.tabs button { font: inherit; font-size: 0.88rem; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--card); color: var(--fg); cursor: pointer; }
+.tabs button .n { color: var(--muted); font-size: 0.78rem; margin-left: 4px; }
+.tabs button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.tabs button.on .n { color: #e6eefb; }
+main { max-width: 1280px; margin: 0 auto; padding: 16px 16px 80px; }
+section { display: none; }
+section.on { display: block; }
+h2 { font-size: 1.35rem; margin: 18px 0 6px; }
+h3 { font-size: 1.05rem; margin: 26px 0 10px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); }
+.intro { max-width: 90ch; margin: 0 0 6px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 16px; }
+.grid.wide { grid-template-columns: 1fr; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+.card a.img { display: block; background: #fff; border-bottom: 1px solid var(--line); }
+.card img { display: block; width: 100%; height: auto; }
+.card .txt { padding: 10px 14px 12px; }
+.card h4 { margin: 0 0 4px; font-size: 0.98rem; }
+.card p { margin: 4px 0; font-size: 0.88rem; }
+.card .take { color: var(--fg); }
+.card .take b { color: var(--accent); }
+.card code { font: 0.76rem ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); word-break: break-all; }
+.box { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; padding: 12px 16px; margin: 12px 0; max-width: 100ch; }
+.box.warn { border-left-color: var(--orange); }
+.box p, .box ul, .box ol { margin: 6px 0; }
+table { border-collapse: collapse; font-size: 0.9rem; background: var(--card); margin: 8px 0; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--tint); }
+.steps { counter-reset: s; list-style: none; padding: 0; max-width: 100ch; }
+.steps li { counter-increment: s; position: relative; padding: 8px 0 8px 42px; border-bottom: 1px solid var(--line); }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: 8px; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 0.85rem; font-weight: 600; }
+.steps a { cursor: pointer; }
+@media (max-width: 640px) { .grid { grid-template-columns: 1fr; } h1 { font-size: 1.5rem; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Figure guide: every figure of the project, explained</h1>
+  <p class="sub">codec-ts · membership inference for time-series foundation models · all images live in <code>figures/</code>, one folder per phase. Click an image to open it full size. Status 9 Nov 2026.</p>
+</header>
+
+<nav><div class="tabs" id="tabs">
+  <button data-t="overview" class="on">Overview</button>
+  <button data-t="p1">1 · CoDeC on text<span class="n">11</span></button>
+  <button data-t="p2">2 · Meeting Chronos-T5<span class="n">8</span></button>
+  <button data-t="p3">3 · CoDeC on Chronos-T5<span class="n">21</span></button>
+  <button data-t="p4">4 · Quantile models<span class="n">2</span></button>
+  <button data-t="p5">5 · All models (Oct)<span class="n">1</span></button>
+  <button data-t="p6">6 · Prefix methods (PM1)<span class="n">6</span></button>
+  <button data-t="p7">7 · CoDeC as on text (NH1)<span class="n">11</span></button>
+</div></nav>
+
+<main>
+
+<!-- ================================================================ OVERVIEW -->
+<section id="overview" class="on">
+<h2>The story in seven steps (one tab each)</h2>
+<ol class="steps">
+  <li><a data-go="p1"><b>CoDeC on text.</b></a> We rebuilt CoDeC (a method that detects whether a text model was trained on a dataset) and reproduced its main figures on Pythia text models: it separates seen from unseen datasets perfectly.</li>
+  <li><a data-go="p2"><b>Meeting Chronos-T5.</b></a> A first look at a time-series model: what a series and a forecast look like, how the model's confidence is measured, and why more history helps.</li>
+  <li><a data-go="p3"><b>CoDeC on Chronos-T5 (with the target's own past).</b></a> The score separates seen from unseen datasets (AUC 0.82–0.89) and training causes it, but not for CoDeC's reason: any prefix disturbs familiar data more.</li>
+  <li><a data-go="p4"><b>Quantile models.</b></a> First contact with Chronos-2, which outputs quantile forecasts instead of probabilities.</li>
+  <li><a data-go="p5"><b>All models, first overview (October).</b></a> The score on 10 models side by side.</li>
+  <li><a data-go="p6"><b>Prefix methods compared (PM1, November).</b></a> Our share score against ReCaLL, Con-ReCall, a classical-forecaster ratio, loss and Min-K%, on 6 models with documented training data.</li>
+  <li><a data-go="p7"><b>CoDeC exactly as on text (NH1, November).</b></a> No own past, one other sample as context: nothing separates, except a new version with independent scales (S5) that shows some signal (exploratory).</li>
+</ol>
+
+<h2>Words used on every tab</h2>
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>seen / unseen (member / non-member)</td><td>a dataset is / is not in the model's documented training data</td></tr>
+<tr><td>target</td><td>the piece of a series whose prediction we score (text: a passage)</td></tr>
+<tr><td>own past / history</td><td>the target series' own earlier values, given to the model before the scored part</td></tr>
+<tr><td>prefix / context</td><td>extra data put in front (other series of the same dataset, another dataset, noise…)</td></tr>
+<tr><td>Δ (delta)</td><td>the model's confidence with the prefix minus without it; above 0 = the prefix helped, below 0 = it hurt</td></tr>
+<tr><td>share score (CoDeC's score)</td><td>per dataset: the share of targets the prefix made worse; high = looks like training data</td></tr>
+<tr><td>AUC</td><td>how often a seen dataset scores above an unseen one: 1 = always, 0.5 = coin flip</td></tr>
+<tr><td>log-probability</td><td>how much probability the model gave the true value, on a log scale; closer to 0 = more confident</td></tr>
+<tr><td>quantile loss</td><td>forecast error for models that output quantiles (the 10%…90% levels) instead of probabilities</td></tr>
+</table>
+
+<div class="box warn">
+<p><b>Results that have no figure yet</b> (numbers only, in the reports under <code>outputs/</code> and the pages in <code>docs/</code>):</p>
+<ul>
+<li>Quantile models Q1–Q4 (Chronos-2 0.75, TimesFM-2.5 0.77, randomized fine-tuning +0.12): <code>docs/q-findings.html</code></li>
+<li>TSFMAudit comparison (TA1–TA4, head-to-head): <code>docs/tsfmaudit-comparison.html</code></li>
+<li>Twins and fresh data (TiRex 1.0 vs 1.1, Chronos-2 vs Synth, Toto, brand-new sources): <code>outputs/tw6_analysis/tests.txt</code></li>
+<li>PM1's two main tests (randomized fine-tunes F1, surrogates F2): <code>outputs/pm1_analysis/report.txt</code></li>
+<li>NH1 on Chronos-T5-large and the fine-tuned copies, and S5: <code>outputs/nh1_analysis/report_*.txt</code></li>
+</ul>
+</div>
+</section>
+
+<!-- ================================================================ 1 TEXT -->
+<section id="p1">
+<h2>1 · CoDeC reproduced on text (Pythia)</h2>
+<p class="intro">Before touching time series, we rebuilt CoDeC from the paper and checked it against the paper's own figures. Model: Pythia (trained on the Pile, 2020). Seen datasets: five Pile subsets. Unseen: four datasets published after 2020. Folder: <code>figures/1_codec_on_text/</code>.</p>
+<h3>The paper's figures, reproduced</h3>
+<div class="grid">
+<div class="card"><a class="img" href="../figures/1_codec_on_text/fig1_pythia-1.4b.png" target="_blank"><img src="../figures/1_codec_on_text/fig1_pythia-1.4b.png" alt="Figure 1 reproduction" loading="lazy"></a><div class="txt">
+<h4>Figure 1: what the context does to each token</h4>
+<p>One unseen text (GSM8K math question, top) and one seen text (ArXiv, bottom). Gray bars: confidence per token without context; green/red: the change when another sample is put in front; blue line: running total.</p>
+<p class="take"><b>Take-away:</b> unseen text gains (+15.0), seen text loses (−14.0), as in the paper (≈ +14 / −14.1).</p>
+<code>figures/1_codec_on_text/fig1_pythia-1.4b.png</code></div></div>
+
+<div class="card"><a class="img" href="../figures/1_codec_on_text/fig3_pythia.png" target="_blank"><img src="../figures/1_codec_on_text/fig3_pythia.png" alt="Figure 3 reproduction" loading="lazy"></a><div class="txt">
+<h4>Figure 3: CoDeC vs three simple baselines</h4>
+<p>Each dot one dataset (seen vs unseen) on Pythia-410M and 1.4B, for CoDeC, loss, Min-K% and zlib.</p>
+<p class="take"><b>Take-away:</b> CoDeC separates perfectly (AUC 100%); the baselines reach 80–95%.</p>
+<code>figures/1_codec_on_text/fig3_pythia.png</code></div></div>
+
+<div class="card"><a class="img" href="../figures/1_codec_on_text/fig8a_pythia-1.4b.png" target="_blank"><img src="../figures/1_codec_on_text/fig8a_pythia-1.4b.png" alt="Figure 8a reproduction" loading="lazy"></a><div class="txt">
+<h4>Figure 8a: more examples in front</h4>
+<p>Average change in confidence as 1, 2, 3, 4 examples are put in front, for an unseen (GSM8K) and a seen (Pile) dataset.</p>
+<p class="take"><b>Take-away:</b> the unseen dataset gains more with each example (+0.21 → +0.32), the seen one slightly loses; within 0.02 of the paper.</p>
+<code>figures/1_codec_on_text/fig8a_pythia-1.4b.png</code></div></div>
+
+<div class="card"><a class="img" href="../figures/1_codec_on_text/fig9a_pythia-1.4b.png" target="_blank"><img src="../figures/1_codec_on_text/fig9a_pythia-1.4b.png" alt="Figure 9a reproduction" loading="lazy"></a><div class="txt">
+<h4>Figure 9a: how much context</h4>
+<p>CoDeC score of every dataset as the context grows (1–4 examples; 128–8,192 characters). Red = seen, blue = unseen.</p>
+<p class="take"><b>Take-away:</b> seen datasets stay at 97–100%, unseen ones drop; separation is perfect at every size.</p>
+<code>figures/1_codec_on_text/fig9a_pythia-1.4b.png</code></div></div>
+
+<div class="card"><a class="img" href="../figures/1_codec_on_text/fig9b_pythia-1.4b.png" target="_blank"><img src="../figures/1_codec_on_text/fig9b_pythia-1.4b.png" alt="Figure 9b reproduction" loading="lazy"></a><div class="txt">
+<h4>Figure 9b: how many targets</h4>
+<p>CoDeC score with 10 to 1,000 targets per dataset; shading = spread over 5 runs.</p>
+<p class="take"><b>Take-away:</b> even 10 targets already separate seen from unseen.</p>
+<code>figures/1_codec_on_text/fig9b_pythia-1.4b.png</code></div></div>
+</div>
+
+<h3>Early tiny versions (proof of concept on the Mac)</h3>
+<div class="grid">
+<div class="card"><a class="img" href="../figures/1_codec_on_text/fig9a_poc_tiny.png" target="_blank"><img src="../figures/1_codec_on_text/fig9a_poc_tiny.png" alt="Figure 9a tiny" loading="lazy"></a><div class="txt">
+<h4>Figure 9a, tiny version</h4><p>The same idea with few targets, run locally before the GPU job.</p><code>figures/1_codec_on_text/fig9a_poc_tiny.png</code></div></div>
+<div class="card"><a class="img" href="../figures/1_codec_on_text/fig9b_poc_tiny.png" target="_blank"><img src="../figures/1_codec_on_text/fig9b_poc_tiny.png" alt="Figure 9b tiny" loading="lazy"></a><div class="txt">
+<h4>Figure 9b, tiny version</h4><p>Dataset size by subsampling a small run.</p><code>figures/1_codec_on_text/fig9b_poc_tiny.png</code></div></div>
+</div>
+
+<h3>Where in a text does the context act? (ReCaLL's view)</h3>
+<div class="grid">
+<div class="card"><a class="img" href="../figures/1_codec_on_text/token_position_delta_per_position.png" target="_blank"><img src="../figures/1_codec_on_text/token_position_delta_per_position.png" alt="Delta per token position" loading="lazy"></a><div class="txt">
+<h4>Change per token position, averaged over texts</h4><p>One example in front; each panel one dataset (blue = seen, orange = unseen).</p>
+<p class="take"><b>Take-away:</b> almost all the change happens in the first few tokens.</p><code>figures/1_codec_on_text/token_position_delta_per_position.png</code></div></div>
+<div class="card"><a class="img" href="../figures/1_codec_on_text/token_position_delta_per_position_zoom.png" target="_blank"><img src="../figures/1_codec_on_text/token_position_delta_per_position_zoom.png" alt="Zoomed" loading="lazy"></a><div class="txt">
+<h4>The same, zoomed in</h4><p>After the first tokens the curves settle near zero; seen datasets slightly below.</p><code>figures/1_codec_on_text/token_position_delta_per_position_zoom.png</code></div></div>
+<div class="card"><a class="img" href="../figures/1_codec_on_text/token_position_single_texts_vs_average.png" target="_blank"><img src="../figures/1_codec_on_text/token_position_single_texts_vs_average.png" alt="Single texts vs average" loading="lazy"></a><div class="txt">
+<h4>Single texts vs the average</h4><p>Running total of the change for many single texts (gray) and their average (colour), GSM8K vs ArXiv.</p>
+<p class="take"><b>Take-away:</b> single texts vary a lot; one example (as in Figure 1) can look cleaner than the average.</p><code>figures/1_codec_on_text/token_position_single_texts_vs_average.png</code></div></div>
+<div class="card"><a class="img" href="../figures/1_codec_on_text/token_position_1_vs_4_examples.png" target="_blank"><img src="../figures/1_codec_on_text/token_position_1_vs_4_examples.png" alt="1 vs 4 examples" loading="lazy"></a><div class="txt">
+<h4>1 vs 4 examples in front</h4><p>The same per-position view with more context.</p><code>figures/1_codec_on_text/token_position_1_vs_4_examples.png</code></div></div>
+</div>
+</section>
+
+<!-- ================================================================ 2 MEETING T5 -->
+<section id="p2">
+<h2>2 · Meeting Chronos-T5</h2>
+<p class="intro">A first look at a time-series model, to learn what it reads, what it predicts, and how its confidence is measured. Chronos-T5 turns values into 4,096 "bins" (like words) and gives a probability for each. Folder: <code>figures/2_meeting_chronos_t5/</code>.</p>
+<div class="grid">
+<div class="card"><a class="img" href="../figures/2_meeting_chronos_t5/ts_intro_one_series.png" target="_blank"><img src="../figures/2_meeting_chronos_t5/ts_intro_one_series.png" alt="One series" loading="lazy"></a><div class="txt">
+<h4>One time series</h4><p>An hourly series from M4 (T000002): a clear daily cycle of 24 steps.</p><code>figures/2_meeting_chronos_t5/ts_intro_one_series.png</code></div></div>
+<div class="card"><a class="img" href="../figures/2_meeting_chronos_t5/ts_intro_forecast.png" target="_blank"><img src="../figures/2_meeting_chronos_t5/ts_intro_forecast.png" alt="A forecast" loading="lazy"></a><div class="txt">
+<h4>A forecast</h4><p>History (black), true future (dashed), the model's median and its 10–90% range (blue band).</p><code>figures/2_meeting_chronos_t5/ts_intro_forecast.png</code></div></div>
+<div class="card"><a class="img" href="../figures/2_meeting_chronos_t5/ts_intro_forecast_skipped_hours.png" target="_blank"><img src="../figures/2_meeting_chronos_t5/ts_intro_forecast_skipped_hours.png" alt="Skipped hours" loading="lazy"></a><div class="txt">
+<h4>The same forecast from every other hour</h4><p>A check of how the model behaves when half the history is dropped ("1 skip 1"): what it saw (bottom) and its forecast (top).</p><code>figures/2_meeting_chronos_t5/ts_intro_forecast_skipped_hours.png</code></div></div>
+<div class="card"><a class="img" href="../figures/2_meeting_chronos_t5/ts_intro_logprob_per_step.png" target="_blank"><img src="../figures/2_meeting_chronos_t5/ts_intro_logprob_per_step.png" alt="Log-prob per step" loading="lazy"></a><div class="txt">
+<h4>Confidence at each future step</h4><p>Top: forecast vs truth. Bottom: log-probability the model gave the true value at each of the 64 steps.</p>
+<p class="take"><b>Take-away:</b> this per-step log-probability is what all Chronos-T5 experiments measure.</p><code>figures/2_meeting_chronos_t5/ts_intro_logprob_per_step.png</code></div></div>
+<div class="card"><a class="img" href="../figures/2_meeting_chronos_t5/ts_intro_history_length.png" target="_blank"><img src="../figures/2_meeting_chronos_t5/ts_intro_history_length.png" alt="History length" loading="lazy"></a><div class="txt">
+<h4>How much does history help?</h4><p>Average log-probability of the 64 future values vs history length (12 to 512 hours), 20 series.</p>
+<p class="take"><b>Take-away:</b> more of the series' own past makes the model more confident, with most of the gain early.</p><code>figures/2_meeting_chronos_t5/ts_intro_history_length.png</code></div></div>
+<div class="card"><a class="img" href="../figures/2_meeting_chronos_t5/chronos_small_vs_large_forecast.png" target="_blank"><img src="../figures/2_meeting_chronos_t5/chronos_small_vs_large_forecast.png" alt="Small vs large" loading="lazy"></a><div class="txt">
+<h4>Small vs large model on one series</h4><p>Both forecasts with their 10–90% ranges.</p><code>figures/2_meeting_chronos_t5/chronos_small_vs_large_forecast.png</code></div></div>
+<div class="card"><a class="img" href="../figures/2_meeting_chronos_t5/chronos_seen_unseen_example_series.png" target="_blank"><img src="../figures/2_meeting_chronos_t5/chronos_seen_unseen_example_series.png" alt="Seen and unseen series" loading="lazy"></a><div class="txt">
+<h4>Example series: seen (left) and unseen (right)</h4><p>One series from each of several datasets, to see what kinds of data are in each group.</p><code>figures/2_meeting_chronos_t5/chronos_seen_unseen_example_series.png</code></div></div>
+<div class="card"><a class="img" href="../figures/2_meeting_chronos_t5/chronos_confidence_small_vs_large_per_dataset.png" target="_blank"><img src="../figures/2_meeting_chronos_t5/chronos_confidence_small_vs_large_per_dataset.png" alt="Confidence per dataset" loading="lazy"></a><div class="txt">
+<h4>Confidence per dataset, small vs large</h4><p>Average log-probability of the true future, no context, one dot per dataset.</p>
+<p class="take"><b>Take-away:</b> seen and unseen datasets are mixed: plain confidence alone does not tell them apart.</p><code>figures/2_meeting_chronos_t5/chronos_confidence_small_vs_large_per_dataset.png</code></div></div>
+</div>
+</section>
+
+<!-- ================================================================ 3 CODEC ON T5 -->
+<section id="p3">
+<h2>3 · CoDeC on Chronos-T5 (with the target's own past)</h2>
+<p class="intro">Each target: 128 values of its own past, then the scored future (16–64 values). The prefix: 384 values of other series of the same dataset. 34 datasets (17 seen, 14 unseen, 3 cousins). Folder: <code>figures/3_codec_on_chronos_t5/</code>.</p>
+
+<h3>The first test (Chronos-T5-small)</h3>
+<div class="grid">
+<div class="card"><a class="img" href="../figures/3_codec_on_chronos_t5/first_test_codec_score_per_dataset.png" target="_blank"><img src="../figures/3_codec_on_chronos_t5/first_test_codec_score_per_dataset.png" alt="Score per dataset" loading="lazy"></a><div class="txt">
+<h4>CoDeC score of every dataset</h4><p>Share of targets the prefix made worse, one dot per dataset, sorted; colours = seen / unseen / cousin.</p>
+<p class="take"><b>Take-away:</b> seen datasets cluster at the top; AUC 0.84 (loss alone: 0.53).</p><code>figures/3_codec_on_chronos_t5/first_test_codec_score_per_dataset.png</code></div></div>
+<div class="card"><a class="img" href="../figures/3_codec_on_chronos_t5/first_test_delta_histogram.png" target="_blank"><img src="../figures/3_codec_on_chronos_t5/first_test_delta_histogram.png" alt="Delta histogram" loading="lazy"></a><div class="txt">
+<h4>Δ of every target</h4><p>Histogram of the change per target (averaged over 5 prefixes) for seen, unseen and cousin datasets.</p>
+<p class="take"><b>Take-away:</b> most targets lose confidence, in every group; seen ones a little more.</p><code>figures/3_codec_on_chronos_t5/first_test_delta_histogram.png</code></div></div>
+<div class="card"><a class="img" href="../figures/3_codec_on_chronos_t5/first_test_mean_delta_per_dataset.png" target="_blank"><img src="../figures/3_codec_on_chronos_t5/first_test_mean_delta_per_dataset.png" alt="Mean delta per dataset" loading="lazy"></a><div class="txt">
+<h4>Average Δ per dataset (± 2 standard errors)</h4><p>Is the gap between seen (−0.06) and unseen (−0.03) chance?</p>
+<p class="take"><b>Take-away:</b> no: p = 0.003.</p><code>figures/3_codec_on_chronos_t5/first_test_mean_delta_per_dataset.png</code></div></div>
+<div class="card"><a class="img" href="../figures/3_codec_on_chronos_t5/first_test_kinds_of_context.png" target="_blank"><img src="../figures/3_codec_on_chronos_t5/first_test_kinds_of_context.png" alt="Kinds of context" loading="lazy"></a><div class="txt">
+<h4>What does putting anything in front do?</h4><p>Same dataset, the series' own past, another dataset, shuffled values, noise: average Δ and score.</p>
+<p class="take"><b>Take-away:</b> only the series' own past helps; everything foreign hurts. First hint that CoDeC's "help" idea is not what works.</p><code>figures/3_codec_on_chronos_t5/first_test_kinds_of_context.png</code></div></div>
+</div>
+
+<h3>Six settings, one at a time</h3>
+<div class="grid">
+<div class="card"><a class="img" href="../figures/3_codec_on_chronos_t5/steps1_per_piece_vs_shared_scale.png" target="_blank"><img src="../figures/3_codec_on_chronos_t5/steps1_per_piece_vs_shared_scale.png" alt="Per-piece vs shared scale" loading="lazy"></a><div class="txt">
+<h4>Step 1: each context piece on its own scale</h4><p>Score and Δ per dataset, per-piece scaling vs one shared scale.</p>
+<p class="take"><b>Take-away:</b> per-piece scaling separates worse (AUC 0.86 → 0.66).</p><code>figures/3_codec_on_chronos_t5/steps1_per_piece_vs_shared_scale.png</code></div></div>
+<div class="card"><a class="img" href="../figures/3_codec_on_chronos_t5/steps2_context_length.png" target="_blank"><img src="../figures/3_codec_on_chronos_t5/steps2_context_length.png" alt="Context length" loading="lazy"></a><div class="txt">
+<h4>Step 2: how much context?</h4><p>Average Δ (seen vs unseen) and AUC for 32, 128 and 384 values in front.</p>
+<p class="take"><b>Take-away:</b> the harm grows with the length of the prefix.</p><code>figures/3_codec_on_chronos_t5/steps2_context_length.png</code></div></div>
+<div class="card"><a class="img" href="../figures/3_codec_on_chronos_t5/steps5_relative_to_noise_and_shuffled.png" target="_blank"><img src="../figures/3_codec_on_chronos_t5/steps5_relative_to_noise_and_shuffled.png" alt="Relative to noise" loading="lazy"></a><div class="txt">
+<h4>Step 5: compared with noise and shuffled values</h4><p>Does real same-dataset context help more than noise or shuffled values? (Per-piece scaling.)</p>
+<p class="take"><b>Take-away:</b> not differently for seen and unseen datasets.</p><code>figures/3_codec_on_chronos_t5/steps5_relative_to_noise_and_shuffled.png</code></div></div>
+<div class="card"><a class="img" href="../figures/3_codec_on_chronos_t5/steps5b_relative_to_noise_and_shuffled_shared_scale.png" target="_blank"><img src="../figures/3_codec_on_chronos_t5/steps5b_relative_to_noise_and_shuffled_shared_scale.png" alt="Relative, shared scale" loading="lazy"></a><div class="txt">
+<h4>Step 5b: the same with the shared scale</h4><p>Added after seeing steps 1–5.</p>
+<p class="take"><b>Take-away:</b> "same relative to noise" is at chance (AUC 0.60, p 0.21): CoDeC's help term is missing.</p><code>figures/3_codec_on_chronos_t5/steps5b_relative_to_noise_and_shuffled_shared_scale.png</code></div></div>
+<div class="card"><a class="img" href="../figures/3_codec_on_chronos_t5/steps6_small_vs_large.png" target="_blank"><img src="../figures/3_codec_on_chronos_t5/steps6_small_vs_large.png" alt="Small vs large" loading="lazy"></a><div class="txt">
+<h4>Step 6: a larger model</h4><p>Small vs large, per dataset: Δ with real context, with noise, and their difference.</p>
+<p class="take"><b>Take-away:</b> AUC rises with size (0.85 → 0.88), the help term does not.</p><code>figures/3_codec_on_chronos_t5/steps6_small_vs_large.png</code></div></div>
+</div>
+
+<h3>What raises and what lowers the model's confidence?</h3>
+<div class="grid">
+<div class="card"><a class="img" href="../figures/3_codec_on_chronos_t5/context_effects_inputs.png" target="_blank"><img src="../figures/3_codec_on_chronos_t5/context_effects_inputs.png" alt="Inputs" loading="lazy"></a><div class="txt">
+<h4>The inputs tested</h4><p>Examples of what goes in front: the series' own past, another series of the dataset, noise at the target's level.</p><code>figures/3_codec_on_chronos_t5/context_effects_inputs.png</code></div></div>
+<div class="card"><a class="img" href="../figures/3_codec_on_chronos_t5/context_effects_mean_delta_per_input.png" target="_blank"><img src="../figures/3_codec_on_chronos_t5/context_effects_mean_delta_per_input.png" alt="Delta per input" loading="lazy"></a><div class="txt">
+<h4>Average Δ for 21 kinds of input</h4><p>Green = raised confidence, red = lowered.</p>
+<p class="take"><b>Take-away:</b> a copy of the target helps hugely, the own past a little; every foreign input hurts.</p><code>figures/3_codec_on_chronos_t5/context_effects_mean_delta_per_input.png</code></div></div>
+<div class="card"><a class="img" href="../figures/3_codec_on_chronos_t5/context_effects_vs_length.png" target="_blank"><img src="../figures/3_codec_on_chronos_t5/context_effects_vs_length.png" alt="Effect vs length" loading="lazy"></a><div class="txt">
+<h4>More input, more effect</h4><p>Average Δ for 32, 128 and 384 values in front.</p>
+<p class="take"><b>Take-away:</b> own past helps more with length; same-dataset context and noise hurt more.</p><code>figures/3_codec_on_chronos_t5/context_effects_vs_length.png</code></div></div>
+<div class="card"><a class="img" href="../figures/3_codec_on_chronos_t5/context_effects_per_future_step.png" target="_blank"><img src="../figures/3_codec_on_chronos_t5/context_effects_per_future_step.png" alt="Per future step" loading="lazy"></a><div class="txt">
+<h4>Where in the future does it change?</h4><p>Δ at each of the 64 future steps, per kind of input.</p>
+<p class="take"><b>Take-away:</b> the effects are spread over the whole future, not only the first steps.</p><code>figures/3_codec_on_chronos_t5/context_effects_per_future_step.png</code></div></div>
+</div>
+
+<h3>The experiments E1–E6</h3>
+<div class="grid">
+<div class="card"><a class="img" href="../figures/3_codec_on_chronos_t5/e1_fragility_vs_regularity.png" target="_blank"><img src="../figures/3_codec_on_chronos_t5/e1_fragility_vs_regularity.png" alt="E1 regularity" loading="lazy"></a><div class="txt">
+<h4>E1: is it just dataset properties?</h4><p>How much noise hurts each dataset ("fragility") vs how regular it is, small and large model.</p>
+<p class="take"><b>Take-away:</b> only a weak relation: regularity does not explain the score.</p><code>figures/3_codec_on_chronos_t5/e1_fragility_vs_regularity.png</code></div></div>
+<div class="card"><a class="img" href="../figures/3_codec_on_chronos_t5/e1_auc_after_controls.png" target="_blank"><img src="../figures/3_codec_on_chronos_t5/e1_auc_after_controls.png" alt="E1 controls" loading="lazy"></a><div class="txt">
+<h4>E1: AUC before and after controlling for properties</h4><p>Raw, after removing regularity, after removing all properties, and within the same frequency.</p>
+<p class="take"><b>Take-away:</b> the signal survives every control (0.86 → 0.85).</p><code>figures/3_codec_on_chronos_t5/e1_auc_after_controls.png</code></div></div>
+<div class="card"><a class="img" href="../figures/3_codec_on_chronos_t5/e2_auc_vs_model_size.png" target="_blank"><img src="../figures/3_codec_on_chronos_t5/e2_auc_vs_model_size.png" alt="E2 AUC vs size" loading="lazy"></a><div class="txt">
+<h4>E2: AUC vs model size (tiny → large)</h4><p>CoDeC, noise, another dataset, shuffled, the relative "help" scores, and loss.</p>
+<p class="take"><b>Take-away:</b> CoDeC 0.82 → 0.89, but any prefix works about as well; the help scores sit at chance, loss at 0.54.</p><code>figures/3_codec_on_chronos_t5/e2_auc_vs_model_size.png</code></div></div>
+<div class="card"><a class="img" href="../figures/3_codec_on_chronos_t5/e2_mean_delta_seen_vs_unseen.png" target="_blank"><img src="../figures/3_codec_on_chronos_t5/e2_mean_delta_seen_vs_unseen.png" alt="E2 mean delta" loading="lazy"></a><div class="txt">
+<h4>E2: average Δ, seen vs unseen, by size</h4><p>One panel per kind of prefix.</p>
+<p class="take"><b>Take-away:</b> seen data always loses more; unseen data never gains (no "help").</p><code>figures/3_codec_on_chronos_t5/e2_mean_delta_seen_vs_unseen.png</code></div></div>
+<div class="card"><a class="img" href="../figures/3_codec_on_chronos_t5/e3_trained_vs_heldout_part.png" target="_blank"><img src="../figures/3_codec_on_chronos_t5/e3_trained_vs_heldout_part.png" alt="E3" loading="lazy"></a><div class="txt">
+<h4>E3: trained part vs held-out end of the same series</h4><p>Differences (trained − held-out) in confidence and Δ, by model size.</p>
+<p class="take"><b>Take-away:</b> no difference: the model recognises the kind of data, not the exact values.</p><code>figures/3_codec_on_chronos_t5/e3_trained_vs_heldout_part.png</code></div></div>
+<div class="card"><a class="img" href="../figures/3_codec_on_chronos_t5/e4_fine_tuning_dose_response.png" target="_blank"><img src="../figures/3_codec_on_chronos_t5/e4_fine_tuning_dose_response.png" alt="E4" loading="lazy"></a><div class="txt">
+<h4>E4: we fine-tuned the model ourselves</h4><p>Scores after 0 to 16,000 training steps on randomly chosen datasets (group A or B); trained vs control datasets.</p>
+<p class="take"><b>Take-away:</b> training causes the score to rise (+0.20, p = 0.001), already after 250 steps.</p><code>figures/3_codec_on_chronos_t5/e4_fine_tuning_dose_response.png</code></div></div>
+<div class="card"><a class="img" href="../figures/3_codec_on_chronos_t5/e5_attention_to_context_per_layer.png" target="_blank"><img src="../figures/3_codec_on_chronos_t5/e5_attention_to_context_per_layer.png" alt="E5" loading="lazy"></a><div class="txt">
+<h4>E5: how much the model looks at the context</h4><p>Attention to the context per decoder layer, seen vs unseen, small and large.</p>
+<p class="take"><b>Take-away:</b> the same for seen and unseen data: attention is not the mechanism.</p><code>figures/3_codec_on_chronos_t5/e5_attention_to_context_per_layer.png</code></div></div>
+<div class="card"><a class="img" href="../figures/3_codec_on_chronos_t5/e6_target_perturbation_vs_context.png" target="_blank"><img src="../figures/3_codec_on_chronos_t5/e6_target_perturbation_vs_context.png" alt="E6" loading="lazy"></a><div class="txt">
+<h4>E6: disturbing the target itself instead</h4><p>AUC of adding noise to the target's own past (2/5/10%) vs putting something in front, by size.</p>
+<p class="take"><b>Take-away:</b> disturbing the target separates nothing (0.46–0.55); a prefix does.</p><code>figures/3_codec_on_chronos_t5/e6_target_perturbation_vs_context.png</code></div></div>
+</div>
+</section>
+
+<!-- ================================================================ 4 QUANTILE -->
+<section id="p4">
+<h2>4 · Quantile models (first contact)</h2>
+<p class="intro">Newer models (Chronos-2, TimesFM, TiRex, …) output quantiles (the 10%, 20%, … 90% levels) instead of a probability per value, so confidence is measured by quantile loss. The results of this phase (Q1–Q4) are on <code>docs/q-findings.html</code>; no figures yet. Folder: <code>figures/4_quantile_models/</code>.</p>
+<div class="grid">
+<div class="card"><a class="img" href="../figures/4_quantile_models/q_explore_chronos2_forecast.png" target="_blank"><img src="../figures/4_quantile_models/q_explore_chronos2_forecast.png" alt="Chronos-2 forecast" loading="lazy"></a><div class="txt">
+<h4>What Chronos-2 returns</h4><p>Own history, true future, median forecast and 10–90% band on an M4-hourly target.</p><code>figures/4_quantile_models/q_explore_chronos2_forecast.png</code></div></div>
+<div class="card"><a class="img" href="../figures/4_quantile_models/q_explore_prefix_vs_group.png" target="_blank"><img src="../figures/4_quantile_models/q_explore_prefix_vs_group.png" alt="Prefix vs group" loading="lazy"></a><div class="txt">
+<h4>Two ways to give context</h4><p>No context, a prefix in front, or a "group" of other series that Chronos-2 reads side by side.</p><code>figures/4_quantile_models/q_explore_prefix_vs_group.png</code></div></div>
+</div>
+</section>
+
+<!-- ================================================================ 5 ALL MODELS -->
+<section id="p5">
+<h2>5 · All models, first overview (October)</h2>
+<p class="intro">CoDeC's Figure 3 rebuilt across 10 time-series models from saved results. Folder: <code>figures/5_all_models_fig3/</code>.</p>
+<div class="grid wide">
+<div class="card"><a class="img" href="../figures/5_all_models_fig3/fig3_ts.png" target="_blank"><img src="../figures/5_all_models_fig3/fig3_ts.png" alt="Figure 3 for time-series models" loading="lazy"></a><div class="txt">
+<h4>Figure 3 for time-series models</h4><p>Every dataset of 10 models (Chronos-T5 sizes, Bolt, TiRex, Chronos-2 small/base, TimesFM-2.5, the Synth control) under our score, loss and Min-K%.</p>
+<p class="take"><b>Take-away:</b> our score beats loss on the Chronos family and TimesFM-2.5 (0.67–0.89 vs 0.53–0.68); the synthetic-only control does not separate (0.42). Caveat: 9 of 10 models are judged with nearly the same (Chronos) label list. Superseded by tab 6, which uses each model's own labels.</p>
+<code>figures/5_all_models_fig3/fig3_ts.png</code></div></div>
+</div>
+</section>
+
+<!-- ================================================================ 6 PM1 -->
+<section id="p6">
+<h2>6 · Prefix methods compared (PM1, November)</h2>
+<p class="intro">The latest full round with the target's own past (128 values + a 384-value prefix): 6 models with documented training data, 48 datasets, fresh targets, six metrics. Folder: <code>figures/6_prefix_methods/</code>.</p>
+<div class="grid">
+<div class="card"><a class="img" href="../figures/6_prefix_methods/pm1_auc_heatmap.png" target="_blank"><img src="../figures/6_prefix_methods/pm1_auc_heatmap.png" alt="AUC heatmap" loading="lazy"></a><div class="txt">
+<h4>Which metric works on which model?</h4><p>AUC of each metric (columns) on each model (rows). Green = separates, white = coin flip, red = backwards.</p>
+<p class="take"><b>Take-away:</b> our share score and ReCaLL work best on Chronos-T5, Chronos-2 and TiRex (0.75–0.80); no metric wins everywhere; Con-ReCall fails; Moirai fails for all prefix methods.</p><code>figures/6_prefix_methods/pm1_auc_heatmap.png</code></div></div>
+<div class="card"><a class="img" href="../figures/6_prefix_methods/pm1_ownpast.png" target="_blank"><img src="../figures/6_prefix_methods/pm1_ownpast.png" alt="Own past vs none" loading="lazy"></a><div class="txt">
+<h4>The separation needs the target's own past</h4><p>Chronos-T5's share-score AUC with 128, 10 and 0 values of own past.</p>
+<p class="take"><b>Take-away:</b> 0.79–0.89 with 128 values, 0.55–0.62 with 10, about 0.5 with none.</p><code>figures/6_prefix_methods/pm1_ownpast.png</code></div></div>
+</div>
+<div class="grid wide" style="margin-top:16px">
+<div class="card"><a class="img" href="../figures/6_prefix_methods/pm1_fig3_codec_layout.png" target="_blank"><img src="../figures/6_prefix_methods/pm1_fig3_codec_layout.png" alt="CoDeC Figure 3 layout" loading="lazy"></a><div class="txt">
+<h4>CoDeC's Figure 3 layout: Loss, Min-K%, share score, ReCaLL</h4><p>Each panel one metric; per model a blue box (unseen datasets) and a red box (seen), every dot a dataset, AUC above. Last column "Cumulative": all model–dataset pairs pooled (scores turned into ranks within each model, since models measure loss on different scales).</p>
+<p class="take"><b>Take-away:</b> red sits higher for the Chronos models and TiRex, but the boxes overlap a lot. Cumulative AUC 0.68 (share) and 0.69 (ReCaLL), against 99.9% for CoDeC on text.</p><code>figures/6_prefix_methods/pm1_fig3_codec_layout.png</code></div></div>
+<div class="card"><a class="img" href="../figures/6_prefix_methods/pm1_fig3_codec_layout_extra.png" target="_blank"><img src="../figures/6_prefix_methods/pm1_fig3_codec_layout_extra.png" alt="Extra metrics" loading="lazy"></a><div class="txt">
+<h4>The same layout for Con-ReCall and the classical ratio</h4>
+<p class="take"><b>Take-away:</b> Con-ReCall is near chance or backwards on most models (Cumulative 0.51): both of its prefixes hurt seen data equally, so its contrast cancels the signal. The classical ratio is best on TimesFM-2.5 (0.76).</p><code>figures/6_prefix_methods/pm1_fig3_codec_layout_extra.png</code></div></div>
+</div>
+<div class="grid" style="margin-top:16px">
+<div class="card"><a class="img" href="../figures/6_prefix_methods/pm1_onemodel_t5large.png" target="_blank"><img src="../figures/6_prefix_methods/pm1_onemodel_t5large.png" alt="T5-large all metrics" loading="lazy"></a><div class="txt">
+<h4>One model under every metric: Chronos-T5-large</h4><p>Seen vs unseen dataset scores per metric (bars = medians).</p>
+<p class="take"><b>Take-away:</b> clear gap for the share score (0.79) and ReCaLL (0.75), almost none for loss (0.55).</p><code>figures/6_prefix_methods/pm1_onemodel_t5large.png</code></div></div>
+<div class="card"><a class="img" href="../figures/6_prefix_methods/pm1_onemodel_chronos2.png" target="_blank"><img src="../figures/6_prefix_methods/pm1_onemodel_chronos2.png" alt="Chronos-2 all metrics" loading="lazy"></a><div class="txt">
+<h4>One model under every metric: Chronos-2</h4>
+<p class="take"><b>Take-away:</b> share score 0.79 and ReCaLL 0.80; the static metrics 0.57–0.60.</p><code>figures/6_prefix_methods/pm1_onemodel_chronos2.png</code></div></div>
+</div>
+</section>
+
+<!-- ================================================================ 7 NH1 -->
+<section id="p7">
+<h2>7 · CoDeC exactly as on text (NH1, November)</h2>
+<p class="intro">No own past: the target is the first 64 values of a "datapoint" (a piece of a series), the context one other whole datapoint, as CoDeC uses one other text. Because Chronos-T5 divides values by a "scale" before turning them into tokens, four ways to choose it were tried (S1 target, S2 dataset, S3 context, S4 10 own values); all four gave no separation. A fifth (S5, context and target each on their own scale, added later) gave some (AUC 0.68, exploratory, not yet plotted). Folder: <code>figures/7_codec_as_on_text/</code>.</p>
+
+<h3>Figure 1, time-series version (one target each, version S1)</h3>
+<div class="box warn"><p>Each picture shows one target with one of its five contexts. Across all targets, the context hurts 99–100% of targets in all four datasets: the green "unseen" pictures are the rare case where that one context helped. Each title lists all five contexts' average change.</p></div>
+<div class="grid">
+<div class="card"><a class="img" href="../figures/7_codec_as_on_text/nh1_fig1_m4_hourly.png" target="_blank"><img src="../figures/7_codec_as_on_text/nh1_fig1_m4_hourly.png" alt="M4 hourly" loading="lazy"></a><div class="txt">
+<h4>M4-hourly (seen)</h4><p>Top: the context (gray) and the target (black), divided by the scale. Bottom: CoDeC's Figure 1 layout per target value.</p>
+<p class="take"><b>Take-away:</b> mostly red, falling; the context is about 50× bigger than the target and partly squashed at the model's limit.</p><code>figures/7_codec_as_on_text/nh1_fig1_m4_hourly.png</code></div></div>
+<div class="card"><a class="img" href="../figures/7_codec_as_on_text/nh1_fig1_pedestrian_counts.png" target="_blank"><img src="../figures/7_codec_as_on_text/nh1_fig1_pedestrian_counts.png" alt="Pedestrian counts" loading="lazy"></a><div class="txt">
+<h4>Pedestrian counts (seen)</h4><p class="take"><b>Take-away:</b> mostly red; a big jump at the first value; all five contexts hurt.</p><code>figures/7_codec_as_on_text/nh1_fig1_pedestrian_counts.png</code></div></div>
+<div class="card"><a class="img" href="../figures/7_codec_as_on_text/nh1_fig1_traffic.png" target="_blank"><img src="../figures/7_codec_as_on_text/nh1_fig1_traffic.png" alt="Traffic" loading="lazy"></a><div class="txt">
+<h4>Traffic (unseen)</h4><p class="take"><b>Take-away:</b> mostly green, rising: but only this one of five contexts helps.</p><code>figures/7_codec_as_on_text/nh1_fig1_traffic.png</code></div></div>
+<div class="card"><a class="img" href="../figures/7_codec_as_on_text/nh1_fig1_ercot.png" target="_blank"><img src="../figures/7_codec_as_on_text/nh1_fig1_ercot.png" alt="ERCOT" loading="lazy"></a><div class="txt">
+<h4>ERCOT (unseen)</h4><p class="take"><b>Take-away:</b> a −18 jump at the first value (the model reads the target as the next value of the context series), then mostly green; again only one of five contexts helps.</p><code>figures/7_codec_as_on_text/nh1_fig1_ercot.png</code></div></div>
+</div>
+
+<h3>The same four, without the first value</h3>
+<div class="grid">
+<div class="card"><a class="img" href="../figures/7_codec_as_on_text/nh1_fig1_m4_hourly_skip1.png" target="_blank"><img src="../figures/7_codec_as_on_text/nh1_fig1_m4_hourly_skip1.png" alt="M4 without value 1" loading="lazy"></a><div class="txt"><h4>M4-hourly (seen), values 2–64</h4><code>figures/7_codec_as_on_text/nh1_fig1_m4_hourly_skip1.png</code></div></div>
+<div class="card"><a class="img" href="../figures/7_codec_as_on_text/nh1_fig1_pedestrian_counts_skip1.png" target="_blank"><img src="../figures/7_codec_as_on_text/nh1_fig1_pedestrian_counts_skip1.png" alt="Pedestrian without value 1" loading="lazy"></a><div class="txt"><h4>Pedestrian counts (seen), values 2–64</h4><code>figures/7_codec_as_on_text/nh1_fig1_pedestrian_counts_skip1.png</code></div></div>
+<div class="card"><a class="img" href="../figures/7_codec_as_on_text/nh1_fig1_traffic_skip1.png" target="_blank"><img src="../figures/7_codec_as_on_text/nh1_fig1_traffic_skip1.png" alt="Traffic without value 1" loading="lazy"></a><div class="txt"><h4>Traffic (unseen), values 2–64</h4><code>figures/7_codec_as_on_text/nh1_fig1_traffic_skip1.png</code></div></div>
+<div class="card"><a class="img" href="../figures/7_codec_as_on_text/nh1_fig1_ercot_skip1.png" target="_blank"><img src="../figures/7_codec_as_on_text/nh1_fig1_ercot_skip1.png" alt="ERCOT without value 1" loading="lazy"></a><div class="txt"><h4>ERCOT (unseen), values 2–64</h4>
+<p class="take"><b>Take-away of the four:</b> without the jump the bars are easier to read, but the picture does not change: the drawn context is not typical, and across datasets seen and unseen still score alike.</p><code>figures/7_codec_as_on_text/nh1_fig1_ercot_skip1.png</code></div></div>
+</div>
+
+<h3>The scale versions side by side (S1–S4)</h3>
+<div class="grid wide">
+<div class="card"><a class="img" href="../figures/7_codec_as_on_text/nh1_scales_inputs.png" target="_blank"><img src="../figures/7_codec_as_on_text/nh1_scales_inputs.png" alt="What the model reads per scale" loading="lazy"></a><div class="txt">
+<h4>What the model reads under each scale</h4><p>Rows: four example datasets. Columns: S1–S4. Gray = context, black = target (blue = S4's 10-value history), all divided by that version's scale. The pink band is the model's range (−15 to +15); values outside are squashed ("clipped").</p>
+<p class="take"><b>Take-away:</b> with one shared scale, a context much larger than the target gets clipped (M4: 23–26%) or a target ends up tiny; the choice of scale changes what the model sees.</p><code>figures/7_codec_as_on_text/nh1_scales_inputs.png</code></div></div>
+</div>
+<div class="grid" style="margin-top:16px">
+<div class="card"><a class="img" href="../figures/7_codec_as_on_text/nh1_scales_results.png" target="_blank"><img src="../figures/7_codec_as_on_text/nh1_scales_results.png" alt="Results per scale" loading="lazy"></a><div class="txt">
+<h4>Results of each scale version</h4><p>Left: the AUCs (with and without the first value). Middle: how often the same-dataset context helps a target. Right: how much is clipped.</p>
+<p class="take"><b>Take-away:</b> every AUC between 0.46 and 0.56: no version separates; without the first value the context helps a bit more often, slightly more on unseen data.</p><code>figures/7_codec_as_on_text/nh1_scales_results.png</code></div></div>
+<div class="card"><a class="img" href="../figures/7_codec_as_on_text/nh1_scales_help.png" target="_blank"><img src="../figures/7_codec_as_on_text/nh1_scales_help.png" alt="Help term per dataset" loading="lazy"></a><div class="txt">
+<h4>CoDeC's help term, dataset by dataset</h4><p>One dot per dataset: how much less the same-dataset context hurts than another dataset's. CoDeC predicts green (unseen) above red (seen).</p>
+<p class="take"><b>Take-away:</b> the two clouds overlap almost completely in every version.</p><code>figures/7_codec_as_on_text/nh1_scales_help.png</code></div></div>
+</div>
+</section>
+
+</main>
+<script>
+const buttons = [...document.querySelectorAll('#tabs button')];
+function show(id) {
+  document.querySelectorAll('main section').forEach(s => s.classList.toggle('on', s.id === id));
+  buttons.forEach(b => b.classList.toggle('on', b.dataset.t === id));
+  try { history.replaceState(null, '', '#' + id); } catch (e) {}
+  window.scrollTo({top: 0});
+}
+buttons.forEach(b => b.addEventListener('click', () => show(b.dataset.t)));
+document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', () => show(a.dataset.go)));
+const start = location.hash.slice(1);
+if (start && document.getElementById(start)) show(start);
+</script>
+</body>
+</html>
