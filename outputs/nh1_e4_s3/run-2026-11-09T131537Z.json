@@ -1,0 +1,192 @@
+{
+  "status": "completed",
+  "started_at": "2026-11-09T13:15:37+00:00",
+  "ended_at": "2026-11-09T13:19:19+00:00",
+  "duration_s": 222.5,
+  "script": "src/measure_nohist.py",
+  "working_dir": "/home/coder/codec-ts",
+  "config": {
+    "out": "outputs/nh1_e4_s3",
+    "models": [
+      "amazon/chronos-t5-small",
+      "outputs/ts_e4/group_a/checkpoints/step-16000",
+      "outputs/ts_e4/group_b/checkpoints/step-16000"
+    ],
+    "batch_size": 256,
+    "datasets": [
+      "traffic",
+      "m5",
+      "dominick",
+      "nn5_daily",
+      "fred_md",
+      "covid_deaths",
+      "tourism_monthly",
+      "loop_seattle",
+      "sz_taxi",
+      "bitbrains_fast_storage",
+      "bitbrains_rnd",
+      "restaurant",
+      "m4_hourly",
+      "electricity_hourly",
+      "taxi_1h",
+      "m4_daily"
+    ],
+    "target_seeds": [
+      0,
+      1
+    ],
+    "n_targets": 100,
+    "runs": 5,
+    "scale": "context",
+    "own": 0,
+    "ctx_len": 512,
+    "conditions": [
+      "same",
+      "other",
+      "noise",
+      "shuffled"
+    ]
+  },
+  "code": {
+    "commit": "13076eeb18c88a5e56a439a8344c02e7d34e522f",
+    "branch": "master",
+    "uncommitted_changes": true,
+    "changed_files": [
+      "?? docs/conversation-history.html",
+      "?? notebooks/token_position.ipynb"
+    ]
+  },
+  "software": {
+    "python": "3.12.14",
+    "packages": {
+      "torch": "2.14.0",
+      "transformers": "5.17.0",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6",
+      "pyarrow": "25.0.1",
+      "huggingface-hub": "1.33.0"
+    },
+    "uv_lock_sha256": "fa55d63e5f65ca824467d68c4f31639b7aff3fc3af9cb9ac66f6df2711ed8661"
+  },
+  "hardware": {
+    "hostname": "d864864b1a86",
+    "user": "coder",
+    "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.41",
+    "device": "cuda",
+    "gpus": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "cuda": "13.0",
+    "driver": "595.91.07"
+  },
+  "job_environment": {
+    "CUDA_VISIBLE_DEVICES": "0"
+  },
+  "data": {
+    "traffic": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_traffic",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "m5": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/m5",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "dominick": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/dominick",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "nn5_daily": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/nn5",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "fred_md": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_fred_md",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "covid_deaths": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_covid_deaths",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "tourism_monthly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_tourism_monthly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "loop_seattle": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/LOOP_SEATTLE/H/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 11326584
+    },
+    "sz_taxi": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/SZ_TAXI/H/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 469400
+    },
+    "bitbrains_fast_storage": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/bitbrains_fast_storage/H/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 25312312
+    },
+    "bitbrains_rnd": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/bitbrains_rnd/H/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 10107496
+    },
+    "restaurant": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/restaurant/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 1191320
+    },
+    "m4_hourly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/m4_hourly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "electricity_hourly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_electricity_hourly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "taxi_1h": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/taxi_1h",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "m4_daily": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/m4_daily",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "model:chronos-t5-small": {
+      "path": "amazon/chronos-t5-small",
+      "revision": null,
+      "bytes": null
+    },
+    "model:group_a_step-16000": {
+      "path": "outputs/ts_e4/group_a/checkpoints/step-16000",
+      "revision": null,
+      "bytes": null
+    },
+    "model:group_b_step-16000": {
+      "path": "outputs/ts_e4/group_b/checkpoints/step-16000",
+      "revision": null,
+      "bytes": null
+    }
+  },
+  "notes": {
+    "peak_gpu_memory_gib:chronos-t5-small": 9.1,
+    "peak_gpu_memory_gib:group_a_step-16000": 9.1,
+    "peak_gpu_memory_gib:group_b_step-16000": 9.1,
+    "files_written": 96,
+    "files_skipped": 0,
+    "windows": 231150,
+    "windows_per_s": 1513.4
+  },
+  "error": null
+}

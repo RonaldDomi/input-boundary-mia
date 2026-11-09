@@ -1,0 +1,9 @@
+NH1 on E4 (Chronos-T5-small fine-tuned on group A or B, 16k steps), 12 group datasets (6 + 6); D = trained checkpoint − other checkpoint, exact two-sided test over 924 splits
+  s1 target scale           help_other +0.059 (p 0.6255) | help_noise +0.076 (p 0.4675) | share +0.059 (p 0.5606) | d_same -0.023 (p 0.8247)   [checkpoint A vs base, mean Δ_same change: {'A-trained': 0.267, 'B-control': 0.229}]
+  s2 dataset scale          help_other +0.066 (p 0.5844) | help_noise +0.066 (p 0.5931) | share +0.071 (p 0.5216) | d_same -0.050 (p 0.6905)   [checkpoint A vs base, mean Δ_same change: {'A-trained': 0.276, 'B-control': 0.294}]
+  s3 context-sample scale   help_other +0.121 (p 0.4805) | help_noise +0.013 (p 0.8636) | share +0.099 (p 0.4286) | d_same -0.062 (p 0.5736)   [checkpoint A vs base, mean Δ_same change: {'A-trained': 0.328, 'B-control': 0.33}]
+  s4 history 10             help_other +0.010 (p 0.8701) | help_noise +0.060 (p 0.7294) | share +0.177 (p 0.1277) | d_same -0.134 (p 0.1840)   [checkpoint A vs base, mean Δ_same change: {'A-trained': -0.054, 'B-control': 0.152}]
+
+== Holm across the 4 versions (pre-registered: help term and share score)
+  help_other: s1 1.0000, s2 1.0000, s3 1.0000, s4 1.0000
+  share: s1 1.0000, s2 1.0000, s3 1.0000, s4 0.5108

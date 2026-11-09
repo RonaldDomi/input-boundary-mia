@@ -112,3 +112,12 @@ Chronos-T5-small, 39 datasets. Pre-registered tests: no effect in any scale vers
 - From the first run (figure notebook `notebooks/nh1_fig1.ipynb`): single targets can look exactly like CoDeC's
   Figure 1 (seen falling, unseen rising) while the dataset-level score says the opposite; only dataset-level numbers
   count.
+
+## Results of the second run (2026-11-09, jobs 652–656; `outputs/nh1_analysis/report_large.txt`, `report_e4.txt`)
+
+- Chronos-T5-large, 39 datasets: help term AUC 0.49 / 0.51 / 0.50 / 0.43 (S1–S4), Holm p = 1.0; share score AUC
+  0.50 / 0.55 / 0.56 / 0.62, Holm p ≥ 0.43. The same null as on the small model; S4 (10 own values) is the only
+  version leaning toward separation (0.62, p 0.11).
+- E4 (randomized fine-tunes, 6 + 6 datasets, exact test over 924 splits): no effect of training on the help term
+  (p ≥ 0.48) or the share score (p ≥ 0.13, S4 lowest) in any version. Fine-tuning makes every context hurt less
+  (+0.23 to +0.33 in Δ_same on trained and control datasets alike), so the change is not specific to the trained data.
