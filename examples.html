@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Target Examples</title>
+<style>
+:root { --bg:#fbfaf7; --fg:#1d1f22; --muted:#5f6670; --line:#e3e0d8; --card:#fff; --accent:#2f6db5; --green:#2e7d4f; --red:#b03a3a; --tint:#f2efe7; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#17191c; --fg:#e6e6e3; --muted:#9aa1aa; --line:#30343a; --card:#1e2125; --accent:#7fb0ea; --green:#6cc191; --red:#e38080; --tint:#24282d; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif; }
+header, main { max-width:1200px; margin:0 auto; padding:0 16px; }
+header { padding-top:26px; }
+h1 { font-size:1.7rem; margin:0 0 4px; } .sub { color:var(--muted); margin:0 0 12px; }
+nav.tabs { position:sticky; top:0; z-index:5; background:var(--bg); border-bottom:1px solid var(--line); }
+nav.tabs div { max-width:1200px; margin:0 auto; padding:8px 16px; display:flex; gap:6px; }
+nav.tabs button { font:inherit; font-size:0.9rem; padding:7px 14px; border-radius:999px; border:1px solid var(--accent); background:var(--accent); color:#fff; }
+.jump { display:flex; flex-wrap:wrap; gap:6px; margin:14px 0; }
+.jump a { text-decoration:none; color:var(--fg); background:var(--card); border:1px solid var(--line); border-radius:999px; padding:4px 10px; font-size:0.85rem; }
+.tag { font-size:0.72rem; font-weight:600; padding:1px 7px; border-radius:999px; }
+.tag.seen { background:#f6dede; color:#8a2b2b; } .tag.unseen { background:#dde8f6; color:#244f86; }
+.box { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:10px; padding:10px 16px; margin:12px 0; }
+.box ul { margin:6px 0; padding-left:20px; }
+h3 { margin:28px 0 8px; padding-top:10px; border-top:1px solid var(--line); }
+figure { margin:0 0 18px; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+figure img { display:block; width:100%; height:auto; background:#fff; }
+figcaption { padding:8px 14px; font-size:0.88rem; }
+figcaption code, .box code { font:0.78rem ui-monospace,Menlo,monospace; color:var(--muted); }
+table { border-collapse:collapse; font-size:0.86rem; background:var(--card); }
+th, td { padding:5px 10px; border-bottom:1px solid var(--line); text-align:left; }
+th { background:var(--tint); } td.n { font-variant-numeric:tabular-nums; }
+.pos { color:var(--green); } .neg { color:var(--red); }
+</style>
+</head>
+<body>
+<header>
+<h1>Target examples: CoDeC's Figure 1 on single time-series targets</h1>
+<p class="sub">codec-ts · Chronos-T5-small · no own past (NH1 setup) · 7 datasets × 2 examples · made by <code>notebooks/examples_fig1.ipynb</code>, images in <code>figures/8_examples/</code></p>
+</header>
+<nav class="tabs"><div><button>Examples</button></div></nav>
+<main>
+<div class="box">
+<p><b>How to read each figure</b></p>
+<ul>
+<li><b>Top row:</b> one target (the first 64 values of a datapoint, nothing of its own past) scored by the model without and with <b>one other datapoint of the same dataset</b> in front, scale version <b>S5</b> (context and target each divided by their own size). Gray bar = log-probability of that value without context (closer to 0 = more confident); thin bar = the change with the context (<span class="pos">green</span> helped, <span class="neg">red</span> hurt); blue line = running total. Left: all 64 values. Right: without the first value, which carries the "jump" (the model reads the target as the next value of the context series).</li>
+<li><b>Bottom row:</b> what the model actually reads: the token (bin number, 0–4095) of each value of the context (gray) and the target (black) under three scalings: <b>S1</b> both divided by the target's size, <b>S3</b> both by the context's size, <b>S5</b> each by its own size. Red dashed lines = the lowest and highest bin: values beyond are squashed ("clipped"). Each panel is zoomed to the bins actually used.</li>
+<li>Targets and contexts were chosen by a fixed seeded rule, not by looking. For M4 only the <b>Finance</b> series are used (targets and contexts), at three frequencies. On text, CoDeC expects mostly green on unseen and mostly red on seen data.</li>
+<li>Single examples are illustrations: across all targets (the GPU jobs), seen and unseen datasets score alike in S1–S4, with some separation only in S5.</li>
+</ul>
+</div>
+<p><b>Jump to:</b></p>
+<div class="jump"><a href="#m4_daily">M4 daily, Finance <span class="tag seen">seen</span></a><a href="#m4_weekly">M4 weekly, Finance <span class="tag seen">seen</span></a><a href="#m4_monthly">M4 monthly, Finance <span class="tag seen">seen</span></a><a href="#pedestrian_counts">Pedestrian counts <span class="tag seen">seen</span></a><a href="#electricity_hourly">Electricity, hourly <span class="tag seen">seen</span></a><a href="#traffic">Traffic <span class="tag unseen">unseen</span></a><a href="#ercot">ERCOT <span class="tag unseen">unseen</span></a></div>
+<table>
+<tr><th>Dataset</th><th>Label</th><th>Example</th><th>Mean change, all 64</th><th>Mean change, without value 1</th><th>Change at value 1</th></tr>
+<tr><td>M4 daily, Finance</td><td><span class="tag seen">seen</span></td><td class="n">1</td><td class="n pos">+0.036</td><td class="n pos">+0.187</td><td class="n">-9.46</td></tr><tr><td>M4 daily, Finance</td><td><span class="tag seen">seen</span></td><td class="n">2</td><td class="n neg">-0.103</td><td class="n pos">+0.020</td><td class="n">-7.86</td></tr><tr><td>M4 weekly, Finance</td><td><span class="tag seen">seen</span></td><td class="n">1</td><td class="n neg">-0.103</td><td class="n neg">-0.032</td><td class="n">-4.59</td></tr><tr><td>M4 weekly, Finance</td><td><span class="tag seen">seen</span></td><td class="n">2</td><td class="n neg">-0.463</td><td class="n neg">-0.260</td><td class="n">-13.25</td></tr><tr><td>M4 monthly, Finance</td><td><span class="tag seen">seen</span></td><td class="n">1</td><td class="n neg">-0.126</td><td class="n neg">-0.054</td><td class="n">-4.61</td></tr><tr><td>M4 monthly, Finance</td><td><span class="tag seen">seen</span></td><td class="n">2</td><td class="n neg">-0.023</td><td class="n pos">+0.019</td><td class="n">-2.69</td></tr><tr><td>Pedestrian counts (Melbourne sensors, hourly)</td><td><span class="tag seen">seen</span></td><td class="n">1</td><td class="n neg">-0.645</td><td class="n neg">-0.509</td><td class="n">-9.26</td></tr><tr><td>Pedestrian counts (Melbourne sensors, hourly)</td><td><span class="tag seen">seen</span></td><td class="n">2</td><td class="n neg">-0.319</td><td class="n neg">-0.333</td><td class="n">+0.62</td></tr><tr><td>Electricity, hourly (UCI)</td><td><span class="tag seen">seen</span></td><td class="n">1</td><td class="n neg">-0.388</td><td class="n neg">-0.409</td><td class="n">+0.88</td></tr><tr><td>Electricity, hourly (UCI)</td><td><span class="tag seen">seen</span></td><td class="n">2</td><td class="n neg">-0.498</td><td class="n neg">-0.361</td><td class="n">-9.13</td></tr><tr><td>Traffic (California road occupancy, hourly)</td><td><span class="tag unseen">unseen</span></td><td class="n">1</td><td class="n neg">-0.036</td><td class="n neg">-0.029</td><td class="n">-0.49</td></tr><tr><td>Traffic (California road occupancy, hourly)</td><td><span class="tag unseen">unseen</span></td><td class="n">2</td><td class="n neg">-0.446</td><td class="n neg">-0.440</td><td class="n">-0.85</td></tr><tr><td>ERCOT (Texas electricity load, hourly)</td><td><span class="tag unseen">unseen</span></td><td class="n">1</td><td class="n pos">+0.642</td><td class="n pos">+0.778</td><td class="n">-7.96</td></tr><tr><td>ERCOT (Texas electricity load, hourly)</td><td><span class="tag unseen">unseen</span></td><td class="n">2</td><td class="n neg">-0.224</td><td class="n neg">-0.130</td><td class="n">-6.15</td></tr>
+</table>
+<section id="m4_daily"><h3>M4 daily, Finance <span class="tag seen">seen for Chronos-T5</span></h3><figure><a href="figures/8_examples/m4_daily_example1.png" target="_blank"><img src="figures/8_examples/m4_daily_example1.png" alt="M4 daily, Finance, example 1" loading="lazy"></a>
+<figcaption>Example 1: mean change per value <b class="pos">+0.036</b> with all 64 values, <b class="pos">+0.187</b> without the first value (the first value alone: -9.46). <code>figures/8_examples/m4_daily_example1.png</code></figcaption></figure><figure><a href="figures/8_examples/m4_daily_example2.png" target="_blank"><img src="figures/8_examples/m4_daily_example2.png" alt="M4 daily, Finance, example 2" loading="lazy"></a>
+<figcaption>Example 2: mean change per value <b class="neg">-0.103</b> with all 64 values, <b class="pos">+0.020</b> without the first value (the first value alone: -7.86). <code>figures/8_examples/m4_daily_example2.png</code></figcaption></figure></section>
+<section id="m4_weekly"><h3>M4 weekly, Finance <span class="tag seen">seen for Chronos-T5</span></h3><figure><a href="figures/8_examples/m4_weekly_example1.png" target="_blank"><img src="figures/8_examples/m4_weekly_example1.png" alt="M4 weekly, Finance, example 1" loading="lazy"></a>
+<figcaption>Example 1: mean change per value <b class="neg">-0.103</b> with all 64 values, <b class="neg">-0.032</b> without the first value (the first value alone: -4.59). <code>figures/8_examples/m4_weekly_example1.png</code></figcaption></figure><figure><a href="figures/8_examples/m4_weekly_example2.png" target="_blank"><img src="figures/8_examples/m4_weekly_example2.png" alt="M4 weekly, Finance, example 2" loading="lazy"></a>
+<figcaption>Example 2: mean change per value <b class="neg">-0.463</b> with all 64 values, <b class="neg">-0.260</b> without the first value (the first value alone: -13.25). <code>figures/8_examples/m4_weekly_example2.png</code></figcaption></figure></section>
+<section id="m4_monthly"><h3>M4 monthly, Finance <span class="tag seen">seen for Chronos-T5</span></h3><figure><a href="figures/8_examples/m4_monthly_example1.png" target="_blank"><img src="figures/8_examples/m4_monthly_example1.png" alt="M4 monthly, Finance, example 1" loading="lazy"></a>
+<figcaption>Example 1: mean change per value <b class="neg">-0.126</b> with all 64 values, <b class="neg">-0.054</b> without the first value (the first value alone: -4.61). <code>figures/8_examples/m4_monthly_example1.png</code></figcaption></figure><figure><a href="figures/8_examples/m4_monthly_example2.png" target="_blank"><img src="figures/8_examples/m4_monthly_example2.png" alt="M4 monthly, Finance, example 2" loading="lazy"></a>
+<figcaption>Example 2: mean change per value <b class="neg">-0.023</b> with all 64 values, <b class="pos">+0.019</b> without the first value (the first value alone: -2.69). <code>figures/8_examples/m4_monthly_example2.png</code></figcaption></figure></section>
+<section id="pedestrian_counts"><h3>Pedestrian counts (Melbourne sensors, hourly) <span class="tag seen">seen for Chronos-T5</span></h3><figure><a href="figures/8_examples/pedestrian_counts_example1.png" target="_blank"><img src="figures/8_examples/pedestrian_counts_example1.png" alt="Pedestrian counts (Melbourne sensors, hourly), example 1" loading="lazy"></a>
+<figcaption>Example 1: mean change per value <b class="neg">-0.645</b> with all 64 values, <b class="neg">-0.509</b> without the first value (the first value alone: -9.26). <code>figures/8_examples/pedestrian_counts_example1.png</code></figcaption></figure><figure><a href="figures/8_examples/pedestrian_counts_example2.png" target="_blank"><img src="figures/8_examples/pedestrian_counts_example2.png" alt="Pedestrian counts (Melbourne sensors, hourly), example 2" loading="lazy"></a>
+<figcaption>Example 2: mean change per value <b class="neg">-0.319</b> with all 64 values, <b class="neg">-0.333</b> without the first value (the first value alone: +0.62). <code>figures/8_examples/pedestrian_counts_example2.png</code></figcaption></figure></section>
+<section id="electricity_hourly"><h3>Electricity, hourly (UCI) <span class="tag seen">seen for Chronos-T5</span></h3><figure><a href="figures/8_examples/electricity_hourly_example1.png" target="_blank"><img src="figures/8_examples/electricity_hourly_example1.png" alt="Electricity, hourly (UCI), example 1" loading="lazy"></a>
+<figcaption>Example 1: mean change per value <b class="neg">-0.388</b> with all 64 values, <b class="neg">-0.409</b> without the first value (the first value alone: +0.88). <code>figures/8_examples/electricity_hourly_example1.png</code></figcaption></figure><figure><a href="figures/8_examples/electricity_hourly_example2.png" target="_blank"><img src="figures/8_examples/electricity_hourly_example2.png" alt="Electricity, hourly (UCI), example 2" loading="lazy"></a>
+<figcaption>Example 2: mean change per value <b class="neg">-0.498</b> with all 64 values, <b class="neg">-0.361</b> without the first value (the first value alone: -9.13). <code>figures/8_examples/electricity_hourly_example2.png</code></figcaption></figure></section>
+<section id="traffic"><h3>Traffic (California road occupancy, hourly) <span class="tag unseen">unseen for Chronos-T5</span></h3><figure><a href="figures/8_examples/traffic_example1.png" target="_blank"><img src="figures/8_examples/traffic_example1.png" alt="Traffic (California road occupancy, hourly), example 1" loading="lazy"></a>
+<figcaption>Example 1: mean change per value <b class="neg">-0.036</b> with all 64 values, <b class="neg">-0.029</b> without the first value (the first value alone: -0.49). <code>figures/8_examples/traffic_example1.png</code></figcaption></figure><figure><a href="figures/8_examples/traffic_example2.png" target="_blank"><img src="figures/8_examples/traffic_example2.png" alt="Traffic (California road occupancy, hourly), example 2" loading="lazy"></a>
+<figcaption>Example 2: mean change per value <b class="neg">-0.446</b> with all 64 values, <b class="neg">-0.440</b> without the first value (the first value alone: -0.85). <code>figures/8_examples/traffic_example2.png</code></figcaption></figure></section>
+<section id="ercot"><h3>ERCOT (Texas electricity load, hourly) <span class="tag unseen">unseen for Chronos-T5</span></h3><figure><a href="figures/8_examples/ercot_example1.png" target="_blank"><img src="figures/8_examples/ercot_example1.png" alt="ERCOT (Texas electricity load, hourly), example 1" loading="lazy"></a>
+<figcaption>Example 1: mean change per value <b class="pos">+0.642</b> with all 64 values, <b class="pos">+0.778</b> without the first value (the first value alone: -7.96). <code>figures/8_examples/ercot_example1.png</code></figcaption></figure><figure><a href="figures/8_examples/ercot_example2.png" target="_blank"><img src="figures/8_examples/ercot_example2.png" alt="ERCOT (Texas electricity load, hourly), example 2" loading="lazy"></a>
+<figcaption>Example 2: mean change per value <b class="neg">-0.224</b> with all 64 values, <b class="neg">-0.130</b> without the first value (the first value alone: -6.15). <code>figures/8_examples/ercot_example2.png</code></figcaption></figure></section>
+
+</main>
+</body>
+</html>
