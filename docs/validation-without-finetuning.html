@@ -55,7 +55,7 @@ ol.path > li { margin-bottom: 10px; }
 <div class="box key">
 <p><b>The short answer.</b></p>
 <ol>
-<li><b>A time-series Figure 3 already exists</b> (<code>notebooks/figures/fig3_ts.png</code>): 10 models, our score separates seen from unseen on every one, cumulative AUC 0.77 vs 0.53 for plain loss. As it stands, though, it shows that <i>the effect repeats</i>, not that <i>it follows each model's own training data</i>: 9 of the 10 models are scored against the same seen/unseen list.</li>
+<li><b>A time-series Figure 3 already exists</b> (<code>figures/5_all_models_fig3/fig3_ts.png</code>): 10 models, our score separates seen from unseen on every one, cumulative AUC 0.77 vs 0.53 for plain loss. As it stands, though, it shows that <i>the effect repeats</i>, not that <i>it follows each model's own training data</i>: 9 of the 10 models are scored against the same seen/unseen list.</li>
 <li><b>Twins answer that question directly and cheaply.</b> Chronos-2 vs its synthetic-only twin: on the 16 datasets Chronos-2 trained on, it scores higher than the twin on 13 (p = 0.0035); on the 15 it did not train on, no difference. Three more usable twin sets exist and need no fine-tuning: TiRex 1.0 vs 1.1, the TiRex-2 family, and Toto-2.0 before vs after its documented fine-tune.</li>
 <li><b>Twins only work under strict conditions.</b> A "placebo" twin from two different architectures (Chronos-T5 vs Bolt, same training data) gave a spurious difference (p = 0.006). Twins must share architecture and scoring, and either one twin saw no data, or the datasets differ in both directions.</li>
 <li><b>Fresh data is useful, but differently than hoped.</b> The TIME benchmark is not data from after the models' training: its datasets are new <i>sources</i>, mostly from 2019–2025. True post-training data has to come from 2026 public APIs. That makes a clean 2×2: new source vs seen source, old period vs new period.</li>
@@ -81,7 +81,7 @@ ol.path > li { margin-bottom: 10px; }
 
 <!-- ============================================================ -->
 <h2>2. The time-series Figure 3</h2>
-<img src="../notebooks/figures/fig3_ts.png" alt="Figure 3 for time-series models">
+<img src="../figures/5_all_models_fig3/fig3_ts.png" alt="Figure 3 for time-series models">
 
 <div class="tablewrap"><table>
 <tr><th>Model</th><th>Our score</th><th>Loss</th><th>Min-K%</th><th>Labels</th></tr>

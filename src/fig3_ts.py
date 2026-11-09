@@ -14,7 +14,7 @@ Loss baseline: mean log-prob (T5) or minus the mean quantile loss (others) witho
 Min-K%: mean of the worst 20% of steps, same sign. Dataset scores are averaged over the two target seeds.
 Chronos-2-Synth saw no real data: it is drawn with Chronos-2's labels as a control and kept out of the Cumulative.
 
-    uv run python src/fig3_ts.py      # writes notebooks/figures/fig3_ts.png and outputs/fig3_ts/table1.csv
+    uv run python src/fig3_ts.py      # writes figures/5_all_models_fig3/fig3_ts.png and outputs/fig3_ts/table1.csv
 """
 
 import sys
@@ -141,6 +141,7 @@ def figure(df, tab, path):
                plt.Line2D([], [], color="#2a78d6", lw=6, label="unseen data")]
     fig.legend(handles=handles, loc="upper center", ncol=2, frameon=False)
     fig.tight_layout(rect=(0, 0, 1, 0.97))
+    path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=130)
 
 
@@ -153,7 +154,7 @@ def main():
     tab.to_csv(out / "table1.csv", index=False)
     pd.set_option("display.width", 200)
     print(tab.round(3).to_string(index=False))
-    figure(df, tab, ROOT / "notebooks" / "figures" / "fig3_ts.png")
+    figure(df, tab, ROOT / "figures" / "5_all_models_fig3" / "fig3_ts.png")
 
 
 if __name__ == "__main__":
