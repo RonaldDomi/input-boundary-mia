@@ -1,0 +1,27 @@
+{
+  "out": "outputs/smoke_nh1_s1",
+  "models": [
+    "amazon/chronos-t5-small"
+  ],
+  "target_seeds": [
+    0
+  ],
+  "n_targets": 4,
+  "runs": 2,
+  "batch_size": 16,
+  "scale": "target",
+  "own": 0,
+  "ctx_len": 512,
+  "conditions": [
+    "same",
+    "other",
+    "noise",
+    "shuffled"
+  ],
+  "datasets": [
+    "m4_hourly",
+    "traffic",
+    "exchange_rate",
+    "saugeenday"
+  ]
+}

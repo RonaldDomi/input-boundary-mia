@@ -1,0 +1,90 @@
+# CoDeC as on text: no own history (plan, NH1)
+
+Fixed 2026-11-09, before any score. Rules as in earlier plans: every condition is reported, nothing is chosen after
+seeing the separation, changes are written down with their reason.
+
+## Why
+
+Every time-series run so far gave the model the target's own history (128 values) in front of the scored future:
+`[prefix][history] -> future`. Text CoDeC (and our text reproduction) scores the target cold: `[target]` vs
+`[context][target]`, only the first 10 tokens skipped. The history choice (docs/point1-target.html, 16 Oct) was
+made for the encoder-decoder architecture and by the analogy "history = the 10 skipped tokens", which was then
+stretched to 128 values. With 128 values of its own past the model already knows the target's level and rhythm, so a
+context can hardly *help*; only disturbance is left. That may explain our main negative finding (CoDeC's help term
+at chance, E2/E4/Q-B). This experiment runs the faithful version on Chronos-T5, whose decoder can score a target from
+its first value with teacher forcing (true previous values fed in), exactly as a text model.
+
+## Design
+
+Revised 2026-11-09 before any score (with Ronald): datapoints as CoDeC's samples, the excluded small datasets added,
+the first 64 values of a datapoint as the target, Chronos-T5-small only for this first run.
+
+- **Model:** Chronos-T5-small. (Chronos-T5-large and the E4 checkpoints follow if this run is informative.)
+- **Datapoints** (CoDeC's samples; CoDeC cuts a continuous book into 600-character chunks, we cut a series): per
+  series, the held-out tail H is cut and the first 64 values are skipped (never a training target for Chronos), then
+  the rest is cut into consecutive pieces of 512 values; every piece of at least 100 values is a datapoint.
+- **Targets:** up to 100 datapoints per dataset at random (target seeds 0 and 1) among those whose first 64 values
+  are all observed and not constant. The target = the datapoint's **first 64 values**, all scored, no skip.
+  Several targets can come from one series.
+- **Datasets (39):** the 34 core datasets minus electricity_weekly, wind_farms_daily, m3_monthly and
+  hierarchical_sales (fewer than 30 usable target datapoints), plus 9 small datasets now usable
+  (`ts_data.SMALL_CATALOGUE`): pedestrian_counts (seen, in-domain), ercot, exchange_rate, australian_electricity,
+  ett1, ett2, m_dense, bizitobs_service, saugeenday (unseen). Chronos-T5 labels: 16 seen, 20 unseen, 3 cousins.
+  Datasets with 30–99 target datapoints (nn5_daily 41, ett1 34, ett2 34, saugeenday 47) are kept and also reported
+  without them. Still out (fewer than 30): jena_weather, us_births, bizitobs_application, bizitobs_l2c, and every
+  short-series dataset (cif_2016, M1, NN5-weekly, tourism-quarterly, hospital, car_parts).
+- **Context:** one other datapoint of the dataset, whole (100–512 values; S4: its last 502), at random; never the
+  target's own datapoint or its direct neighbours in the same series (within 512 values). In single-series datasets
+  it comes from another part of the same series (as CoDeC's chunks of one book); the share is recorded
+  (`ctx_same_series`). Seeded by (dataset, seed, run, target).
+- **Conditions** (5 runs = 5 different context samples):
+  - `same`: that datapoint;
+  - `other`: one datapoint of another dataset (the next dataset in the list), rescaled so that its mean |value|
+    equals the same-dataset context's (a foreign shape at a same-dataset level);
+  - `noise`: Gaussian noise with the same-dataset context's mean and std (missing positions kept);
+  - `shuffled`: the same-dataset context with its observed values in random order.
+- **Scale** (Chronos-T5 bins values / scale into 4,096 tokens; the scale decides the target's tokens). One scale per
+  target and run, identical with and without context, so the target's tokens never change:
+
+| Version | History | Scale | Without context, the encoder holds |
+|---|---|---|---|
+| S1 | 0 | target: mean \|value\| of the scored target values | only the end token |
+| S2 | 0 | dataset: median over all series of the dataset of their mean \|value\| (trained part) | only the end token |
+| S3 | 0 | context sample: mean \|value\| of the run's same-dataset context datapoint (also used without context and for other/noise/shuffled in that run) | only the end token |
+| S4 | 10 | Chronos's own: mean \|value\| of the 10 values before the datapoint | the 10 history values |
+
+  S3's scale changes per run, so its no-context score is computed per run.
+
+- **Stored per row:** per-step log-probs of the target (all steps), the scale, the number of context values, the
+  share of context values and of target values clipped at the bin edges (±15 × scale).
+
+## Hypotheses (written before any score)
+
+CoDeC's prediction: on unseen datasets, same-dataset context *helps* (Δ > 0), more than other-dataset context or
+noise; on seen datasets it does not (Δ ≤ 0); the share score separates seen from unseen.
+Our earlier (history-based) finding predicts the opposite: every context hurts, familiar data more; the help term at
+chance.
+
+Expected pattern across versions: help most likely in S2 and S3 (the level is not given away), least likely in S1
+(the target's level is in its tokens) and S4 (own history again, if short).
+
+**Primary family (Holm across the 4 versions), Chronos-T5-small (this run; T5-large later), seen (16) vs unseen (20):**
+- H-help: help term per dataset = mean over targets of (Δ_same − Δ_other) and of (Δ_same − Δ_noise); AUC unseen >
+  seen (CoDeC: the help is larger on unseen data). One-sided permutation over labels. Reported for both contrasts;
+  the primary is same − other.
+
+**Secondary family (Holm across the 4 versions):**
+- H-share: share score (share of targets with mean Δ_same < 0), AUC seen > unseen.
+- H-E4 (later run): on E4, difference-in-differences of the help term and of the share score (trained group vs
+  control), exact permutation over the 3,432 group splits, as in E4.
+
+**Descriptive:** mean Δ per condition on seen and unseen (does any context help unseen data, i.e. Δ > 0?), the same
+on Chronos-T5-small, clipping per version, the skip-10 variant (computed from the stored steps), targets with more
+than 20% clipped target values excluded as a sensitivity check.
+
+## Jobs
+
+`jobs/nh1_small_s1.sh` … `s4.sh` (one per scale version, run in parallel); outputs `outputs/nh1_small_s<k>/`.
+Code: `src/measure_nohist.py`. The no-context row is the end token only (S1–S3), checked in the smoke test, as are:
+the target's tokens identical in every condition, batched = single-pass scoring, targets = first 64 values of their
+datapoint, S4's history = the 10 values before it, contexts never the target's own datapoint or a neighbour.

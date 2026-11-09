@@ -281,7 +281,24 @@ EXTRA_CATALOGUE = {
 for _name, _c in EXTRA_CATALOGUE.items():
     _c["path"] = _name
 
-ALL_DATASETS = {**CATALOGUE, **EXTRA_CATALOGUE}
+# ================================================================ small datasets (added 2026-11-09, docs/nohist-plan.md)
+# Left out of CATALOGUE for having fewer than 100 series; with datapoints (pieces of up to 512 values of a series, as
+# CoDeC cuts a book into chunks) their few long series give enough targets. Labels = Chronos-T5 (Table 3 of arXiv
+# 2403.07815): pedestrian_counts is in-domain (Benchmark I); ercot, exchange_rate, australian_electricity and ETT are
+# zero-shot (Benchmark II); the GIFT-Eval-only ones are in no Chronos training list.
+SMALL_CATALOGUE = {
+    "pedestrian_counts":      _chronos("monash_pedestrian_counts", "seen", "in-domain", 48, "transport"),
+    "ercot":                  _chronos("ercot", "unseen", "zero-shot", 0, "energy"),
+    "exchange_rate":          _chronos("exchange_rate", "unseen", "zero-shot", 0, "finance"),
+    "australian_electricity": _chronos("monash_australian_electricity", "unseen", "zero-shot", 0, "energy"),
+    "ett1":                   _gift("ett1/H", "unseen", "energy", note="ETTh1, first of 7 variables; zero-shot for Chronos"),
+    "ett2":                   _gift("ett2/H", "unseen", "energy", note="ETTh2, first of 7 variables; zero-shot for Chronos"),
+    "m_dense":                _gift("M_DENSE/H", "unseen", "transport"),
+    "bizitobs_service":       _gift("bizitobs_service", "unseen", "cloud", note="first variable"),
+    "saugeenday":             _gift("saugeenday/D", "unseen", "nature", note="river flow, one series"),
+}
+
+ALL_DATASETS = {**CATALOGUE, **EXTRA_CATALOGUE, **SMALL_CATALOGUE}
 
 
 def _local_file(name):
