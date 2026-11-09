@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Target Examples</title>
+<style>
+:root { --bg:#fbfaf7; --fg:#1d1f22; --muted:#5f6670; --line:#e3e0d8; --card:#fff; --accent:#2f6db5; --green:#2e7d4f; --red:#b03a3a; --tint:#f2efe7; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#17191c; --fg:#e6e6e3; --muted:#9aa1aa; --line:#30343a; --card:#1e2125; --accent:#7fb0ea; --green:#6cc191; --red:#e38080; --tint:#24282d; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif; }
+header, main { max-width:1200px; margin:0 auto; padding:0 16px; }
+header { padding-top:26px; }
+h1 { font-size:1.7rem; margin:0 0 4px; } .sub { color:var(--muted); margin:0 0 12px; }
+nav.tabs { position:sticky; top:0; z-index:5; background:var(--bg); border-bottom:1px solid var(--line); }
+nav.tabs div { max-width:1200px; margin:0 auto; padding:8px 16px; display:flex; gap:6px; }
+nav.tabs button { font:inherit; font-size:0.9rem; padding:7px 14px; border-radius:999px; border:1px solid var(--accent); background:var(--accent); color:#fff; }
+.jump { display:flex; flex-wrap:wrap; gap:6px; margin:14px 0; }
+.jump a { text-decoration:none; color:var(--fg); background:var(--card); border:1px solid var(--line); border-radius:999px; padding:4px 10px; font-size:0.85rem; }
+.tag { font-size:0.72rem; font-weight:600; padding:1px 7px; border-radius:999px; }
+.tag.seen { background:#f6dede; color:#8a2b2b; } .tag.unseen { background:#dde8f6; color:#244f86; }
+.box { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:10px; padding:10px 16px; margin:12px 0; }
+.box ul { margin:6px 0; padding-left:20px; }
+h3 { margin:28px 0 8px; padding-top:10px; border-top:1px solid var(--line); }
+figure { margin:0 0 18px; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+figure img { display:block; width:100%; height:auto; background:#fff; }
+figcaption { padding:8px 14px; font-size:0.88rem; }
+figcaption code, .box code { font:0.78rem ui-monospace,Menlo,monospace; color:var(--muted); }
+table { border-collapse:collapse; font-size:0.86rem; background:var(--card); }
+th, td { padding:5px 10px; border-bottom:1px solid var(--line); text-align:left; }
+th { background:var(--tint); } td.n { font-variant-numeric:tabular-nums; }
+.pos { color:var(--green); } .neg { color:var(--red); }
+.m { color: var(--muted); font-size: 0.8rem; }
+</style>
+</head>
+<body>
+<header>
+<h1>Target examples: CoDeC's Figure 1 on single time-series targets</h1>
+<p class="sub">codec-ts · Chronos-T5-small · no own past (NH1 setup) · 7 datasets × 2 examples · made by <code>notebooks/examples_fig1.ipynb</code>, images in <code>figures/8_examples/</code></p>
+</header>
+<nav class="tabs"><div><button>Examples</button></div></nav>
+<main>
+<div class="box">
+<p><b>How to read each figure</b></p>
+<ul>
+<li><b>Middle row:</b> one target (the first 64 values of a datapoint, nothing of its own past) scored by the model without and with <b>one other datapoint of the same dataset</b> in front, scale version <b>S5</b> (context and target each divided by their own size). Gray bar = log-probability of that value without context (closer to 0 = more confident); thin bar = the change with the context (<span class="pos">green</span> helped, <span class="neg">red</span> hurt); blue line = running total. Left: all 64 values. Right: without the first value, which carries the "jump" (the model reads the target as the next value of the context series).</li>
+<li><b>Bottom row:</b> what the model actually reads: the token (bin number, 0–4095) of each value of the context (gray) and the target (black) under three scalings: <b>S1</b> both divided by the target's size, <b>S3</b> both by the context's size, <b>S5</b> each by its own size. Red dashed lines = the lowest and highest bin: values beyond are squashed ("clipped"). Each panel is zoomed to the bins actually used.</li>
+<li><b>Where the target and the context come from</b> (first row of each figure, and the table): every series is cut into <b>datapoints</b> (after skipping its first 64 values, consecutive pieces of up to 512 values). The <b>target</b> is the first 64 values of one randomly chosen datapoint (orange shading in the left panel). The <b>context</b> is one other randomly chosen datapoint of the same dataset, used whole (purple shading in the right panel) — almost always from a <b>different series</b>, and never the target's own datapoint or the one right next to it. The model reads the context and then the target glued together, even when they come from different series and different dates.</li>
+<li>Targets and contexts were chosen by a fixed seeded rule, not by looking. For M4 only the <b>Finance</b> series are used (targets and contexts), at three frequencies. On text, CoDeC expects mostly green on unseen and mostly red on seen data.</li>
+<li>Single examples are illustrations: across all targets (the GPU jobs), seen and unseen datasets score alike in S1–S4, with some separation only in S5.</li>
+</ul>
+</div>
+<p><b>Jump to:</b></p>
+<div class="jump">{{NAV}}</div>
+<table>
+<tr><th>Dataset</th><th>Label</th><th>Ex.</th><th>Target comes from</th><th>Context comes from</th><th>Mean change, all 64</th><th>Without value 1</th></tr>
+{{SUMMARY}}
+</table>
+{{SECTIONS}}
+</main>
+</body>
+</html>
