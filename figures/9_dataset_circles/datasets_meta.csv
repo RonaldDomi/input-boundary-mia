@@ -1,0 +1,11 @@
+group,dataset,frequency,what,label_source,series_used,datapoints,targets
+seen,"M4 daily, Finance",daily,M4 forecasting competition: daily series of the finance domain,"in Chronos's training (in-domain, Chronos paper Table 3)",1540,9839,100
+seen,"M4 monthly, Micro",monthly,M4 forecasting competition: monthly series of the micro-economics domain,in Chronos's training (in-domain),5058,5105,100
+seen,Electricity hourly,hourly,electricity use of 321 clients (UCI),in Chronos's training (in-domain),321,16692,100
+seen,Pedestrian counts,hourly,pedestrian sensors in Melbourne,in Chronos's training (in-domain),66,6121,100
+seen,KDD Cup 2018 (air quality),hourly,"air-quality stations (Beijing, London)",in Chronos's training (in-domain),270,5668,100
+unseen,Traffic,hourly,road occupancy from California sensors,not trained on (Chronos zero-shot benchmark),862,29308,100
+unseen,ERCOT,hourly,"electricity load of the Texas grid, by region",not trained on (Chronos zero-shot benchmark),8,2424,100
+unseen,Australian electricity,half-hourly,electricity demand of 5 Australian states,not trained on (Chronos zero-shot benchmark),5,2258,100
+unseen,LOOP Seattle,hourly,road speeds from Seattle loop detectors (GIFT-Eval),not in any Chronos training list,323,5491,100
+unseen,COVID deaths,daily,cumulative COVID-19 deaths by country/region,not trained on (Chronos zero-shot benchmark),266,266,100
