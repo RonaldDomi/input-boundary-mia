@@ -3,82 +3,116 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dataset Circles</title>
+<title>Context Help by Dataset</title>
 <style>
-:root { --bg:#fbfaf7; --fg:#1d1f22; --muted:#5f6670; --line:#e3e0d8; --card:#fff; --accent:#2f6db5; --tint:#f2efe7; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#17191c; --fg:#e6e6e3; --muted:#9aa1aa; --line:#30343a; --card:#1e2125; --accent:#7fb0ea; --tint:#24282d; } }
+:root { --surface:#fcfcfb; --page:#f7f6f2; --text:#0b0b0b; --text2:#52514e; --muted:#7a7972; --line:#e1e0d9; --axis:#c3c2b7;
+  --fill:#2a78d6; --track:#e9eef6; --card:#ffffff; --seen:#8a2b2b; --unseen:#244f86; --accent:#2a78d6; }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) { color-scheme:dark; --surface:#1a1a19; --page:#141413;
+  --text:#ffffff; --text2:#c3c2b7; --muted:#9a998f; --line:#2c2c2a; --axis:#383835; --fill:#3987e5; --track:#22303f; --card:#1e1e1d;
+  --seen:#f0a3a3; --unseen:#9cc2f2; --accent:#3987e5; } }
+:root[data-theme="dark"] { color-scheme:dark; --surface:#1a1a19; --page:#141413; --text:#ffffff; --text2:#c3c2b7; --muted:#9a998f;
+  --line:#2c2c2a; --axis:#383835; --fill:#3987e5; --track:#22303f; --card:#1e1e1d; --seen:#f0a3a3; --unseen:#9cc2f2; --accent:#3987e5; }
 * { box-sizing:border-box; }
-body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif; }
-header, main { max-width:1250px; margin:0 auto; padding:0 16px; }
-header { padding-top:26px; } h1 { font-size:1.7rem; margin:0 0 4px; } .sub { color:var(--muted); margin:0 0 12px; }
-nav { position:sticky; top:0; z-index:5; background:var(--bg); border-bottom:1px solid var(--line); }
-nav div { max-width:1250px; margin:0 auto; padding:8px 16px; display:flex; flex-wrap:wrap; gap:6px; }
-nav button { font:inherit; font-size:0.88rem; padding:7px 13px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--fg); cursor:pointer; }
-nav button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
-section { display:none; padding-top:14px; } section.on { display:block; }
-figure { margin:0 0 16px; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
-figure img { display:block; width:100%; height:auto; background:#fff; }
-figcaption { padding:8px 14px; font-size:0.88rem; } code { font:0.78rem ui-monospace,Menlo,monospace; color:var(--muted); }
-.box { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:10px; padding:10px 16px; margin:12px 0; max-width:110ch; }
-.box ul { margin:6px 0; padding-left:20px; }
-table { border-collapse:collapse; font-size:0.88rem; background:var(--card); }
-th, td { padding:6px 10px; border-bottom:1px solid var(--line); text-align:left; } th { background:var(--tint); }
-td.n { font-variant-numeric:tabular-nums; }
-.tag { font-size:0.72rem; font-weight:600; padding:1px 7px; border-radius:999px; }
-.tag.seen { background:#f6dede; color:#8a2b2b; } .tag.unseen { background:#dde8f6; color:#244f86; }
+body { margin:0; background:var(--page); color:var(--text); font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif; }
+header, main { max-width:980px; margin:0 auto; padding:0 16px; }
+header { padding-top:28px; } h1 { font-size:1.6rem; margin:0 0 4px; } .sub { color:var(--text2); margin:0 0 14px; }
+nav { position:sticky; top:0; z-index:5; background:var(--page); border-bottom:1px solid var(--line); }
+nav div { max-width:980px; margin:0 auto; padding:8px 16px; display:flex; gap:6px; flex-wrap:wrap; }
+.btn { font:inherit; font-size:0.86rem; padding:6px 13px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--text); cursor:pointer; }
+.btn.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+section { display:none; padding:16px 0 60px; } section.on { display:block; }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px 20px; }
+.controls { display:flex; gap:6px; align-items:center; margin:0 0 14px; flex-wrap:wrap; }
+.controls span { color:var(--text2); font-size:0.86rem; margin-right:4px; }
+.group { margin:6px 0 18px; }
+.ghead { display:flex; justify-content:space-between; align-items:baseline; margin:0 0 6px; }
+.ghead b { font-size:0.95rem; letter-spacing:0.02em; } .ghead .med { color:var(--text2); font-size:0.84rem; }
+.seen-h { color:var(--seen); } .unseen-h { color:var(--unseen); }
+.row { display:grid; grid-template-columns: 210px 1fr 52px; gap:12px; align-items:center; padding:5px 0; border-radius:6px; }
+.row:hover { background:var(--track); }
+.lbl { font-size:0.9rem; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.meter { position:relative; height:14px; background:var(--track); border-radius:4px; }
+.meter .f { position:absolute; left:0; top:0; bottom:0; background:var(--fill); border-radius:4px; transition:width .35s ease; }
+.meter .md { position:absolute; top:-4px; bottom:-4px; width:2px; background:var(--text2); opacity:0.7; transition:left .35s ease; }
+.val { font-variant-numeric:tabular-nums; font-size:0.9rem; text-align:right; color:var(--text); }
+.scale { display:grid; grid-template-columns: 210px 1fr 52px; gap:12px; color:var(--muted); font-size:0.76rem; margin-top:4px; }
+.scale div:nth-child(2) { display:flex; justify-content:space-between; border-top:1px solid var(--axis); padding-top:3px; }
+.note { color:var(--text2); font-size:0.88rem; max-width:90ch; }
+.key { display:flex; gap:16px; flex-wrap:wrap; font-size:0.84rem; color:var(--text2); margin:10px 0 0; }
+.key i { display:inline-block; width:22px; height:10px; border-radius:3px; vertical-align:middle; margin-right:6px; }
+#tip { position:fixed; pointer-events:none; background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:8px;
+  padding:8px 10px; font-size:0.82rem; box-shadow:0 4px 18px rgba(0,0,0,0.12); display:none; z-index:20; max-width:280px; }
+table { border-collapse:collapse; font-size:0.88rem; background:var(--surface); width:100%; }
+th, td { padding:6px 10px; border-bottom:1px solid var(--line); text-align:left; } th { color:var(--text2); font-weight:600; }
+td.n { font-variant-numeric:tabular-nums; text-align:right; }
+.tag { font-size:0.72rem; font-weight:600; padding:1px 7px; border-radius:999px; border:1px solid var(--line); }
+.tag.seen { color:var(--seen); } .tag.unseen { color:var(--unseen); }
+code { font:0.78rem ui-monospace,Menlo,monospace; color:var(--text2); }
+ul { margin:6px 0; padding-left:20px; }
+@media (max-width:640px) { .row, .scale { grid-template-columns: 120px 1fr 44px; } }
 </style>
 </head>
 <body>
 <header>
-<h1>Dataset circles: how often does one other datapoint help?</h1>
-<p class="sub">codec-ts · Chronos-T5-small · no own past, scale S5 (as <a href="examples.html">examples.html</a>) · 5 seen and 5 unseen datasets · 500 experiments each · made by <code>notebooks/dataset_circles.ipynb</code>, images in <code>figures/9_dataset_circles/</code></p>
+<h1>How often does one other datapoint help the target?</h1>
+<p class="sub">Chronos-T5-small, no own past, scale S5 (as in <a href="examples.html">examples.html</a>) · 5 seen and 5 unseen datasets · 500 experiments each (100 targets × 5 contexts) · <code>notebooks/dataset_circles.ipynb</code></p>
 </header>
-<nav><div id="tabs">
-<button data-t="skip1" class="on">Circles: without the first value</button>
-<button data-t="all">Circles: all 64 values</button>
-<button data-t="compare">Seen vs unseen</button>
-<button data-t="numbers">Numbers &amp; how it was made</button>
-</div></nav>
+<nav><div id="tabs"><button class="btn on" data-t="chart">Share helped</button><button class="btn" data-t="numbers">Numbers &amp; method</button></div></nav>
 <main>
-<section id="skip1" class="on">
-<div class="box"><p><b>How to read:</b> one circle per dataset (top row seen by Chronos-T5, bottom row unseen). One dot = one <b>experiment</b>: one target scored without and with one other datapoint in front. <b>Green</b> = the context helped (the target's mean log-probability went up), <b>red</b> = it did not. Dots are ordered from the centre by how much the context helped, so the size of the green disc is the share helped. This tab leaves out each target's first value (the "jump" when the model reads the target as the continuation of another series).</p></div>
-<figure><a href="figures/9_dataset_circles/circles_skip1.png" target="_blank"><img src="figures/9_dataset_circles/circles_skip1.png" alt="Circles without the first value"></a>
-<figcaption>Seen datasets are mostly red (helped 4–19%), except <b>M4 daily, Finance</b> (93% helped). Unseen datasets have a visibly larger green core (helped 12–31%). <code>figures/9_dataset_circles/circles_skip1.png</code></figcaption></figure>
-</section>
-<section id="all">
-<div class="box"><p>The same experiments, scored on all 64 target values (the pre-registered way). The first value usually carries a large penalty, so every dataset gets redder.</p></div>
-<figure><a href="figures/9_dataset_circles/circles_all64.png" target="_blank"><img src="figures/9_dataset_circles/circles_all64.png" alt="Circles all 64 values"></a>
-<figcaption>Seen: helped 2–8% (M4 daily Finance 59%). Unseen: 3–19%. <code>figures/9_dataset_circles/circles_all64.png</code></figcaption></figure>
-</section>
-<section id="compare">
-<figure><a href="figures/9_dataset_circles/helped_seen_vs_unseen.png" target="_blank"><img src="figures/9_dataset_circles/helped_seen_vs_unseen.png" alt="Seen vs unseen"></a>
-<figcaption>Share of experiments the context helped, one dot per dataset, bars = medians; left all 64 values, right without the first value. <code>figures/9_dataset_circles/helped_seen_vs_unseen.png</code></figcaption></figure>
-<div class="box"><ul>
-<li><b>Without the first value:</b> the median unseen dataset is helped in 27% of experiments, the median seen one in 6%. That is the direction CoDeC predicts (context helps unseen data more), but with only 5 + 5 datasets.</li>
-<li><b>One clear exception:</b> M4 daily, Finance (seen) is helped in 93% of experiments.</li>
-<li>Even on unseen data the context helps less than a third of the time: most experiments are red everywhere.</li>
-<li>This is an illustration on 10 hand-picked datasets (5 seen, 5 unseen). The dataset-level tests over 39 datasets are in <code>outputs/nh1_analysis/report*.txt</code> (S5: share score AUC 0.68, or 0.77 without the first value; exploratory).</li>
-</ul></div>
+<section id="chart" class="on">
+<div class="card">
+<div class="controls"><span>Scored on:</span><button class="btn on" data-v="skip1">without the first value</button><button class="btn" data-v="all">all 64 values</button></div>
+<div id="groups"></div>
+<div class="scale"><div></div><div><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div><div></div></div>
+<div class="key"><span><i style="background:var(--fill)"></i>share of the 500 experiments where the context helped</span><span><i style="background:var(--text2);width:2px;height:14px"></i>median of the group</span></div>
+</div>
+<p class="note">An <b>experiment</b> = one target scored without and with one other datapoint of the same dataset in front; it <b>helped</b> if the target's mean log-probability went up. CoDeC predicts that context helps <b>unseen</b> data more. Without the first value (the "jump" when the model reads the target as the continuation of another series), the unseen datasets are helped more often (median 27% vs 6%), with one big exception among the seen ones: <b>M4 daily, Finance</b> (93%). With all 64 values every dataset drops and the gap shrinks. Ten hand-picked datasets, computed on the Mac: an illustration, not a test.</p>
 </section>
 <section id="numbers">
-<table>
-<tr><th>Group</th><th>Dataset</th><th>Experiments</th><th>Helped (all 64)</th><th>Helped (without value 1)</th><th>Mean Δ (all 64)</th><th>Mean Δ (without value 1)</th><th>Contexts from the same series</th></tr>
-<tr><td><span class="tag seen">seen</span></td><td>M4 daily, Finance</td><td class="n">500</td><td class="n">59%</td><td class="n">93%</td><td class="n">+0.01</td><td class="n">+0.10</td><td class="n">0%</td></tr><tr><td><span class="tag seen">seen</span></td><td>M4 monthly, Micro</td><td class="n">500</td><td class="n">8%</td><td class="n">19%</td><td class="n">-0.28</td><td class="n">-0.18</td><td class="n">0%</td></tr><tr><td><span class="tag seen">seen</span></td><td>Electricity hourly</td><td class="n">500</td><td class="n">4%</td><td class="n">6%</td><td class="n">-0.38</td><td class="n">-0.31</td><td class="n">0%</td></tr><tr><td><span class="tag seen">seen</span></td><td>Pedestrian counts</td><td class="n">500</td><td class="n">2%</td><td class="n">4%</td><td class="n">-0.43</td><td class="n">-0.34</td><td class="n">2%</td></tr><tr><td><span class="tag seen">seen</span></td><td>KDD Cup 2018 (air quality)</td><td class="n">500</td><td class="n">4%</td><td class="n">6%</td><td class="n">-0.55</td><td class="n">-0.51</td><td class="n">0%</td></tr><tr><td><span class="tag unseen">unseen</span></td><td>Traffic</td><td class="n">500</td><td class="n">9%</td><td class="n">12%</td><td class="n">-0.35</td><td class="n">-0.26</td><td class="n">0%</td></tr><tr><td><span class="tag unseen">unseen</span></td><td>ERCOT</td><td class="n">500</td><td class="n">19%</td><td class="n">31%</td><td class="n">-0.17</td><td class="n">-0.06</td><td class="n">13%</td></tr><tr><td><span class="tag unseen">unseen</span></td><td>Australian electricity</td><td class="n">500</td><td class="n">13%</td><td class="n">30%</td><td class="n">-0.20</td><td class="n">-0.08</td><td class="n">20%</td></tr><tr><td><span class="tag unseen">unseen</span></td><td>LOOP Seattle</td><td class="n">500</td><td class="n">18%</td><td class="n">27%</td><td class="n">-0.13</td><td class="n">-0.08</td><td class="n">0%</td></tr><tr><td><span class="tag unseen">unseen</span></td><td>COVID deaths</td><td class="n">500</td><td class="n">3%</td><td class="n">25%</td><td class="n">-0.40</td><td class="n">-0.20</td><td class="n">0%</td></tr>
-</table>
-<div class="box"><p><b>How it was made</b> (all on the Mac, Chronos-T5-small, for illustration; thesis numbers come from the GPU jobs):</p><ul>
+<table><tr><th>Group</th><th>Dataset</th><th class="n">Experiments</th><th class="n">Helped, all 64</th><th class="n">Helped, without value 1</th><th class="n">Mean Δ, all 64</th><th class="n">Mean Δ, without value 1</th></tr>
+<tr><td><span class="tag seen">seen</span></td><td>M4 daily, Finance</td><td class="n">500</td><td class="n">59%</td><td class="n">93%</td><td class="n">+0.01</td><td class="n">+0.10</td></tr><tr><td><span class="tag seen">seen</span></td><td>M4 monthly, Micro</td><td class="n">500</td><td class="n">8%</td><td class="n">19%</td><td class="n">-0.28</td><td class="n">-0.18</td></tr><tr><td><span class="tag seen">seen</span></td><td>Electricity hourly</td><td class="n">500</td><td class="n">4%</td><td class="n">6%</td><td class="n">-0.38</td><td class="n">-0.31</td></tr><tr><td><span class="tag seen">seen</span></td><td>Pedestrian counts</td><td class="n">500</td><td class="n">2%</td><td class="n">4%</td><td class="n">-0.43</td><td class="n">-0.34</td></tr><tr><td><span class="tag seen">seen</span></td><td>KDD Cup 2018 (air quality)</td><td class="n">500</td><td class="n">4%</td><td class="n">6%</td><td class="n">-0.55</td><td class="n">-0.51</td></tr><tr><td><span class="tag unseen">unseen</span></td><td>Traffic</td><td class="n">500</td><td class="n">9%</td><td class="n">12%</td><td class="n">-0.35</td><td class="n">-0.26</td></tr><tr><td><span class="tag unseen">unseen</span></td><td>ERCOT</td><td class="n">500</td><td class="n">19%</td><td class="n">31%</td><td class="n">-0.17</td><td class="n">-0.06</td></tr><tr><td><span class="tag unseen">unseen</span></td><td>Australian electricity</td><td class="n">500</td><td class="n">13%</td><td class="n">30%</td><td class="n">-0.20</td><td class="n">-0.08</td></tr><tr><td><span class="tag unseen">unseen</span></td><td>LOOP Seattle</td><td class="n">500</td><td class="n">18%</td><td class="n">27%</td><td class="n">-0.13</td><td class="n">-0.08</td></tr><tr><td><span class="tag unseen">unseen</span></td><td>COVID deaths</td><td class="n">500</td><td class="n">3%</td><td class="n">25%</td><td class="n">-0.40</td><td class="n">-0.20</td></tr></table>
+<div class="card" style="margin-top:14px"><p><b>How it was made</b> (all on the Mac, Chronos-T5-small; illustration only):</p><ul>
 <li><b>Datapoints:</b> every series loses its first 64 values and is cut into consecutive pieces of up to 512 values; pieces of at least 100 values are datapoints.</li>
-<li><b>Targets:</b> 100 per dataset, the first 64 values of randomly chosen datapoints (fixed seed).</li>
-<li><b>Contexts:</b> for each target, 5 different random datapoints of the same dataset (never its own or a neighbouring one), each used whole: 5 experiments per target, 500 per dataset.</li>
-<li><b>M4 split:</b> M4 mixes many sources, so only one frequency and one domain is used per circle (daily Finance, monthly Micro), for targets and contexts alike.</li>
-<li><b>Scale S5:</b> the context and the target are each divided by their own typical size before being turned into tokens; the target's tokens are identical with and without context.</li>
-<li><b>Helped</b> = the target's mean log-probability with the context is higher than without it (Δ &gt; 0).</li>
-<li>Raw numbers: <code>figures/9_dataset_circles/dataset_circles.csv</code>.</li>
+<li><b>Targets:</b> 100 per dataset, the first 64 values of random datapoints (fixed seed). <b>Contexts:</b> 5 different random datapoints of the same dataset per target, used whole, never the target's own or a neighbouring one.</li>
+<li><b>M4</b> mixes many sources, so each M4 row uses one frequency and one domain only (daily Finance, monthly Micro), for targets and contexts.</li>
+<li><b>Scale S5:</b> context and target each divided by their own typical size before tokenizing; the target's tokens are the same with and without context.</li>
+<li>Mean Δ = average change in log-probability per value (above 0 = helped). Raw numbers: <code>figures/9_dataset_circles/dataset_circles.csv</code>.</li>
 </ul></div>
 </section>
 </main>
+<div id="tip"></div>
 <script>
-const b=[...document.querySelectorAll('#tabs button')];
-b.forEach(x=>x.addEventListener('click',()=>{document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===x.dataset.t));b.forEach(y=>y.classList.toggle('on',y===x));}));
+const DATA = [{"group": "seen", "name": "M4 daily, Finance", "n": 500, "all": 0.594, "skip1": 0.926, "d_all": 0.013536505699157715, "d_skip1": 0.09746611094474793}, {"group": "seen", "name": "M4 monthly, Micro", "n": 500, "all": 0.076, "skip1": 0.186, "d_all": -0.2794251873493195, "d_skip1": -0.1787950360774994}, {"group": "seen", "name": "Electricity hourly", "n": 500, "all": 0.044, "skip1": 0.06, "d_all": -0.38143196153640746, "d_skip1": -0.312660635471344}, {"group": "seen", "name": "Pedestrian counts", "n": 500, "all": 0.022, "skip1": 0.04, "d_all": -0.426460280418396, "d_skip1": -0.34085913944244384}, {"group": "seen", "name": "KDD Cup 2018 (air quality)", "n": 500, "all": 0.044, "skip1": 0.062, "d_all": -0.5520248287916183, "d_skip1": -0.5115285310149192}, {"group": "unseen", "name": "Traffic", "n": 500, "all": 0.088, "skip1": 0.124, "d_all": -0.3525978436470032, "d_skip1": -0.2602342870235443}, {"group": "unseen", "name": "ERCOT", "n": 500, "all": 0.192, "skip1": 0.308, "d_all": -0.1691876266002655, "d_skip1": -0.06258635520935059}, {"group": "unseen", "name": "Australian electricity", "n": 500, "all": 0.128, "skip1": 0.3, "d_all": -0.20154476308822633, "d_skip1": -0.0795008704662323}, {"group": "unseen", "name": "LOOP Seattle", "n": 500, "all": 0.18, "skip1": 0.274, "d_all": -0.13018396854400635, "d_skip1": -0.07718869400024414}, {"group": "unseen", "name": "COVID deaths", "n": 500, "all": 0.026, "skip1": 0.246, "d_all": -0.403331353366375, "d_skip1": -0.2011392199397087}];
+let mode = "skip1";
+const pct = x => Math.round(x * 100) + "%";
+const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+function render() {
+  const root = document.getElementById("groups"); root.innerHTML = "";
+  for (const g of ["seen", "unseen"]) {
+    const rows = DATA.filter(d => d.group === g).sort((a, b) => b[mode] - a[mode]);
+    const med = median(rows.map(d => d[mode]));
+    const box = document.createElement("div"); box.className = "group";
+    box.innerHTML = `<div class="ghead"><b class="${g}-h">${g === "seen" ? "SEEN by Chronos-T5" : "UNSEEN by Chronos-T5"}</b><span class="med">median ${pct(med)}</span></div>`;
+    for (const d of rows) {
+      const r = document.createElement("div"); r.className = "row";
+      r.innerHTML = `<div class="lbl">${d.name}</div><div class="meter"><div class="f" style="width:${d[mode] * 100}%"></div><div class="md" style="left:${med * 100}%"></div></div><div class="val">${pct(d[mode])}</div>`;
+      r.addEventListener("mousemove", e => tip(e, d)); r.addEventListener("mouseleave", () => tipEl.style.display = "none");
+      box.appendChild(r);
+    }
+    root.appendChild(box);
+  }
+}
+const tipEl = document.getElementById("tip");
+function tip(e, d) {
+  tipEl.innerHTML = `<b>${d.name}</b> (${d.group})<br>helped ${Math.round(d.skip1 * d.n)} of ${d.n} without the first value (${pct(d.skip1)}), ${Math.round(d.all * d.n)} with all 64 (${pct(d.all)})<br>mean Δ ${d.d_skip1.toFixed(2)} / ${d.d_all.toFixed(2)}`;
+  tipEl.style.display = "block"; tipEl.style.left = Math.min(e.clientX + 14, innerWidth - 300) + "px"; tipEl.style.top = (e.clientY + 14) + "px";
+}
+document.querySelectorAll(".controls .btn").forEach(b => b.addEventListener("click", () => {
+  mode = b.dataset.v; document.querySelectorAll(".controls .btn").forEach(x => x.classList.toggle("on", x === b)); render(); }));
+document.querySelectorAll("#tabs .btn").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("main section").forEach(s => s.classList.toggle("on", s.id === b.dataset.t));
+  document.querySelectorAll("#tabs .btn").forEach(x => x.classList.toggle("on", x === b)); }));
+render();
 </script>
 </body>
 </html>
