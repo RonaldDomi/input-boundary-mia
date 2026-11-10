@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Composite Datasets</title>
+<style>
+:root { --page:#f7f6f2; --surface:#fcfcfb; --card:#ffffff; --text:#0b0b0b; --text2:#52514e; --muted:#7a7972; --line:#e1e0d9;
+  --accent:#2a78d6; --tint:#eef3fa; --seen:#8a2b2b; --unseen:#244f86; --ok:#16703a; --warn:#9a6700; }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) { color-scheme:dark; --page:#141413; --surface:#1a1a19;
+  --card:#1e1e1d; --text:#ffffff; --text2:#c3c2b7; --muted:#9a998f; --line:#2c2c2a; --accent:#3987e5; --tint:#1d2836;
+  --seen:#f0a3a3; --unseen:#9cc2f2; --ok:#4bb373; --warn:#e3b341; } }
+:root[data-theme="dark"] { color-scheme:dark; --page:#141413; --surface:#1a1a19; --card:#1e1e1d; --text:#ffffff; --text2:#c3c2b7;
+  --muted:#9a998f; --line:#2c2c2a; --accent:#3987e5; --tint:#1d2836; --seen:#f0a3a3; --unseen:#9cc2f2; --ok:#4bb373; --warn:#e3b341; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--text); font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif; }
+header, main { max-width:960px; margin:0 auto; padding:0 16px; }
+header { padding-top:28px; } h1 { font-size:1.6rem; margin:0 0 4px; } .sub { color:var(--text2); margin:0 0 14px; font-size:0.92rem; }
+h2 { font-size:1.25rem; margin:0 0 8px; } h3 { font-size:1.02rem; margin:18px 0 6px; } p, li { max-width:84ch; }
+nav { position:sticky; top:0; z-index:5; background:var(--page); border-bottom:1px solid var(--line); }
+nav div { max-width:960px; margin:0 auto; padding:8px 16px; display:flex; gap:6px; flex-wrap:wrap; }
+.btn { font:inherit; font-size:0.85rem; padding:6px 12px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--text); cursor:pointer; }
+.btn.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+section { display:none; padding:14px 0 60px; } section.on { display:block; }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px 20px; margin:12px 0; }
+.key { border-left:4px solid var(--accent); background:var(--tint); }
+.note { color:var(--text2); font-size:0.88rem; }
+.scroll { overflow-x:auto; }
+table { border-collapse:collapse; font-size:0.87rem; width:100%; background:var(--surface); }
+th, td { padding:7px 9px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+th { color:var(--text2); font-weight:600; font-size:0.8rem; }
+.tag { font-size:0.72rem; font-weight:600; padding:1px 7px; border-radius:999px; border:1px solid var(--line); white-space:nowrap; }
+.tag.seen { color:var(--seen); } .tag.unseen { color:var(--unseen); } .tag.cousin { color:var(--muted); }
+.cols { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.cols .card { margin:0; }
+blockquote { margin:8px 0; padding:6px 14px; border-left:3px solid var(--line); color:var(--text2); }
+code { font:0.8rem ui-monospace,Menlo,monospace; color:var(--text2); }
+ol, ul { padding-left:22px; } li { margin:3px 0; }
+.step { font-size:0.75rem; font-weight:700; letter-spacing:0.04em; color:var(--accent); text-transform:uppercase; }
+@media (max-width:700px) { .cols { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+<h1>Composite datasets: what they are, what CoDeC says, and what our unit of detection should be</h1>
+<p class="sub">codec-ts · team discussion note · 2026-11-10 · the NH2 run plan is on hold until this is settled (<code>docs/nh2-plan-draft.md</code>) · general time-series landscape: <a href="ts-landscape.html">ts-landscape.html</a></p>
+</header>
+<nav><div id="tabs">
+<button class="btn on" data-t="summary">1 · Summary</button>
+<button class="btn" data-t="types">2 · Kinds of datasets</button>
+<button class="btn" data-t="codec">3 · What CoDeC says</button>
+<button class="btn" data-t="method">4 · Composites and our method</button>
+<button class="btn" data-t="debate">5 · The debate: unit and user</button>
+<button class="btn" data-t="next">6 · Recommendation &amp; questions</button>
+</div></nav>
+<main>
+
+<section id="summary" class="on">
+<div class="card key">
+<h2>In five points</h2>
+<ol>
+<li><b>Some of our datasets are mixtures.</b> M4 puts 100,000 series from 6 domains together; KDD Cup 2018 mixes cities and pollutants; FRED-MD is ~100 unrelated economic indicators. Others are uniform (one quantity, one source, many sensors or clients).</li>
+<li><b>CoDeC works on mixtures that were in training:</b> its most mixed dataset, "Full Pile", scores ~98–100% like every other training set. The paper's warning is about <b>unseen</b> mixtures: unrelated samples make the context act like noise, which pushes unseen scores up (false alarms, up to ~60%).</li>
+<li><b>For us this matters more than on text</b>, because our margin is thin: under S5 the context hurts 99% of seen and 87% of unseen targets (medians).</li>
+<li><b>Two agents debated the unit of detection</b> (named dataset for an auditor vs uniform piece for a data owner) and converged: claim results for the <b>dataset as named</b> in the training list, but draw each target's context from its <b>own metadata-defined part</b> (an M4 Finance target gets an M4 Finance context).</li>
+<li><b>The open risk is a confound</b>: mixed and uniform datasets may behave differently regardless of training. Two checks: the AUC within uniform and within mixed datasets separately, and the E4 fine-tuning run, where the datasets are identical and only membership changes.</li>
+</ol>
+</div>
+<p class="note">Tabs 2–3 are background (dataset kinds, what the CoDeC paper reports). Tab 4 explains the three side questions (balance, half-seen datasets, statistics). Tab 5 is the debate step by step. Tab 6 is the recommendation and the questions for the team.</p>
+</section>
+
+<section id="types">
+<div class="card">
+<h2>The layers of time-series data</h2>
+<div class="scroll"><table>
+<tr><th>Layer</th><th>What it is</th><th>Example</th></tr>
+<tr><td><b>Series</b></td><td>one quantity, at one place, over time</td><td>daily sales of one product in one shop</td></tr>
+<tr><td><b>Dataset</b> (as packaged)</td><td>a named collection of series, released together</td><td>M4 monthly (48,000 series)</td></tr>
+<tr><td><b>Benchmark suite</b></td><td>a curated collection of datasets</td><td>Monash archive (~30 datasets), GIFT-Eval (23 datasets)</td></tr>
+<tr><td><b>Training corpus</b></td><td>everything a model trained on, pooled</td><td>Chronos: public datasets + synthetic series; Moirai: LOTSA (~27 billion values)</td></tr>
+</table></div>
+<p>Model makers disclose training data at the <b>dataset</b> layer: a list of names. That is the only layer where we have seen/unseen labels, but nothing guarantees a named dataset is internally uniform.</p>
+</div>
+<div class="card">
+<h2>Kinds of datasets</h2>
+<div class="scroll"><table>
+<tr><th>Kind</th><th>What is inside</th><th>Examples (ours)</th><th>Mixed?</th></tr>
+<tr><td><b>A. Uniform panel</b></td><td>one quantity, one source, many units</td><td>electricity, traffic, pedestrian counts, smart meters, LOOP Seattle, ERCOT regions</td><td>no</td></tr>
+<tr><td><b>B. One quantity, many groups</b></td><td>same quantity, units in different groups</td><td>M5 and Favorita (product categories, stores), Dominick, restaurant visitors (genres, areas)</td><td>mildly</td></tr>
+<tr><td><b>C. Several quantities, one source</b></td><td>different physical quantities, same place</td><td>KDD Cup 2018 (PM2.5, PM10, NO₂… in Beijing and London), ETT, Bitbrains, weather</td><td>yes, by quantity</td></tr>
+<tr><td><b>D. Competition collection</b></td><td>series gathered on purpose from many origins, to test methods on variety</td><td><b>M4</b> (6 domains × 6 frequencies), M3, tourism</td><td>strongly</td></tr>
+<tr><td><b>E. One series per quantity</b></td><td>every series is a different indicator</td><td>FRED-MD (~100 economic indicators)</td><td>completely; cannot be split usefully</td></tr>
+<tr><td><b>F. Synthetic</b></td><td>generated series</td><td>KernelSynth (Chronos)</td><td>not a source</td></tr>
+</table></div>
+<p class="note">For kind C we already use one quantity only in several cases (ETT, Bitbrains, temperature_rain: mean temperature; rideshare: mean price), which avoids mixing quantities. Kinds D and E are the true composites.</p>
+</div>
+<div class="card">
+<h2>Our 39 datasets, sorted (provisional)</h2>
+<p class="note">From the datasets' documentation; to be checked against their metadata before any decision. Labels are for Chronos-T5.</p>
+<div class="scroll"><table>
+<tr><th></th><th>Uniform (kinds A, and C with one quantity)</th><th>Mixed (kinds B, C, D, E)</th></tr>
+<tr><td><span class="tag seen">seen</span></td><td>electricity hourly, pedestrian counts, taxi 30 min, taxi 1 h, Uber hourly, Uber daily, temperature_rain, wind farms, solar, Mexico City bikes</td><td>M4 hourly, daily, weekly, monthly (D); KDD Cup 2018 (C); rideshare (B: routes, Uber/Lyft)</td></tr>
+<tr><td><span class="tag unseen">unseen</span></td><td>traffic, ERCOT, exchange rate, Australian electricity, ETT1, ETT2, LOOP Seattle, SZ taxi, Bitbrains ×2, COVID deaths, NN5 (ATMs), m_dense, BizITObs, Saugeen river</td><td>M5, Dominick, restaurant (B); tourism (D); FRED-MD (E)</td></tr>
+<tr><td><span class="tag cousin">cousin</span></td><td></td><td>M4 quarterly, M4 yearly (D; other M4 parts are seen); weather (C)</td></tr>
+</table></div>
+<p>Both kinds exist on both sides. That makes the confound <b>checkable</b>: compute the result among uniform datasets only, and among mixed ones only.</p>
+</div>
+</section>
+
+<section id="codec">
+<div class="card">
+<h2>Did CoDeC work on its mixed dataset?</h2>
+<p><b>Yes.</b> "Full Pile" is a random mix of samples from all Pile subsets, and the most diverse dataset in the paper by its own measure. As a training dataset it scores <b>~98–100%</b> on every Pile-trained model, like the uniform subsets (ArXiv, Wikipedia, GitHub). It also appears in the ablations (Fig. 9) and fine-tuning runs (Fig. 6) near 100%. No table lists it; it appears in Figures 5, 9, 6 and 11 (<code>docs/CoDeC.pdf</code>, p. 5, 7, 22).</p>
+</div>
+<div class="card">
+<h2>What the paper warns about: unseen mixtures</h2>
+<blockquote>"In large, diverse datasets with unrelated samples, minimal information sharing between datapoints occurs. Hence, additional context may not improve predictions and can act as random noise, potentially yielding CoDeC scores up to 60%, even for unseen data. Our experiments suggest that this effect may be mitigated using more context samples." (A.3.2)</blockquote>
+<blockquote>"Scores may be affected by adversarial datasets, such as those with heavy duplication or mixtures of unrelated sources." (Sec. 4) … "Constructing datasets with artificially high contamination scores is more challenging but possible through combining several unrelated, diverse data sources." (A.3.2)</blockquote>
+<blockquote>"To adjust for such effects, the scores should be compared across multiple models on the same dataset. The most reliable approach is to include at least one model that is known to be non-contaminated with the target dataset." (A.5.2)</blockquote>
+<p><b>So the guideline is not "avoid mixtures".</b> A seen mixture is still detected; an unseen mixture risks a false alarm, because a mismatched context hurts anyway. The paper's remedies: more context, and comparing the same dataset across models.</p>
+</div>
+<div class="card">
+<h2>Other relevant facts from the paper</h2>
+<ul>
+<li><b>Mixing seen and unseen data</b> (C.5, Figs. 13–14): fine-tuning on mixtures of 75/50/25% training data gives intermediate scores, rising with the seen share.</li>
+<li><b>Samples per dataset:</b> 1,000 random samples (Appendix B); ~100 already give stable estimates (Sec. 3.4).</li>
+<li><b>One context sample</b> in front, Δ averaged over 5 seeds, the first 10 tokens of the target ignored (A.2).</li>
+</ul>
+</div>
+</section>
+
+<section id="method">
+<div class="card">
+<h2>How a mixture interacts with our method</h2>
+<p>The method's logic: if the model has <b>not</b> seen a dataset, an example from that dataset should help it predict a target from the same dataset. Inside a mixture, a random context often comes from another part (an M4 Finance target with an M4 Demographic context). That context carries little information, so it hurts whether or not the model saw the data, and seen and unseen move closer together.</p>
+<p>For us this weighs more than on text: under S5 the context already hurts 99% of seen and 87% of unseen targets (medians), so a little extra noise eats directly into the gap.</p>
+</div>
+<div class="card">
+<h2>Three side questions, explained</h2>
+<h3>1. Balance between seen and unseen</h3>
+<p><b>Idea:</b> if one group has many more mixed datasets than the other, the comparison partly measures mixing, not training. <b>Example:</b> if most seen datasets were mixtures and most unseen uniform, seen datasets would get "hurt" more often from mismatched contexts alone. <b>Why it matters:</b> it can create or hide an effect. <b>What to do:</b> check the result separately among uniform and among mixed datasets. <b>Priority: now</b>, it bears on whether the current result can be trusted.</p>
+<h3>2. Half-seen datasets (partial membership)</h3>
+<p><b>Idea:</b> what should a dataset score if only part of it was trained on? <b>Example:</b> "M4" as a whole when the model saw the monthly but not the yearly part; or a data owner of whom 3 of 10 sensors leaked. <b>CoDeC:</b> scores rise with the seen share. <b>Why it matters:</b> how to read an intermediate score. <b>Priority: later</b>, a separate experiment (fine-tune on a mixture, then test the whole and its parts).</p>
+<h3>3. Statistics with split datasets</h3>
+<p><b>Idea:</b> splitting M4 into 6 domains gives 6 "datasets", but not 6 independent pieces of evidence (one source, one label). A test that treats them as independent finds too small p-values. <b>What to do:</b> shuffle labels per parent dataset, or weight each parent equally. <b>Priority: only if pieces become the unit</b>; with the recommendation in tab 6 the main test stays on named datasets and the problem disappears.</p>
+</div>
+</section>
+
+<section id="debate">
+<div class="card">
+<h2>The question</h2>
+<p>When our method says "this dataset was in the training data", what counts as <b>a dataset</b>?</p>
+<ul>
+<li><b>Option 1, the dataset as named:</b> "M4 monthly", as it appears in Chronos's training list and in benchmarks.</li>
+<li><b>Option 2, a uniform piece of it:</b> "M4 monthly, Finance only", defined by the dataset's metadata (decided: metadata only, never clustering).</li>
+</ul>
+<p class="note">Two agents each defended one side, then read the other's case and answered it.</p>
+</div>
+<div class="cols">
+<div class="card">
+<div class="step">Agent 1 · option 1</div>
+<p><b>User:</b> an auditor or benchmark maintainer: "was benchmark M4 used to train this model?"</p>
+<ul>
+<li>Model makers only list datasets by name, so "M4 monthly was seen" is the only fact we have; "M4 monthly Finance was seen" is an inherited guess.</li>
+<li>Benchmark contamination is handled per named dataset in practice (GIFT-Eval built a separate pretraining set; Chronos splits its benchmarks by dataset).</li>
+<li>CoDeC and dataset-inference work (Maini et al. 2024) evaluate named datasets, so results stay comparable.</li>
+<li>The mixing problem can be fixed without changing the unit: take each target's context from its own part.</li>
+</ul>
+</div>
+<div class="card">
+<div class="step">Agent 2 · option 2</div>
+<p><b>User:</b> a data owner (utility, hospital, retailer): "was <i>my</i> data used?"</p>
+<ul>
+<li>The method needs the context to resemble the target; in a mixture it is close to noise, and CoDeC itself warns about "mixtures of unrelated sources".</li>
+<li>Mixed and uniform datasets may score differently regardless of training, which can fake part of the result.</li>
+<li>A data owner holds one uniform source, not a benchmark; rights and consent attach to sources.</li>
+<li>Scores of pieces can be combined into a dataset score, but a dataset score cannot be split back into pieces.</li>
+</ul>
+</div>
+</div>
+<div class="cols" style="margin-top:12px">
+<div class="card">
+<div class="step">Agent 1 conceded</div>
+<p>"Yes, mixing is a real problem for us, and it could even fake part of our result." Matched contexts fix the noise, but not every difference between mixed and uniform datasets; that needs separate checks.</p>
+</div>
+<div class="card">
+<div class="step">Agent 2 conceded</div>
+<p>"Yes, only the named dataset has a label we can verify, and the people who need answers today think in named datasets." But package labels are not perfectly clean either (filtering, train-only splits, Chronos's blending of series).</p>
+</div>
+</div>
+<div class="card key" style="margin-top:12px">
+<div class="step">Where both ended</div>
+<p><b>Keep the dataset as named</b> as the unit we make claims about, and <b>fix the mixing inside the method</b>: an M4 Finance target gets its context from M4 Finance. Scores per piece are reported as extra results. The claim stays where the labels are true (Agent 1); the context resembles the target (Agent 2).</p>
+<p><b>Still open:</b> mixed datasets may simply behave differently from uniform ones. Check it with the result among uniform and among mixed datasets separately, and with the E4 run.</p>
+</div>
+<p class="note">References used by the agents: Zawalski et al. 2025 (CoDeC, arXiv 2510.27055); Maini et al. 2024, "LLM Dataset Inference" (arXiv 2406.06443); Aksu et al. 2024, GIFT-Eval (arXiv 2410.10393); Longpre et al. 2023, Data Provenance Initiative (arXiv 2310.16787); Johansson et al. 2025, user-level membership inference for forecasting models (arXiv 2509.04169, not verified by us); EU AI Act training-content summary template (July 2025; an analogy, probably not binding for these models).</p>
+</section>
+
+<section id="next">
+<div class="card key">
+<h2>Recommendation</h2>
+<ul>
+<li><b>Unit of the main claim:</b> the dataset as named in the model's training list.</li>
+<li><b>User:</b> anyone asking about evaluation integrity ("can model M be evaluated zero-shot on X?"). The data owner is the motivation and the outlook, not the claim we test (we have no private data with known training status).</li>
+<li><b>Contexts:</b> from the target's own metadata part (for datasets without metadata, the whole dataset). Still CoDeC ("sample from the same dataset"), with "same" at the finest level the metadata gives; fixed in the plan, not tuned.</li>
+<li><b>Secondary results:</b> scores per piece for mixed datasets, including M4 quarterly/yearly (unseen) against the seen M4 parts.</li>
+</ul>
+</div>
+<div class="card">
+<h2>Checks against the confound</h2>
+<ol>
+<li><b>Result within uniform and within mixed datasets separately.</b> If the separation holds among uniform datasets alone, mixing cannot be producing it.</li>
+<li><b>Random-context ablation:</b> the same scores with contexts drawn anywhere in the dataset; the difference shows how much dilution there was.</li>
+<li><b>E4 with S5</b> (the strongest): the same model fine-tuned on group A or group B, scored on the same datasets. Every property of a dataset is identical on both sides; only membership changes. This is CoDeC's own advice (compare models on the same dataset) in its cleanest form.</li>
+</ol>
+</div>
+<div class="card">
+<h2>What changes in the stashed plan</h2>
+<div class="scroll"><table>
+<tr><th>Item</th><th>Before</th><th>Now</th></tr>
+<tr><td>Unit of the main test</td><td>pieces of datasets</td><td>datasets as named</td></tr>
+<tr><td>Contexts</td><td>from the piece</td><td>from the target's metadata part (same in practice)</td></tr>
+<tr><td>Scores per piece</td><td>main result</td><td>extra result</td></tr>
+<tr><td>Test</td><td>labels shuffled per parent</td><td>labels shuffled per dataset (nothing split to correct for)</td></tr>
+<tr><td>Required checks</td><td>—</td><td>uniform vs mixed separately; random-context ablation; E4 with S5</td></tr>
+</table></div>
+</div>
+<div class="card">
+<h2>Questions for the team</h2>
+<ol>
+<li>Do we agree that the claim is about datasets as named, because that is the only level where training membership is documented?</li>
+<li>Is drawing contexts from the target's metadata part a fair reading of CoDeC, or a change to the method that must be stated as such?</li>
+<li>Is E4 enough as the confound-free test, or do we also want to compare models with different training lists on the same datasets (e.g. Moirai, TimesFM)?</li>
+<li>Is "data owner" acceptable as outlook rather than claim?</li>
+<li>Which mixed datasets have usable metadata (M4 domains, KDD city and pollutant, M5 categories …)? This decides where matching is possible; to be checked before the run.</li>
+</ol>
+</div>
+</section>
+</main>
+<script>
+document.querySelectorAll("#tabs .btn").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("main section").forEach(s => s.classList.toggle("on", s.id === b.dataset.t));
+  document.querySelectorAll("#tabs .btn").forEach(x => x.classList.toggle("on", x === b));
+  history.replaceState(null, "", "#" + b.dataset.t); window.scrollTo({top: 0}); }));
+const start = document.querySelector(`#tabs .btn[data-t="${location.hash.slice(1)}"]`); if (start) start.click();
+</script>
+</body>
+</html>
