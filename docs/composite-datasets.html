@@ -52,7 +52,8 @@ ol, ul { padding-left:22px; } li { margin:3px 0; }
 <button class="btn" data-t="method">4 · Composites and our method</button>
 <button class="btn" data-t="debate">5 · The debate: unit and user</button>
 <button class="btn" data-t="gift">6 · Example: GIFT-Eval</button>
-<button class="btn" data-t="next">7 · Recommendation &amp; questions</button>
+<button class="btn" data-t="timenet">7 · TimeNet: shared recordings</button>
+<button class="btn" data-t="next">8 · Recommendation &amp; questions</button>
 </div></nav>
 <main>
 
@@ -67,7 +68,7 @@ ol, ul { padding-left:22px; } li { margin:3px 0; }
 <li><b>The open risk is a confound</b>: mixed and uniform datasets may behave differently regardless of training. Two checks: the AUC within uniform and within mixed datasets separately, and the E4 fine-tuning run, where the datasets are identical and only membership changes.</li>
 </ol>
 </div>
-<p class="note">Tabs 2–3 are background (dataset kinds, what the CoDeC paper reports). Tab 4 explains the three side questions (balance, half-seen datasets, statistics). Tab 5 is the debate step by step. Tab 6 applies it to GIFT-Eval, a benchmark whose models self-flag leakage. Tab 7 is the recommendation and the questions for the team.</p>
+<p class="note">Tabs 2–3 are background (dataset kinds, what the CoDeC paper reports). Tab 4 explains the three side questions (balance, half-seen datasets, statistics). Tab 5 is the debate step by step. Tab 6 applies it to GIFT-Eval, a benchmark whose models self-flag leakage. Tab 7 adds TimeNet (datasets as views over shared recordings, and overlap between named datasets). Tab 8 is the recommendation and the questions for the team.</p>
 </section>
 
 <section id="types">
@@ -143,7 +144,7 @@ ol, ul { padding-left:22px; } li { margin:3px 0; }
 <h3>2. Half-seen datasets (partial membership)</h3>
 <p><b>Idea:</b> what should a dataset score if only part of it was trained on? <b>Example:</b> "M4" as a whole when the model saw the monthly but not the yearly part; or a data owner of whom 3 of 10 sensors leaked. <b>CoDeC:</b> scores rise with the seen share. <b>Why it matters:</b> how to read an intermediate score. <b>Priority: later</b>, a separate experiment (fine-tune on a mixture, then test the whole and its parts).</p>
 <h3>3. Statistics with split datasets</h3>
-<p><b>Idea:</b> splitting M4 into 6 domains gives 6 "datasets", but not 6 independent pieces of evidence (one source, one label). A test that treats them as independent finds too small p-values. <b>What to do:</b> shuffle labels per parent dataset, or weight each parent equally. <b>Priority: only if pieces become the unit</b>; with the recommendation in tab 7 the main test stays on named datasets and the problem disappears.</p>
+<p><b>Idea:</b> splitting M4 into 6 domains gives 6 "datasets", but not 6 independent pieces of evidence (one source, one label). A test that treats them as independent finds too small p-values. <b>What to do:</b> shuffle labels per parent dataset, or weight each parent equally. <b>Priority: only if pieces become the unit</b>; with the recommendation in tab 8 the main test stays on named datasets and the problem disappears.</p>
 </div>
 </section>
 
@@ -231,6 +232,39 @@ ol, ul { padding-left:22px; } li { margin:3px 0; }
 </div>
 </section>
 
+<section id="timenet">
+<div class="card">
+<h2>TimeNet: datasets as views over shared recordings</h2>
+<p><b>Paper:</b> Maritsch, Stoffregen et al., "TimeNet: An Extensible Unified Data Infrastructure for Next-Generation Temporal Foundation Models" (<a href="https://arxiv.org/abs/2610.04407">arXiv 2610.04407</a>, Oct 2026; OpenTSLM group, incl. the Agentic Systems Lab, ETH). It does not discuss membership, contamination or leakage; the links below are indirect but bear on our unit question.</p>
+<ul>
+<li><b>Idea:</b> one data standard (TimeF) and a public registry. Data is stored once as <b>Dataset → Record → Source → Signal → Span</b> (a Record is one observation such as a patient visit; a Source says where data came from and can nest; a Signal is one value stream; a Span a time interval). Tasks (classification, forecasting, question answering, generation …) are <b>views</b> over the same recordings. Datasets are versioned registry entries, <code>org/name@version</code>.</li>
+<li><b>Result:</b> pooling four datasets beats training on one (OpenTSLM average F1 29.2 → 33.3). The field is moving toward mixed training sets on purpose.</li>
+</ul>
+</div>
+<div class="card key">
+<h2>What matters for us</h2>
+<ol>
+<li><b>Repackaging breaks dataset names as membership labels.</b> Their Table 4 has an "Overlap" column: SLIP overlaps Sleep-EDF, PTB-XL and Capture-24; VerbalTS overlaps ETTm1 and Weather; ECG-QA is built on PTB-XL. A model trained on SLIP has seen Sleep-EDF recordings even if "Sleep-EDF" is not on its training list. Named datasets are views; the recordings are what a model actually saw. Labels can be wrong in both directions. We already have small cases (electricity_15min and electricity_hourly measure the same clients; the "cousins").</li>
+<li><b>Splits are stored per record</b> (<code>split: train</code>). If model makers documented which registry entries, versions and splits they trained on, membership labels would exist far below today's lists of names, which would remove our "labels only exist for named datasets" limit.</li>
+<li><b>A possible ground-truth pair in the lab:</b> OpenTSLM-Single (one dataset) vs OpenTSLM-Pooled (four datasets), same architecture and settings, different training data: the E4 design, already existing. Caveats: these are time-series <i>language</i> models (Llama-3.2-1B based) for health question answering, not forecasting models; whether the checkpoints are public is not checked.</li>
+</ol>
+</div>
+<div class="card">
+<h2>A third answer to the unit question</h2>
+<div class="scroll"><table>
+<tr><th>TimeNet level</th><th>Our debate</th></tr>
+<tr><td>Registry entry <code>org/name@version</code></td><td>"the dataset as named" (Agent 1), but <b>versioned</b>, which fixes Agent 1's admitted weakness that names such as "M4 monthly" differ across Chronos, GIFT-Eval and Monash</td></tr>
+<tr><td>Source (provenance, nestable)</td><td>"metadata-defined piece" (Agent 2): one device, one sensor network, one origin</td></tr>
+<tr><td>Record / Signal / Span</td><td>sample and time-window membership (the GIFT-Eval time-axis question, tab 6)</td></tr>
+</table></div>
+<ul>
+<li><b>Claim at the level the training list names</b>, using a versioned name where one exists.</li>
+<li><b>Define pieces by provenance (Source)</b>, which gives our "metadata only, never clustering" rule a principled source of metadata.</li>
+<li><b>Treat overlap between named datasets as a validity check:</b> before calling a dataset "unseen", check that its recordings do not appear inside another dataset the model did see. This is the cousin rule, made systematic, and a threat to our labels that the debate (tab 5) did not cover.</li>
+</ul>
+</div>
+</section>
+
 <section id="next">
 <div class="card key">
 <h2>Recommendation</h2>
@@ -268,6 +302,7 @@ ol, ul { padding-left:22px; } li { margin:3px 0; }
 <li>Is E4 enough as the confound-free test, or do we also want to compare models with different training lists on the same datasets (e.g. Moirai, TimesFM)?</li>
 <li>Is "data owner" acceptable as outlook rather than claim?</li>
 <li>Which mixed datasets have usable metadata (M4 domains, KDD city and pollutant, M5 categories …)? This decides where matching is possible; to be checked before the run.</li>
+<li>Do we add an overlap check to the labels (are the recordings of an "unseen" dataset inside a seen one?), and should membership mean the <b>data</b> or the <b>task or benchmark</b> (the same recordings under another task, tab 7)?</li>
 </ol>
 </div>
 </section>
