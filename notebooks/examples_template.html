@@ -14,7 +14,18 @@ header { padding-top:26px; }
 h1 { font-size:1.7rem; margin:0 0 4px; } .sub { color:var(--muted); margin:0 0 12px; }
 nav.tabs { position:sticky; top:0; z-index:5; background:var(--bg); border-bottom:1px solid var(--line); }
 nav.tabs div { max-width:1200px; margin:0 auto; padding:8px 16px; display:flex; gap:6px; }
-nav.tabs button { font:inherit; font-size:0.9rem; padding:7px 14px; border-radius:999px; border:1px solid var(--accent); background:var(--accent); color:#fff; }
+nav.tabs button { font:inherit; font-size:0.9rem; padding:7px 14px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--fg); cursor:pointer; }
+nav.tabs button.on { border-color:var(--accent); background:var(--accent); color:#fff; }
+main > section { display:none; } main > section.on { display:block; }
+details.ex { margin:0 0 10px; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+details.ex > summary { cursor:pointer; padding:9px 14px; font-size:0.9rem; list-style:none; display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; }
+details.ex > summary::-webkit-details-marker { display:none; }
+details.ex > summary::before { content:"▸"; color:var(--muted); width:1em; transition:transform .15s; }
+details.ex[open] > summary::before { transform:rotate(90deg); }
+details.ex > summary:hover { background:var(--tint); }
+details.ex figure { margin:0; border:0; border-top:1px solid var(--line); border-radius:0; }
+details.guide { margin:12px 0; } details.guide > summary { cursor:pointer; font-weight:600; }
+.tools { display:flex; gap:6px; margin:10px 0; } .tools button { font:inherit; font-size:0.82rem; padding:4px 10px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--fg); cursor:pointer; }
 .jump { display:flex; flex-wrap:wrap; gap:6px; margin:14px 0; }
 .jump a { text-decoration:none; color:var(--fg); background:var(--card); border:1px solid var(--line); border-radius:999px; padding:4px 10px; font-size:0.85rem; }
 .tag { font-size:0.72rem; font-weight:600; padding:1px 7px; border-radius:999px; }
@@ -38,10 +49,9 @@ th { background:var(--tint); } td.n { font-variant-numeric:tabular-nums; }
 <h1>Target examples: CoDeC's Figure 1 on single time-series targets</h1>
 <p class="sub">codec-ts · Chronos-T5-small · no own past (NH1 setup) · 7 datasets × 2 examples · made by <code>notebooks/examples_fig1.ipynb</code>, images in <code>figures/8_examples/</code></p>
 </header>
-<nav class="tabs"><div><button>Examples</button></div></nav>
+<nav class="tabs"><div id="tabs"><button class="on" data-t="seen">Seen by Chronos-T5 ({{N_seen}} datasets)</button><button data-t="unseen">Unseen ({{N_unseen}} datasets)</button></div></nav>
 <main>
-<div class="box">
-<p><b>How to read each figure</b></p>
+<details class="box guide"><summary>How to read each figure</summary>
 <ul>
 <li><b>Middle row:</b> one target (the first 64 values of a datapoint, nothing of its own past) scored by the model without and with <b>one other datapoint of the same dataset</b> in front, scale version <b>S5</b> (context and target each divided by their own size). Gray bar = log-probability of that value without context (closer to 0 = more confident); thin bar = the change with the context (<span class="pos">green</span> helped, <span class="neg">red</span> hurt); blue line = running total. Left: all 64 values. Right: without the first value, which carries the "jump" (the model reads the target as the next value of the context series).</li>
 <li><b>Bottom row:</b> what the model actually reads: the token (bin number, 0–4095) of each value of the context (gray) and the target (black) under three scalings: <b>S1</b> both divided by the target's size, <b>S3</b> both by the context's size, <b>S5</b> each by its own size. Red dashed lines = the lowest and highest bin: values beyond are squashed ("clipped"). Each panel is zoomed to the bins actually used.</li>
@@ -49,14 +59,16 @@ th { background:var(--tint); } td.n { font-variant-numeric:tabular-nums; }
 <li>Targets and contexts were chosen by a fixed seeded rule, not by looking. For M4 only the <b>Finance</b> series are used (targets and contexts), at three frequencies. On text, CoDeC expects mostly green on unseen and mostly red on seen data.</li>
 <li>Single examples are illustrations: across all targets (the GPU jobs), seen and unseen datasets score alike in S1–S4, with some separation only in S5.</li>
 </ul>
-</div>
-<p><b>Jump to:</b></p>
-<div class="jump">{{NAV}}</div>
-<table>
-<tr><th>Dataset</th><th>Label</th><th>Ex.</th><th>Target comes from</th><th>Context comes from</th><th>Mean change, all 64</th><th>Without value 1</th></tr>
-{{SUMMARY}}
-</table>
-{{SECTIONS}}
+</details>
+{{GROUPS}}
 </main>
+<script>
+document.querySelectorAll("#tabs button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("main > section").forEach(s => s.classList.toggle("on", s.id === "g-" + b.dataset.t));
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b)); history.replaceState(null, "", "#" + b.dataset.t); }));
+document.querySelectorAll(".tools button").forEach(b => b.addEventListener("click", () =>
+  b.closest("section").querySelectorAll("details.ex").forEach(d => d.open = b.dataset.open === "1")));
+const start = document.querySelector(`#tabs button[data-t="${location.hash.slice(1)}"]`); if (start) start.click();
+</script>
 </body>
 </html>
