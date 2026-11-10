@@ -69,19 +69,18 @@ ul { margin:6px 0; padding-left:20px; }
 <nav><div id="tabs">
 <button class="btn on" data-t="often">1 · How often it helps</button>
 <button class="btn" data-t="much">2 · How much</button>
-<button class="btn" data-t="first">3 · The first value</button>
-<button class="btn" data-t="datasets">4 · Datasets &amp; method</button>
+<button class="btn" data-t="datasets">3 · Datasets &amp; method</button>
 </div></nav>
 <main>
 
 <section id="often" class="on">
 <div class="card">
 <h2>How often does the context help?</h2>
-<p class="note">Each bar is one dataset's 500 experiments: <b>green</b> the share where the context helped, <b>red</b> the share where it hurt. The last row of each group puts all its datasets' experiments together.</p>
-<div class="controls"><span>Score:</span><button class="btn on" data-mode="skip1">without the first value</button><button class="btn" data-mode="all">all 64 values</button></div>
-<div id="bars"></div>
-<div class="axis"><div></div><div class="ticks" id="ax-often"></div><div></div></div>
-<div class="key"><span><i style="width:22px;height:10px;background:var(--good)"></i>helped</span><span><i style="width:22px;height:10px;background:var(--bad)"></i>hurt</span><span>number = share helped</span></div>
+<p class="note">Each bar is one dataset's 500 experiments. <b>Dark green</b>: the context helped, counting all 64 values. <b>Light green</b>: it helped only once the target's first value is left out. <b>Red</b>: it hurt either way. The last row of each group puts all its datasets' experiments together.</p>
+<p class="note">Why the first value matters: with a context in front, the model reads the target's first value as the <b>next value of the context series</b>. When the two series are at different levels, that value looks like a sudden jump and gets a very low probability, often enough to outweigh the other 63 values. The light green is the help it hides.</p>
+<div id="bars" class="wide"></div>
+<div class="axis wide"><div></div><div class="ticks" id="ax-often"></div><div></div></div>
+<div class="key"><span><i style="width:22px;height:10px;background:var(--good)"></i>helped with all 64 values</span><span><i style="width:22px;height:10px;background:var(--good-l)"></i>helped only without the first value</span><span><i style="width:22px;height:10px;background:var(--bad)"></i>hurt either way</span><span>numbers = helped, all 64 → without the first value</span></div>
 </div>
 <p class="note" id="note-often"></p>
 </section>
@@ -97,17 +96,6 @@ ul { margin:6px 0; padding-left:20px; }
 <p class="note" id="note-much"></p>
 </section>
 
-<section id="first">
-<div class="card">
-<h2>The damage done by the first value</h2>
-<p class="note">With a context in front, the model reads the target's first value as the <b>next value of the context series</b>. When the two series are at different levels, that first value looks like a sudden jump and gets a very low probability, often enough to outweigh the other 63 values. <b>Dark green</b>: helped even with all 64 values. <b>Light green</b>: helped only once the first value is left out, so the first value alone turned these into "hurt". <b>Red</b>: hurt either way.</p>
-<div id="first-bars" class="wide"></div>
-<div class="axis wide"><div></div><div class="ticks" id="ax-first"></div><div></div></div>
-<div class="key"><span><i style="width:22px;height:10px;background:var(--good)"></i>helped with all 64 values</span><span><i style="width:22px;height:10px;background:var(--good-l)"></i>helped only without the first value</span><span><i style="width:22px;height:10px;background:var(--bad)"></i>hurt either way</span><span>numbers = helped, all 64 → without the first value</span></div>
-</div>
-<p class="note" id="note-first"></p>
-</section>
-
 <section id="datasets">
 <div class="card">
 <h2>The datasets (and the numbers behind the charts)</h2>
@@ -116,7 +104,7 @@ ul { margin:6px 0; padding-left:20px; }
 <dt>Seen by Chronos-T5?</dt><dd>Whether the dataset is in Chronos-T5's documented training data, and where that comes from.</dd>
 <dt>Series</dt><dd>How many series of the dataset could be used (for M4: of that domain and frequency only).</dd>
 <dt>Datapoints</dt><dd>How many pieces of up to 512 values those series give; targets and contexts are drawn from these.</dd>
-<dt>Helped</dt><dd>Share of the 500 experiments (100 targets × 5 contexts) where the context raised the target's score (tab 1, green).</dd>
+<dt>Helped</dt><dd>Share of the 500 experiments (100 targets × 5 contexts) where the context raised the target's score (tab 1, all green).</dd>
 <dt>Typical change</dt><dd>Median change in log-probability per value, with context − without; below 0 = hurt (tab 2, line in the box).</dd>
 </dl>
 </div>
@@ -178,16 +166,18 @@ function rows(root, sortKey, build) {
     }
   }
 }
-// 1 · how often: helped (green) | hurt (red)
-let oftenMode = "skip1";
+// 1 · how often: helped with all 64 (dark green) + helped only without the first value (light green) + hurt (red)
 function drawOften() {
-  const k = "helped_" + oftenMode;
-  rows(document.getElementById("bars"), d => d[k], d => [stack([[d[k], "--good"], [1 - d[k], "--bad"]]), pct(d[k])]);
+  rows(document.getElementById("bars"), d => d.helped_skip1, d => {
+    const a = d.helped_all, s = d.helped_skip1;
+    return [stack([[Math.min(a, s), "--good"], [Math.max(0, s - a), "--good-l"], [1 - Math.max(a, s), "--bad"]]), `${pct(a)} → ${pct(s)}`];
+  });
   ticks("ax-often", [0, .25, .5, .75, 1], pct, 0, 1);
-  const s = pooled("seen")[k], u = pooled("unseen")[k];
-  document.getElementById("note-often").textContent = `All experiments together, ${oftenMode === "skip1" ? "without the first value" : "with all 64 values"}: ` +
-    `the context helped in ${pct(s)} of the seen experiments and ${pct(u)} of the unseen ones. CoDeC predicts exactly this direction (an example helps more ` +
-    `when the model has not seen the data), but even on unseen data the context hurts most of the time.`;
+  const s = pooled("seen"), u = pooled("unseen");
+  document.getElementById("note-often").textContent = `All experiments together: the context helped ${pct(s.helped_all)} of the seen and ${pct(u.helped_all)} of the unseen ` +
+    `experiments counting all 64 values, and ${pct(s.helped_skip1)} vs ${pct(u.helped_skip1)} without the first value. CoDeC predicts this direction (an example ` +
+    `helps more when the model has not seen the data), but even on unseen data the context hurts most of the time. The first value hides more help on unseen ` +
+    `data (${pct(u.helped_skip1 - u.helped_all)} of experiments vs ${pct(s.helped_skip1 - s.helped_all)}), so the gap between the groups opens when it is left out.`;
 }
 // 2 · how much: box plots in CoDeC Figure 3's layout
 let muchMode = "skip1";
@@ -238,19 +228,7 @@ function drawMuch() {
     `and ${f2(quant(mu, .5))} for all unseen ones (Cumulative). But the datasets overlap: the least-hurt seen dataset (${best.name}, ${f2(quant(best[k], .5))}) ` +
     `is hurt less than the most-hurt unseen one (${worst.name}, ${f2(quant(worst[k], .5))}), so the typical change alone cannot sort every dataset into the right group.`;
 }
-// 3 · the first value: helped with all 64 (green) + helped only without the first value (light green) + hurt (red)
-function drawFirst() {
-  rows(document.getElementById("first-bars"), d => d.helped_skip1, d => {
-    const a = d.helped_all, s = d.helped_skip1;
-    return [stack([[Math.min(a, s), "--good"], [Math.max(0, s - a), "--good-l"], [1 - Math.max(a, s), "--bad"]]), `${pct(a)} → ${pct(s)}`];
-  });
-  ticks("ax-first", [0, .25, .5, .75, 1], pct, 0, 1);
-  const s = pooled("seen"), u = pooled("unseen");
-  document.getElementById("note-first").textContent = `The light green is what the first value costs. Leaving it out turns ${pct(s.helped_skip1 - s.helped_all)} of the seen ` +
-    `experiments from hurt to helped, and ${pct(u.helped_skip1 - u.helped_all)} of the unseen ones: the first value hides more of the help on unseen data, ` +
-    `which is why the gap between the groups opens when it is left out.`;
-}
-// 4 · table
+// 3 · table
 function drawTable() {
   const head = `<tr><th>Dataset</th><th>What it is</th><th>Freq.</th><th>Seen by Chronos-T5?</th><th class="n">Series</th><th class="n">Datapoints</th>
     <th class="n">Helped<br>(without 1st)</th><th class="n">Helped<br>(all 64)</th><th class="n">Typical change<br>(without 1st)</th></tr>`;
@@ -259,13 +237,13 @@ function drawTable() {
     <td class="n">${pct(d.helped_skip1)}</td><td class="n">${pct(d.helped_all)}</td><td class="n">${f2(d.q_skip1[2])}</td></tr>`).join("");
   document.getElementById("dtable").innerHTML = head + body;
 }
-for (const [sec, set] of [["often", m => { oftenMode = m; drawOften(); }], ["much", m => { muchMode = m; drawMuch(); }]])
+for (const [sec, set] of [["much", m => { muchMode = m; drawMuch(); }]])
   document.querySelectorAll(`#${sec} .controls .btn`).forEach(b => b.addEventListener("click", () => {
     document.querySelectorAll(`#${sec} .controls .btn`).forEach(x => x.classList.toggle("on", x === b)); set(b.dataset.mode); }));
 document.querySelectorAll("#tabs .btn").forEach(b => b.addEventListener("click", () => {
   document.querySelectorAll("main section").forEach(s => s.classList.toggle("on", s.id === b.dataset.t));
   document.querySelectorAll("#tabs .btn").forEach(x => x.classList.toggle("on", x === b)); window.scrollTo({top: 0}); }));
-drawOften(); drawMuch(); drawFirst(); drawTable();
+drawOften(); drawMuch(); drawTable();
 const start = location.hash.slice(1);
 if (start) { const b = document.querySelector(`#tabs .btn[data-t="${start}"]`); if (b) b.click(); }
 </script>
