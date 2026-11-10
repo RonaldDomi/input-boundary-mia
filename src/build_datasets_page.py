@@ -30,20 +30,17 @@ def summaries():
             v = g[col].to_numpy()
             d[f"helped_{k}"] = float((v > 0).mean())
             d[f"q_{k}"] = [float(x) for x in np.percentile(v, Q)]
+            d[f"d_{k}"] = [round(float(x), 3) for x in v]  # every experiment, for the box plot's points
         out.append(d)
     return out
 
 
 def main():
     data = summaries()
-    med = {(grp, k): float(np.median([d[f"helped_{k}"] for d in data if d["group"] == grp]))
-           for grp in ["seen", "unseen"] for k in ["skip1", "all"]}
-    page = (Path(__file__).with_name("datasets_page_template.html").read_text()
-            .replace("__DATA__", json.dumps(data))
-            .replace("__SEEN_SKIP1__", f"{med[('seen', 'skip1')]:.0%}").replace("__UNSEEN_SKIP1__", f"{med[('unseen', 'skip1')]:.0%}")
-            .replace("__SEEN_ALL__", f"{med[('seen', 'all')]:.0%}").replace("__UNSEEN_ALL__", f"{med[('unseen', 'all')]:.0%}"))
+    page = Path(__file__).with_name("datasets_page_template.html").read_text().replace("__DATA__", json.dumps(data))
     (ROOT / "datasets.html").write_text(page)
-    print("written datasets.html;", {f"{g} {k}": f"{v:.0%}" for (g, k), v in med.items()})
+    helped = {(g, k): np.mean([d[f"helped_{k}"] for d in data if d["group"] == g]) for g in ["seen", "unseen"] for k in ["skip1", "all"]}
+    print("written datasets.html; helped, all experiments of a group:", {f"{g} {k}": f"{v:.0%}" for (g, k), v in helped.items()})
 
 
 if __name__ == "__main__":
