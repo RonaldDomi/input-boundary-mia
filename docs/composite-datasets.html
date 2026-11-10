@@ -51,7 +51,8 @@ ol, ul { padding-left:22px; } li { margin:3px 0; }
 <button class="btn" data-t="codec">3 · What CoDeC says</button>
 <button class="btn" data-t="method">4 · Composites and our method</button>
 <button class="btn" data-t="debate">5 · The debate: unit and user</button>
-<button class="btn" data-t="next">6 · Recommendation &amp; questions</button>
+<button class="btn" data-t="gift">6 · Example: GIFT-Eval</button>
+<button class="btn" data-t="next">7 · Recommendation &amp; questions</button>
 </div></nav>
 <main>
 
@@ -66,7 +67,7 @@ ol, ul { padding-left:22px; } li { margin:3px 0; }
 <li><b>The open risk is a confound</b>: mixed and uniform datasets may behave differently regardless of training. Two checks: the AUC within uniform and within mixed datasets separately, and the E4 fine-tuning run, where the datasets are identical and only membership changes.</li>
 </ol>
 </div>
-<p class="note">Tabs 2–3 are background (dataset kinds, what the CoDeC paper reports). Tab 4 explains the three side questions (balance, half-seen datasets, statistics). Tab 5 is the debate step by step. Tab 6 is the recommendation and the questions for the team.</p>
+<p class="note">Tabs 2–3 are background (dataset kinds, what the CoDeC paper reports). Tab 4 explains the three side questions (balance, half-seen datasets, statistics). Tab 5 is the debate step by step. Tab 6 applies it to GIFT-Eval, a benchmark whose models self-flag leakage. Tab 7 is the recommendation and the questions for the team.</p>
 </section>
 
 <section id="types">
@@ -142,7 +143,7 @@ ol, ul { padding-left:22px; } li { margin:3px 0; }
 <h3>2. Half-seen datasets (partial membership)</h3>
 <p><b>Idea:</b> what should a dataset score if only part of it was trained on? <b>Example:</b> "M4" as a whole when the model saw the monthly but not the yearly part; or a data owner of whom 3 of 10 sensors leaked. <b>CoDeC:</b> scores rise with the seen share. <b>Why it matters:</b> how to read an intermediate score. <b>Priority: later</b>, a separate experiment (fine-tune on a mixture, then test the whole and its parts).</p>
 <h3>3. Statistics with split datasets</h3>
-<p><b>Idea:</b> splitting M4 into 6 domains gives 6 "datasets", but not 6 independent pieces of evidence (one source, one label). A test that treats them as independent finds too small p-values. <b>What to do:</b> shuffle labels per parent dataset, or weight each parent equally. <b>Priority: only if pieces become the unit</b>; with the recommendation in tab 6 the main test stays on named datasets and the problem disappears.</p>
+<p><b>Idea:</b> splitting M4 into 6 domains gives 6 "datasets", but not 6 independent pieces of evidence (one source, one label). A test that treats them as independent finds too small p-values. <b>What to do:</b> shuffle labels per parent dataset, or weight each parent equally. <b>Priority: only if pieces become the unit</b>; with the recommendation in tab 7 the main test stays on named datasets and the problem disappears.</p>
 </div>
 </section>
 
@@ -194,6 +195,40 @@ ol, ul { padding-left:22px; } li { margin:3px 0; }
 <p><b>Still open:</b> mixed datasets may simply behave differently from uniform ones. Check it with the result among uniform and among mixed datasets separately, and with the E4 run.</p>
 </div>
 <p class="note">References used by the agents: Zawalski et al. 2025 (CoDeC, arXiv 2510.27055); Maini et al. 2024, "LLM Dataset Inference" (arXiv 2406.06443); Aksu et al. 2024, GIFT-Eval (arXiv 2410.10393); Longpre et al. 2023, Data Provenance Initiative (arXiv 2310.16787); Johansson et al. 2025, user-level membership inference for forecasting models (arXiv 2509.04169, not verified by us); EU AI Act training-content summary template (July 2025; an analogy, probably not binding for these models).</p>
+</section>
+
+<section id="gift">
+<div class="card">
+<h2>Example: GIFT-Eval</h2>
+<p><b>GIFT-Eval is a benchmark suite, not a dataset.</b> It has 23 datasets from 7 domains, cut into <b>97 configurations</b> of the form dataset × frequency × forecast length (e.g. <code>electricity/15T/short</code>). It is mixed at three levels:</p>
+<ol>
+<li><b>Across datasets:</b> electricity, traffic, cloud metrics, weather … side by side.</li>
+<li><b>Inside some datasets:</b> composites such as M4 are themselves mixtures.</li>
+<li><b>Over time:</b> each dataset has a <b>train split</b> and a <b>test split</b> of the same series; models may train on the train split and are evaluated on the test split.</li>
+</ol>
+</div>
+<div class="card">
+<h2>How the self-flag works</h2>
+<p>The leaderboard has a <b>"TestData Leakage" column</b>: one <b>Yes/No per submitted model</b>, set by the submitting team itself. The rule:</p>
+<blockquote>"If your training data includes any dataset that is part of our test corpus it must be labeled as Yes. Models trained solely on our provided training split do not count as leaking."</blockquote>
+<p>A separate <b>"zero-shot"</b> tag marks models that did not train on any GIFT-Eval split at all.</p>
+</div>
+<div class="card key">
+<h2>How we read it</h2>
+<ol>
+<li><b>The flag is a per-dataset question, summarized.</b> "Any dataset that is part of our test corpus" turns 23 per-dataset questions into one Yes/No: one leaked dataset is enough for Yes. GIFT-Eval itself thinks in named datasets, which supports our choice of unit.</li>
+<li><b>Our method could replace "Yes/No, trust us" with a per-dataset map:</b> which of the 23 datasets (or 97 configurations) look seen to this model. An independent check of a self-report, and probably the most concrete use case for the thesis.</li>
+<li><b>Never score "GIFT-Eval" as one pooled dataset.</b> For a given model it is a mix of seen and unseen datasets: the half-seen case (tab 4) in its most extreme form. Report per dataset, then summarize the way the flag does ("6 of 23 datasets look seen").</li>
+<li><b>Its configurations give metadata-defined pieces for free:</b> the frequency split is the benchmark's own, not our choice.</li>
+<li><b>Limitation: the time axis.</b> GIFT-Eval allows training on the train split and only calls the test split a leak. Our method detects familiarity with a dataset's distribution, and CoDeC reports that related data raises the score too (A.5.4). So a model trained on the earlier part of the series will very likely make the later part look seen. Our method can probably check the <b>zero-shot</b> tag ("never trained on this dataset"), but <b>not</b> the leakage flag ("never trained on these test windows").</li>
+<li><b>A natural ground-truth pair.</b> The GIFT-Eval authors noted partial leakage between foundation models' pretraining data and their test data, and pretrained new Moirai models on their leak-free pretraining set. A Moirai trained on its original corpus (which overlaps the test datasets) and one trained on the clean set give the same architecture with different training data: CoDeC's "compare against a model known not to have seen it", without fine-tuning anything ourselves. Which checkpoints are public is still to be checked.</li>
+</ol>
+</div>
+<div class="card">
+<h2>Already in our data</h2>
+<p>Ten of our unseen datasets (eight sources) come from GIFT-Eval: LOOP Seattle, SZ taxi, Bitbrains (×2), restaurant, ETT (×2), m_dense, BizITObs, Saugeen. They are unseen for Chronos-T5 because Chronos was trained before GIFT-Eval existed. For a newer model trained on GIFT-Eval's train split, the same datasets would be "seen, but no leak" by the leaderboard's rule.</p>
+<p class="note">Sources: <a href="https://arxiv.org/abs/2410.10393">GIFT-Eval paper (arXiv 2410.10393)</a> · <a href="https://github.com/SalesforceAIResearch/gift-eval">GIFT-Eval repository (leaderboard rules, leakage flag, configurations)</a> · <a href="https://huggingface.co/spaces/vencortexio/GIFT-Eval/blob/main/src/about.py">leaderboard space, about.py</a>. Whether M4 is part of GIFT-Eval and the exact train/test split rule were not re-checked.</p>
+</div>
 </section>
 
 <section id="next">
