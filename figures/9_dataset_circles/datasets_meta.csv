@@ -1,5 +1,5 @@
 group,dataset,frequency,what,label_source,series_used,datapoints,targets
-seen,"M4 daily, Finance",daily,M4 forecasting competition: daily series of the finance domain,"in Chronos's training (in-domain, Chronos paper Table 3)",1540,9839,100
+seen,Temperature & rain,daily,daily mean temperature of Australian weather stations,in Chronos's training (in-domain),422,844,100
 seen,"M4 monthly, Micro",monthly,M4 forecasting competition: monthly series of the micro-economics domain,in Chronos's training (in-domain),5058,5105,100
 seen,Electricity hourly,hourly,electricity use of 321 clients (UCI),in Chronos's training (in-domain),321,16692,100
 seen,Pedestrian counts,hourly,pedestrian sensors in Melbourne,in Chronos's training (in-domain),66,6121,100

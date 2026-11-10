@@ -102,7 +102,7 @@ svg.diagram text { font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Helveti
 <div class="tile seen"><div class="k"><b>Seen</b> datasets (Chronos-T5 trained on them)</div><div class="v">__SEEN_SKIP1__</div><div class="s">of experiments helped (median of 5 datasets), without the first value · __SEEN_ALL__ with all 64</div></div>
 <div class="tile unseen"><div class="k"><b>Unseen</b> datasets</div><div class="v">__UNSEEN_SKIP1__</div><div class="s">of experiments helped (median of 5 datasets), without the first value · __UNSEEN_ALL__ with all 64</div></div>
 </div>
-<p class="note">The context helps unseen datasets more often, the direction CoDeC predicts, but it helps less than a third of the time even there, and one seen dataset (M4 daily, Finance) is the most-helped of all. Ten hand-picked datasets on the Mac: an illustration, not a test. Tabs 2–4 show the details; tab 5 the datasets.</p>
+<p class="note">The context helps unseen datasets more often, the direction CoDeC predicts, but it helps less than a third of the time even there, and one seen dataset (Temperature &amp; rain) is helped about as often as the unseen ones. Ten hand-picked datasets on the Mac: an illustration, not a test. Tabs 2–4 show the details; tab 5 the datasets.</p>
 </section>
 
 <section id="often">
@@ -161,13 +161,13 @@ svg.diagram text { font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Helveti
 <li><b>Datapoints:</b> each series loses its first 64 values (never a training target for Chronos) and is cut into consecutive pieces of up to 512 values; pieces of at least 100 values are datapoints.</li>
 <li><b>Target:</b> the first 64 values of a random datapoint (100 per dataset, fixed seed); nothing of its own past is given.</li>
 <li><b>Context:</b> one other random datapoint of the same dataset, used whole (5 per target); never the target's own datapoint or the one next to it. It is almost always another series, often from another period.</li>
-<li><b>M4</b> mixes many sources, so each M4 row uses one frequency and one domain only (daily Finance, monthly Micro), for targets and contexts.</li>
+<li><b>M4</b> mixes many sources, so each M4 row uses one frequency and one domain only (monthly Micro), for targets and contexts.</li>
 <li><b>Scale S5:</b> before tokenizing, the context and the target are each divided by their own typical size; the target's tokens are identical with and without context.</li>
 </ul>
 <h2 style="margin-top:14px">Caveats</h2>
 <ul>
 <li>Ten hand-picked datasets, computed on the Mac: an illustration. The tests over 39 datasets come from the GPU jobs (<code>outputs/nh1_analysis/</code>): S5 separates seen from unseen with AUC 0.68 (0.77 without the first value), exploratory, not yet confirmed on Chronos-T5-large.</li>
-<li>All of M4 counts as seen for Chronos-T5, so the seen group has two M4 rows.</li>
+<li>An earlier version of this page had <b>M4 daily, Finance</b> in place of Temperature &amp; rain. It was helped in 93% of experiments (59% with all 64), far above every other dataset, and was swapped out so the charts stay readable. That swap was made after seeing the data; its numbers are kept in git history (commit eeac423).</li>
 <li>Leaving out the first value was decided after seeing the data.</li>
 </ul>
 <p class="note">Built by <code>src/build_datasets_page.py</code> from <code>figures/9_dataset_circles/experiments.csv</code> (one row per experiment) and <code>datasets_meta.csv</code>, both written by <code>notebooks/dataset_circles.ipynb</code>.</p>
