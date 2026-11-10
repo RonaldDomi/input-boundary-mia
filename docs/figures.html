@@ -383,6 +383,9 @@ th { background: var(--tint); }
 <div class="card"><a class="img" href="../figures/7_codec_as_on_text/nh1_scales_help.png" target="_blank"><img src="../figures/7_codec_as_on_text/nh1_scales_help.png" alt="Help term per dataset" loading="lazy"></a><div class="txt">
 <h4>CoDeC's help term, dataset by dataset</h4><p>One dot per dataset: how much less the same-dataset context hurts than another dataset's. CoDeC predicts green (unseen) above red (seen).</p>
 <p class="take"><b>Take-away:</b> the two clouds overlap almost completely in every version.</p><code>figures/7_codec_as_on_text/nh1_scales_help.png</code></div></div>
+<div class="card"><a class="img" href="../figures/7_codec_as_on_text/nh1_fig3_s1_s5.png" target="_blank"><img src="../figures/7_codec_as_on_text/nh1_fig3_s1_s5.png" alt="CoDeC Figure 3 layout, S1 to S5" loading="lazy"></a><div class="txt">
+<h4>CoDeC's Figure 3 layout, S1–S5 (Chronos-T5-small)</h4><p>One pair of boxes per scale version, every dot one dataset (16 seen in red, 20 unseen in blue), AUC above each pair. Left: share score; right: help term. Top: all 64 values; bottom: without the first value.</p>
+<p class="take"><b>Take-away:</b> S1–S4 do not separate (AUC 0.46–0.56); only S5 does, with the share score: 0.68 with all 64 values, 0.77 without the first value. S5 and leaving out the first value were both decided after seeing data, so this is exploratory.</p><code>figures/7_codec_as_on_text/nh1_fig3_s1_s5.png</code></div></div>
 </div>
 </section>
 
