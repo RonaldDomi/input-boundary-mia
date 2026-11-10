@@ -235,16 +235,55 @@ ol, ul { padding-left:22px; } li { margin:3px 0; }
 <section id="timenet">
 <div class="card">
 <h2>TimeNet: datasets as views over shared recordings</h2>
-<p><b>Paper:</b> Maritsch, Stoffregen et al., "TimeNet: An Extensible Unified Data Infrastructure for Next-Generation Temporal Foundation Models" (<a href="https://arxiv.org/abs/2610.04407">arXiv 2610.04407</a>, Oct 2026; OpenTSLM group, incl. the Agentic Systems Lab, ETH). It does not discuss membership, contamination or leakage; the links below are indirect but bear on our unit question.</p>
+<p><b>Paper:</b> Maritsch, Stoffregen et al., "TimeNet: An Extensible Unified Data Infrastructure for Next-Generation Temporal Foundation Models" (<a href="https://arxiv.org/abs/2610.04407">arXiv 2610.04407</a>, Oct 2026; OpenTSLM group, 21 institutions incl. the Agentic Systems Lab, ETH; code at github.com/OpenTSLM/TimeNet). It does not discuss membership, contamination or leakage; the links to our work are indirect but bear on our unit question.</p>
+
+<h3>The problem they address</h3>
+<p>"Temporal foundation models" (forecasting models such as Chronos, and time-series <i>language</i> models that read series and text) are meant to generalize across domains and tasks, but their data is fragmented. Datasets are released as self-contained, task-specific packages, each with its own format, preprocessing, annotations and loader. When a new task appears, the same recordings are <b>repackaged</b> into a new dataset rather than extended. Their example: the PTB-XL ECG recordings were released for classification, then repackaged as ECG-QA (question answering), the ECG-Reasoning-Benchmark (clinical reasoning) and PULSE (instruction tuning), each with its own format for the same signals.</p>
+
+<h3>Three contributions</h3>
+<ol>
+<li><b>A unified data standard (TimeF)</b> that separates the recordings from the task definitions, so classification, forecasting, question answering, generation etc. are tasks over one shared representation.</li>
+<li><b>Open software infrastructure</b> for submitting, cataloguing, versioning, splitting and loading datasets through one interface.</li>
+<li><b>A training and benchmarking framework</b> that turns any dataset in the standard into model inputs without dataset-specific code, so many datasets can be pooled for training.</li>
+</ol>
+<p class="note">Design principles: one interface for all datasets; extensible (new tasks and annotations without copying data); many-to-many links (a task can use several records, a record many tasks); composable (records, tasks, annotations reused across datasets). Integration cost drops from N datasets × M models to N connectors + M model adapters.</p>
+
+<h3>The data model</h3>
+<div class="scroll"><table>
+<tr><th>Object</th><th>What it is</th><th>Example</th></tr>
+<tr><td><b>Dataset</b></td><td>a versioned registry entry, <code>org/name@version</code>, immutable once published</td><td><code>org/dataset@1.0.0</code> (the paper's generic form)</td></tr>
+<tr><td><b>Record</b></td><td>one logical observation</td><td>a patient visit, an experiment session, a machine run</td></tr>
+<tr><td><b>Source</b></td><td>where the data came from; can contain child Sources, so the acquisition structure (device, sensor assembly) is kept explicitly, not hidden in signal names</td><td>a web gateway → its traffic monitor and health monitor</td></tr>
+<tr><td><b>Signal</b></td><td>one value stream with data type, unit and a time axis: <b>regular</b> (fixed frequency), <b>irregular</b> or <b>ordinal</b> (order without timestamps)</td><td>ECG lead II at 500 Hz, in mV</td></tr>
+<tr><td><b>Span</b></td><td>a point or interval on a record's timeline (or by position), used to localize annotations, task inputs and targets</td><td>seconds 12–18 of an EEG</td></tr>
+<tr><td><b>Annotation</b></td><td>a typed observation attached to any object, optionally to a span; content stored once, each use keeps its own provenance and confidence</td><td>"seizure: tonic-clonic", by a neurologist</td></tr>
+<tr><td><b>Task</b></td><td>references input records and a target (inline or via annotations); eight built-in types: classification, question answering, scalar prediction, temporal localization, forecasting, generation, editing, correspondence</td><td>"Is the rhythm normal?" → "healthy"</td></tr>
+</table></div>
+<p class="note">Storage: a JSON manifest, a <b>control plane</b> (a DuckDB database holding the hierarchy, annotations, tasks and their links) and a <b>values plane</b> (the signal arrays in Parquet or Zarr files). Metadata can be filtered with SQL without reading the arrays. Datasets enter through connectors (download → convert → derive schema → store); datasets that may not be redistributed can be rebuilt locally with a published connector. The registry holds 1.51 million task instances: 899k question answering, 484k classification, 131k generation, 441 temporal localization, 292 scalar prediction.</p>
+
+<h3>A taxonomy of time-series tasks</h3>
+<p>Task names mix several things (what is predicted, where the target lies, how it is asked). TimeNet describes every task by a <b>signature</b> of three parts:</p>
 <ul>
-<li><b>Idea:</b> one data standard (TimeF) and a public registry. Data is stored once as <b>Dataset → Record → Source → Signal → Span</b> (a Record is one observation such as a patient visit; a Source says where data came from and can nest; a Signal is one value stream; a Span a time interval). Tasks (classification, forecasting, question answering, generation …) are <b>views</b> over the same recordings. Datasets are versioned registry entries, <code>org/name@version</code>.</li>
-<li><b>Result:</b> pooling four datasets beats training on one (OpenTSLM average F1 29.2 → 33.3). The field is moving toward mixed training sets on purpose.</li>
+<li><b>output kind:</b> a value (label, number, text), a span, a signal, or an index (a choice among candidates);</li>
+<li><b>where the target lies relative to the input:</b> in the observed part, in a masked gap, in the future (or past), in an unobserved channel, or with no input at all;</li>
+<li><b>how many objects</b> the target is defined over: one, or two and more.</li>
 </ul>
+<p>The signatures fall into five families: <b>attribute inference</b> (classification, regression, captioning), <b>temporal localization</b> (anomaly or event localization, change points, segmentation), <b>future-directed inference</b> (forecasting, event and onset prediction), <b>relational inference</b> (comparison, alignment, retrieval) and <b>temporal synthesis</b> (generation, editing, imputation). Question answering is treated as an <i>interface</i>, not a family: "what happens next?" is forecasting asked in words. Constructors turn one task into another: <b>Shift</b> hides the end of a recording and makes it a forecasting target; <b>Mask</b> makes a gap or channel the target; <b>Reduce</b>, <b>Pair</b>, <b>Restrict</b>; and <b>Ask</b>, <b>Explain</b>, <b>Stream</b> change only how the task is presented (question, rationale, streaming input).</p>
+
+<h3>Experiments</h3>
+<ul>
+<li><b>Pooled training:</b> four question-answering datasets (Sleep-EDF, ECG-QA, HEARTS, ARFBench), two model families, each trained on one dataset ("Single") or all four ("Pooled"), same architecture and settings. OpenTSLM (Llama-3.2-1B based): pooled is better on all four, average F1 29.2 → 33.3 (the "14%"). SLIP (400M): better on Sleep-EDF and HEARTS, worse on ECG-QA (F1 33.9 → 30.0), which they attribute to its smaller size.</li>
+<li><b>Reading speed</b> on six datasets: not always faster than the original formats, but in comparable ranges and with fewer bytes transferred in several cases.</li>
+</ul>
+
+<h3>Limitations they state</h3>
+<p>Training was tested on few datasets and only on question answering and reasoning; a model spanning all tasks is future work. Interventional and counterfactual tasks, sequential decisions and multi-turn or agentic interaction are not yet covered by the task specification.</p>
 </div>
 <div class="card key">
 <h2>What matters for us</h2>
 <ol>
 <li><b>Repackaging breaks dataset names as membership labels.</b> Their Table 4 has an "Overlap" column: SLIP overlaps Sleep-EDF, PTB-XL and Capture-24; VerbalTS overlaps ETTm1 and Weather; ECG-QA is built on PTB-XL. A model trained on SLIP has seen Sleep-EDF recordings even if "Sleep-EDF" is not on its training list. Named datasets are views; the recordings are what a model actually saw. Labels can be wrong in both directions. We already have small cases (electricity_15min and electricity_hourly measure the same clients; the "cousins").</li>
+<li><b>Any recording can become a forecasting task</b> (the Shift constructor). Data released for classification or question answering can therefore end up in a forecasting model's training set without any forecasting dataset being named, which widens the overlap problem above.</li>
 <li><b>Splits are stored per record</b> (<code>split: train</code>). If model makers documented which registry entries, versions and splits they trained on, membership labels would exist far below today's lists of names, which would remove our "labels only exist for named datasets" limit.</li>
 <li><b>A possible ground-truth pair in the lab:</b> OpenTSLM-Single (one dataset) vs OpenTSLM-Pooled (four datasets), same architecture and settings, different training data: the E4 design, already existing. Caveats: these are time-series <i>language</i> models (Llama-3.2-1B based) for health question answering, not forecasting models; whether the checkpoints are public is not checked.</li>
 </ol>
