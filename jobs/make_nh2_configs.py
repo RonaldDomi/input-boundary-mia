@@ -48,7 +48,12 @@ def main():
     e4_ds = E4["datasets"]
     e4 = dict(out="outputs/nh2_e4_s5", models=E4["models"], **COMMON, datasets=e4_ds,
               parts={d: c for d, c in PARTS.items() if d in e4_ds}, other_of=partners(e4_ds, 2026_11_12))
-    for name, cfg in [("nh2_small_s5", main), ("nh2_e4_s5", e4)]:
+    # other Chronos-T5 sizes (2026-11-12): CoDeC's setup only, same datasets, targets and partners as the small run;
+    # the sanity contexts (noise, shuffled) were checked once on T5-small and are dropped
+    sizes = {f"nh2_{size}_s5": dict(main, out=f"outputs/nh2_{size}_s5", models=[f"amazon/chronos-t5-{size}"],
+                                    conditions=["same", "same_part", "other"], batch_size=128 if size == "large" else 256)
+             for size in ["mini", "base", "large"]}
+    for name, cfg in [("nh2_small_s5", main), ("nh2_e4_s5", e4), *sizes.items()]:
         (ROOT / "jobs" / f"{name}.json").write_text(json.dumps(cfg, indent=2) + "\n")
         print(name, len(cfg["datasets"]), "datasets, parts:", list(cfg["parts"]))
 
