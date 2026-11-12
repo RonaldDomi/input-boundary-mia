@@ -158,8 +158,14 @@ def contexts(cond_kinds, name, other_name, series, dps, other_series, other_dps,
         if kind == "same":
             out[kind] = same
         elif kind == "same_part":
+            picked = None
             if part_dps is not None and eligible(part_dps, exclude) >= min_part:
-                (j, s), out[kind] = pick_datapoint(series, part_dps, np.random.default_rng(base + [4]), exclude)
+                try:
+                    picked = pick_datapoint(series, part_dps, np.random.default_rng(base + [4]), exclude)
+                except RuntimeError:                    # every eligible datapoint of the part is flat or empty
+                    picked = None
+            if picked is not None:
+                (j, s), out[kind] = picked
                 where[kind] = (name, j, s, 0)
             else:
                 out[kind] = same
