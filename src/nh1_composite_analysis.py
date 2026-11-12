@@ -23,6 +23,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
+from scipy.stats import binomtest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import measure_nohist as M  # noqa: E402
@@ -118,17 +119,27 @@ def main():
     others = D[D.label.isin(["seen", "unseen"])].groupby("label").share.median()
     lines.append(f"  for comparison, median over all seen / unseen datasets: {others['seen']:.3f} / {others['unseen']:.3f}")
 
-    lines += ["", "== 3. Same-part vs other-part contexts inside composites (experiment level: one target, one seed)"]
-    rows = []
+    lines += ["", "== 3. Same-part vs other-part contexts inside composites (pooled rows: one target x seed x run; not independent)"]
+    rows, paired = [], []
     for name in PART:
         Y = matched(name, experiments(name))
         Y.to_parquet(OUT / f"experiments_{name}.parquet", index=False)
         for same, g in Y.groupby("same_part"):
             rows.append(dict(dataset=name, label=ALL_DATASETS[name]["label"], context="same part" if same else "other part",
                              experiments=len(g), share_hurt=float((g.delta < 0).mean()), median_delta=float(g.delta.median())))
+        # within-target comparison: targets with at least one same-part and one other-part run
+        m = Y.groupby(["seed", "target", "same_part"]).delta.mean().unstack("same_part").dropna()
+        diff = m[True] - m[False]
+        paired.append(dict(dataset=name, label=ALL_DATASETS[name]["label"], targets=len(diff),
+                           same_better=float((diff > 0).mean()), median_diff=float(diff.median()),
+                           sign_p=float(binomtest(int((diff > 0).sum()), int((diff != 0).sum())).pvalue)))
     P = pd.DataFrame(rows)
     P.to_csv(OUT / "same_vs_other_part.csv", index=False)
     lines += ["  " + l for l in P.round(3).to_string(index=False).splitlines()]
+    Q = pd.DataFrame(paired).sort_values("same_better", ascending=False)
+    Q.to_csv(OUT / "same_vs_other_part_paired.csv", index=False)
+    lines += ["", "== 3b. Within-target: share of targets whose mean Δ is higher with a same-part context (two-sided sign test)"]
+    lines += ["  " + l for l in Q.round(3).to_string(index=False).splitlines()]
     (OUT / "report.txt").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 

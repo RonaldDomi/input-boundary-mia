@@ -17,7 +17,7 @@ NH1 S5, Chronos-T5-small, skip 1 (exploratory; grouping rule in the script docst
      m4_hourly   seen  0.990   -0.004678
   for comparison, median over all seen / unseen datasets: 0.992 / 0.868
 
-== 3. Same-part vs other-part contexts inside composites (experiment level: one target, one seed)
+== 3. Same-part vs other-part contexts inside composites (pooled rows: one target x seed x run; not independent)
        dataset  label    context  experiments  share_hurt  median_delta
       m4_daily   seen other part          543       0.090         0.101
       m4_daily   seen  same part          457       0.094         0.104
@@ -37,3 +37,15 @@ NH1 S5, Chronos-T5-small, skip 1 (exploratory; grouping rule in the script docst
             m5 unseen  same part          380       0.971        -0.479
      rideshare   seen other part          520       0.352         0.055
      rideshare   seen  same part          480       0.285         0.078
+
+== 3b. Within-target: share of targets whose mean Δ is higher with a same-part context (two-sided sign test)
+       dataset  label  targets  same_better  median_diff  sign_p
+       weather cousin      162        0.864        0.161   0.000
+     m4_weekly   seen      143        0.699        0.165   0.000
+  kdd_cup_2018   seen      119        0.655        0.145   0.001
+     rideshare   seen      189        0.630        0.027   0.000
+  m4_quarterly cousin      132        0.614        0.042   0.011
+     m4_yearly cousin      146        0.603        0.041   0.016
+    m4_monthly   seen      134        0.552        0.019   0.261
+      m4_daily   seen      168        0.488       -0.002   0.817
+            m5 unseen      174        0.483       -0.013   0.705
