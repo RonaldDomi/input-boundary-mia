@@ -42,171 +42,264 @@ ol, ul { padding-left:22px; } li { margin:3px 0; }
 </head>
 <body>
 <header>
-<h1>Composite datasets: what they are, what CoDeC says, and what our unit of detection should be</h1>
-<p class="sub">codec-ts · team discussion note · 2026-11-10 · the NH2 run plan is on hold until this is settled (<code>docs/nh2-plan-draft.md</code>) · general time-series landscape: <a href="ts-landscape.html">ts-landscape.html</a></p>
+<h1>Composite datasets and the unit of detection</h1>
+<p class="sub">codec-ts · team discussion note · 2026-11-12 · the NH2 run plan is on hold until this is settled (<code>docs/nh2-plan-draft.md</code>) · general time-series landscape: <a href="ts-landscape.html">ts-landscape.html</a></p>
 </header>
 <nav><div id="tabs">
-<button class="btn on" data-t="summary">1 · Summary</button>
-<button class="btn" data-t="types">2 · Kinds of datasets</button>
+<button class="btn on" data-t="problem">1 · Problem statement</button>
+<button class="btn" data-t="bench">2 · Benchmarks</button>
 <button class="btn" data-t="codec">3 · What CoDeC says</button>
 <button class="btn" data-t="method">4 · Composites and our method</button>
-<button class="btn" data-t="debate">5 · The debate: unit and user</button>
+<button class="btn" data-t="options">5 · Unit of detection: options</button>
 <button class="btn" data-t="gift">6 · Example: GIFT-Eval</button>
-<button class="btn" data-t="timenet">7 · TimeNet: shared recordings</button>
+<button class="btn" data-t="timenet">7 · TimeNet</button>
 <button class="btn" data-t="next">8 · Recommendation &amp; questions</button>
 </div></nav>
 <main>
 
-<section id="summary" class="on">
-<div class="card key">
-<h2>In five points</h2>
-<ol>
-<li><b>Some of our datasets are mixtures.</b> M4 puts 100,000 series from 6 domains together; KDD Cup 2018 mixes cities and pollutants; FRED-MD is ~100 unrelated economic indicators. Others are uniform (one quantity, one source, many sensors or clients).</li>
-<li><b>CoDeC works on mixtures that were in training:</b> its most mixed dataset, "Full Pile", scores ~98–100% like every other training set. The paper's warning is about <b>unseen</b> mixtures: unrelated samples make the context act like noise, which pushes unseen scores up (false alarms, up to ~60%).</li>
-<li><b>For us this matters more than on text</b>, because our margin is thin: under S5 the context hurts 99% of seen and 87% of unseen targets (medians).</li>
-<li><b>Two agents debated the unit of detection</b> (named dataset for an auditor vs uniform piece for a data owner) and converged: claim results for the <b>dataset as named</b> in the training list, but draw each target's context from its <b>own metadata-defined part</b> (an M4 Finance target gets an M4 Finance context).</li>
-<li><b>The open risk is a confound</b>: mixed and uniform datasets may behave differently regardless of training. Two checks: the AUC within uniform and within mixed datasets separately, and the E4 fine-tuning run, where the datasets are identical and only membership changes.</li>
-</ol>
-</div>
-<p class="note">Tabs 2–3 are background (dataset kinds, what the CoDeC paper reports). Tab 4 explains the three side questions (balance, half-seen datasets, statistics). Tab 5 is the debate step by step. Tab 6 applies it to GIFT-Eval, a benchmark whose models self-flag leakage. Tab 7 adds TimeNet (datasets as views over shared recordings, and overlap between named datasets). Tab 8 is the recommendation and the questions for the team.</p>
-</section>
-
-<section id="types">
+<section id="problem" class="on">
 <div class="card">
-<h2>The layers of time-series data</h2>
+<h2>Terms used on this page</h2>
+<div class="scroll"><table>
+<tr><th>Term</th><th>Meaning here</th></tr>
+<tr><td><b>series</b></td><td>one quantity measured over time (TimeNet: a <i>Signal</i>)</td></tr>
+<tr><td><b>channel</b></td><td>one of several series recorded at the same timestamps for the same thing (temperature, humidity and wind of one station)</td></tr>
+<tr><td><b>source</b></td><td>where recordings come from: a device, a sensor network, an organisation's logs (TimeNet: a <i>Source</i>)</td></tr>
+<tr><td><b>named dataset</b></td><td>a collection of series published under a name, as it appears in a model's training list or a benchmark ("M4 monthly", "taxi_30min")</td></tr>
+<tr><td><b>variant</b></td><td>the <b>same recordings</b> processed differently: other resolution (hourly vs daily), other channels, missing values kept or removed, a subset of series, another time cut</td></tr>
+<tr><td><b>sibling</b></td><td>a named dataset from the <b>same collection</b> but with <b>different recordings</b> (M4 monthly vs M4 yearly). Our code calls these "cousins".</td></tr>
+<tr><td><b>remix</b></td><td>a named dataset built from old recordings plus new ones, or repackaging another dataset's recordings</td></tr>
+<tr><td><b>piece</b></td><td>a part of a named dataset defined by its metadata (M4 monthly, Finance only)</td></tr>
+<tr><td><b>uniform</b> / <b>composite</b></td><td>uniform: one quantity from one kind of source; composite: pieces from different origins, domains or quantities in one named dataset</td></tr>
+<tr><td><b>configuration</b></td><td>a benchmark's unit of evaluation, e.g. dataset × frequency × forecast length (GIFT-Eval)</td></tr>
+<tr><td><b>label</b></td><td>seen / unseen for a given model, taken from its training disclosure</td></tr>
+<tr><td><b>unit of detection</b></td><td>the thing about which our method claims "seen" or "unseen"</td></tr>
+<tr><td><b>target</b>, <b>context</b></td><td>target: the piece of series being scored; context: the other datapoint put in front of it</td></tr>
+</table></div>
+</div>
+
+<div class="card">
+<h2>How time-series data is organized (TimeNet's layers)</h2>
+<p class="note">TimeNet (tab 7) stores data as Dataset → Record → Source → Signal → Span. Each layer with a time-series example:</p>
 <div class="scroll"><table>
 <tr><th>Layer</th><th>What it is</th><th>Example</th></tr>
-<tr><td><b>Series</b></td><td>one quantity, at one place, over time</td><td>daily sales of one product in one shop</td></tr>
-<tr><td><b>Dataset</b> (as packaged)</td><td>a named collection of series, released together</td><td>M4 monthly (48,000 series)</td></tr>
-<tr><td><b>Benchmark suite</b></td><td>a curated collection of datasets</td><td>Monash archive (~30 datasets), GIFT-Eval (23 datasets)</td></tr>
-<tr><td><b>Training corpus</b></td><td>everything a model trained on, pooled</td><td>Chronos: public datasets + synthetic series; Moirai: LOTSA (~27 billion values)</td></tr>
+<tr><td><b>Signal</b> (series)</td><td>one value stream with a unit and a time axis</td><td>A web service such as Veloz writes one log line per request. Counting the lines per hour gives one series, "requests per hour".</td></tr>
+<tr><td><b>Source</b></td><td>where the signals come from; can nest</td><td>Veloz's gateway server, with a traffic monitor (request rate, latency) and a health monitor (error rate) inside it.</td></tr>
+<tr><td><b>Record</b></td><td>one observed unit: a machine, a client, a station over a period</td><td>gateway 17 from 13:30 to 15:00; one household's smart meter; one air-quality station.</td></tr>
+<tr><td><b>Span</b></td><td>a time window inside a record</td><td>14:05–14:40 on gateway 17; our 64-value targets are spans.</td></tr>
+<tr><td><b>Dataset</b></td><td>a named, versioned collection of records</td><td>"Veloz gateway logs, v1"; "M4 monthly"; "electricity hourly".</td></tr>
 </table></div>
-<p>Model makers disclose training data at the <b>dataset</b> layer: a list of names. That is the only layer where we have seen/unseen labels, but nothing guarantees a named dataset is internally uniform.</p>
 </div>
+
 <div class="card">
-<h2>Kinds of datasets</h2>
-<div class="scroll"><table>
-<tr><th>Kind</th><th>What is inside</th><th>Examples (ours)</th><th>Mixed?</th></tr>
-<tr><td><b>A. Uniform panel</b></td><td>one quantity, one source, many units</td><td>electricity, traffic, pedestrian counts, smart meters, LOOP Seattle, ERCOT regions</td><td>no</td></tr>
-<tr><td><b>B. One quantity, many groups</b></td><td>same quantity, units in different groups</td><td>M5 and Favorita (product categories, stores), Dominick, restaurant visitors (genres, areas)</td><td>mildly</td></tr>
-<tr><td><b>C. Several quantities, one source</b></td><td>different physical quantities, same place</td><td>KDD Cup 2018 (PM2.5, PM10, NO₂… in Beijing and London), ETT, Bitbrains, weather</td><td>yes, by quantity</td></tr>
-<tr><td><b>D. Competition collection</b></td><td>series gathered on purpose from many origins, to test methods on variety</td><td><b>M4</b> (6 domains × 6 frequencies), M3, tourism</td><td>strongly</td></tr>
-<tr><td><b>E. One series per quantity</b></td><td>every series is a different indicator</td><td>FRED-MD (~100 economic indicators)</td><td>completely; cannot be split usefully</td></tr>
-<tr><td><b>F. Synthetic</b></td><td>generated series</td><td>KernelSynth (Chronos)</td><td>not a source</td></tr>
-</table></div>
-<p class="note">For kind C we already use one quantity only in several cases (ETT, Bitbrains, temperature_rain: mean temperature; rideshare: mean price), which avoids mixing quantities. Kinds D and E are the true composites.</p>
+<h2>The same recordings can become several series and several datasets</h2>
+<h3>Resolution: one log, many series</h3>
+<p>Veloz's request log can be compacted into requests per hour, per day or per week. These are <b>variants</b>: the same events, summed over different windows. Real cases in our catalogue: Uber trips per hour and per day (uber_tlc_hourly / uber_tlc_daily); the electricity clients at 15 minutes, per hour and per week (electricity_15min / _hourly / _weekly).</p>
+<h3>Channels: one series or several?</h3>
+<p>An air-quality station records PM2.5, PM10, NO₂, CO, O₃ and SO₂ at the same timestamps (KDD Cup 2018); a transformer in ETT records 7 variables. Are these <b>one</b> series with 6–7 channels, or 6–7 separate series? It depends on the model: a univariate model (Chronos-T5) treats each channel as its own series, a multivariate one (Chronos-2) reads them together. For ETT and Bitbrains we already use only the first channel.</p>
+<h3>Other processing: more variants</h3>
+<p>Missing values filled, kept or removed (Monash publishes datasets "with" and "without missing values", tab 2); a subset of the series (our london_smart_meters uses 1,000 of 5,560 households, wiki_daily_100k 2,000 of 100,000 articles); a different start or end date.</p>
+<h3>Remixes: old plus new</h3>
+<p>A dataset can combine recordings a model has seen with new ones. Our 2026 collections are examples: Wikipedia pageviews in 2026 for the same articles as the seen wiki_daily_100k; Ecobici trips in 2026 from the same bike system as the seen mexico_city_bikes; NYC taxi trips in 2026. Repackaging is another kind of remix: TimeNet's SLIP dataset contains the Sleep-EDF recordings (tab 7).</p>
+<h3>Partly seen in time</h3>
+<p>A model can train on the first years of a series and never see the last ones: Chronos held out the end of each in-domain series for its own evaluation, GIFT-Eval separates a train and a test part of each series (tab 6). The same named dataset is then seen for its early part and unseen for its late part.</p>
 </div>
-<div class="card">
-<h2>Our 39 datasets, sorted (provisional)</h2>
-<p class="note">From the datasets' documentation; to be checked against their metadata before any decision. Labels are for Chronos-T5.</p>
+
+<div class="card key">
+<h2>Problem statement</h2>
+<p>A model's label comes from a <b>name</b> in its training disclosure, and a name stands for one specific variant of one collection. Every other dataset we test is related to it in some way, and the label does not say what that relation implies:</p>
 <div class="scroll"><table>
-<tr><th></th><th>Uniform (kinds A, and C with one quantity)</th><th>Mixed (kinds B, C, D, E)</th></tr>
-<tr><td><span class="tag seen">seen</span></td><td>electricity hourly, pedestrian counts, taxi 30 min, taxi 1 h, Uber hourly, Uber daily, temperature_rain, wind farms, solar, Mexico City bikes</td><td>M4 hourly, daily, weekly, monthly (D); KDD Cup 2018 (C); rideshare (B: routes, Uber/Lyft)</td></tr>
-<tr><td><span class="tag unseen">unseen</span></td><td>traffic, ERCOT, exchange rate, Australian electricity, ETT1, ETT2, LOOP Seattle, SZ taxi, Bitbrains ×2, COVID deaths, NN5 (ATMs), m_dense, BizITObs, Saugeen river</td><td>M5, Dominick, restaurant (B); tourism (D); FRED-MD (E)</td></tr>
-<tr><td><span class="tag cousin">cousin</span></td><td></td><td>M4 quarterly, M4 yearly (D; other M4 parts are seen); weather (C)</td></tr>
+<tr><th>Relation to what was trained</th><th>Example</th><th>Is it "seen"?</th></tr>
+<tr><td>identical</td><td>taxi_30min, when taxi_30min is on the list</td><td>yes</td></tr>
+<tr><td>variant (same recordings)</td><td>taxi_1h, when taxi_30min was trained: if both come from the same trips, the trips were seen, the hourly totals were not</td><td>open</td></tr>
+<tr><td>sibling (same collection, other recordings)</td><td>M4 yearly, when M4 monthly was trained: yearly is <b>not</b> monthly summed up, it is a different set of series</td><td>open; cannot be assumed either way</td></tr>
+<tr><td>remix</td><td>wiki pageviews 2026 for articles whose earlier years were trained</td><td>open</td></tr>
+<tr><td>partly seen in time</td><td>the test part of a series whose train part was trained</td><td>open</td></tr>
+<tr><td>composite with seen and unseen pieces</td><td>a benchmark mixing trained and untrained datasets</td><td>partly</td></tr>
+<tr><td>unrelated</td><td>a sensor network published after the model</td><td>no</td></tr>
 </table></div>
-<p>Both kinds exist on both sides. That makes the confound <b>checkable</b>: compute the result among uniform datasets only, and among mixed ones only.</p>
+<p><b>So every label carries an error risk</b>, and how large it is depends on the relation. The question for the thesis:</p>
+<blockquote>Given a model M with a training disclosure (a list of named datasets) and a candidate dataset D, decide whether M was trained on D. This needs (a) a definition of "trained on D" that says what variants, siblings, remixes and time splits count as; (b) a unit at which the disclosure gives a trustworthy label; and (c) a unit at which the method works, i.e. where a context from D actually resembles a target from D.</blockquote>
+<p class="note">(b) and (c) pull in different directions: labels are trustworthy at the level of named datasets, while the method works best on uniform pieces. Tabs 4 and 5 are about that tension.</p>
+</div>
+</section>
+
+<section id="bench">
+<div class="card">
+<h2>Benchmarks name data at three levels</h2>
+<div class="scroll"><table>
+<tr><th>Benchmark</th><th>Datasets</th><th>Variants</th><th>Configurations</th></tr>
+<tr><td><b>Monash archive</b></td><td>30 datasets</td><td><b>58 variants</b>, by frequency and by missing values: electricity hourly and weekly; London smart meters and wind farms "with" and "without missing values"; tourism yearly, quarterly and monthly; M4 in six frequencies</td><td>forecast length fixed per variant</td></tr>
+<tr><td><b>GIFT-Eval</b></td><td>23 datasets, 7 domains</td><td>datasets at several frequencies (e.g. electricity at 15 minutes and hourly)</td><td><b>97 configurations</b>: dataset × frequency × forecast length (short, medium, long), e.g. <code>electricity/15T/short</code>; each series also split into a train and a test part in time</td></tr>
+<tr><td><b>Chronos's own benchmarks</b></td><td>Benchmark I (in-domain, trained on) and Benchmark II (zero-shot, not trained on), split by named dataset</td><td>many taken from Monash (our <code>monash_*</code> files)</td><td>one forecast length per dataset</td></tr>
+</table></div>
+</div>
+<div class="card key">
+<h2>What this means</h2>
+<ul>
+<li><b>"Variant" in a benchmark's naming does not say which relation it is.</b> Monash's electricity hourly and weekly are the same 321 clients at two resolutions (true variants). Monash's six M4 frequencies are different series from one collection (siblings). Both appear in the archive simply as "versions" of a dataset.</li>
+<li><b>Disclosures and benchmarks name different levels.</b> Chronos lists named datasets ("M4 monthly"); GIFT-Eval evaluates configurations; Monash publishes variants. A label at one level must be translated to the others, which is where label errors enter (tab 1).</li>
+<li><b>Missing-value variants are a quiet case:</b> "with" and "without missing values" are the same recordings with gaps treated differently; a model trained on one has seen the other's values.</li>
+</ul>
+<p class="note">Sources: <a href="https://forecastingdata.org/">Monash archive (forecastingdata.org)</a>: "30 datasets … Many datasets have different versions based on the frequency and the inclusion of missing values, making the total number of dataset variations to 58." GIFT-Eval: <a href="https://arxiv.org/abs/2410.10393">arXiv 2410.10393</a>, <a href="https://github.com/SalesforceAIResearch/gift-eval">repository</a>.</p>
 </div>
 </section>
 
 <section id="codec">
 <div class="card">
-<h2>Did CoDeC work on its mixed dataset?</h2>
-<p><b>Yes.</b> "Full Pile" is a random mix of samples from all Pile subsets, and the most diverse dataset in the paper by its own measure. As a training dataset it scores <b>~98–100%</b> on every Pile-trained model, like the uniform subsets (ArXiv, Wikipedia, GitHub). It also appears in the ablations (Fig. 9) and fine-tuning runs (Fig. 6) near 100%. No table lists it; it appears in Figures 5, 9, 6 and 11 (<code>docs/CoDeC.pdf</code>, p. 5, 7, 22).</p>
+<h2>Which training datasets CoDeC tested</h2>
+<p>For the models trained on the Pile, CoDeC used as seen data both a <b>composite</b> and <b>uniform pieces</b> of it (Appendix B.1, Figure 11):</p>
+<ul>
+<li><b>Composite:</b> "Full Pile", a random mix of samples from all Pile subsets; the most diverse dataset in the paper by its own measure.</li>
+<li><b>Uniform pieces:</b> HackerNews, Wikipedia, GitHub, ArXiv, DM Mathematics, Pile CommonCrawl, PubMed Central.</li>
+<li><b>Very uniform pieces:</b> "Wikipedia (music)", only music articles, and "GitHub (licenses)", only licence comments.</li>
+</ul>
+<p><b>All score about 95–100%</b> (single models down to ~90%) on every Pile-trained model, the composite included (Figure 11; Full Pile also appears near 100% in the ablations, Figure 9, and the fine-tuning runs, Figure 6). Unseen datasets score 0–60%, a few single models higher. No table lists these per-dataset values; they are only in the figures (<code>docs/CoDeC.pdf</code>, pp. 5, 7, 22).</p>
 </div>
 <div class="card">
-<h2>What the paper warns about: unseen mixtures</h2>
+<h2>What the paper warns about: unseen composites</h2>
 <blockquote>"In large, diverse datasets with unrelated samples, minimal information sharing between datapoints occurs. Hence, additional context may not improve predictions and can act as random noise, potentially yielding CoDeC scores up to 60%, even for unseen data. Our experiments suggest that this effect may be mitigated using more context samples." (A.3.2)</blockquote>
 <blockquote>"Scores may be affected by adversarial datasets, such as those with heavy duplication or mixtures of unrelated sources." (Sec. 4) … "Constructing datasets with artificially high contamination scores is more challenging but possible through combining several unrelated, diverse data sources." (A.3.2)</blockquote>
 <blockquote>"To adjust for such effects, the scores should be compared across multiple models on the same dataset. The most reliable approach is to include at least one model that is known to be non-contaminated with the target dataset." (A.5.2)</blockquote>
-<p><b>So the guideline is not "avoid mixtures".</b> A seen mixture is still detected; an unseen mixture risks a false alarm, because a mismatched context hurts anyway. The paper's remedies: more context, and comparing the same dataset across models.</p>
+</div>
+<div class="card key">
+<h2>Guideline: do not avoid composites, compare models</h2>
+<p>A <b>seen</b> composite is still detected. An <b>unseen</b> composite risks a false alarm, because a context from another piece hurts anyway. The paper's remedy is not to drop composites but to <b>compare the same dataset across several models</b>, including one known not to have seen it: if all models score high, it is the dataset; if one stands out, it is that model's training. For us the cleanest version is E4 (the same model fine-tuned on different datasets), and the Moirai pair of tab 6.</p>
 </div>
 <div class="card">
-<h2>Other relevant facts from the paper</h2>
+<h2>To check (Ronald): is the gap between text and time series about training amount and capacity?</h2>
+<p>On text, seen datasets sit at ~100%; on Chronos-T5 (S5) the margin is thin. One possible reason: LLMs may simply see each training token more often relative to their size, or have more capacity to memorize. Worth checking before we interpret the difference.</p>
 <ul>
-<li><b>Mixing seen and unseen data</b> (C.5, Figs. 13–14): fine-tuning on mixtures of 75/50/25% training data gives intermediate scores, rising with the seen share.</li>
-<li><b>Samples per dataset:</b> 1,000 random samples (Appendix B); ~100 already give stable estimates (Sec. 3.4).</li>
-<li><b>One context sample</b> in front, Δ averaged over 5 seeds, the first 10 tokens of the target ignored (A.2).</li>
+<li><b>The "20 tokens per parameter" rule</b> is Chinchilla's compute-optimal ratio (Hoffmann et al. 2022): for a fixed compute budget, train on about 20 tokens per model parameter. It is not a memorization measure, but tokens per parameter and <b>passes over the target dataset</b> (epochs) are the quantities to compare.</li>
+<li><b>Rough starting numbers (my estimates, to verify):</b></li>
+</ul>
+<div class="scroll"><table>
+<tr><th>Model</th><th>Parameters</th><th>Training tokens</th><th>Tokens per parameter</th><th>Passes over a seen dataset</th></tr>
+<tr><td>Pythia-410M / 1.4B / 12B</td><td>0.4 / 1.4 / 12 B</td><td>~300 B (the Pile)</td><td>~730 / ~210 / ~25</td><td>~1 for the standard Pile run (~1.5 for the deduplicated one)</td></tr>
+<tr><td>Chronos-T5 tiny / mini / small / base / large</td><td>8 / 20 / 46 / 200 / 710 M</td><td>~30 B, if 200k steps × batch 256 × 576 tokens (512 context + 64 forecast); check the Chronos paper</td><td>~3,700 / ~1,500 / ~640 / ~150 / ~42</td><td>unknown: datasets are sampled with weights, mixed with TSMixup blends and synthetic series</td></tr>
+</table></div>
+<ul>
+<li><b>Questions to answer:</b> how many times did Chronos see each training dataset (per-dataset passes)? How much information does one token carry (4,096 value bins vs a ~50,000-word vocabulary)? Does TSMixup, which blends series from different datasets, dilute memorization of any single dataset? Does the method's signal grow with passes, as CoDeC's fine-tuning curves suggest (scores rise within a few dozen batches, Figure 6)?</li>
+<li><b>Why it matters:</b> if Chronos saw each dataset only a few times relative to its size, a weak signal is expected, and the right comparison with text is at equal exposure, not equal model type. E4 lets us control exposure directly (fine-tuning steps).</li>
 </ul>
 </div>
 </section>
 
 <section id="method">
 <div class="card">
-<h2>How a mixture interacts with our method</h2>
-<p>The method's logic: if the model has <b>not</b> seen a dataset, an example from that dataset should help it predict a target from the same dataset. Inside a mixture, a random context often comes from another part (an M4 Finance target with an M4 Demographic context). That context carries little information, so it hurts whether or not the model saw the data, and seen and unseen move closer together.</p>
-<p>For us this weighs more than on text: under S5 the context already hurts 99% of seen and 87% of unseen targets (medians), so a little extra noise eats directly into the gap.</p>
+<h2>How a composite interacts with our method</h2>
+<p>The method's logic: if the model has <b>not</b> seen a named dataset, a context from it should help predict a target from it. Inside a composite, a random context often comes from another piece (an M4 Finance target with an M4 Demographic context). That context carries little information, so it hurts whether or not the model saw the data, and seen and unseen move closer together.</p>
+<p>For us this weighs more than on text: under S5 the context already hurts 99% of seen and 87% of unseen targets (medians over datasets), so a little extra noise eats directly into the gap.</p>
 </div>
 <div class="card">
-<h2>Three side questions, explained</h2>
+<h2>Our 39 datasets: uniform or composite (provisional)</h2>
+<p class="note">From the datasets' documentation; to be checked against their metadata. Labels are for Chronos-T5.</p>
+<div class="scroll"><table>
+<tr><th></th><th>Uniform</th><th>Composite</th></tr>
+<tr><td><span class="tag seen">seen</span></td><td>electricity hourly, pedestrian counts, taxi 30 min, taxi 1 h, Uber hourly, Uber daily, temperature_rain (one channel), wind farms, solar, Mexico City bikes</td><td>M4 hourly, daily, weekly, monthly (domains); KDD Cup 2018 (cities × pollutants); rideshare (routes, Uber/Lyft)</td></tr>
+<tr><td><span class="tag unseen">unseen</span></td><td>traffic, ERCOT, exchange rate, Australian electricity, ETT1, ETT2, LOOP Seattle, SZ taxi, Bitbrains ×2, COVID deaths, NN5 (ATMs), m_dense, BizITObs, Saugeen river</td><td>M5, Dominick, restaurant (categories); tourism (collection); FRED-MD (~100 different indicators)</td></tr>
+<tr><td><span class="tag cousin">sibling</span></td><td></td><td>M4 quarterly, M4 yearly (other M4 frequencies are seen); weather (Australian stations, like the seen temperature_rain)</td></tr>
+</table></div>
+<p>Both kinds exist on both sides, which makes the confound <b>checkable</b>: compute the result among uniform datasets only, and among composites only.</p>
+</div>
+<div class="card">
+<h2>Three side questions</h2>
 <h3>1. Balance between seen and unseen</h3>
-<p><b>Idea:</b> if one group has many more mixed datasets than the other, the comparison partly measures mixing, not training. <b>Example:</b> if most seen datasets were mixtures and most unseen uniform, seen datasets would get "hurt" more often from mismatched contexts alone. <b>Why it matters:</b> it can create or hide an effect. <b>What to do:</b> check the result separately among uniform and among mixed datasets. <b>Priority: now</b>, it bears on whether the current result can be trusted.</p>
-<h3>2. Half-seen datasets (partial membership)</h3>
-<p><b>Idea:</b> what should a dataset score if only part of it was trained on? <b>Example:</b> "M4" as a whole when the model saw the monthly but not the yearly part; or a data owner of whom 3 of 10 sensors leaked. <b>CoDeC:</b> scores rise with the seen share. <b>Why it matters:</b> how to read an intermediate score. <b>Priority: later</b>, a separate experiment (fine-tune on a mixture, then test the whole and its parts).</p>
-<h3>3. Statistics with split datasets</h3>
-<p><b>Idea:</b> splitting M4 into 6 domains gives 6 "datasets", but not 6 independent pieces of evidence (one source, one label). A test that treats them as independent finds too small p-values. <b>What to do:</b> shuffle labels per parent dataset, or weight each parent equally. <b>Priority: only if pieces become the unit</b>; with the recommendation in tab 8 the main test stays on named datasets and the problem disappears.</p>
+<p><b>Idea:</b> if one group has many more composites than the other, the comparison partly measures composition, not training. <b>Example:</b> if most seen datasets were composites and most unseen uniform, seen datasets would get "hurt" more often from mismatched contexts alone. <b>What to do:</b> check the result among uniform and among composite datasets separately. <b>Priority: now</b>, it bears on whether the current result can be trusted.</p>
+<h3>2. Partly seen datasets</h3>
+<p><b>Idea:</b> what should a named dataset score if only some of its pieces, variants or time spans were trained on? <b>Example:</b> "M4" as a whole when the model saw the monthly but not the yearly series; a data owner of whom 3 of 10 sensors leaked. <b>CoDeC:</b> fine-tuning on 75/50/25% training data gives scores rising with the seen share (C.5). <b>Priority: later</b>, a separate experiment (train on a composite, test the whole and its pieces).</p>
+<h3>3. Statistics with pieces</h3>
+<p><b>Idea:</b> splitting M4 into 6 domains gives 6 pieces, but not 6 independent pieces of evidence (one collection, one label). A test that treats them as independent finds too small p-values. <b>What to do:</b> shuffle labels per named dataset, or weight each named dataset equally. <b>Priority: only if pieces become the unit</b> (tab 5).</p>
 </div>
 </section>
 
-<section id="debate">
+<section id="options">
 <div class="card">
-<h2>The question</h2>
-<p>When our method says "this dataset was in the training data", what counts as <b>a dataset</b>?</p>
-<ul>
-<li><b>Option 1, the dataset as named:</b> "M4 monthly", as it appears in Chronos's training list and in benchmarks.</li>
-<li><b>Option 2, a uniform piece of it:</b> "M4 monthly, Finance only", defined by the dataset's metadata (decided: metadata only, never clustering).</li>
-</ul>
-<p class="note">Two agents each defended one side, then read the other's case and answered it.</p>
+<h2>The options</h2>
+<p class="note">Developed in a debate between two agents (one defending each end), then summarized here as pros and cons. Pieces are always defined by metadata, never by clustering (decided).</p>
+<div class="scroll"><table>
+<tr><th>Option</th><th>Unit of detection</th><th>Where the context comes from</th><th>Who asks</th></tr>
+<tr><td><b>A</b></td><td>named dataset</td><td>anywhere in the named dataset (CoDeC as written)</td><td>auditor, benchmark maintainer: "was M4 monthly used?"</td></tr>
+<tr><td><b>B</b></td><td>named dataset</td><td>the target's own piece</td><td>same as A</td></tr>
+<tr><td><b>C</b></td><td>piece</td><td>the target's own piece</td><td>data owner: "was <i>my</i> data used?"</td></tr>
+<tr><td><b>D</b></td><td>source / recordings (TimeNet's level)</td><td>the same source</td><td>data owner and provenance audits; needs record-level disclosures that do not exist yet</td></tr>
+</table></div>
 </div>
 <div class="cols">
 <div class="card">
-<div class="step">Agent 1 · option 1</div>
-<p><b>User:</b> an auditor or benchmark maintainer: "was benchmark M4 used to train this model?"</p>
+<div class="step">A · named dataset, random contexts</div>
+<p><b>Pros</b></p>
 <ul>
-<li>Model makers only list datasets by name, so "M4 monthly was seen" is the only fact we have; "M4 monthly Finance was seen" is an inherited guess.</li>
-<li>Benchmark contamination is handled per named dataset in practice (GIFT-Eval built a separate pretraining set; Chronos splits its benchmarks by dataset).</li>
-<li>CoDeC and dataset-inference work (Maini et al. 2024) evaluate named datasets, so results stay comparable.</li>
-<li>The mixing problem can be fixed without changing the unit: take each target's context from its own part.</li>
+<li>labels exist exactly here (disclosures list names);</li>
+<li>matches how contamination is handled in practice (Chronos benchmarks, GIFT-Eval's flag) and how CoDeC and dataset-inference work evaluate;</li>
+<li>no decisions about pieces.</li>
+</ul>
+<p><b>Cons</b></p>
+<ul>
+<li>in composites the context often comes from another piece: noise, weaker signal;</li>
+<li>composites may score differently regardless of training (confound);</li>
+<li>a partly seen named dataset gives an ambiguous answer.</li>
 </ul>
 </div>
 <div class="card">
-<div class="step">Agent 2 · option 2</div>
-<p><b>User:</b> a data owner (utility, hospital, retailer): "was <i>my</i> data used?"</p>
+<div class="step">B · named dataset, matched contexts</div>
+<p><b>Pros</b></p>
 <ul>
-<li>The method needs the context to resemble the target; in a mixture it is close to noise, and CoDeC itself warns about "mixtures of unrelated sources".</li>
-<li>Mixed and uniform datasets may score differently regardless of training, which can fake part of the result.</li>
-<li>A data owner holds one uniform source, not a benchmark; rights and consent attach to sources.</li>
-<li>Scores of pieces can be combined into a dataset score, but a dataset score cannot be split back into pieces.</li>
+<li>keeps A's trustworthy labels;</li>
+<li>removes the noise from mismatched contexts;</li>
+<li>scores per piece come for free as extra results.</li>
+</ul>
+<p><b>Cons</b></p>
+<ul>
+<li>only named datasets with metadata can be matched: uneven treatment;</li>
+<li>pooled scores still mix pieces with different baselines, so part of the confound remains;</li>
+<li>a small departure from CoDeC as written, to be stated.</li>
 </ul>
 </div>
-</div>
-<div class="cols" style="margin-top:12px">
 <div class="card">
-<div class="step">Agent 1 conceded</div>
-<p>"Yes, mixing is a real problem for us, and it could even fake part of our result." Matched contexts fix the noise, but not every difference between mixed and uniform datasets; that needs separate checks.</p>
+<div class="step">C · piece</div>
+<p><b>Pros</b></p>
+<ul>
+<li>the method works best here (context resembles target);</li>
+<li>matches the data owner, whose data is one uniform source;</li>
+<li>scores can be combined upward into a named-dataset answer, not the other way round.</li>
+</ul>
+<p><b>Cons</b></p>
+<ul>
+<li>labels are inherited from the named dataset, i.e. assumed, not documented;</li>
+<li>smaller pieces give noisier scores;</li>
+<li>pieces of one named dataset are not independent: more units, little more evidence.</li>
+</ul>
 </div>
 <div class="card">
-<div class="step">Agent 2 conceded</div>
-<p>"Yes, only the named dataset has a label we can verify, and the people who need answers today think in named datasets." But package labels are not perfectly clean either (filtering, train-only splits, Chronos's blending of series).</p>
+<div class="step">D · source / recordings</div>
+<p><b>Pros</b></p>
+<ul>
+<li>what a model actually saw; immune to renaming, variants and repackaging;</li>
+<li>the right level for remixes and overlap (tab 7).</li>
+</ul>
+<p><b>Cons</b></p>
+<ul>
+<li>no disclosure today says which recordings were trained on, so no labels;</li>
+<li>a long-term direction rather than a unit we can evaluate now.</li>
+</ul>
 </div>
 </div>
 <div class="card key" style="margin-top:12px">
-<div class="step">Where both ended</div>
-<p><b>Keep the dataset as named</b> as the unit we make claims about, and <b>fix the mixing inside the method</b>: an M4 Finance target gets its context from M4 Finance. Scores per piece are reported as extra results. The claim stays where the labels are true (Agent 1); the context resembles the target (Agent 2).</p>
-<p><b>Still open:</b> mixed datasets may simply behave differently from uniform ones. Check it with the result among uniform and among mixed datasets separately, and with the E4 run.</p>
+<h2>General ideas</h2>
+<ul>
+<li><b>Labels live at the named level; the mechanism lives at the piece level.</b> Every option trades one against the other; B is the compromise that keeps both.</li>
+<li><b>Variants, siblings, remixes and time splits (tab 1) affect labels at every level.</b> Whatever the unit, a label check is needed: is an "unseen" dataset related to a seen one?</li>
+<li><b>Composition effects are separated from training by comparing models</b> on the same datasets (CoDeC's advice; E4), not by choosing the unit.</li>
+<li><b>Report more than one level.</b> The main claim at one level, the others as secondary results, so a reader with another question (auditor vs owner) can still use them.</li>
+</ul>
 </div>
-<p class="note">References used by the agents: Zawalski et al. 2025 (CoDeC, arXiv 2510.27055); Maini et al. 2024, "LLM Dataset Inference" (arXiv 2406.06443); Aksu et al. 2024, GIFT-Eval (arXiv 2410.10393); Longpre et al. 2023, Data Provenance Initiative (arXiv 2310.16787); Johansson et al. 2025, user-level membership inference for forecasting models (arXiv 2509.04169, not verified by us); EU AI Act training-content summary template (July 2025; an analogy, probably not binding for these models).</p>
 </section>
 
 <section id="gift">
 <div class="card">
 <h2>Example: GIFT-Eval</h2>
-<p><b>GIFT-Eval is a benchmark suite, not a dataset.</b> It has 23 datasets from 7 domains, cut into <b>97 configurations</b> of the form dataset × frequency × forecast length (e.g. <code>electricity/15T/short</code>). It is mixed at three levels:</p>
-<ol>
-<li><b>Across datasets:</b> electricity, traffic, cloud metrics, weather … side by side.</li>
-<li><b>Inside some datasets:</b> composites such as M4 are themselves mixtures.</li>
-<li><b>Over time:</b> each dataset has a <b>train split</b> and a <b>test split</b> of the same series; models may train on the train split and are evaluated on the test split.</li>
-</ol>
+<p>GIFT-Eval is a benchmark suite of 23 named datasets and 97 configurations, with each series split into a train and a test part in time (tab 2). Models on its leaderboard flag test-data leakage themselves.</p>
 </div>
 <div class="card">
 <h2>How the self-flag works</h2>
@@ -217,24 +310,24 @@ ol, ul { padding-left:22px; } li { margin:3px 0; }
 <div class="card key">
 <h2>How we read it</h2>
 <ol>
-<li><b>The flag is a per-dataset question, summarized.</b> "Any dataset that is part of our test corpus" turns 23 per-dataset questions into one Yes/No: one leaked dataset is enough for Yes. GIFT-Eval itself thinks in named datasets, which supports our choice of unit.</li>
-<li><b>Our method could replace "Yes/No, trust us" with a per-dataset map:</b> which of the 23 datasets (or 97 configurations) look seen to this model. An independent check of a self-report, and probably the most concrete use case for the thesis.</li>
-<li><b>Never score "GIFT-Eval" as one pooled dataset.</b> For a given model it is a mix of seen and unseen datasets: the half-seen case (tab 4) in its most extreme form. Report per dataset, then summarize the way the flag does ("6 of 23 datasets look seen").</li>
+<li><b>The flag is a per-dataset question, summarized.</b> "Any dataset that is part of our test corpus" turns 23 per-dataset questions into one Yes/No: one leaked dataset is enough for Yes. GIFT-Eval itself thinks in named datasets.</li>
+<li><b>Our method could replace "Yes/No, trust us" with a per-dataset map:</b> which of the 23 named datasets (or 97 configurations) look seen to this model. An independent check of a self-report, and probably the most concrete use case for the thesis.</li>
+<li><b>Never score "GIFT-Eval" as one pooled dataset.</b> For a given model it is a composite of seen and unseen named datasets: the partly-seen case (tab 4) in its most extreme form. Report per named dataset, then summarize the way the flag does ("6 of 23 look seen").</li>
 <li><b>Its configurations give metadata-defined pieces for free:</b> the frequency split is the benchmark's own, not our choice.</li>
-<li><b>Limitation: the time axis.</b> GIFT-Eval allows training on the train split and only calls the test split a leak. Our method detects familiarity with a dataset's distribution, and CoDeC reports that related data raises the score too (A.5.4). So a model trained on the earlier part of the series will very likely make the later part look seen. Our method can probably check the <b>zero-shot</b> tag ("never trained on this dataset"), but <b>not</b> the leakage flag ("never trained on these test windows").</li>
+<li><b>Limitation: the time axis.</b> GIFT-Eval allows training on the train part and only calls the test part a leak. Our method detects familiarity with a dataset's distribution, and CoDeC reports that related data raises the score too (A.5.4). So a model trained on the earlier part of the series will very likely make the later part look seen. Our method can probably check the <b>zero-shot</b> tag ("never trained on this dataset"), but <b>not</b> the leakage flag ("never trained on these test windows").</li>
 <li><b>A natural ground-truth pair.</b> The GIFT-Eval authors noted partial leakage between foundation models' pretraining data and their test data, and pretrained new Moirai models on their leak-free pretraining set. A Moirai trained on its original corpus (which overlaps the test datasets) and one trained on the clean set give the same architecture with different training data: CoDeC's "compare against a model known not to have seen it", without fine-tuning anything ourselves. Which checkpoints are public is still to be checked.</li>
 </ol>
 </div>
 <div class="card">
 <h2>Already in our data</h2>
-<p>Ten of our unseen datasets (eight sources) come from GIFT-Eval: LOOP Seattle, SZ taxi, Bitbrains (×2), restaurant, ETT (×2), m_dense, BizITObs, Saugeen. They are unseen for Chronos-T5 because Chronos was trained before GIFT-Eval existed. For a newer model trained on GIFT-Eval's train split, the same datasets would be "seen, but no leak" by the leaderboard's rule.</p>
-<p class="note">Sources: <a href="https://arxiv.org/abs/2410.10393">GIFT-Eval paper (arXiv 2410.10393)</a> · <a href="https://github.com/SalesforceAIResearch/gift-eval">GIFT-Eval repository (leaderboard rules, leakage flag, configurations)</a> · <a href="https://huggingface.co/spaces/vencortexio/GIFT-Eval/blob/main/src/about.py">leaderboard space, about.py</a>. Whether M4 is part of GIFT-Eval and the exact train/test split rule were not re-checked.</p>
+<p>Ten of our unseen named datasets (eight sources) come from GIFT-Eval: LOOP Seattle, SZ taxi, Bitbrains (×2), restaurant, ETT (×2), m_dense, BizITObs, Saugeen. They are unseen for Chronos-T5 because Chronos was trained before GIFT-Eval existed. For a newer model trained on GIFT-Eval's train part, the same datasets would be "seen, but no leak" by the leaderboard's rule.</p>
+<p class="note">Sources: <a href="https://arxiv.org/abs/2410.10393">GIFT-Eval paper (arXiv 2410.10393)</a> · <a href="https://github.com/SalesforceAIResearch/gift-eval">GIFT-Eval repository (leaderboard rules, leakage flag, configurations)</a> · <a href="https://huggingface.co/spaces/vencortexio/GIFT-Eval/blob/main/src/about.py">leaderboard space, about.py</a>. Whether M4 is part of GIFT-Eval and the exact train/test rule were not re-checked.</p>
 </div>
 </section>
 
 <section id="timenet">
 <div class="card">
-<h2>TimeNet: datasets as views over shared recordings</h2>
+<h2>TimeNet: named datasets as views over shared recordings</h2>
 <p><b>Paper:</b> Maritsch, Stoffregen et al., "TimeNet: An Extensible Unified Data Infrastructure for Next-Generation Temporal Foundation Models" (<a href="https://arxiv.org/abs/2610.04407">arXiv 2610.04407</a>, Oct 2026; OpenTSLM group, 21 institutions incl. the Agentic Systems Lab, ETH; code at github.com/OpenTSLM/TimeNet). It does not discuss membership, contamination or leakage; the links to our work are indirect but bear on our unit question.</p>
 
 <h3>The problem they address</h3>
@@ -282,7 +375,7 @@ ol, ul { padding-left:22px; } li { margin:3px 0; }
 <div class="card key">
 <h2>What matters for us</h2>
 <ol>
-<li><b>Repackaging breaks dataset names as membership labels.</b> Their Table 4 has an "Overlap" column: SLIP overlaps Sleep-EDF, PTB-XL and Capture-24; VerbalTS overlaps ETTm1 and Weather; ECG-QA is built on PTB-XL. A model trained on SLIP has seen Sleep-EDF recordings even if "Sleep-EDF" is not on its training list. Named datasets are views; the recordings are what a model actually saw. Labels can be wrong in both directions. We already have small cases (electricity_15min and electricity_hourly measure the same clients; the "cousins").</li>
+<li><b>Repackaging breaks dataset names as membership labels.</b> Their Table 4 has an "Overlap" column: SLIP overlaps Sleep-EDF, PTB-XL and Capture-24; VerbalTS overlaps ETTm1 and Weather; ECG-QA is built on PTB-XL. A model trained on SLIP has seen Sleep-EDF recordings even if "Sleep-EDF" is not on its training list. Named datasets are views; the recordings are what a model actually saw. Labels can be wrong in both directions. We already have small cases: electricity_15min and electricity_hourly measure the same clients (variants), and M4 quarterly/yearly sit next to the seen M4 frequencies (siblings).</li>
 <li><b>Any recording can become a forecasting task</b> (the Shift constructor). Data released for classification or question answering can therefore end up in a forecasting model's training set without any forecasting dataset being named, which widens the overlap problem above.</li>
 <li><b>Splits are stored per record</b> (<code>split: train</code>). If model makers documented which registry entries, versions and splits they trained on, membership labels would exist far below today's lists of names, which would remove our "labels only exist for named datasets" limit.</li>
 <li><b>A possible ground-truth pair in the lab:</b> OpenTSLM-Single (one dataset) vs OpenTSLM-Pooled (four datasets), same architecture and settings, different training data: the E4 design, already existing. Caveats: these are time-series <i>language</i> models (Llama-3.2-1B based) for health question answering, not forecasting models; whether the checkpoints are public is not checked.</li>
@@ -291,15 +384,15 @@ ol, ul { padding-left:22px; } li { margin:3px 0; }
 <div class="card">
 <h2>A third answer to the unit question</h2>
 <div class="scroll"><table>
-<tr><th>TimeNet level</th><th>Our debate</th></tr>
-<tr><td>Registry entry <code>org/name@version</code></td><td>"the dataset as named" (Agent 1), but <b>versioned</b>, which fixes Agent 1's admitted weakness that names such as "M4 monthly" differ across Chronos, GIFT-Eval and Monash</td></tr>
-<tr><td>Source (provenance, nestable)</td><td>"metadata-defined piece" (Agent 2): one device, one sensor network, one origin</td></tr>
+<tr><th>TimeNet level</th><th>Option in tab 5</th></tr>
+<tr><td>Registry entry <code>org/name@version</code></td><td>named dataset (options A and B), but <b>versioned</b>, which fixes a weakness of A and B: names such as "M4 monthly" differ across Chronos, GIFT-Eval and Monash</td></tr>
+<tr><td>Source (provenance, nestable)</td><td>piece (option C) or source (option D): one device, one sensor network, one origin</td></tr>
 <tr><td>Record / Signal / Span</td><td>sample and time-window membership (the GIFT-Eval time-axis question, tab 6)</td></tr>
 </table></div>
 <ul>
-<li><b>Claim at the level the training list names</b>, using a versioned name where one exists.</li>
+<li><b>Claim at the level the training list names</b> (named dataset), using a versioned name where one exists.</li>
 <li><b>Define pieces by provenance (Source)</b>, which gives our "metadata only, never clustering" rule a principled source of metadata.</li>
-<li><b>Treat overlap between named datasets as a validity check:</b> before calling a dataset "unseen", check that its recordings do not appear inside another dataset the model did see. This is the cousin rule, made systematic, and a threat to our labels that the debate (tab 5) did not cover.</li>
+<li><b>Treat overlap between named datasets as a validity check:</b> before calling a dataset "unseen", check that its recordings do not appear inside another dataset the model did see. This is the sibling and variant check of tab 1, made systematic.</li>
 </ul>
 </div>
 </section>
@@ -308,17 +401,18 @@ ol, ul { padding-left:22px; } li { margin:3px 0; }
 <div class="card key">
 <h2>Recommendation</h2>
 <ul>
-<li><b>Unit of the main claim:</b> the dataset as named in the model's training list.</li>
-<li><b>User:</b> anyone asking about evaluation integrity ("can model M be evaluated zero-shot on X?"). The data owner is the motivation and the outlook, not the claim we test (we have no private data with known training status).</li>
-<li><b>Contexts:</b> from the target's own metadata part (for datasets without metadata, the whole dataset). Still CoDeC ("sample from the same dataset"), with "same" at the finest level the metadata gives; fixed in the plan, not tuned.</li>
-<li><b>Secondary results:</b> scores per piece for mixed datasets, including M4 quarterly/yearly (unseen) against the seen M4 parts.</li>
+<li><b>Unit of detection for the main claim:</b> the named dataset as in the model's training list (option B in tab 5).</li>
+<li><b>Contexts:</b> from the target's own piece (for named datasets without metadata, the whole named dataset). Still CoDeC ("sample from the same dataset"), with "same" at the finest level the metadata gives; fixed in the plan, not tuned.</li>
+<li><b>Who asks:</b> anyone asking about evaluation integrity ("can model M be evaluated zero-shot on X?"). The data owner (option C, later D) is the motivation and the outlook, not the claim we test: we have no private data with known training status.</li>
+<li><b>Secondary results:</b> scores per piece for composites, and the siblings (M4 quarterly and yearly) against the seen M4 frequencies.</li>
+<li><b>Label check:</b> before calling a named dataset unseen, check that it is not a variant, sibling or remix of a seen one (tab 1); report such datasets separately, as we already do for the "cousins".</li>
 </ul>
 </div>
 <div class="card">
-<h2>Checks against the confound</h2>
+<h2>Checks against the composition confound</h2>
 <ol>
-<li><b>Result within uniform and within mixed datasets separately.</b> If the separation holds among uniform datasets alone, mixing cannot be producing it.</li>
-<li><b>Random-context ablation:</b> the same scores with contexts drawn anywhere in the dataset; the difference shows how much dilution there was.</li>
+<li><b>Result among uniform and among composite named datasets separately.</b> If the separation holds among uniform datasets alone, composition cannot be producing it.</li>
+<li><b>Random-context ablation:</b> the same scores with contexts drawn anywhere in the named dataset (option A); the difference shows how much dilution there was.</li>
 <li><b>E4 with S5</b> (the strongest): the same model fine-tuned on group A or group B, scored on the same datasets. Every property of a dataset is identical on both sides; only membership changes. This is CoDeC's own advice (compare models on the same dataset) in its cleanest form.</li>
 </ol>
 </div>
@@ -326,22 +420,24 @@ ol, ul { padding-left:22px; } li { margin:3px 0; }
 <h2>What changes in the stashed plan</h2>
 <div class="scroll"><table>
 <tr><th>Item</th><th>Before</th><th>Now</th></tr>
-<tr><td>Unit of the main test</td><td>pieces of datasets</td><td>datasets as named</td></tr>
-<tr><td>Contexts</td><td>from the piece</td><td>from the target's metadata part (same in practice)</td></tr>
-<tr><td>Scores per piece</td><td>main result</td><td>extra result</td></tr>
-<tr><td>Test</td><td>labels shuffled per parent</td><td>labels shuffled per dataset (nothing split to correct for)</td></tr>
-<tr><td>Required checks</td><td>—</td><td>uniform vs mixed separately; random-context ablation; E4 with S5</td></tr>
+<tr><td>Unit of the main test</td><td>pieces</td><td>named datasets</td></tr>
+<tr><td>Contexts</td><td>from the piece</td><td>from the target's piece (same in practice)</td></tr>
+<tr><td>Scores per piece</td><td>main result</td><td>secondary result</td></tr>
+<tr><td>Test</td><td>labels shuffled per named dataset, pieces kept together</td><td>labels shuffled per named dataset (nothing split to correct for)</td></tr>
+<tr><td>Required checks</td><td>—</td><td>uniform vs composite separately; random-context ablation; E4 with S5; label check for variants, siblings and remixes</td></tr>
 </table></div>
 </div>
 <div class="card">
 <h2>Questions for the team</h2>
 <ol>
-<li>Do we agree that the claim is about datasets as named, because that is the only level where training membership is documented?</li>
-<li>Is drawing contexts from the target's metadata part a fair reading of CoDeC, or a change to the method that must be stated as such?</li>
-<li>Is E4 enough as the confound-free test, or do we also want to compare models with different training lists on the same datasets (e.g. Moirai, TimesFM)?</li>
+<li>What should "trained on D" mean for variants, siblings, remixes and partly seen time spans (tab 1)? At least: which of them count as seen in our labels?</li>
+<li>Do we agree that the main claim is about named datasets, because that is the only level where training membership is documented?</li>
+<li>Is drawing contexts from the target's piece a fair reading of CoDeC, or a change to the method that must be stated as such?</li>
+<li>Is E4 enough as the confound-free test, or do we also want to compare models with different training lists on the same datasets (e.g. the Moirai pair, TimesFM)?</li>
 <li>Is "data owner" acceptable as outlook rather than claim?</li>
-<li>Which mixed datasets have usable metadata (M4 domains, KDD city and pollutant, M5 categories …)? This decides where matching is possible; to be checked before the run.</li>
-<li>Do we add an overlap check to the labels (are the recordings of an "unseen" dataset inside a seen one?), and should membership mean the <b>data</b> or the <b>task or benchmark</b> (the same recordings under another task, tab 7)?</li>
+<li>Which composites have usable metadata (M4 domains, KDD city and pollutant, M5 categories …)? This decides where matching is possible; to be checked before the run.</li>
+<li>Should membership mean the <b>data</b> or the <b>task or benchmark</b> (the same recordings under another task, tab 7)?</li>
+<li>Training amount (tab 3): how many passes over each dataset did Chronos make, and does that explain the thin margin compared with text?</li>
 </ol>
 </div>
 </section>
