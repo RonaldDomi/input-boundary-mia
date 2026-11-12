@@ -23,6 +23,14 @@ tokens are identical with and without context:
 
     CONFIG=jobs/nh1_small_s1.json uv run python src/measure_nohist.py
 
+NH2 additions (docs/nohist-plan.md, NH2), all optional so NH1 configs run unchanged:
+  parts      {dataset: metadata column}: the part of each series (e.g. M4 domain), Chronos datasets only
+  same_part  condition: one other datapoint from the target's own part (own rng stream, so the other conditions'
+             contexts are unchanged); if fewer than min_part_contexts datapoints of the part are eligible, the
+             global same-dataset context is used and the row is flagged (matched_fallback = 1)
+  other_of   {dataset: dataset}: the dataset that gives the "other" context (default: the next one in the list)
+Every row records where its context came from (ctx_dataset, ctx_series, ctx_start, ctx_part) and the target's part.
+
 Output, in the config's "out" folder (as measure_ts): config.json, <model>/seed<s>/targets/<dataset>.parquet,
 <model>/seed<s>/logprobs/<dataset>.parquet (one row per target, run, condition), run-<time>.json. Resumable.
 """
@@ -40,7 +48,7 @@ import torch
 from codec_ts import bin_values, future_logprobs, load_model, own_scale
 from measure_ts import check_same_settings, write_parquet
 from run_record import RunRecord
-from ts_data import ALL_DATASETS, CATALOGUE, cut, download, load
+from ts_data import ALL_DATASETS, CATALOGUE, cut, download, load, parts_of
 
 SKIP = 64           # each series' first 64 values: never a training target for Chronos (docs/point1-target.html)
 PIECE = 512         # datapoint length (the most Chronos-T5's encoder reads)
@@ -130,18 +138,37 @@ def pick_datapoint(series, dps, rng, exclude=None):
     raise RuntimeError("no usable context datapoint")
 
 
-def contexts(cond_kinds, name, other_name, series, dps, other_series, other_dps, tg, i, run, seed):
-    """The context array per condition kind for target i in this run, plus the same-dataset context datapoint."""
+def eligible(dps, exclude):
+    """How many of these datapoints may serve as context (not the target's own datapoint or its neighbours)."""
+    j0, s0 = exclude
+    return sum(1 for j, s, _ in dps if not (j == j0 and abs(s - s0) <= PIECE))
+
+
+def contexts(cond_kinds, name, other_name, series, dps, other_series, other_dps, tg, i, run, seed,
+             part_dps=None, min_part=5):
+    """The context array per condition kind for target i in this run, the same-dataset context datapoint, and per
+    kind where the context came from: (dataset, series, start, matched_fallback)."""
     base = [zlib.crc32(name.encode()), seed, run, i]
-    src, same = pick_datapoint(series, dps, np.random.default_rng(base + [1]), (tg.pool_index[i], tg.start[i]))
-    out = {}
+    exclude = (tg.pool_index[i], tg.start[i])
+    src, same = pick_datapoint(series, dps, np.random.default_rng(base + [1]), exclude)
+    out, where = {}, {}
     rng = np.random.default_rng(base + [2])
     for kind in cond_kinds:
+        where[kind] = (name, src[0], src[1], 0)
         if kind == "same":
             out[kind] = same
+        elif kind == "same_part":
+            if part_dps is not None and eligible(part_dps, exclude) >= min_part:
+                (j, s), out[kind] = pick_datapoint(series, part_dps, np.random.default_rng(base + [4]), exclude)
+                where[kind] = (name, j, s, 0)
+            else:
+                out[kind] = same
+                where[kind] = (name, src[0], src[1], 1)
         elif kind == "other":
-            _, o = pick_datapoint(other_series, other_dps, np.random.default_rng(base + [3, zlib.crc32(other_name.encode())]))
+            (j, s), o = pick_datapoint(other_series, other_dps,
+                                       np.random.default_rng(base + [3, zlib.crc32(other_name.encode())]))
             out[kind] = (o / own_scale(o) * own_scale(same)).astype(np.float32)
+            where[kind] = (other_name, j, s, 0)
         elif kind == "noise":
             x = rng.normal(np.nanmean(same), np.nanstd(same) + 1e-6, len(same)).astype(np.float32)
             x[np.isnan(same)] = np.nan
@@ -153,7 +180,7 @@ def contexts(cond_kinds, name, other_name, series, dps, other_series, other_dps,
             out[kind] = x
         else:
             raise ValueError(kind)
-    return out, same, src
+    return out, same, src, where
 
 
 def clipped_share(tok, ids, mask):
@@ -188,12 +215,17 @@ def encode(tok, ctx, history, target, scale, ctx_len, ctx_scale=None):
     return ids, mask, lab.astype(np.int64), n_ctx, ctx_clip, clipped_share(tok, lab, lm)
 
 
-def dataset_rows(tok, config, name, other_name, series, dps, other_series, other_dps, tg, seed, dscale):
+def dataset_rows(tok, config, name, other_name, series, dps, other_series, other_dps, tg, seed, dscale,
+                 parts=None, dps_by_part=None):
     mode, own, ctx_len = config["scale"], config["own"], config["ctx_len"]
     kinds = config["conditions"]
+    min_part = config.get("min_part_contexts", 5)
     rows, pairs = [], []
     for i in range(len(tg)):
         target = tg.future[i]
+        tpart = str(parts[tg.pool_index[i]]) if parts is not None else ""
+        none_where = dict(ctx_dataset="", ctx_series=-1, ctx_start=-1, ctx_part="", target_part=tpart,
+                          matched_fallback=0)
         history = tg.history[i] if own else None
         per_run_none = mode == "context"
         if mode in ("target", "independent"):
@@ -207,22 +239,28 @@ def dataset_rows(tok, config, name, other_name, series, dps, other_series, other
         if not per_run_none:
             ids, mask, lab, n, cc, tc = encode(tok, None, history, target, fixed_scale, ctx_len)
             rows.append(dict(target=i, run=-1, condition="none", scale=fixed_scale, context_values=n,
-                             ctx_clipped=cc, target_clipped=tc, ctx_same_series=0))
+                             ctx_clipped=cc, target_clipped=tc, ctx_same_series=0, **none_where))
             pairs.append(dict(ids=ids, mask=mask, labels=lab))
         for run in range(config["runs"]):
-            ctxs, same, src = contexts(kinds, name, other_name, series, dps, other_series, other_dps, tg, i, run, seed)
+            ctxs, same, src, where = contexts(kinds, name, other_name, series, dps, other_series, other_dps, tg, i,
+                                              run, seed, dps_by_part.get(tpart) if dps_by_part else None, min_part)
             same_series = int(src[0] == tg.pool_index[i])
             scale = own_scale(same) if mode == "context" else fixed_scale
             if per_run_none:
                 ids, mask, lab, n, cc, tc = encode(tok, None, history, target, scale, ctx_len)
                 rows.append(dict(target=i, run=run, condition="none", scale=scale, context_values=n,
-                                 ctx_clipped=cc, target_clipped=tc, ctx_same_series=0))
+                                 ctx_clipped=cc, target_clipped=tc, ctx_same_series=0, **none_where))
                 pairs.append(dict(ids=ids, mask=mask, labels=lab))
             for kind in kinds:
                 cs = own_scale(ctxs[kind][-ctx_len:]) if mode == "independent" else None
                 ids, mask, lab, n, cc, tc = encode(tok, ctxs[kind], history, target, scale, ctx_len, cs)
+                cd, cj, cs0, fb = where[kind]
                 rows.append(dict(target=i, run=run, condition=kind, scale=scale, context_values=n,
-                                 ctx_clipped=cc, target_clipped=tc, ctx_same_series=same_series if kind != "other" else 0))
+                                 ctx_clipped=cc, target_clipped=tc,
+                                 ctx_same_series=int(cd == name and cj == tg.pool_index[i]),
+                                 ctx_dataset=cd, ctx_series=cj, ctx_start=cs0,
+                                 ctx_part=str(parts[cj]) if (parts is not None and cd == name) else "",
+                                 target_part=tpart, matched_fallback=fb))
                 pairs.append(dict(ids=ids, mask=mask, labels=lab))
     return rows, pairs
 
@@ -231,6 +269,9 @@ def logprob_table(name, rows, logprobs):
     cols = {"dataset": [name] * len(rows)}
     for key in ["target", "run", "condition", "context_values", "ctx_same_series"]:
         cols[key] = [r[key] for r in rows]
+    if "ctx_series" in rows[0]:
+        for key in ["ctx_dataset", "ctx_series", "ctx_start", "ctx_part", "target_part", "matched_fallback"]:
+            cols[key] = [r[key] for r in rows]
     for key in ["scale", "ctx_clipped", "target_clipped"]:
         cols[key] = pa.array([r[key] for r in rows], type=pa.float32())
     cols["logprobs"] = pa.array([lp.tolist() for lp in logprobs], type=pa.list_(pa.float32()))
@@ -242,11 +283,17 @@ def main():
     out = Path(config["out"])
     out.mkdir(parents=True, exist_ok=True)
     datasets = config["datasets"]
-    other_of = dict(zip(datasets, datasets[1:] + datasets[:1]))
+    other_of = config.get("other_of") or dict(zip(datasets, datasets[1:] + datasets[:1]))
+    missing = [d for d in datasets if d not in other_of or other_of[d] == d or other_of[d] not in ALL_DATASETS]
+    if missing:
+        raise ValueError(f"other_of: no (or a self) partner for {missing}")
+    part_cols = config.get("parts", {})
+    if "same_part" in config["conditions"] and not part_cols:
+        raise ValueError("condition same_part needs a 'parts' map")
     with RunRecord(out, config) as record:
         check_same_settings(out, config)
         torch.backends.cuda.matmul.allow_tf32 = False
-        for name in datasets:
+        for name in dict.fromkeys(datasets + [other_of[d] for d in datasets]):
             record.add_data(name, download(name))
         series_cache, written, skipped, windows, seconds = {}, 0, 0, 0, 0.0
 
@@ -261,6 +308,18 @@ def main():
             if name not in dps_cache:
                 dps_cache[name] = datapoints(series_of(name))
             return dps_cache[name]
+
+        def parts_and_dps(name):
+            """Part label per series and the datapoints of each part (dataset order kept), or (None, None)."""
+            if name not in part_cols:
+                return None, None
+            lab = parts_of(name, part_cols[name])
+            if len(lab) != len(series_of(name)):
+                raise ValueError(f"{name}: {len(lab)} part labels for {len(series_of(name))} series")
+            by = {}
+            for d in dps_of(name):
+                by.setdefault(str(lab[d[0]]), []).append(d)
+            return lab, by
 
         for model_name in config["models"]:
             p = Path(model_name)
@@ -282,14 +341,19 @@ def main():
                     dscale = dataset_scale(series_of(name)) if config["scale"] == "dataset" else None
                     if dscale is not None:
                         record.note(f"dataset_scale:{name}", dscale)
+                    lab, by_part = parts_and_dps(name)
                     rows, pairs = dataset_rows(tok, config, name, other_of[name], series_of(name), dps_of(name),
-                                               series_of(other_of[name]), dps_of(other_of[name]), tg, seed, dscale)
+                                               series_of(other_of[name]), dps_of(other_of[name]), tg, seed, dscale,
+                                               lab, by_part)
                     t0 = time.time()
                     logprobs = future_logprobs(model, pairs, batch_size=config["batch_size"])
                     seconds += time.time() - t0
                     windows += len(pairs)
-                    write_parquet(pa.table({"target": list(range(len(tg))), "pool_index": tg.pool_index,
-                                            "start": tg.start, "datapoint_len": tg.length}),
+                    tcols = {"target": list(range(len(tg))), "pool_index": tg.pool_index, "start": tg.start,
+                             "datapoint_len": tg.length}
+                    if lab is not None:
+                        tcols["target_part"] = [str(lab[j]) for j in tg.pool_index]
+                    write_parquet(pa.table(tcols),
                                   base / "targets" / f"{name}.parquet")
                     write_parquet(logprob_table(name, rows, logprobs), path)
                     written += 1

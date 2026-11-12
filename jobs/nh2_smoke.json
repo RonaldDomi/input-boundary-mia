@@ -1,0 +1,39 @@
+{
+  "out": "outputs/nh2_smoke",
+  "models": [
+    "amazon/chronos-t5-small"
+  ],
+  "target_seeds": [
+    2
+  ],
+  "n_targets": 4,
+  "runs": 5,
+  "batch_size": 256,
+  "scale": "independent",
+  "own": 0,
+  "ctx_len": 512,
+  "conditions": [
+    "same",
+    "same_part",
+    "other",
+    "noise",
+    "shuffled"
+  ],
+  "min_part_contexts": 5,
+  "datasets": [
+    "m4_weekly",
+    "kdd_cup_2018",
+    "ett1",
+    "london_smart_meters"
+  ],
+  "parts": {
+    "m4_weekly": "category",
+    "kdd_cup_2018": "measurement"
+  },
+  "other_of": {
+    "m4_weekly": "ett1",
+    "kdd_cup_2018": "london_smart_meters",
+    "ett1": "kdd_cup_2018",
+    "london_smart_meters": "m4_weekly"
+  }
+}

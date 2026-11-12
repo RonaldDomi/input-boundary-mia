@@ -138,3 +138,66 @@ values, 0.62 without the 30–99 datasets), help term AUC 0.64 (p 0.073, same �
 almost every target (share 1.00 seen / 0.98 unseen); the separation comes from *how much*: median Δ_same −0.39 on seen
 vs −0.23 on unseen datasets (the disturbance pattern, now without own past). S5 was added after S1–S4 were seen, so it
 is exploratory (one of five scale versions); it needs confirmation on Chronos-T5-large and on the E4 checkpoints.
+
+## NH2: final T5-small run and E4 with S5 (pre-registered 2026-11-12, before any NH2 score)
+
+Draft, reviews and reasoning: `docs/nh2-plan-draft.md`, `docs/composite-datasets.html`; local evidence:
+`outputs/nh1_analysis/composite/report.txt` (independently re-computed). Jobs: `jobs/nh2_small_s5.{json,sh}`,
+`jobs/nh2_e4_s5.{json,sh}`, configs written by `jobs/make_nh2_configs.py`; code checks `src/check_nh2_contexts.py`.
+
+**Goal.** Test whether CoDeC-style dataset-level membership inference works on Chronos-T5-small in CoDeC's own setup,
+and whether what it detects is training membership rather than dataset properties.
+
+**Post-hoc choices, listed openly.** All were made after seeing NH1: scale version S5; the first target value left
+out; the share score as primary (NH1's pre-registered primary was the help term); the part definitions for composites
+(inspected before this plan). NH2 is therefore the clean main run of an exploratory finding, not an independent
+confirmation, and for small datasets seed 2 re-selects the same targets NH1 used (new procedure, not new data). Only the
+7 added datasets and E4 are new evidence.
+
+**Scoring (both runs).** Scale S5; one datapoint of context in front (CoDeC n = 1), 5 seeds, Δ averaged over the seeds;
+up to 1,000 targets per dataset (target seed 2, one draw; all usable targets if fewer; a dataset needs ≥ 30); all 64
+log-probs stored. Conditions: `same` (global: another datapoint from anywhere in the named dataset, CoDeC as written),
+`same_part` (another datapoint from the target's metadata part; for m4_daily/weekly/monthly/quarterly/yearly by domain,
+kdd_cup_2018 by pollutant, weather by quantity, m5 by product category, rideshare by provider; fewer than 5 eligible
+datapoints → the global context, flagged), `other` (a datapoint of a fixed partner dataset from another source family,
+seeded draw), `noise`, `shuffled`.
+
+**Main run, datasets.** NH1's 39 (16 seen, 20 unseen, 3 siblings) + 7 added (seen: electricity_15min and
+london_smart_meters, both Chronos in-domain with held-out tails 24 and 48, fixed today in ts_data; ushcn_daily and
+wiki_daily_100k, pretraining-only; unseen: favorita_sales, pems08, boom_hourly) + 4 "twins" (2026 data of seen sources:
+wiki_pageviews_2026, era5_2026, nyc_taxi_2026, ecobici_2026), reported separately. AUC sets: 20 seen vs 23 unseen.
+"Seen" for pretraining-only datasets means "in the corpus" (Chronos sampled datasets with weights and through TSMixup),
+not that every target was trained on.
+
+**Main run, primary (H-NH2).** Share score (share of targets with seed-averaged Δ_same < 0, first value left out,
+global contexts) is higher for seen than unseen named datasets: AUC, one-sided label-permutation test (100,000
+permutations, fixed seed), α = 0.05. Global contexts are primary because matched contexts exist for 5 seen but only 1
+unseen dataset in the AUC set, so making them primary would change the procedure with the label.
+
+**E4 run, co-primary (H-E4-S5).** Base model and the E4 copies (group A / group B, 16,000 steps), NH1-E4's 16
+datasets; on the 12 group datasets x = score(A copy) − score(B copy), signed + for group A, − for group B; statistic
+mean x; exact test over the 924 splits, **one-sided** (only training raising the score supports membership).
+Two scores, Holm over the two: the share score (as above) and the mean Δ_same (first value left out; continuous,
+because base shares are ≥ 0.9 on 9 of 12 group datasets). Power is limited (one-sided ≈ 0.54 at a true effect of 0.2
+in share, ≈ 0.84 at 0.3).
+
+**Decision rule (written now).** The claim "the score detects training membership on Chronos-T5-small" needs H-NH2 and
+H-E4-S5 to succeed and the confound checks below to point the same way. H-NH2 alone supports only "the score is
+associated with the training label". Interpretations: E4 positive → the score follows training; E4 null despite
+16,000 steps of direct exposure → the main-run AUC more likely reflects dataset properties; E4 negative → the score
+tracks something other than CoDeC's mechanism.
+
+**Confound checks (pre-declared, reported with p-values, Holm within this family).** (1) AUC among uniform datasets
+only (grouping rule of `src/nh1_composite_analysis.py`); (2) one score per source family (families as
+`jobs/make_nh2_configs.py`); (3) without targets whose context came from their own series.
+
+**Secondary and descriptive (exploratory, unadjusted).** Matched contexts where available (option B) and the matched −
+global difference per composite; all 64 values; CoDeC's skip-10; median Δ_same as a continuous score; help term
+(Δ_same − Δ_other); plain loss (no-context log-prob) as a baseline; per-part scores; M4 siblings next to the seen M4
+frequencies; the 7 added datasets alone (4 vs 3: only perfect separation can reach p < 0.05); twins vs their seen
+sources (CoDeC A.5.4 expects related data to score high); share against a persistence measure (lag-1 autocorrelation
+of the scaled target); a bootstrap over targets of the AUC; without datasets with < 100 targets.
+
+**Outliers.** Nothing is excluded after seeing results, on either side (e.g. seen m4_daily, unseen nn5_daily).
+
+**Scope.** Chronos-T5-small only; T5-large and other sizes later with the same setup.

@@ -128,6 +128,19 @@ def _load_gift(path):
     return series, (start + _gift_offset(rows[0]["freq"])) - start
 
 
+def parts_of(name, column):
+    """One part label per series of a Chronos dataset (e.g. M4's domain), in the order load() returns the series."""
+    c = ALL_DATASETS[name]
+    if c["source"] != "chronos":
+        raise ValueError(f"{name}: part labels only for Chronos datasets, not {c['source']}")
+    files = _chronos_files(c["path"])
+    df = pd.concat([pd.read_parquet(f, columns=[column]) for f in files], ignore_index=True)
+    lab = df[column].astype(str).to_numpy()
+    if df[column].isna().any() or len(set(lab)) < 2:
+        raise ValueError(f"{name}.{column}: missing values or fewer than 2 parts")
+    return lab
+
+
 def load(name):
     """All series of a dataset (list of float32 arrays) and the time step between values."""
     c = ALL_DATASETS[name]
@@ -236,8 +249,8 @@ EXTRA_DIR = Path(__file__).resolve().parent.parent / "data" / "extra"
 FRESH_START = "2026-01-01"   # the new period of the fresh API data (after every model's release we score)
 
 
-def _local(label, group, domain, fresh=None, period_start=None, sparse=False, note=""):
-    return dict(source="local", path=None, column="values", label=label, group=group, H=0, domain=domain,
+def _local(label, group, domain, fresh=None, period_start=None, sparse=False, note="", H=0):
+    return dict(source="local", path=None, column="values", label=label, group=group, H=H, domain=domain,
                 sparse=sparse, note=note, fresh=fresh, period_start=period_start)
 
 
@@ -247,11 +260,13 @@ EXTRA_CATALOGUE = {
                                   note="GiftEvalPretrain favorita_sales, first 2000 series of shard 0; ~23% NaN"),
     "pems08":              _local("unseen", "addition", "transport",
                                   note="GiftEvalPretrain PEMS08, 5 min, flow (first of 3 variables)"),
-    "electricity_15min":   _local("seen", "pretraining-only", "energy",
-                                  note="chronos_datasets electricity_15min; same clients as electricity_hourly"),
+    "electricity_15min":   _local("seen", "in-domain", "energy", H=24,
+                                  note="chronos_datasets electricity_15min; same clients as electricity_hourly; "
+                                       "Chronos Benchmark I (H = 24; fixed 2026-11-12, was pretraining-only, H = 0)"),
     "ushcn_daily":         _local("seen", "pretraining-only", "nature", note="chronos_datasets ushcn_daily, TMAX"),
-    "london_smart_meters": _local("seen", "pretraining-only", "energy",
-                                  note="chronos_datasets monash_london_smart_meters, 30 min (1000 of 5560 series)"),
+    "london_smart_meters": _local("seen", "in-domain", "energy", H=48,
+                                  note="chronos_datasets monash_london_smart_meters, 30 min (1000 of 5560 series); "
+                                       "Chronos Benchmark I (H = 48; fixed 2026-11-12, was pretraining-only, H = 0)"),
     "wiki_daily_100k":     _local("seen", "pretraining-only", "web",
                                   note="chronos_datasets wiki_daily_100k (2000 of 100k series)"),
     "solar_gift_hourly":   _local("ambiguous", "addition", "energy", sparse=True,
