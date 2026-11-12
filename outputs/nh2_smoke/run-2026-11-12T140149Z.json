@@ -1,0 +1,117 @@
+{
+  "status": "completed",
+  "started_at": "2026-11-12T14:01:49+00:00",
+  "ended_at": "2026-11-12T14:01:51+00:00",
+  "duration_s": 1.9,
+  "script": "src/measure_nohist.py",
+  "working_dir": "/home/coder/codec-ts",
+  "config": {
+    "out": "outputs/nh2_smoke",
+    "models": [
+      "amazon/chronos-t5-small"
+    ],
+    "target_seeds": [
+      2
+    ],
+    "n_targets": 4,
+    "runs": 5,
+    "batch_size": 256,
+    "scale": "independent",
+    "own": 0,
+    "ctx_len": 512,
+    "conditions": [
+      "same",
+      "same_part",
+      "other",
+      "noise",
+      "shuffled"
+    ],
+    "min_part_contexts": 5,
+    "datasets": [
+      "m4_weekly",
+      "kdd_cup_2018",
+      "ett1",
+      "london_smart_meters"
+    ],
+    "parts": {
+      "m4_weekly": "category",
+      "kdd_cup_2018": "measurement"
+    },
+    "other_of": {
+      "m4_weekly": "ett1",
+      "kdd_cup_2018": "london_smart_meters",
+      "ett1": "kdd_cup_2018",
+      "london_smart_meters": "m4_weekly"
+    }
+  },
+  "code": {
+    "commit": "b1b6872b9ebd575104d77cca3a95f4a6b2e86464",
+    "branch": "master",
+    "uncommitted_changes": true,
+    "changed_files": [
+      "?? docs/conversation-history.html",
+      "?? notebooks/token_position.ipynb"
+    ]
+  },
+  "software": {
+    "python": "3.12.14",
+    "packages": {
+      "torch": "2.14.0",
+      "transformers": "5.17.0",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6",
+      "pyarrow": "25.0.1",
+      "huggingface-hub": "1.33.0"
+    },
+    "uv_lock_sha256": "fa55d63e5f65ca824467d68c4f31639b7aff3fc3af9cb9ac66f6df2711ed8661"
+  },
+  "hardware": {
+    "hostname": "339636db585a",
+    "user": "coder",
+    "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.41",
+    "device": "cuda",
+    "gpus": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "cuda": "13.0",
+    "driver": "595.91.07"
+  },
+  "job_environment": {
+    "CUDA_VISIBLE_DEVICES": "0"
+  },
+  "data": {
+    "m4_weekly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/m4_weekly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "kdd_cup_2018": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_kdd_cup_2018",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "ett1": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/ett1/H/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 488968
+    },
+    "london_smart_meters": {
+      "path": "/home/coder/codec-ts/data/extra/london_smart_meters.parquet",
+      "revision": null,
+      "bytes": 47639719
+    },
+    "model:chronos-t5-small": {
+      "path": "amazon/chronos-t5-small",
+      "revision": null,
+      "bytes": null
+    }
+  },
+  "notes": {
+    "peak_gpu_memory_gib:chronos-t5-small": 3.6,
+    "files_written": 4,
+    "files_skipped": 0,
+    "windows": 416,
+    "windows_per_s": 408.8
+  },
+  "error": null
+}

@@ -1,0 +1,21 @@
+NH2 E4 (Chronos-T5-small fine-tuned on group A or B, 16k steps), S5, first value left out, 12 group datasets; x = score(A copy) − score(B copy), + for group A, − for group B; exact one-sided test, 924 splits
+
+== Co-primary (H-E4-S5), Holm over the two
+  share score (trained copy higher)      effect +0.1296  p 0.0996  Holm 0.1147
+  mean Δ_same (trained copy lower)       effect +0.1659  p 0.0574  Holm 0.1147
+
+== Per dataset: share score of base / A copy / B copy
+                           base      A      B group
+  dataset                                          
+  covid_deaths            0.934  0.323  0.833     A
+  dominick                0.781  0.045  0.555     A
+  fred_md                 0.967  0.579  0.874     A
+  nn5_daily               0.049  0.024  0.024     A
+  restaurant              0.971  0.934  0.949     A
+  traffic                 0.991  0.007  0.895     A
+  bitbrains_fast_storage  0.969  0.211  0.996     B
+  bitbrains_rnd           0.982  0.201  1.000     B
+  loop_seattle            0.820  0.002  0.845     B
+  m5                      0.998  0.632  0.987     B
+  sz_taxi                 0.990  0.106  0.978     B
+  tourism_monthly         0.940  0.879  0.997     B

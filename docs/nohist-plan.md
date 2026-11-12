@@ -201,3 +201,22 @@ of the scaled target); a bootstrap over targets of the AUC; without datasets wit
 **Outliers.** Nothing is excluded after seeing results, on either side (e.g. seen m4_daily, unseen nn5_daily).
 
 **Scope.** Chronos-T5-small only; T5-large and other sizes later with the same setup.
+
+### NH2 results (2026-11-12, jobs 1090 and 1091; `outputs/nh2_analysis/report_main.txt`, `report_e4.txt`)
+
+- **H-NH2 supported:** share score AUC 0.763 (20 seen vs 23 unseen), one-sided p 0.0015; bootstrap over targets
+  0.73–0.78. All three confound checks hold (Holm): uniform datasets only 0.80 (p 0.003), one score per source family
+  0.72 (p 0.017), without own-series contexts 0.74 (p 0.009). Plain loss does not separate (0.48). Matched contexts
+  0.75; skip-10 0.74; all 64 values 0.67; help term 0.69; the 7 added datasets alone 0.67 (4 vs 3, p 0.31).
+  Persistence of the targets does not explain the share (Spearman −0.13, 43 datasets).
+- **H-E4-S5 not supported:** share score effect +0.13 (p 0.10), mean Δ_same +0.17 (p 0.057), Holm 0.11 for both.
+  The effect is not specific to training: the group-A copy makes contexts help on almost every dataset, trained or not
+  (e.g. traffic 0.99 → 0.007 hurt, but also loop_seattle 0.82 → 0.002, never trained by it); inside group A the trained
+  copy is hurt *less*, opposite to CoDeC's prediction; the group-B copy barely moves. As with S1–S4, fine-tuning changes
+  how the model uses any context rather than marking its training data.
+- **By the decision rule written before the run:** the score is associated with Chronos's training label on
+  Chronos-T5-small, robustly to composition, source families and own-series contexts, but the controlled test does not
+  show that it follows training; the main-run AUC therefore more likely reflects dataset properties correlated with the
+  label (or exposure effects that fine-tuning does not reproduce). Seen m4_daily (0.07) and unseen nn5_daily (0.05)
+  remain the extremes; the 2026 twin of wiki (0.64) scores lower than its seen source (0.96), the NYC taxi and Ecobici
+  twins score like their sources (1.00).
