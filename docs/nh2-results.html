@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NH2 Results</title>
+<style>
+:root { --page:#f7f6f2; --surface:#fcfcfb; --card:#ffffff; --text:#0b0b0b; --text2:#52514e; --muted:#7a7972; --line:#e1e0d9;
+  --axis:#c3c2b7; --grid:#ecebe6; --accent:#2a78d6; --tint:#eef3fa; --seen:#c4473a; --unseen:#2a78d6;
+  --copyA:#5b4fcf; --copyB:#c4661a; --base:#7a7972; --ok:#16703a; --no:#b03a3a; }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) { color-scheme:dark; --page:#141413; --surface:#1a1a19;
+  --card:#1e1e1d; --text:#ffffff; --text2:#c3c2b7; --muted:#9a998f; --line:#2c2c2a; --axis:#4a4a46; --grid:#262624;
+  --accent:#3987e5; --tint:#1d2836; --seen:#e0705f; --unseen:#3987e5; --copyA:#7d72e6; --copyB:#d27c30; --base:#9a998f;
+  --ok:#4bb373; --no:#e06a5c; } }
+:root[data-theme="dark"] { color-scheme:dark; --page:#141413; --surface:#1a1a19; --card:#1e1e1d; --text:#ffffff; --text2:#c3c2b7;
+  --muted:#9a998f; --line:#2c2c2a; --axis:#4a4a46; --grid:#262624; --accent:#3987e5; --tint:#1d2836; --seen:#e0705f;
+  --unseen:#3987e5; --copyA:#7d72e6; --copyB:#d27c30; --base:#9a998f; --ok:#4bb373; --no:#e06a5c; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--text); font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif; }
+header, main { max-width:960px; margin:0 auto; padding:0 16px; }
+header { padding-top:28px; } h1 { font-size:1.6rem; margin:0 0 4px; } .sub { color:var(--text2); margin:0 0 14px; font-size:0.92rem; }
+h2 { font-size:1.22rem; margin:0 0 8px; } h3 { font-size:1rem; margin:16px 0 6px; } p, li { max-width:84ch; }
+nav { position:sticky; top:0; z-index:5; background:var(--page); border-bottom:1px solid var(--line); }
+nav div { max-width:960px; margin:0 auto; padding:8px 16px; display:flex; gap:6px; flex-wrap:wrap; }
+.btn { font:inherit; font-size:0.85rem; padding:6px 12px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--text); cursor:pointer; }
+.btn.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+section { display:none; padding:14px 0 60px; } section.on { display:block; }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px 20px; margin:12px 0; }
+.key { border-left:4px solid var(--accent); background:var(--tint); }
+.tiles { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:12px 0; }
+.tile { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:14px 18px; }
+.tile .k { font-size:0.85rem; color:var(--text2); } .tile .v { font-size:2.2rem; font-weight:650; line-height:1.15; margin:4px 0; }
+.tile .s { font-size:0.85rem; color:var(--text2); }
+.yes { color:var(--ok); font-weight:650; } .no { color:var(--no); font-weight:650; }
+.note { color:var(--text2); font-size:0.88rem; }
+.scroll { overflow-x:auto; }
+table { border-collapse:collapse; font-size:0.87rem; width:100%; background:var(--surface); }
+th, td { padding:7px 9px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+th { color:var(--text2); font-weight:600; font-size:0.8rem; } td.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+svg text { font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; fill:var(--text2); }
+.legend { display:flex; gap:16px; flex-wrap:wrap; font-size:0.82rem; color:var(--text2); margin-top:8px; align-items:center; }
+.legend i { display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:6px; vertical-align:middle; }
+#tip { position:fixed; pointer-events:none; background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:8px;
+  padding:7px 10px; font-size:0.8rem; box-shadow:0 4px 18px rgba(0,0,0,.12); display:none; z-index:20; }
+details summary { cursor:pointer; color:var(--text2); font-size:0.9rem; margin-top:10px; }
+@media (max-width:700px) { .tiles { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+<h1>What the NH2 jobs found</h1>
+<p class="sub">codec-ts · Chronos-T5-small · jobs 1090 (main run) and 1091 (fine-tuning test), 2026-11-12 · analysis pre-registered in <code>docs/nohist-plan.md</code> (section NH2) · raw reports: <code>outputs/nh2_analysis/</code></p>
+</header>
+<nav><div id="tabs">
+<button class="btn on" data-t="short">1 · In short</button>
+<button class="btn" data-t="what">2 · What the jobs did</button>
+<button class="btn" data-t="main">3 · Main run</button>
+<button class="btn" data-t="checks">4 · Main run: the checks</button>
+<button class="btn" data-t="more">5 · Main run: details</button>
+<button class="btn" data-t="e4">6 · Fine-tuning test</button>
+<button class="btn" data-t="means">7 · What it means</button>
+</div></nav>
+<main>
+
+<section id="short" class="on">
+<div class="tiles">
+<div class="tile"><div class="k">Main run: are seen datasets "hurt" more often than unseen ones?</div><div class="v yes">Yes · 0.76</div><div class="s">AUC over 20 seen vs 23 unseen datasets; chance of this by luck ≈ 1 in 700 (p = 0.0015)</div></div>
+<div class="tile"><div class="k">Fine-tuning test: does the score follow training when only training changes?</div><div class="v no">No</div><div class="s">effect not significant (p = 0.10 and 0.06; 0.11 after correction), and not specific to the trained data</div></div>
+</div>
+<div class="card key">
+<h2>The story in five sentences</h2>
+<ol>
+<li>We put one other piece of the same dataset in front of each target and checked whether the model's prediction of the target got better or worse.</li>
+<li>On datasets Chronos was trained on, it gets worse more often than on datasets it was not trained on: a clear, stable difference (AUC 0.76).</li>
+<li>The difference survives every confound check we planned: clean datasets only, one score per data source, and without contexts from the target's own series.</li>
+<li>But when we take the <b>same</b> datasets and only change whether a fine-tuned copy was trained on them, the score does not reliably follow the training: one copy changes its behaviour on all datasets alike (in the wrong direction on its own data), the other shows the expected pattern only weakly.</li>
+<li>So the score is strongly <b>associated</b> with Chronos's training list, but we cannot show that it <b>detects training</b>; the difference more likely comes from properties of the datasets that go with "seen".</li>
+</ol>
+</div>
+<p class="note">Tab 2 explains the setup in plain words; tabs 3–5 show the main run, tab 6 the fine-tuning test, tab 7 the interpretation and the next step.</p>
+</section>
+
+<section id="what">
+<div class="card">
+<h2>The basic experiment</h2>
+<ol>
+<li>Take a short piece of a series from a dataset: the <b>target</b>, 64 values.</li>
+<li>Ask the model how likely those 64 values are, on their own (without the target's own past).</li>
+<li>Put one other piece of the <b>same dataset</b> in front (the <b>context</b>) and ask again.</li>
+<li>If the score went down, the context <b>hurt</b>; if it went up, it <b>helped</b>. We repeat this with 5 different random contexts and average.</li>
+</ol>
+<p><b>CoDeC's idea:</b> if the model has <b>not</b> seen a dataset, an example from it should help; if it <b>has</b>, the example should not help or even hurt. So a dataset where the context hurts most targets "looks seen".</p>
+<p><b>The share score</b> of a dataset is the share of its targets that were hurt (0% to 100%). <b>The AUC</b> asks how well this score sorts seen from unseen datasets: 0.5 = no better than a coin, 1.0 = perfect. 0.76 means a random seen dataset scores higher than a random unseen one about 3 times out of 4.</p>
+<p class="note">Settings: Chronos-T5-small; context and target each scaled on their own (version "S5"); the first target value is not scored (it carries the jump from the context into the target); up to 1,000 targets per dataset.</p>
+</div>
+<div class="card">
+<h2>Job 1: the main run (job 1090)</h2>
+<p>50 datasets: 20 that Chronos was trained on ("seen"), 23 it was not ("unseen"), 3 "siblings" of seen datasets (M4 quarterly and yearly, weather) and 4 "twins" (2026 data from sources Chronos saw). Siblings and twins are reported separately and are not part of the seen-vs-unseen test.</p>
+<p>Besides the normal context (from anywhere in the dataset), each target was also scored with a context from <b>the same part</b> of the dataset (for the 9 datasets that are mixtures, e.g. M4 finance with M4 finance), with a context from an <b>unrelated dataset</b>, and with two sanity contexts (random noise, and the context with its values shuffled). About 1 million model evaluations, 20 minutes on one GPU.</p>
+</div>
+<div class="card">
+<h2>Job 2: the fine-tuning test (job 1091)</h2>
+<p>Earlier (experiment "E4") we made two copies of Chronos-T5-small and fine-tuned one on 6 datasets (group A) and the other on 6 different datasets (group B). We scored the original model and both copies on the same 12 datasets, the same way as the main run. Here the datasets are identical on both sides; only <b>which copy was trained on them</b> changes. If the score detects training, each copy should look "more seen" on its own group.</p>
+</div>
+</section>
+
+<section id="main">
+<div class="card">
+<h2>Main result: seen datasets are hurt more often</h2>
+<p>Each dot is one dataset; its position is the share of its targets that the context hurt. Hover a dot for its name.</p>
+<svg id="strip" viewBox="0 0 900 250" width="100%" role="img" aria-label="Share of targets hurt per dataset, seen and unseen"></svg>
+<div class="legend"><span><i style="background:var(--seen)"></i>seen by Chronos (20)</span><span><i style="background:var(--unseen)"></i>unseen (23)</span><span>thick line = median of the group</span></div>
+<p>Most datasets, seen or not, are hurt nearly always (90–100%). The difference sits in the lower part: <b>10 of the 23 unseen datasets</b> are hurt less than 85% of the time, against <b>2 of the 20 seen</b> ones (M4 daily and rideshare). That is what gives the AUC of <b>0.76</b> (p = 0.0015). Resampling the targets of every dataset 1,000 times keeps the AUC between 0.73 and 0.78, so it is not due to which targets happened to be drawn.</p>
+<p class="note">The two extremes on the left are a seen dataset (M4 daily, 7%) and an unseen one (NN5, 5%): both are very smooth series where almost any context helps. They stay in: nothing was excluded after seeing the results.</p>
+<details><summary>All 43 datasets as a table</summary><div class="scroll"><table id="tbl"></table></div></details>
+</div>
+</section>
+
+<section id="checks">
+<div class="card">
+<h2>The confound checks: does the difference come from something else?</h2>
+<p>Three ways the result could be fake were planned before the run. Each one is tested by removing the suspect and checking whether the difference remains.</p>
+<div class="scroll"><table>
+<tr><th>Possible explanation</th><th>How we checked</th><th class="n">AUC</th><th class="n">p (corrected)</th><th>Verdict</th></tr>
+<tr><td>Mixed datasets (like M4) behave differently</td><td>only the 36 clean datasets (15 seen, 21 unseen)</td><td class="n">0.80</td><td class="n">0.003</td><td class="yes">holds</td></tr>
+<tr><td>Several datasets from one source count many times (4 M4 frequencies, 2 taxi …)</td><td>one score per source family (13 vs 20)</td><td class="n">0.72</td><td class="n">0.017</td><td class="yes">holds</td></tr>
+<tr><td>Some unseen datasets often get a context from the target's own series</td><td>only contexts from other series (single-series datasets drop out)</td><td class="n">0.74</td><td class="n">0.009</td><td class="yes">holds</td></tr>
+</table></div>
+</div>
+<div class="card">
+<h2>Other ways of scoring (exploratory)</h2>
+<div class="scroll"><table>
+<tr><th>Variant</th><th>What it means</th><th class="n">AUC</th><th class="n">p</th></tr>
+<tr><td>Context from the same part</td><td>for mixed datasets, the context from the target's own part (M4 finance → M4 finance)</td><td class="n">0.75</td><td class="n">0.003</td></tr>
+<tr><td>Average change instead of share</td><td>how much the context hurts, not only how often</td><td class="n">0.76</td><td class="n">0.001</td></tr>
+<tr><td>Help term</td><td>same-dataset context vs unrelated-dataset context</td><td class="n">0.69</td><td class="n">0.015</td></tr>
+<tr><td>Skip the first 10 values (CoDeC's rule)</td><td>instead of only the first one</td><td class="n">0.74</td><td class="n">0.003</td></tr>
+<tr><td>Score all 64 values</td><td>nothing skipped</td><td class="n">0.67</td><td class="n">0.025</td></tr>
+<tr><td>Datasets with ≥ 100 targets only</td><td>drops 4 small unseen datasets</td><td class="n">0.73</td><td class="n">0.008</td></tr>
+<tr><td>The 7 newly added datasets only</td><td>4 seen vs 3 unseen; too few to be significant</td><td class="n">0.67</td><td class="n">0.31</td></tr>
+<tr><td><b>Plain loss</b> (baseline)</td><td>how well the model predicts the target without any context</td><td class="n">0.48</td><td class="n">0.61</td></tr>
+</table></div>
+<p>Every way of scoring the context effect points the same way (0.67–0.76). The plain loss does not separate at all (0.48): the model does not simply predict seen datasets better. The signal comes from <b>how the context changes</b> the prediction. How smooth the series are does not explain the scores either (correlation −0.13 over 43 datasets).</p>
+</div>
+</section>
+
+<section id="more">
+<div class="card">
+<h2>Mixed datasets: global vs same-part context</h2>
+<p>Share of targets hurt, with a context from anywhere in the dataset vs from the target's own part.</p>
+<div class="scroll"><table id="mixtbl"></table></div>
+<p>A context from the target's own part hurts a little less often (e.g. M4 weekly 96% → 89%, weather 100% → 82%), as the local analysis predicted. It does not change the main result (AUC 0.75 vs 0.76), because only 9 datasets have parts.</p>
+</div>
+<div class="card">
+<h2>M4: the seen frequencies and their unseen siblings</h2>
+<div class="scroll"><table id="m4tbl"></table></div>
+<p>The unseen siblings (quarterly 93%, yearly 76%) sit below most seen M4 frequencies (96–100%), in the direction of "unseen" — except seen M4 daily, which is the smooth outlier (7%).</p>
+</div>
+<div class="card">
+<h2>The 2026 twins: new data from sources Chronos saw</h2>
+<div class="scroll"><table id="twintbl"></table></div>
+<p>The 2026 Wikipedia data looks "less seen" than the Wikipedia data Chronos trained on (64% vs 96%), as membership would predict. The 2026 NYC taxi and Ecobici data look exactly as "seen" as their sources (100%), as dataset properties would predict. Mixed evidence, from only four twins.</p>
+</div>
+</section>
+
+<section id="e4">
+<div class="card">
+<h2>Fine-tuning test: the score does not reliably follow training</h2>
+<p>For each of the 12 datasets: share of targets hurt in the original model (grey ring), in the copy fine-tuned on group A (purple) and in the copy fine-tuned on group B (orange). If the score detected training, the purple dot would move right on group A datasets and the orange dot on group B datasets.</p>
+<svg id="e4plot" viewBox="0 0 900 525" width="100%" role="img" aria-label="Share of targets hurt per dataset for the original model and the two fine-tuned copies"></svg>
+<div class="legend"><span><i style="background:transparent;border:2px solid var(--base)"></i>original model</span><span><i style="background:var(--copyA)"></i>copy trained on group A</span><span><i style="background:var(--copyB)"></i>copy trained on group B</span></div>
+</div>
+<div class="card key">
+<h2>What the picture shows</h2>
+<ul>
+<li><b>The group-A copy moves left almost everywhere</b>: the context now <i>helps</i> on most datasets, on its own group (traffic 99% → 0.7% hurt) but just as much on group B, which it never saw (LOOP Seattle 82% → 0.2%, SZ taxi 99% → 11%).</li>
+<li>So on its <b>own</b> datasets, training made the context hurt <b>less</b>: the opposite of CoDeC's prediction.</li>
+<li><b>The group-B copy moves much less, and in the expected direction</b>: on its own group it hurts slightly <i>more</i> on 4 of 6 datasets (+2 to +6 points), on group A it hurts <i>less</i> on all 6 (−2 to −23 points). That is CoDeC's pattern, but weak.</li>
+<li>The planned test (pre-registered, one-sided, exact over all 924 ways to split the 12 datasets) gives effect +0.13 for the share (p = 0.10) and +0.17 for the average change (p = 0.06); after correcting for the two measures, p = 0.11 for both: <span class="no">not significant</span>. The small positive effect comes from group B datasets, and only because copy A changed on everything.</li>
+</ul>
+<p>So one copy shows the predicted pattern weakly and the other shows a large change on all datasets in the opposite direction. Taken together, fine-tuning mostly changes <b>how the model uses any context</b>, not specifically how it treats the data it was trained on. The earlier scaling versions (S1–S4) showed the same.</p>
+</div>
+</section>
+
+<section id="means">
+<div class="card key">
+<h2>What we can and cannot say</h2>
+<p>Before the runs we wrote down a rule: the claim "the score detects training membership" needs the main run <b>and</b> the fine-tuning test to succeed, with the confound checks agreeing.</p>
+<ul>
+<li><span class="yes">Can say:</span> on Chronos-T5-small, in CoDeC's own setup, the context effect is clearly and robustly <b>associated</b> with Chronos's training list (AUC 0.76), and this is not explained by mixed datasets, repeated sources, own-series contexts, how well the model predicts, or how smooth the series are.</li>
+<li><span class="no">Cannot say:</span> that it <b>detects training</b>. When only training changes (fine-tuning), the score does not reliably follow it: one copy weakly in the expected direction, the other strongly in the opposite one.</li>
+<li><b>Most likely reading:</b> the main difference comes from properties of the datasets that go with "seen" in Chronos's list (beyond the ones we checked), or from how Chronos's original training exposed the data, which 16,000 steps of fine-tuning do not reproduce.</li>
+</ul>
+</div>
+<div class="card">
+<h2>Suggested next step (no new fine-tuning)</h2>
+<p>The fine-tuned copies also exist after 250, 1,000 and 4,000 steps. Scoring them (one job, ~30–60 min) shows whether a <b>small</b> amount of training marks the trained data before the model's general context behaviour shifts, as it does at 16,000 steps. That tells us whether the fine-tuning test failed because it was too strong, or because the score does not track training. After that, as planned: the other Chronos-T5 sizes.</p>
+</div>
+<div class="card">
+<h2>Limits of these results</h2>
+<ul>
+<li>One model (Chronos-T5-small). The choices of scaling version, skipping the first value and using the share score were made after seeing earlier results; the main run is therefore the clean version of an exploratory finding, not an independent confirmation (only the 7 added datasets and the fine-tuning test are new evidence).</li>
+<li>"Seen" means "in Chronos's training list"; Chronos sampled datasets with weights and mixed series, so not every target was necessarily trained on.</li>
+<li>The fine-tuning test has 12 datasets: it can only detect large effects.</li>
+</ul>
+</div>
+</section>
+</main>
+<div id="tip"></div>
+<script>
+const MAIN = [{"name": "australian electricity", "id": "australian_electricity", "label": "unseen", "n": 1000, "share": 0.748, "matched": 0.748}, {"name": "bitbrains fast storage", "id": "bitbrains_fast_storage", "label": "unseen", "n": 1000, "share": 0.969, "matched": 0.969}, {"name": "bitbrains rnd", "id": "bitbrains_rnd", "label": "unseen", "n": 867, "share": 0.9815, "matched": 0.9815}, {"name": "bizitobs service", "id": "bizitobs_service", "label": "unseen", "n": 323, "share": 0.7616, "matched": 0.7616}, {"name": "boom hourly", "id": "boom_hourly", "label": "unseen", "n": 1000, "share": 0.983, "matched": 0.983}, {"name": "covid deaths", "id": "covid_deaths", "label": "unseen", "n": 198, "share": 0.9343, "matched": 0.9343}, {"name": "dominick", "id": "dominick", "label": "unseen", "n": 1000, "share": 0.781, "matched": 0.781}, {"name": "Ecobici 2026", "id": "ecobici_2026", "label": "fresh-seen-source", "n": 1000, "share": 1.0, "matched": 1.0}, {"name": "electricity 15min", "id": "electricity_15min", "label": "seen", "n": 1000, "share": 0.999, "matched": 0.999}, {"name": "electricity hourly", "id": "electricity_hourly", "label": "seen", "n": 1000, "share": 0.999, "matched": 0.999}, {"name": "ERA5 2026", "id": "era5_2026", "label": "fresh-seen-source", "n": 1000, "share": 0.939, "matched": 0.939}, {"name": "ercot", "id": "ercot", "label": "unseen", "n": 1000, "share": 0.662, "matched": 0.662}, {"name": "ett1", "id": "ett1", "label": "unseen", "n": 34, "share": 0.8529, "matched": 0.8529}, {"name": "ett2", "id": "ett2", "label": "unseen", "n": 34, "share": 0.6765, "matched": 0.6765}, {"name": "exchange rate", "id": "exchange_rate", "label": "unseen", "n": 120, "share": 0.4083, "matched": 0.4083}, {"name": "favorita sales", "id": "favorita_sales", "label": "unseen", "n": 316, "share": 0.9873, "matched": 0.9873}, {"name": "fred md", "id": "fred_md", "label": "unseen", "n": 214, "share": 0.9673, "matched": 0.9673}, {"name": "KDD Cup 2018", "id": "kdd_cup_2018", "label": "seen", "n": 1000, "share": 0.999, "matched": 0.987}, {"name": "london smart meters", "id": "london_smart_meters", "label": "seen", "n": 1000, "share": 0.958, "matched": 0.958}, {"name": "loop seattle", "id": "loop_seattle", "label": "unseen", "n": 1000, "share": 0.82, "matched": 0.82}, {"name": "M4 daily", "id": "m4_daily", "label": "seen", "n": 1000, "share": 0.071, "matched": 0.068}, {"name": "M4 hourly", "id": "m4_hourly", "label": "seen", "n": 828, "share": 0.9976, "matched": 0.9976}, {"name": "M4 monthly", "id": "m4_monthly", "label": "seen", "n": 1000, "share": 0.986, "matched": 0.973}, {"name": "M4 quarterly", "id": "m4_quarterly", "label": "cousin", "n": 1000, "share": 0.925, "matched": 0.902}, {"name": "M4 weekly", "id": "m4_weekly", "label": "seen", "n": 751, "share": 0.964, "matched": 0.8868}, {"name": "M4 yearly", "id": "m4_yearly", "label": "cousin", "n": 114, "share": 0.7632, "matched": 0.6053}, {"name": "m5", "id": "m5", "label": "unseen", "n": 1000, "share": 0.998, "matched": 0.996}, {"name": "m dense", "id": "m_dense", "label": "unseen", "n": 1000, "share": 0.984, "matched": 0.984}, {"name": "Mexico City bikes (seen)", "id": "mexico_city_bikes", "label": "seen", "n": 1000, "share": 1.0, "matched": 1.0}, {"name": "NN5 (ATMs)", "id": "nn5_daily", "label": "unseen", "n": 41, "share": 0.0488, "matched": 0.0488}, {"name": "NYC taxi 2026", "id": "nyc_taxi_2026", "label": "fresh-seen-source", "n": 1000, "share": 1.0, "matched": 1.0}, {"name": "pedestrian counts", "id": "pedestrian_counts", "label": "seen", "n": 1000, "share": 0.998, "matched": 0.998}, {"name": "pems08", "id": "pems08", "label": "unseen", "n": 1000, "share": 0.846, "matched": 0.846}, {"name": "restaurant", "id": "restaurant", "label": "unseen", "n": 136, "share": 0.9706, "matched": 0.9706}, {"name": "rideshare", "id": "rideshare", "label": "seen", "n": 142, "share": 0.3239, "matched": 0.2394}, {"name": "Saugeen river", "id": "saugeenday", "label": "unseen", "n": 47, "share": 0.3191, "matched": 0.3191}, {"name": "solar 1h", "id": "solar_1h", "label": "seen", "n": 1000, "share": 0.991, "matched": 0.991}, {"name": "sz taxi", "id": "sz_taxi", "label": "unseen", "n": 312, "share": 0.9904, "matched": 0.9904}, {"name": "taxi 1h (seen)", "id": "taxi_1h", "label": "seen", "n": 1000, "share": 0.997, "matched": 0.997}, {"name": "taxi 30min", "id": "taxi_30min", "label": "seen", "n": 1000, "share": 1.0, "matched": 1.0}, {"name": "temperature rain", "id": "temperature_rain", "label": "seen", "n": 794, "share": 0.898, "matched": 0.898}, {"name": "tourism monthly", "id": "tourism_monthly", "label": "unseen", "n": 365, "share": 0.9397, "matched": 0.9397}, {"name": "traffic", "id": "traffic", "label": "unseen", "n": 1000, "share": 0.991, "matched": 0.991}, {"name": "uber tlc daily", "id": "uber_tlc_daily", "label": "seen", "n": 262, "share": 0.8588, "matched": 0.8588}, {"name": "uber tlc hourly", "id": "uber_tlc_hourly", "label": "seen", "n": 1000, "share": 1.0, "matched": 1.0}, {"name": "ushcn daily", "id": "ushcn_daily", "label": "seen", "n": 1000, "share": 1.0, "matched": 1.0}, {"name": "weather", "id": "weather", "label": "cousin", "n": 1000, "share": 0.998, "matched": 0.822}, {"name": "Wikipedia (seen)", "id": "wiki_daily_100k", "label": "seen", "n": 1000, "share": 0.963, "matched": 0.963}, {"name": "Wikipedia 2026", "id": "wiki_pageviews_2026", "label": "fresh-seen-source", "n": 299, "share": 0.6421, "matched": 0.6421}, {"name": "wind farms hourly", "id": "wind_farms_hourly", "label": "seen", "n": 1000, "share": 0.987, "matched": 0.987}];
+const E4 = [{"name": "covid deaths", "group": "A", "base": 0.9343, "A": 0.3232, "B": 0.8333}, {"name": "dominick", "group": "A", "base": 0.781, "A": 0.045, "B": 0.555}, {"name": "fred md", "group": "A", "base": 0.9673, "A": 0.5794, "B": 0.8738}, {"name": "NN5 (ATMs)", "group": "A", "base": 0.0488, "A": 0.0244, "B": 0.0244}, {"name": "restaurant", "group": "A", "base": 0.9706, "A": 0.9338, "B": 0.9485}, {"name": "traffic", "group": "A", "base": 0.991, "A": 0.007, "B": 0.895}, {"name": "bitbrains fast storage", "group": "B", "base": 0.969, "A": 0.211, "B": 0.996}, {"name": "bitbrains rnd", "group": "B", "base": 0.9815, "A": 0.2007, "B": 1.0}, {"name": "loop seattle", "group": "B", "base": 0.82, "A": 0.002, "B": 0.845}, {"name": "m5", "group": "B", "base": 0.998, "A": 0.632, "B": 0.987}, {"name": "sz taxi", "group": "B", "base": 0.9904, "A": 0.1058, "B": 0.9776}, {"name": "tourism monthly", "group": "B", "base": 0.9397, "A": 0.8795, "B": 0.9973}];
+const pct = x => (x * 100).toFixed(x < 0.1 ? 1 : 0) + "%";
+const tip = document.getElementById("tip");
+function hover(el, text) {
+  el.addEventListener("mousemove", e => { tip.textContent = text; tip.style.display = "block";
+    tip.style.left = Math.min(e.clientX + 12, innerWidth - 260) + "px"; tip.style.top = (e.clientY + 12) + "px"; });
+  el.addEventListener("mouseleave", () => tip.style.display = "none");
+}
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text) { const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; parent.appendChild(e); return e; }
+const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+
+// strip plot: seen and unseen lanes
+(function () {
+  const svg = document.getElementById("strip"), L = 120, R = 870, X = v => L + v * (R - L);
+  for (let v = 0; v <= 1.0001; v += 0.25) {
+    el("line", {x1: X(v), x2: X(v), y1: 20, y2: 205, stroke: "var(--grid)"}, svg);
+    el("text", {x: X(v), y: 225, "text-anchor": "middle"}, svg, Math.round(v * 100) + "%");
+  }
+  el("text", {x: (L + R) / 2, y: 245, "text-anchor": "middle"}, svg, "share of targets hurt by the context");
+  [["seen", 70, "Seen by Chronos"], ["unseen", 160, "Unseen"]].forEach(([lab, y, title]) => {
+    el("text", {x: L - 10, y: y + 4, "text-anchor": "end", style: "fill:var(--text);font-weight:600"}, svg, title);
+    const ds = MAIN.filter(d => d.label === lab);
+    const md = median(ds.map(d => d.share));
+    el("line", {x1: X(md), x2: X(md), y1: y - 26, y2: y + 26, stroke: `var(--${lab})`, "stroke-width": 3}, svg);
+    ds.forEach((d, i) => {
+      const jit = ((i * 37) % 9 - 4) * 4;
+      const c = el("circle", {cx: X(d.share), cy: y + jit, r: 6, fill: `var(--${lab})`, "fill-opacity": .75, stroke: "var(--surface)", "stroke-width": 1.5}, svg);
+      hover(c, `${d.name}: ${pct(d.share)} of ${d.n} targets hurt`);
+    });
+    ds.filter(d => d.share < 0.5).sort((p, q) => p.share - q.share).forEach((d, k) =>
+      el("text", {x: X(d.share) + 9, y: y + (k % 2 ? 22 : -12)}, svg, d.name));
+  });
+})();
+
+// table of all datasets
+(function () {
+  const rows = MAIN.filter(d => d.label === "seen" || d.label === "unseen").sort((a, b) => b.share - a.share);
+  document.getElementById("tbl").innerHTML = "<tr><th>Dataset</th><th>Seen by Chronos?</th><th class='n'>Targets</th><th class='n'>Hurt (normal context)</th><th class='n'>Hurt (same-part context)</th></tr>" +
+    rows.map(d => `<tr><td>${d.name}</td><td>${d.label}</td><td class="n">${d.n}</td><td class="n">${pct(d.share)}</td><td class="n">${pct(d.matched)}</td></tr>`).join("");
+  const by = Object.fromEntries(MAIN.map(d => [d.id, d]));
+  const mix = ["m4_daily", "m4_weekly", "m4_monthly", "kdd_cup_2018", "rideshare", "m5", "m4_quarterly", "m4_yearly", "weather"];
+  document.getElementById("mixtbl").innerHTML = "<tr><th>Dataset</th><th>Group</th><th class='n'>Hurt, context from anywhere</th><th class='n'>Hurt, context from own part</th></tr>" +
+    mix.map(id => by[id]).map(d => `<tr><td>${d.name}</td><td>${d.label === "cousin" ? "sibling (not in the test)" : d.label}</td><td class="n">${pct(d.share)}</td><td class="n">${pct(d.matched)}</td></tr>`).join("");
+  const m4 = ["m4_hourly", "m4_monthly", "m4_weekly", "m4_daily", "m4_quarterly", "m4_yearly"];
+  document.getElementById("m4tbl").innerHTML = "<tr><th>M4 frequency</th><th>Chronos</th><th class='n'>Targets</th><th class='n'>Hurt</th></tr>" +
+    m4.map(id => by[id]).map(d => `<tr><td>${d.name}</td><td>${d.label === "cousin" ? "not trained on (sibling)" : "trained on"}</td><td class="n">${d.n}</td><td class="n">${pct(d.share)}</td></tr>`).join("");
+  const tw = [["wiki_pageviews_2026", "wiki_daily_100k"], ["nyc_taxi_2026", "taxi_1h"], ["ecobici_2026", "mexico_city_bikes"], ["era5_2026", null]];
+  document.getElementById("twintbl").innerHTML = "<tr><th>2026 data</th><th class='n'>Hurt</th><th>Seen source</th><th class='n'>Hurt</th></tr>" +
+    tw.map(([t, s]) => `<tr><td>${by[t].name}</td><td class="n">${pct(by[t].share)}</td><td>${s ? by[s].name : "no direct source in our list"}</td><td class="n">${s ? pct(by[s].share) : "–"}</td></tr>`).join("");
+})();
+
+// E4 dot plot
+(function () {
+  const svg = document.getElementById("e4plot"), L = 180, R = 870, X = v => L + v * (R - L), top = 40, step = 32;
+  for (let v = 0; v <= 1.0001; v += 0.25) {
+    el("line", {x1: X(v), x2: X(v), y1: top - 14, y2: top + 13 * step, stroke: "var(--grid)"}, svg);
+    el("text", {x: X(v), y: top + 13 * step + 18, "text-anchor": "middle"}, svg, Math.round(v * 100) + "%");
+  }
+  el("text", {x: (L + R) / 2, y: top + 13 * step + 38, "text-anchor": "middle"}, svg, "share of targets hurt by the context");
+  let y = top;
+  ["A", "B"].forEach(g => {
+    el("text", {x: 8, y: y - 2, style: "fill:var(--text);font-weight:600"}, svg, `Group ${g} (trained by copy ${g})`);
+    y += 14;
+    E4.filter(d => d.group === g).forEach(d => {
+      el("text", {x: L - 10, y: y + 4, "text-anchor": "end", style: "fill:var(--text)"}, svg, d.name);
+      const lo = Math.min(d.base, d.A, d.B), hi = Math.max(d.base, d.A, d.B);
+      el("line", {x1: X(lo), x2: X(hi), y1: y, y2: y, stroke: "var(--axis)", "stroke-width": 2}, svg);
+      const b = el("circle", {cx: X(d.base), cy: y, r: 7, fill: "none", stroke: "var(--base)", "stroke-width": 2.5}, svg);
+      const a = el("circle", {cx: X(d.A), cy: y, r: 6, fill: "var(--copyA)", stroke: "var(--surface)", "stroke-width": 1.5}, svg);
+      const c = el("circle", {cx: X(d.B), cy: y, r: 6, fill: "var(--copyB)", stroke: "var(--surface)", "stroke-width": 1.5}, svg);
+      const t = `${d.name} (group ${g}): original ${pct(d.base)}, copy A ${pct(d.A)}, copy B ${pct(d.B)}`;
+      [a, b, c].forEach(x => hover(x, t));
+      y += step;
+    });
+    y += 8;
+  });
+})();
+
+document.querySelectorAll("#tabs .btn").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("main section").forEach(s => s.classList.toggle("on", s.id === b.dataset.t));
+  document.querySelectorAll("#tabs .btn").forEach(x => x.classList.toggle("on", x === b));
+  history.replaceState(null, "", "#" + b.dataset.t); window.scrollTo({top: 0}); }));
+const start = document.querySelector(`#tabs .btn[data-t="${location.hash.slice(1)}"]`); if (start) start.click();
+</script>
+</body>
+</html>
