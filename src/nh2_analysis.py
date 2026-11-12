@@ -7,6 +7,7 @@ mean(Δ_same − Δ_other); loss baseline = mean no-context log-prob. Contexts: 
 (`same_part` where the dataset has parts, else global).
 
     uv run python src/nh2_analysis.py main   -> outputs/nh2_analysis/report_main.txt, dataset_scores.csv
+    uv run python src/nh2_analysis.py main large   (or mini, base) -> report_main_large.txt, dataset_scores_large.csv
     uv run python src/nh2_analysis.py e4     -> outputs/nh2_analysis/report_e4.txt
 """
 
@@ -122,13 +123,14 @@ def seen_unseen(D, col):
     return D[D.label == "seen"][col], D[D.label == "unseen"][col]
 
 
-def main():
+def main(size="small"):
     RES.mkdir(parents=True, exist_ok=True)
-    run_dir, tag = ROOT / "outputs" / "nh2_small_s5", "chronos-t5-small"
+    run_dir, tag = ROOT / "outputs" / f"nh2_{size}_s5", f"chronos-t5-{size}"
+    sfx = "" if size == "small" else f"_{size}"
     rng = np.random.default_rng(SEED)
     D, tables = scores(run_dir, tag, 1)
     A = D[D.label.isin(["seen", "unseen"]) & (D.n >= 30)]           # a dataset needs at least 30 targets
-    rep = [f"NH2 main run, Chronos-T5-small, S5, first value left out; {int((A.label == 'seen').sum())} seen vs "
+    rep = [f"NH2 main run, Chronos-T5-{size}, S5, first value left out; {int((A.label == 'seen').sum())} seen vs "
            f"{int((A.label == 'unseen').sum())} unseen named datasets; targets per dataset {int(D.n.min())}–{int(D.n.max())}"]
 
     a, p = perm_p(*seen_unseen(A, "share"), rng)
@@ -182,7 +184,7 @@ def main():
         for part, g in T.groupby("part"):
             parts.append(dict(dataset=d, part=part, n=len(g), share=float((g["same"] < 0).mean()),
                               share_matched=float((g["matched"] < 0).mean())))
-    pd.DataFrame(parts).to_csv(RES / "part_scores.csv", index=False)
+    pd.DataFrame(parts).to_csv(RES / f"part_scores{sfx}.csv", index=False)
 
     rep += ["", "== M4: seen frequencies vs unseen siblings"]
     rep += ["  " + l for l in D[D.dataset.str.startswith("m4_")][["dataset", "label", "n", "share", "share_matched"]]
@@ -196,8 +198,8 @@ def main():
     ok = A.merge(D[["dataset", "persistence"]], on="dataset").dropna(subset=["persistence"])
     rep += ["", f"== Share vs persistence (lag-1 autocorrelation of targets), Spearman over {len(ok)} datasets: "
             f"{ok.share.corr(ok.persistence, method='spearman'):.2f}"]
-    D.to_csv(RES / "dataset_scores.csv", index=False)
-    (RES / "report_main.txt").write_text("\n".join(rep) + "\n")
+    D.to_csv(RES / f"dataset_scores{sfx}.csv", index=False)
+    (RES / f"report_main{sfx}.txt").write_text("\n".join(rep) + "\n")
     print("\n".join(rep))
 
 
@@ -229,4 +231,5 @@ def e4():
 
 
 if __name__ == "__main__":
-    e4() if (sys.argv[1:] or ["main"])[0] == "e4" else main()
+    args = sys.argv[1:] or ["main"]
+    e4() if args[0] == "e4" else main(args[1] if len(args) > 1 else "small")
