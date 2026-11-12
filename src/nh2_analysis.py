@@ -173,7 +173,7 @@ def main():
     rep.append(f"  bootstrap over targets: primary AUC 95% interval {np.percentile(boot, 2.5):.3f}–{np.percentile(boot, 97.5):.3f}")
 
     rep += ["", "== Composites: global vs matched share per dataset (and fallback share of matched rows)"]
-    C = D[D.dataset.isin([d for d, T in tables.items() if "same_part" in T.columns])]
+    C = D[D.fallback < 1]                                        # datasets with parts (others always fall back)
     rep += ["  " + l for l in C[["dataset", "label", "n", "share", "share_matched", "fallback"]].round(3)
             .to_string(index=False).splitlines()]
     parts = []
