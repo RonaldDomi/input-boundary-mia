@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Per-Model Tests</title>
+<style>
+:root { --page:#f7f6f2; --surface:#fcfcfb; --text:#0b0b0b; --text2:#52514e; --muted:#7a7972; --line:#e1e0d9; --accent:#2a78d6; --tint:#eef3fa; }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) { color-scheme:dark; --page:#141413; --surface:#1a1a19;
+  --text:#ffffff; --text2:#c3c2b7; --muted:#9a998f; --line:#2c2c2a; --accent:#3987e5; --tint:#1d2836; } }
+:root[data-theme="dark"] { color-scheme:dark; --page:#141413; --surface:#1a1a19; --text:#ffffff; --text2:#c3c2b7; --muted:#9a998f;
+  --line:#2c2c2a; --accent:#3987e5; --tint:#1d2836; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--text); font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif; }
+main { max-width:900px; margin:0 auto; padding:28px 16px 60px; }
+h1 { font-size:1.6rem; margin:0 0 4px; } .sub { color:var(--text2); margin:0 0 16px; font-size:0.92rem; }
+h2 { font-size:1.2rem; margin:0 0 8px; } p, li { max-width:84ch; }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px 20px; margin:12px 0; }
+.key { border-left:4px solid var(--accent); background:var(--tint); }
+.step { font-size:0.75rem; font-weight:700; letter-spacing:0.04em; color:var(--accent); text-transform:uppercase; }
+.scroll { overflow-x:auto; }
+table { border-collapse:collapse; font-size:0.87rem; width:100%; }
+th, td { padding:7px 9px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+th { color:var(--text2); font-weight:600; font-size:0.8rem; }
+.note { color:var(--text2); font-size:0.88rem; }
+code { font:0.8rem ui-monospace,Menlo,monospace; color:var(--text2); }
+</style>
+</head>
+<body>
+<main>
+<h1>What we test for each model</h1>
+<p class="sub">codec-ts · high-level recap before running the other Chronos-T5 sizes (tiny, mini, base, large) · 2026-11-12 · detailed results for T5-small: <a href="nh2-results.html">nh2-results.html</a></p>
+
+<div class="card key">
+<h2>In one sentence</h2>
+<p>For each model we run <b>one measurement job</b> and then <b>one analysis command</b>; every test below comes from that single job's output. No fine-tuning: the fine-tuning test was done once, on T5-small.</p>
+</div>
+
+<div class="card">
+<div class="step">Step 1 · the measurement job (GPU)</div>
+<h2>What the model is asked</h2>
+<p>For every dataset (the same 50 as for T5-small), up to 1,000 <b>targets</b> (64 values each). For every target the model scores the 64 values, i.e. says how likely they are:</p>
+<div class="scroll"><table>
+<tr><th>Version</th><th>What is put in front of the target</th><th>Why</th></tr>
+<tr><td><b>alone</b></td><td>nothing</td><td>the reference: how well the model predicts the target on its own</td></tr>
+<tr><td><b>normal context</b></td><td>one other piece of the same dataset, from anywhere in it</td><td>CoDeC's test as written: the main result</td></tr>
+<tr><td><b>same-part context</b></td><td>one other piece from the same part of the dataset (only the 9 mixed datasets, e.g. M4 finance → M4 finance)</td><td>checks whether mixing inside a dataset matters</td></tr>
+<tr><td><b>other-dataset context</b></td><td>one piece of an unrelated dataset</td><td>separates "this dataset's context" from "any context"</td></tr>
+</table></div>
+<p>Each context version is repeated with 5 different random contexts and averaged. Same settings as T5-small (each part scaled on its own, the first target value not scored). The two sanity contexts of T5-small (random noise, shuffled values) are dropped: they were checks of the setup and add nothing new per model.</p>
+<p class="note">Labels: all Chronos-T5 sizes were trained on the same data, so "seen" and "unseen" are the same for every size.</p>
+</div>
+
+<div class="card">
+<div class="step">Step 2 · the analysis (Mac, minutes)</div>
+<h2>The questions answered from that output</h2>
+<div class="scroll"><table>
+<tr><th>Test</th><th>The question in plain words</th><th>Uses</th></tr>
+<tr><td><b>Main test</b></td><td>Does the context hurt seen datasets more often than unseen ones? (AUC; 0.5 = coin flip)</td><td>alone + normal context</td></tr>
+<tr><td><b>Check 1: clean datasets only</b></td><td>Does it still hold without the mixed datasets (M4, KDD, …)?</td><td>same</td></tr>
+<tr><td><b>Check 2: one score per source</b></td><td>Does it still hold when datasets from one source (4 M4 frequencies, 2 taxi …) count once?</td><td>same</td></tr>
+<tr><td><b>Check 3: no own-series contexts</b></td><td>Does it still hold when contexts never come from the target's own series?</td><td>same</td></tr>
+<tr><td><b>Baseline</b></td><td>Does plain prediction quality alone separate seen from unseen? (should not)</td><td>alone</td></tr>
+<tr><td>Same-part contexts</td><td>Does taking the context from the target's own part change the picture?</td><td>same-part context</td></tr>
+<tr><td>Help term</td><td>Does a context from the same dataset help more than one from an unrelated dataset?</td><td>other-dataset context</td></tr>
+<tr><td>Other ways of scoring</td><td>Same answer when skipping 0 or 10 values, or using the average change instead of the share?</td><td>same output</td></tr>
+<tr><td>Details</td><td>The M4 siblings, the 2026 twins, the extremes (M4 daily, NN5)</td><td>same output</td></tr>
+</table></div>
+</div>
+
+<div class="card">
+<div class="step">Step 3 · comparing the models</div>
+<h2>What the set of sizes adds</h2>
+<ul>
+<li><b>Does the result repeat?</b> The same tests on four more models with the same training data.</li>
+<li><b>Does it change with size?</b> CoDeC reports that larger language models rely less on memorization and score lower; we can check whether the AUC moves with model size (8 M → 710 M parameters).</li>
+<li><b>Does the same dataset behave the same in every size?</b> If a dataset looks "seen" in all sizes alike, that points to a property of the dataset; if it changes with size, that points to the model. (This is CoDeC's own advice for separating dataset effects from training.)</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>What is not repeated</h2>
+<ul>
+<li><b>Fine-tuning test (E4):</b> done once, on T5-small (decided: no more fine-tuning). Its outcome stays the reference for how to read the other sizes: in this setup the score was associated with the training list, but did not follow training when only training changed.</li>
+<li><b>The local preparation</b> (part labels, dataset checks, label fixes): done once, reused.</li>
+<li><b>The sanity contexts</b> (noise, shuffled): done once, on T5-small.</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>Cost per size (estimates)</h2>
+<div class="scroll"><table>
+<tr><th>Model</th><th>Parameters</th><th>Measurement job</th></tr>
+<tr><td>Chronos-T5 tiny</td><td>8 M</td><td>~10–20 min</td></tr>
+<tr><td>Chronos-T5 mini</td><td>20 M</td><td>~10–20 min</td></tr>
+<tr><td>Chronos-T5 small</td><td>46 M</td><td>done (20 min)</td></tr>
+<tr><td>Chronos-T5 base</td><td>200 M</td><td>~30–60 min</td></tr>
+<tr><td>Chronos-T5 large</td><td>710 M</td><td>~1.5–2 h (was ~10× slower than small before)</td></tr>
+</table></div>
+<p class="note">One GPU each; the four jobs can run in parallel (at most 6–7 jobs at a time). Analysis: one command per model, a few minutes.</p>
+</div>
+
+<div class="card">
+<h2>Open choice before launching</h2>
+<p>The tests above use CoDeC's own setup (no own past of the target). On T5-small the fine-tuning test showed that the version <b>with</b> the target's own past is the one that follows training (E4 +0.20, p 0.001), while this setup does not. We could also run the own-past version for each size, as a second job per size with the code of the earlier rounds (<code>measure_ts</code>), so every size gets both. Otherwise the sizes measure only CoDeC's setup, and the own-past variant stays with the earlier results (PM1 has it for T5-large).</p>
+</div>
+</main>
+</body>
+</html>
