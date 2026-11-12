@@ -1,0 +1,39 @@
+NH1 S5, Chronos-T5-small, skip 1 (exploratory; grouping rule in the script docstring)
+
+== 1. Share score AUC (seen > unseen) within uniform / composite datasets
+  kind      uniform   seen 11 unseen 18  AUC 0.82  (help term 0.64)
+  kind      composite seen  5 unseen  2  AUC 0.80  (help term 0.40)
+  kind_wide uniform   seen 10 unseen 16  AUC 0.91  (help term 0.65)
+  kind_wide composite seen  6 unseen  4  AUC 0.54  (help term 0.46)
+  all                 seen 16 unseen 20  AUC 0.77
+
+== 2. M4: seen frequencies vs unseen siblings (share of targets hurt, skip 1)
+       dataset  label  share  help_other
+      m4_daily   seen  0.080    0.387413
+     m4_yearly cousin  0.780    0.433452
+  m4_quarterly cousin  0.925   -0.017364
+     m4_weekly   seen  0.970   -0.053766
+    m4_monthly   seen  0.985    0.377341
+     m4_hourly   seen  0.990   -0.004678
+  for comparison, median over all seen / unseen datasets: 0.992 / 0.868
+
+== 3. Same-part vs other-part contexts inside composites (experiment level: one target, one seed)
+       dataset  label    context  experiments  share_hurt  median_delta
+      m4_daily   seen other part          543       0.090         0.101
+      m4_daily   seen  same part          457       0.094         0.104
+     m4_weekly   seen other part          630       0.833        -0.241
+     m4_weekly   seen  same part          370       0.751        -0.141
+    m4_monthly   seen other part          806       0.873        -0.198
+    m4_monthly   seen  same part          194       0.830        -0.183
+  m4_quarterly cousin other part          782       0.777        -0.127
+  m4_quarterly cousin  same part          218       0.706        -0.104
+     m4_yearly cousin other part          745       0.611        -0.041
+     m4_yearly cousin  same part          255       0.533        -0.016
+  kdd_cup_2018   seen other part          822       0.966        -0.357
+  kdd_cup_2018   seen  same part          178       0.831        -0.218
+       weather cousin other part          734       0.971        -0.328
+       weather cousin  same part          266       0.831        -0.160
+            m5 unseen other part          620       0.977        -0.470
+            m5 unseen  same part          380       0.971        -0.479
+     rideshare   seen other part          520       0.352         0.055
+     rideshare   seen  same part          480       0.285         0.078
