@@ -250,3 +250,13 @@ mean Δ_same, one-sided, exact over 924 splits); Holm over the 3 new doses × 2 
 vs the original model on its own group and on the other group, per dose (`src/nh2_analysis.py e4_doses`).
 Support for "the score follows training" needs at least one dose significant after Holm **and** the trained copy's
 change on its own group above its change on the other group.
+
+#### Result (2026-11-13, job 1130; `outputs/nh2_analysis/report_e4_doses.txt`)
+
+Not supported by the pre-registered rule: no dose is significant after Holm (smallest Holm p 0.175, mean Δ_same at
+1,000 steps). The effect grows with training (share score +0.02 / +0.06 / +0.12 / +0.13 at 250 / 1,000 / 4,000 /
+16,000 steps) and points the CoDeC way at every dose *relative to the other group*: copy B's own group rises slightly
+(+0.02 to +0.03) while its other group falls (−0.01 to −0.11); copy A falls everywhere, but less on its own group
+(−0.09 / −0.14 / −0.33 / −0.46) than on the other (−0.09 / −0.19 / −0.46 / −0.61). The relative signal is therefore
+small, consistent and dose-dependent, but buried under a general change in how the fine-tuned model uses any
+context, and 12 datasets cannot resolve it.

@@ -1,0 +1,21 @@
+NH2 E4 dose-response: x = score(A copy) − score(B copy), + for group A, − for group B, mean over 12 group datasets; exact one-sided test over 924 splits; Holm over the 3 new doses x 2 scores
+
+     250 steps  share score  effect +0.0209  p 0.2576  Holm 0.4286
+     250 steps  mean Δ_same  effect +0.0414  p 0.1656  Holm 0.4286
+    1000 steps  share score  effect +0.0600  p 0.1429  Holm 0.4286
+    1000 steps  mean Δ_same  effect +0.0654  p 0.0292  Holm 0.1753
+    4000 steps  share score  effect +0.1234  p 0.0703  Holm 0.2814
+    4000 steps  mean Δ_same  effect +0.0953  p 0.0530  Holm 0.2652
+   16000 steps  share score  effect +0.1296  p 0.0996  (reported before)
+   16000 steps  mean Δ_same  effect +0.1659  p 0.0574  (reported before)
+
+== Change of the share score vs the original model, own group vs the other group (mean over 6 datasets)
+   steps copy  own_group_change  other_group_change
+     250    A            -0.085              -0.090
+     250    B             0.027              -0.009
+    1000    A            -0.142              -0.185
+    1000    B             0.031              -0.046
+    4000    A            -0.334              -0.457
+    4000    B             0.019              -0.105
+   16000    A            -0.463              -0.611
+   16000    B             0.017              -0.094
