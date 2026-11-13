@@ -220,3 +220,22 @@ of the scaled target); a bootstrap over targets of the AUC; without datasets wit
   label (or exposure effects that fine-tuning does not reproduce). Seen m4_daily (0.07) and unseen nn5_daily (0.05)
   remain the extremes; the 2026 twin of wiki (0.64) scores lower than its seen source (0.96), the NYC taxi and Ecobici
   twins score like their sources (1.00).
+
+### NH2 on the other Chronos-T5 sizes (2026-11-12/13, jobs 1095–1097; `outputs/nh2_analysis/report_main_{mini,base,large}.txt`)
+
+CoDeC's setup only, the same 50 datasets, targets, contexts and partners as the small run (contexts: normal,
+same-part, other-dataset). Same pre-registered analysis (`src/nh2_analysis.py main <size>`).
+
+| Size | Parameters | Primary AUC (p) | Uniform only | Per source family | No own-series | Loss baseline |
+|---|---|---|---|---|---|---|
+| mini | 20 M | 0.73 (0.005) | 0.75 | 0.74 | 0.71 | 0.47 |
+| small | 46 M | 0.76 (0.0015) | 0.80 | 0.72 | 0.74 | 0.48 |
+| base | 200 M | 0.79 (0.0004) | 0.83 | 0.77 | 0.77 | 0.50 |
+| large | 710 M | 0.82 (0.0001) | 0.85 | 0.80 | 0.82 | 0.50 |
+
+- The association repeats in every size and grows with size; all confound checks hold in every size (Holm ≤ 0.024);
+  plain loss never separates (0.47–0.50). Bootstrap over targets: mini 0.71–0.75, large 0.79–0.83.
+- Datasets keep their place across sizes (Spearman of the per-dataset share 0.72–0.91). The gain with size comes
+  mostly from unseen datasets being hurt less often in large (ett1 −0.18, loop_seattle −0.16, ett2 −0.15).
+- All sizes share Chronos's training corpus, so the consistency across sizes cannot separate dataset properties from
+  training; the E4 result (small) still applies: the score did not follow training when only training changed.

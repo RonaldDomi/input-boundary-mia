@@ -1,0 +1,49 @@
+NH2 main run, Chronos-T5-large, S5, first value left out; 20 seen vs 23 unseen named datasets; targets per dataset 34–1000
+
+== Primary (H-NH2): share score, global contexts, AUC(seen > unseen), one-sided permutation
+  AUC 0.824  p 0.00008  (100,000 permutations)
+
+== Confound checks (Holm within the family of 3)
+  uniform datasets only          AUC 0.854  p 0.00007  Holm 0.00021  15 vs 21
+  one score per source family    AUC 0.800  p 0.00161  Holm 0.00161  13 vs 20
+  without own-series contexts    AUC 0.815  p 0.00022  Holm 0.00044  single-series datasets drop out: ['ett1', 'ett2', 'saugeenday']
+
+== Secondary and descriptive (exploratory, unadjusted)
+  matched contexts where available (B)             AUC 0.799  p 0.0003  (20 vs 23)
+  median Δ_same (continuous; seen lower)           AUC 0.780  p 0.0007  (23 vs 20)
+  help term (unseen higher)                        AUC 0.663  p 0.0354  (23 vs 20)
+  loss baseline: no-context log-prob (seen higher) AUC 0.502  p 0.5025  (20 vs 23)
+  without datasets with < 100 targets              AUC 0.803  p 0.0004  (20 vs 19)
+  the 7 added datasets only                        AUC 0.750  p 0.1995  (4 vs 3)
+  all 64 values                                    AUC 0.750  p 0.0018  (20 vs 23)
+  first 10 values left out                         AUC 0.796  p 0.0006  (20 vs 23)
+  bootstrap over targets: primary AUC 95% interval 0.790–0.834
+
+== Composites: global vs matched share per dataset (and fallback share of matched rows)
+       dataset  label    n  share  share_matched  fallback
+  kdd_cup_2018   seen 1000  1.000          0.988     0.000
+      m4_daily   seen 1000  0.180          0.167     0.000
+    m4_monthly   seen 1000  0.980          0.976     0.000
+  m4_quarterly cousin 1000  0.900          0.882     0.000
+     m4_weekly   seen  751  0.971          0.939     0.000
+     m4_yearly cousin  114  0.702          0.570     0.061
+            m5 unseen 1000  0.998          1.000     0.000
+     rideshare   seen  142  0.190          0.183     0.000
+       weather cousin 1000  0.998          0.867     0.000
+
+== M4: seen frequencies vs unseen siblings
+       dataset  label    n  share  share_matched
+      m4_daily   seen 1000  0.180          0.167
+     m4_yearly cousin  114  0.702          0.570
+  m4_quarterly cousin 1000  0.900          0.882
+     m4_weekly   seen  751  0.971          0.939
+    m4_monthly   seen 1000  0.980          0.976
+     m4_hourly   seen  828  0.987          0.987
+
+== Twins (2026 data of seen sources) next to their sources
+  wiki_pageviews_2026    share 0.806   source wiki_daily_100k: 0.985
+  nyc_taxi_2026          share 1.000   source taxi_1h: 1.000
+  ecobici_2026           share 1.000   source mexico_city_bikes: 1.000
+  era5_2026              share 0.949
+
+== Share vs persistence (lag-1 autocorrelation of targets), Spearman over 43 datasets: -0.16
