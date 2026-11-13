@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Score Across T5 Sizes</title>
+<style>
+:root { --page:#f7f6f2; --surface:#fcfcfb; --text:#0b0b0b; --text2:#52514e; --muted:#7a7972; --line:#e1e0d9; --grid:#ecebe6;
+  --axis:#c3c2b7; --seen:#c4473a; --unseen:#2a78d6; --tint:#eef3fa; }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) { color-scheme:dark; --page:#141413; --surface:#1a1a19;
+  --text:#ffffff; --text2:#c3c2b7; --muted:#9a998f; --line:#2c2c2a; --grid:#262624; --axis:#4a4a46; --seen:#e0705f;
+  --unseen:#3987e5; --tint:#1d2836; } }
+:root[data-theme="dark"] { color-scheme:dark; --page:#141413; --surface:#1a1a19; --text:#ffffff; --text2:#c3c2b7; --muted:#9a998f;
+  --line:#2c2c2a; --grid:#262624; --axis:#4a4a46; --seen:#e0705f; --unseen:#3987e5; --tint:#1d2836; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--text); font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif; }
+main { max-width:1100px; margin:0 auto; padding:26px 16px 50px; }
+h1 { font-size:1.5rem; margin:0 0 4px; } .sub { color:var(--text2); margin:0 0 14px; font-size:0.9rem; }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin:12px 0; }
+.controls { display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:0.88rem; color:var(--text2); margin-bottom:6px; }
+select, button { font:inherit; font-size:0.85rem; padding:5px 10px; border-radius:8px; border:1px solid var(--line); background:var(--surface); color:var(--text); }
+button { cursor:pointer; }
+.scroll { overflow-x:auto; } svg.plot { display:block; width:100%; min-width:760px; }
+svg text { font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; fill:var(--text2); }
+.dot { cursor:pointer; transition:opacity .15s, r .15s; }
+svg.focus .dot { opacity:.12; } svg.focus .dot.hl { opacity:1; }
+svg.focus .box { opacity:.35; }
+.legend { display:flex; gap:16px; flex-wrap:wrap; font-size:0.82rem; color:var(--text2); margin-top:6px; }
+.legend i { display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:6px; vertical-align:middle; }
+#info { min-height:3.2em; font-size:0.9rem; }
+#info b { font-weight:650; }
+#tip { position:fixed; pointer-events:none; background:var(--surface); color:var(--text); border:1px solid var(--line); border-radius:8px;
+  padding:7px 10px; font-size:0.8rem; box-shadow:0 4px 18px rgba(0,0,0,.12); display:none; z-index:20; }
+table { border-collapse:collapse; font-size:0.85rem; width:100%; }
+th, td { padding:5px 8px; border-bottom:1px solid var(--line); text-align:left; } td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+tr.hl td { background:var(--tint); }
+details summary { cursor:pointer; color:var(--text2); font-size:0.9rem; }
+.note { color:var(--text2); font-size:0.85rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>How each dataset scores across the Chronos-T5 sizes</h1>
+<p class="sub">codec-ts · NH2 (CoDeC's setup, S5, first value left out) · share of targets hurt by a same-dataset context · 20 seen vs 23 unseen datasets, the same targets and contexts in every size · numbers above the columns: AUC seen vs unseen · static version: <code>figures/7_codec_as_on_text/nh2_fig3_t5_sizes.png</code></p>
+<div class="card">
+<div class="controls">
+<label>Dataset: <select id="pick"><option value="">— hover a dot, or pick one —</option></select></label>
+<button id="clear">Clear</button>
+<span>Hover a dot to highlight its dataset in every column; click to keep it highlighted.</span>
+</div>
+<div id="info" class="note">The highlighted dataset's score in each size appears here.</div>
+<div class="scroll"><svg id="plot" class="plot" viewBox="0 0 1060 470" role="img" aria-label="Share of targets hurt per dataset, four Chronos-T5 sizes and pooled"></svg></div>
+<div class="legend"><span><i style="background:var(--seen)"></i>training data (seen)</span><span><i style="background:var(--unseen)"></i>unseen data</span><span>box: middle half of the datasets, line: median, whiskers: up to 1.5 box-lengths</span></div>
+</div>
+<div class="card">
+<details><summary>All datasets as a table (scores per size)</summary>
+<div class="scroll"><table id="tbl"></table></div></details>
+<p class="note">Cumulative pools all 172 model-dataset pairs (each dataset appears 4 times, so its points are not independent); it is a summary, not an extra test.</p>
+</div>
+</main>
+<div id="tip"></div>
+<script>
+const DATA = [{"id": "australian_electricity", "label": "unseen", "n": 1000, "share": {"mini": 0.927, "small": 0.748, "base": 0.782, "large": 0.709}}, {"id": "bitbrains_fast_storage", "label": "unseen", "n": 1000, "share": {"mini": 0.978, "small": 0.969, "base": 0.964, "large": 0.979}}, {"id": "bitbrains_rnd", "label": "unseen", "n": 867, "share": {"mini": 0.9735, "small": 0.9815, "base": 0.9769, "large": 0.9769}}, {"id": "bizitobs_service", "label": "unseen", "n": 323, "share": {"mini": 0.7709, "small": 0.7616, "base": 0.6502, "large": 0.7059}}, {"id": "boom_hourly", "label": "unseen", "n": 1000, "share": {"mini": 0.966, "small": 0.983, "base": 0.914, "large": 0.907}}, {"id": "covid_deaths", "label": "unseen", "n": 198, "share": {"mini": 0.8131, "small": 0.9343, "base": 0.8232, "large": 0.8939}}, {"id": "dominick", "label": "unseen", "n": 1000, "share": {"mini": 0.625, "small": 0.781, "base": 0.666, "large": 0.711}}, {"id": "electricity_15min", "label": "seen", "n": 1000, "share": {"mini": 0.998, "small": 0.999, "base": 0.997, "large": 0.999}}, {"id": "electricity_hourly", "label": "seen", "n": 1000, "share": {"mini": 0.999, "small": 0.999, "base": 1.0, "large": 0.995}}, {"id": "ercot", "label": "unseen", "n": 1000, "share": {"mini": 0.677, "small": 0.662, "base": 0.798, "large": 0.762}}, {"id": "ett1", "label": "unseen", "n": 34, "share": {"mini": 0.8235, "small": 0.8529, "base": 0.8235, "large": 0.6765}}, {"id": "ett2", "label": "unseen", "n": 34, "share": {"mini": 0.6765, "small": 0.6765, "base": 0.7353, "large": 0.5294}}, {"id": "exchange_rate", "label": "unseen", "n": 120, "share": {"mini": 0.5167, "small": 0.4083, "base": 0.325, "large": 0.3083}}, {"id": "favorita_sales", "label": "unseen", "n": 316, "share": {"mini": 0.3766, "small": 0.9873, "base": 0.9557, "large": 0.9968}}, {"id": "fred_md", "label": "unseen", "n": 214, "share": {"mini": 0.9206, "small": 0.9673, "base": 0.9112, "large": 0.8785}}, {"id": "kdd_cup_2018", "label": "seen", "n": 1000, "share": {"mini": 0.987, "small": 0.999, "base": 0.998, "large": 1.0}}, {"id": "london_smart_meters", "label": "seen", "n": 1000, "share": {"mini": 0.977, "small": 0.958, "base": 0.951, "large": 0.969}}, {"id": "loop_seattle", "label": "unseen", "n": 1000, "share": {"mini": 0.645, "small": 0.82, "base": 0.86, "large": 0.663}}, {"id": "m4_daily", "label": "seen", "n": 1000, "share": {"mini": 0.071, "small": 0.071, "base": 0.119, "large": 0.18}}, {"id": "m4_hourly", "label": "seen", "n": 828, "share": {"mini": 0.9964, "small": 0.9976, "base": 0.9964, "large": 0.9867}}, {"id": "m4_monthly", "label": "seen", "n": 1000, "share": {"mini": 0.976, "small": 0.986, "base": 0.982, "large": 0.98}}, {"id": "m4_weekly", "label": "seen", "n": 751, "share": {"mini": 0.9481, "small": 0.964, "base": 0.9667, "large": 0.9707}}, {"id": "m5", "label": "unseen", "n": 1000, "share": {"mini": 0.995, "small": 0.998, "base": 0.995, "large": 0.998}}, {"id": "m_dense", "label": "unseen", "n": 1000, "share": {"mini": 0.984, "small": 0.984, "base": 0.984, "large": 0.959}}, {"id": "mexico_city_bikes", "label": "seen", "n": 1000, "share": {"mini": 1.0, "small": 1.0, "base": 1.0, "large": 1.0}}, {"id": "nn5_daily", "label": "unseen", "n": 41, "share": {"mini": 0.0488, "small": 0.0488, "base": 0.122, "large": 0.122}}, {"id": "pedestrian_counts", "label": "seen", "n": 1000, "share": {"mini": 0.998, "small": 0.998, "base": 0.999, "large": 0.997}}, {"id": "pems08", "label": "unseen", "n": 1000, "share": {"mini": 0.815, "small": 0.846, "base": 0.765, "large": 0.758}}, {"id": "restaurant", "label": "unseen", "n": 136, "share": {"mini": 0.7426, "small": 0.9706, "base": 0.6985, "large": 0.9632}}, {"id": "rideshare", "label": "seen", "n": 142, "share": {"mini": 0.1901, "small": 0.3239, "base": 0.2887, "large": 0.1901}}, {"id": "saugeenday", "label": "unseen", "n": 47, "share": {"mini": 0.383, "small": 0.3191, "base": 0.2553, "large": 0.2766}}, {"id": "solar_1h", "label": "seen", "n": 1000, "share": {"mini": 0.977, "small": 0.991, "base": 0.996, "large": 1.0}}, {"id": "sz_taxi", "label": "unseen", "n": 312, "share": {"mini": 0.9904, "small": 0.9904, "base": 0.984, "large": 0.9647}}, {"id": "taxi_1h", "label": "seen", "n": 1000, "share": {"mini": 0.963, "small": 0.997, "base": 0.996, "large": 1.0}}, {"id": "taxi_30min", "label": "seen", "n": 1000, "share": {"mini": 0.972, "small": 1.0, "base": 1.0, "large": 1.0}}, {"id": "temperature_rain", "label": "seen", "n": 794, "share": {"mini": 0.8715, "small": 0.898, "base": 0.8715, "large": 0.7935}}, {"id": "tourism_monthly", "label": "unseen", "n": 365, "share": {"mini": 0.9425, "small": 0.9397, "base": 0.9726, "large": 0.937}}, {"id": "traffic", "label": "unseen", "n": 1000, "share": {"mini": 0.992, "small": 0.991, "base": 0.998, "large": 0.978}}, {"id": "uber_tlc_daily", "label": "seen", "n": 262, "share": {"mini": 0.5878, "small": 0.8588, "base": 0.9885, "large": 0.9962}}, {"id": "uber_tlc_hourly", "label": "seen", "n": 1000, "share": {"mini": 1.0, "small": 1.0, "base": 1.0, "large": 1.0}}, {"id": "ushcn_daily", "label": "seen", "n": 1000, "share": {"mini": 1.0, "small": 1.0, "base": 0.975, "large": 0.984}}, {"id": "wiki_daily_100k", "label": "seen", "n": 1000, "share": {"mini": 0.878, "small": 0.963, "base": 0.928, "large": 0.985}}, {"id": "wind_farms_hourly", "label": "seen", "n": 1000, "share": {"mini": 0.983, "small": 0.987, "base": 0.977, "large": 0.993}}];
+const SIZES = [["mini", "20M"], ["small", "46M"], ["base", "200M"], ["large", "710M"]];
+const NS = "http://www.w3.org/2000/svg";
+const svg = document.getElementById("plot"), tip = document.getElementById("tip"), info = document.getElementById("info");
+const pct = x => (x * 100).toFixed(x < 0.1 ? 1 : 0) + "%";
+const nice = id => id.replace(/_/g, " ");
+function el(tag, a, parent, text) { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]);
+  if (text != null) e.textContent = text; (parent || svg).appendChild(e); return e; }
+function q(s, p) { const i = (s.length - 1) * p, lo = Math.floor(i); return s[lo] + (s[Math.min(lo + 1, s.length - 1)] - s[lo]) * (i - lo); }
+function auc(a, b) { let s = 0; for (const x of a) for (const y of b) s += x > y ? 1 : x === y ? 0.5 : 0; return s / (a.length * b.length); }
+function hash(str) { let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 1000) / 1000; }
+
+const L = 70, R = 1040, T = 40, B = 400;
+const cols = SIZES.map(([s, p], i) => ({key: s, label: [`Chronos-T5 ${s}`, `(${p})`], x: 0}))
+  .concat([{key: "pooled", label: ["Cumulative", "(4 models pooled)"]}]);
+const slot = (R - L) / (cols.length + 0.35);
+cols.forEach((c, i) => c.x = L + slot * (i + 0.5) + (c.key === "pooled" ? slot * 0.35 : 0));
+const Y = v => B - (v + 0.03) / 1.06 * (B - T);
+for (let v = 0; v <= 1.0001; v += 0.2) {
+  el("line", {x1: L, x2: R, y1: Y(v), y2: Y(v), stroke: "var(--grid)"});
+  el("text", {x: L - 8, y: Y(v) + 4, "text-anchor": "end"}, null, v.toFixed(1));
+}
+el("text", {transform: `translate(16,${(T + B) / 2}) rotate(-90)`, "text-anchor": "middle"}, null, "share of targets hurt by the context");
+el("line", {x1: L, x2: L, y1: T - 10, y2: B, stroke: "var(--axis)"});
+const sep = (cols[3].x + cols[4].x) / 2 - slot * 0.05;
+el("line", {x1: sep, x2: sep, y1: T - 22, y2: B, stroke: "var(--muted)", "stroke-dasharray": "4 4"});
+const links = el("g", {});
+const dots = {};   // dataset id -> list of circles
+
+function box(vals, x, color) {
+  const s = [...vals].sort((a, b) => a - b), q1 = q(s, .25), q2 = q(s, .5), q3 = q(s, .75), iqr = q3 - q1;
+  const lo = s.find(v => v >= q1 - 1.5 * iqr), hi = [...s].reverse().find(v => v <= q3 + 1.5 * iqr), w = slot * 0.24;
+  const g = el("g", {class: "box", stroke: color, fill: "none", "stroke-width": 1.4});
+  el("rect", {x: x - w / 2, y: Y(q3), width: w, height: Math.max(1, Y(q1) - Y(q3))}, g);
+  el("line", {x1: x - w / 2, x2: x + w / 2, y1: Y(q2), y2: Y(q2), "stroke-width": 2.2}, g);
+  el("line", {x1: x, x2: x, y1: Y(q3), y2: Y(hi)}, g); el("line", {x1: x, x2: x, y1: Y(q1), y2: Y(lo)}, g);
+  el("line", {x1: x - w / 4, x2: x + w / 4, y1: Y(hi), y2: Y(hi)}, g); el("line", {x1: x - w / 4, x2: x + w / 4, y1: Y(lo), y2: Y(lo)}, g);
+}
+
+cols.forEach((c, ci) => {
+  const pts = c.key === "pooled"
+    ? DATA.flatMap(d => SIZES.map(([s]) => ({d, v: d.share[s], s})))
+    : DATA.map(d => ({d, v: d.share[c.key], s: c.key}));
+  const off = slot * 0.17;
+  [["unseen", -off, "var(--unseen)"], ["seen", off, "var(--seen)"]].forEach(([lab, o, color]) => {
+    const g = pts.filter(p => p.d.label === lab);
+    box(g.map(p => p.v), c.x + o, color);
+    g.forEach(p => {
+      const jx = (hash(p.d.id + p.s) - 0.5) * slot * 0.16;
+      const circ = el("circle", {class: "dot", cx: c.x + o + jx, cy: Y(p.v), r: c.key === "pooled" ? 3.2 : 4.2, fill: color,
+        "fill-opacity": c.key === "pooled" ? .5 : .7, "data-id": p.d.id, "data-col": c.key});
+      (dots[p.d.id] = dots[p.d.id] || []).push(circ);
+      circ.addEventListener("mouseenter", e => { if (!pinned) show(p.d.id); moveTip(e, p); });
+      circ.addEventListener("mousemove", e => moveTip(e, p));
+      circ.addEventListener("mouseleave", () => { tip.style.display = "none"; if (!pinned) show(null); });
+      circ.addEventListener("click", () => { pinned = pinned === p.d.id ? null : p.d.id; pick.value = pinned || ""; show(pinned); });
+    });
+  });
+  const seen = pts.filter(p => p.d.label === "seen").map(p => p.v), uns = pts.filter(p => p.d.label === "unseen").map(p => p.v);
+  el("text", {x: c.x, y: T - 14, "text-anchor": "middle", style: "fill:var(--text);font-weight:700;font-size:14px"}, null, auc(seen, uns).toFixed(2));
+  c.label.forEach((t, k) => el("text", {x: c.x, y: B + 22 + 16 * k, "text-anchor": "middle", style: k ? "" : "fill:var(--text)"}, null, t));
+});
+
+let pinned = null;
+function moveTip(e, p) {
+  tip.innerHTML = `<b>${nice(p.d.id)}</b> (${p.d.label})<br>` + SIZES.map(([s]) => `${s}: ${pct(p.d.share[s])}`).join(" · ");
+  tip.style.display = "block"; tip.style.left = Math.min(e.clientX + 12, innerWidth - 330) + "px"; tip.style.top = (e.clientY + 12) + "px";
+}
+function show(id) {
+  svg.classList.toggle("focus", !!id);
+  document.querySelectorAll(".dot.hl").forEach(c => { c.classList.remove("hl"); c.setAttribute("r", c.dataset.col === "pooled" ? 3.2 : 4.2);
+    c.removeAttribute("stroke"); });
+  links.innerHTML = "";
+  document.querySelectorAll("#tbl tr.hl").forEach(r => r.classList.remove("hl"));
+  if (!id) { info.textContent = "The highlighted dataset's score in each size appears here."; return; }
+  const d = DATA.find(x => x.id === id);
+  const sizeDots = dots[id].filter(c => c.dataset.col !== "pooled");
+  el("polyline", {points: sizeDots.map(c => `${c.getAttribute("cx")},${c.getAttribute("cy")}`).join(" "), fill: "none",
+    stroke: d.label === "seen" ? "var(--seen)" : "var(--unseen)", "stroke-width": 2, "stroke-opacity": .8}, links);
+  dots[id].forEach(c => { c.classList.add("hl"); c.setAttribute("r", c.dataset.col === "pooled" ? 5 : 6.5); c.setAttribute("stroke", "var(--text)");
+    c.setAttribute("stroke-width", 1.5); c.parentNode.appendChild(c); });
+  info.innerHTML = `<b>${nice(id)}</b> (${d.label === "seen" ? "seen by Chronos" : "unseen"}, ${d.n} targets): ` +
+    SIZES.map(([s]) => `${s} <b>${pct(d.share[s])}</b>`).join(" · ") + " of targets hurt";
+  const row = document.querySelector(`#tbl tr[data-id="${id}"]`); if (row) row.classList.add("hl");
+}
+
+const pick = document.getElementById("pick");
+[...DATA].sort((a, b) => a.label.localeCompare(b.label) || a.id.localeCompare(b.id)).forEach(d => {
+  const o = document.createElement("option"); o.value = d.id; o.textContent = `${nice(d.id)} (${d.label})`; pick.appendChild(o); });
+pick.addEventListener("change", () => { pinned = pick.value || null; show(pinned); });
+document.getElementById("clear").addEventListener("click", () => { pinned = null; pick.value = ""; show(null); });
+
+document.getElementById("tbl").innerHTML = "<tr><th>Dataset</th><th>Chronos</th><th class='n'>Targets</th>" +
+  SIZES.map(([s]) => `<th class="n">${s}</th>`).join("") + "</tr>" +
+  [...DATA].sort((a, b) => a.label.localeCompare(b.label) || b.share.large - a.share.large).map(d =>
+    `<tr data-id="${d.id}"><td>${nice(d.id)}</td><td>${d.label}</td><td class="n">${d.n}</td>` +
+    SIZES.map(([s]) => `<td class="n">${pct(d.share[s])}</td>`).join("") + "</tr>").join("");
+document.querySelectorAll("#tbl tr[data-id]").forEach(r => r.addEventListener("click", () => {
+  pinned = r.dataset.id; pick.value = pinned; show(pinned); }));
+</script>
+</body>
+</html>
