@@ -53,6 +53,10 @@ def main():
     sizes = {f"nh2_{size}_s5": dict(main, out=f"outputs/nh2_{size}_s5", models=[f"amazon/chronos-t5-{size}"],
                                     conditions=["same", "same_part", "other"], batch_size=128 if size == "large" else 256)
              for size in ["mini", "base", "large"]}
+    # E4 dose-response (2026-11-13): the intermediate E4 checkpoints, scored exactly like the 16,000-step test
+    doses = dict(e4, out="outputs/nh2_e4_doses_s5", conditions=["same", "same_part", "other"],
+                 models=[f"outputs/ts_e4/group_{g}/checkpoints/step-{n}" for g in "ab" for n in (250, 1000, 4000)])
+    sizes["nh2_e4_doses_s5"] = doses
     for name, cfg in [("nh2_small_s5", main), ("nh2_e4_s5", e4), *sizes.items()]:
         (ROOT / "jobs" / f"{name}.json").write_text(json.dumps(cfg, indent=2) + "\n")
         print(name, len(cfg["datasets"]), "datasets, parts:", list(cfg["parts"]))

@@ -1,0 +1,66 @@
+{
+  "out": "outputs/nh2_e4_doses_s5",
+  "models": [
+    "outputs/ts_e4/group_a/checkpoints/step-250",
+    "outputs/ts_e4/group_a/checkpoints/step-1000",
+    "outputs/ts_e4/group_a/checkpoints/step-4000",
+    "outputs/ts_e4/group_b/checkpoints/step-250",
+    "outputs/ts_e4/group_b/checkpoints/step-1000",
+    "outputs/ts_e4/group_b/checkpoints/step-4000"
+  ],
+  "target_seeds": [
+    2
+  ],
+  "n_targets": 1000,
+  "runs": 5,
+  "batch_size": 256,
+  "scale": "independent",
+  "own": 0,
+  "ctx_len": 512,
+  "conditions": [
+    "same",
+    "same_part",
+    "other"
+  ],
+  "min_part_contexts": 5,
+  "datasets": [
+    "traffic",
+    "m5",
+    "dominick",
+    "nn5_daily",
+    "fred_md",
+    "covid_deaths",
+    "tourism_monthly",
+    "loop_seattle",
+    "sz_taxi",
+    "bitbrains_fast_storage",
+    "bitbrains_rnd",
+    "restaurant",
+    "m4_hourly",
+    "electricity_hourly",
+    "taxi_1h",
+    "m4_daily"
+  ],
+  "parts": {
+    "m4_daily": "category",
+    "m5": "cat_id"
+  },
+  "other_of": {
+    "traffic": "sz_taxi",
+    "m5": "electricity_hourly",
+    "dominick": "fred_md",
+    "nn5_daily": "covid_deaths",
+    "fred_md": "bitbrains_fast_storage",
+    "covid_deaths": "tourism_monthly",
+    "tourism_monthly": "m4_hourly",
+    "loop_seattle": "bitbrains_rnd",
+    "sz_taxi": "traffic",
+    "bitbrains_fast_storage": "m5",
+    "bitbrains_rnd": "m4_daily",
+    "restaurant": "dominick",
+    "m4_hourly": "loop_seattle",
+    "electricity_hourly": "taxi_1h",
+    "taxi_1h": "nn5_daily",
+    "m4_daily": "restaurant"
+  }
+}

@@ -239,3 +239,14 @@ same-part, other-dataset). Same pre-registered analysis (`src/nh2_analysis.py ma
   mostly from unseen datasets being hurt less often in large (ett1 −0.18, loop_seattle −0.16, ett2 −0.15).
 - All sizes share Chronos's training corpus, so the consistency across sizes cannot separate dataset properties from
   training; the E4 result (small) still applies: the score did not follow training when only training changed.
+
+### E4 dose-response with S5 (pre-registered 2026-11-13, before any of its scores)
+
+The E4 checkpoints after 250, 1,000 and 4,000 steps (both groups; no new fine-tuning), scored exactly like the
+16,000-step test (`jobs/nh2_e4_doses_s5.{json,sh}`: same 16 datasets, targets, contexts; conditions normal, same-part,
+other-dataset). Question: does a small amount of training raise the score on the trained datasets before fine-tuning
+changes the model's use of any context, as it does at 16,000 steps? Test per dose: the H-E4-S5 test (share score and
+mean Δ_same, one-sided, exact over 924 splits); Holm over the 3 new doses × 2 scores. Descriptive: each copy's change
+vs the original model on its own group and on the other group, per dose (`src/nh2_analysis.py e4_doses`).
+Support for "the score follows training" needs at least one dose significant after Holm **and** the trained copy's
+change on its own group above its change on the other group.

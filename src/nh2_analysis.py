@@ -230,6 +230,44 @@ def e4():
     print("\n".join(rep))
 
 
+def e4_doses():
+    """E4 dose-response: the H-E4-S5 test at 250, 1,000, 4,000 steps (outputs/nh2_e4_doses_s5) and 16,000 steps
+    (outputs/nh2_e4_s5); Holm over the 3 new doses x 2 scores. Pre-registered 2026-11-13 (docs/nohist-plan.md)."""
+    RES.mkdir(parents=True, exist_ok=True)
+    ds = GROUP_A + GROUP_B
+    signs = np.array([1.0] * 6 + [-1.0] * 6)
+    splits = [np.array([1.0 if k in S else -1.0 for k in range(12)]) for S in itertools.combinations(range(12), 6)]
+    base = scores(ROOT / "outputs" / "nh2_e4_s5", "chronos-t5-small", 1)[0].set_index("dataset")
+    rep = ["NH2 E4 dose-response: x = score(A copy) − score(B copy), + for group A, − for group B, mean over 12 group "
+           "datasets; exact one-sided test over 924 splits; Holm over the 3 new doses x 2 scores", ""]
+    res, table = [], []
+    for steps in [250, 1000, 4000, 16000]:
+        run = ROOT / "outputs" / ("nh2_e4_s5" if steps == 16000 else "nh2_e4_doses_s5")
+        sc = {g: scores(run, f"group_{g.lower()}_step-{steps}", 1)[0].set_index("dataset") for g in "AB"}
+        for m, name, sign in [("share", "share score", 1.0), ("mean_d", "mean Δ_same", -1.0)]:
+            x = sign * (sc["A"].loc[ds, m] - sc["B"].loc[ds, m]).to_numpy()
+            obs = float((signs * x).mean())
+            p = float((np.array([float((s * x).mean()) for s in splits]) >= obs - 1e-12).mean())
+            res.append((steps, name, obs, p))
+        for g, grp in [("A", GROUP_A), ("B", GROUP_B)]:
+            own = float((sc[g].loc[grp, "share"] - base.loc[grp, "share"]).mean())
+            other = float((sc[g].loc[[d for d in ds if d not in grp], "share"] - base.loc[[d for d in ds if d not in grp], "share"]).mean())
+            table.append(dict(steps=steps, copy=g, own_group_change=own, other_group_change=other))
+    new = [i for i, r in enumerate(res) if r[0] != 16000]
+    adj = dict(zip(new, holm([res[i][3] for i in new])))
+    for i, (steps, name, obs, p) in enumerate(res):
+        rep.append(f"  {steps:6d} steps  {name:12s} effect {obs:+.4f}  p {p:.4f}" + (f"  Holm {adj[i]:.4f}" if i in adj else "  (reported before)"))
+    rep += ["", "== Change of the share score vs the original model, own group vs the other group (mean over 6 datasets)"]
+    rep += ["  " + l for l in pd.DataFrame(table).round(3).to_string(index=False).splitlines()]
+    (RES / "report_e4_doses.txt").write_text("\n".join(rep) + "\n")
+    print("\n".join(rep))
+
+
 if __name__ == "__main__":
     args = sys.argv[1:] or ["main"]
-    e4() if args[0] == "e4" else main(args[1] if len(args) > 1 else "small")
+    if args[0] == "e4":
+        e4()
+    elif args[0] == "e4_doses":
+        e4_doses()
+    else:
+        main(args[1] if len(args) > 1 else "small")
