@@ -39,7 +39,7 @@ code { font:0.82rem ui-monospace,Menlo,monospace; color:var(--text2); }
 <body>
 <header>
 <h1>Next plan: the feedback we accepted</h1>
-<p class="sub">codec-ts · 2026-11-16 · from a five-agent discussion (strategy, literature, evaluation, other models, devil's advocate) and Ronald's review · one tab per idea or change</p>
+<p class="sub">codec-ts · 2026-11-16, updated 2026-11-17 · from a five-agent discussion (strategy, literature, evaluation, other models, devil's advocate) and Ronald's review · one tab per idea or change</p>
 </header>
 <nav><div id="tabs">
 <button class="btn on" data-t="overview">Overview</button>
@@ -47,6 +47,7 @@ code { font:0.82rem ui-monospace,Menlo,monospace; color:var(--text2); }
 <button class="btn" data-t="metrics">Extra scores</button>
 <button class="btn" data-t="noisy">Noisy neighbours</button>
 <button class="btn" data-t="pieces">More pieces in front</button>
+<button class="btn" data-t="ctxlen">Context length</button>
 <button class="btn" data-t="tail">Held-out tail</button>
 <button class="btn" data-t="fig6">Fine-tuning: CoDeC Fig. 6</button>
 <button class="btn" data-t="twins">Twin models</button>
@@ -64,6 +65,7 @@ code { font:0.82rem ui-monospace,Menlo,monospace; color:var(--text2); }
 <tr><td>Extra scores</td><td>A few standard scores next to ours and ReCaLL: plain loss, Min-K%++, a loss ratio</td><td>T5 first</td></tr>
 <tr><td>Noisy neighbours</td><td>Nudge the target's values slightly: does the probability drop faster on seen data?</td><td>T5 first, then others</td></tr>
 <tr><td>More pieces in front</td><td>1, 2, 4… context pieces in front, to recreate CoDeC's Figure 9a</td><td>T5</td></tr>
+<tr><td>Context length</td><td>The same context cut to 64, 128 and 256 values (we have 0 and 512), on the same targets: CoDeC's Figure 9a, right panel</td><td>T5 mini, small, base, large</td></tr>
 <tr><td>Held-out tail</td><td>Compare the trained part and the never-trained end of the <b>same</b> series</td><td>T5 sizes</td></tr>
 <tr><td>Fine-tuning like CoDeC Fig. 6</td><td>Fine-tune on one dataset at a time and follow its score over a few dozen batches</td><td>T5-small</td></tr>
 <tr><td>Twin models</td><td>Same model design, different training data: does the score change with the training list?</td><td>other models</td></tr>
@@ -184,6 +186,43 @@ code { font:0.82rem ui-monospace,Menlo,monospace; color:var(--text2); }
 <li><b>Expected, if the score measures membership:</b> seen datasets keep being hurt; unseen datasets are helped more and more as pieces are added.</li>
 <li>Output: our version of Figure 9a, for each T5 size.</li>
 </ul>
+</div>
+</section>
+
+<section id="ctxlen">
+<div class="card">
+<h2>Context length: 0, 64, 128, 256, 512 values</h2>
+<p class="note">Added 2026-11-17 (Ronald's discussion feedback).</p>
+<p><b>The question:</b> how does the result change when the context in front is shorter? So far we only have two lengths: <b>0</b> (the target alone) and <b>up to 512</b> values (one whole other piece of the dataset). The ablation adds <b>64, 128 and 256</b>.</p>
+<svg viewBox="0 0 860 210" role="img" aria-label="The same context cut to different lengths">
+  <text x="0" y="22" class="small">0 (alone)</text>
+  <rect x="600" y="8" width="110" height="22" rx="4" fill="var(--tgt)"/><text x="612" y="24" style="fill:#fff">target</text>
+  <text x="0" y="60" class="small">64</text>
+  <rect x="530" y="46" width="66" height="22" rx="4" fill="var(--ctx)"/><rect x="600" y="46" width="110" height="22" rx="4" fill="var(--tgt)"/>
+  <text x="0" y="98" class="small">128</text>
+  <rect x="464" y="84" width="132" height="22" rx="4" fill="var(--ctx)"/><rect x="600" y="84" width="110" height="22" rx="4" fill="var(--tgt)"/>
+  <text x="0" y="136" class="small">256</text>
+  <rect x="332" y="122" width="264" height="22" rx="4" fill="var(--ctx)"/><rect x="600" y="122" width="110" height="22" rx="4" fill="var(--tgt)"/>
+  <text x="0" y="174" class="small">512 (current)</text>
+  <rect x="68" y="160" width="528" height="22" rx="4" fill="var(--ctx)"/><rect x="600" y="160" width="110" height="22" rx="4" fill="var(--tgt)"/>
+  <text x="68" y="202" class="small">always the same context piece, cut to its last N values (the part right next to the target)</text>
+</svg>
+<h3>Built on the existing numbers</h3>
+<ul>
+<li><b>Same targets, same random contexts</b> as the current runs (same seeds). Each context is only cut shorter, keeping the values next to the target. The code already reads the last N values of a context (setting <code>ctx_len</code>), so only that number changes.</li>
+<li>Context pieces are 100–512 values long, so a piece already shorter than N stays as it is (this matters only for 128 and 256); the actual length of every context is recorded, so it can be checked.</li>
+<li>The "alone" scores (length 0) and the 512 results already exist; only 64, 128 and 256 are new.</li>
+<li>Same scoring as now: context and target each scaled on their own (the context's scale is computed on the cut piece), first target value not scored, 5 contexts per target, share score and average change.</li>
+<li>All four Chronos-T5 sizes (mini, small, base, large), so the result can be shown per size.</li>
+</ul>
+<h3>Link to CoDeC</h3>
+<p>This is the time-series version of the <b>right panel of CoDeC's Figure 9a</b> ("character-based context": 128 to 8,192 characters), where a longer context gives a clearer separation of seen and unseen datasets. The "More pieces in front" tab is the left panel (number of context samples).</p>
+<h3>What it can show</h3>
+<ul>
+<li>Expected if the score measures membership: seen datasets are hurt at every length; unseen datasets are helped more as the context gets longer, so the separation (AUC) grows with length.</li>
+<li>Also shows how short a context can be and still work, which matters for models that read fewer values.</li>
+</ul>
+<p class="note">Cost: three extra lengths × the existing targets × 5 contexts. Roughly 5–10 min of GPU for T5-small and about 1 h for T5-large. Waits for the GPU queue.</p>
 </div>
 </section>
 
