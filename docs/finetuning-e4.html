@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Fine-Tuning Test</title>
+<style>
+:root { --page:#f7f6f2; --surface:#fcfcfb; --text:#0b0b0b; --text2:#52514e; --muted:#7a7972; --line:#e1e0d9; --accent:#2a78d6; --tint:#eef3fa;
+  --a:#5b4fcf; --b:#c4661a; --own:#8a8a85; --tgt:#16703a; --ctx:#2a78d6; --old:#16703a; --new:#c4473a; --warn:#9a6700; --warnbg:#fbf3e0; }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) { color-scheme:dark; --page:#141413; --surface:#1a1a19; --text:#ffffff;
+  --text2:#c3c2b7; --muted:#9a998f; --line:#2c2c2a; --accent:#3987e5; --tint:#1d2836; --a:#7d72e6; --b:#d27c30; --own:#9a998f; --tgt:#4bb373;
+  --ctx:#3987e5; --old:#4bb373; --new:#e0705f; --warn:#e3b341; --warnbg:#2b2416; } }
+:root[data-theme="dark"] { color-scheme:dark; --page:#141413; --surface:#1a1a19; --text:#ffffff; --text2:#c3c2b7; --muted:#9a998f; --line:#2c2c2a;
+  --accent:#3987e5; --tint:#1d2836; --a:#7d72e6; --b:#d27c30; --own:#9a998f; --tgt:#4bb373; --ctx:#3987e5; --old:#4bb373; --new:#e0705f;
+  --warn:#e3b341; --warnbg:#2b2416; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--text); font:15.5px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif; }
+main { max-width:900px; margin:0 auto; padding:28px 16px 70px; }
+h1 { font-size:1.65rem; margin:0 0 4px; } .sub { color:var(--text2); margin:0 0 18px; font-size:0.92rem; }
+h2 { font-size:1.25rem; margin:0 0 10px; } h3 { font-size:1.02rem; margin:18px 0 6px; } p, li { max-width:80ch; }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px 22px; margin:14px 0; }
+.key { border-left:4px solid var(--accent); background:var(--tint); }
+.todo { border-left:4px solid var(--warn); background:var(--warnbg); }
+.num { display:inline-block; width:1.7em; height:1.7em; line-height:1.7em; text-align:center; border-radius:50%; background:var(--accent); color:#fff; font-size:0.85rem; font-weight:700; margin-right:8px; }
+.scroll { overflow-x:auto; }
+table { border-collapse:collapse; font-size:0.9rem; width:100%; }
+th, td { padding:8px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+th { color:var(--text2); font-weight:600; font-size:0.82rem; } td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+dl { display:grid; grid-template-columns:170px 1fr; gap:8px 16px; margin:0; } dt { font-weight:650; } dd { margin:0; color:var(--text2); }
+.note { color:var(--text2); font-size:0.88rem; }
+.yes { color:var(--old); font-weight:650; } .no { color:var(--new); font-weight:650; }
+svg { display:block; width:100%; height:auto; }
+svg text { font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; fill:var(--text); }
+svg .small { font-size:11px; fill:var(--text2); }
+code { font:0.82rem ui-monospace,Menlo,monospace; color:var(--text2); }
+@media (max-width:700px) { dl { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+<h1>The fine-tuning test (E4): how it was done, when it worked, and why it now looks weaker</h1>
+<p class="sub">codec-ts · documentation written 2026-11-16 · fine-tuning code <code>src/finetune_ts.py</code>, configs <code>jobs/e4_train_a.json</code>, <code>jobs/e4_train_b.json</code>, checkpoints <code>outputs/ts_e4/group_{a,b}/checkpoints/</code> · newest results <code>outputs/nh2_analysis/report_e4.txt</code>, <code>report_e4_doses.txt</code></p>
+
+<div class="card key">
+<h2>In short</h2>
+<ul>
+<li>We fine-tuned Chronos-T5-small <b>once</b> (23 October 2026), into two copies, each trained on a different group of 7 datasets.</li>
+<li>The saved copies were then <b>scored five times</b>, with different scoring setups. No second fine-tuning was ever done.</li>
+<li><b>October setup</b> (target's own past in front): training clearly raised the score on the trained datasets: <span class="yes">+0.20, p = 0.001</span>.</li>
+<li><b>Current setup</b> (CoDeC's: no own past): the effect is similar at the larger training amounts (+0.12 and +0.13 at 4,000 and 16,000 steps), smaller at the small ones, and <span class="no">not significant</span> (p 0.07–0.26).</li>
+<li>The main difference is not that the effect vanished, but that the new result is much <b>noisier</b>: in the new setup, fine-tuning changes how the model treats <i>every</i> dataset, and that drowns the small part that is about the trained data.</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>Words used on this page</h2>
+<dl>
+<dt>Fine-tuning</dt><dd>Training an existing model a bit more, on data we choose.</dd>
+<dt>Step</dt><dd>One small training update (here: on 64 pieces of series at once). More steps = more training.</dd>
+<dt>Checkpoint</dt><dd>The model saved after a given number of steps (250, 1,000, 4,000, 16,000).</dd>
+<dt>Copy A / copy B</dt><dd>The two fine-tuned versions of Chronos-T5-small: A trained on group A, B on group B.</dd>
+<dt>Target / context</dt><dd>Target: a piece of a series (64 values) the model predicts. Context: another piece put in front of it.</dd>
+<dt>Own past</dt><dd>The values of the target's own series right before the target.</dd>
+<dt>Share score</dt><dd>The share of a dataset's targets that the context <i>hurt</i> (made the prediction worse). A high share means "looks like training data".</dd>
+<dt>Effect</dt><dd>How much more the share score rose on the datasets a copy was trained on than on the datasets it was not trained on. 0 = no difference; positive = follows training.</dd>
+<dt>p-value</dt><dd>How likely an effect this large would be by chance. Below 0.05 we call it significant.</dd>
+</dl>
+</div>
+
+<div class="card">
+<h2><span class="num">1</span>Why fine-tune at all</h2>
+<p>Our main tests compare datasets Chronos was trained on with datasets it was not. But those two groups of datasets also differ in other ways (type of data, smoothness, source), so a difference in the score could come from those properties instead of from training.</p>
+<p>The fine-tuning test removes that problem. We take <b>14 datasets the original model never saw</b>, split them randomly into two groups, and make two copies of the model: each copy is trained on one group. Now <b>the same datasets are "seen" by one copy and "unseen" by the other</b>. If the score follows training, each copy should score higher on its own group.</p>
+<svg viewBox="0 0 860 250" role="img" aria-label="Design of the fine-tuning test">
+  <rect x="330" y="10" width="200" height="40" rx="8" fill="var(--own)"/><text x="345" y="35" style="fill:#fff">Chronos-T5-small (original)</text>
+  <line x1="400" y1="50" x2="200" y2="95" stroke="var(--muted)" stroke-width="2"/><line x1="460" y1="50" x2="660" y2="95" stroke="var(--muted)" stroke-width="2"/>
+  <text x="225" y="78" class="small">fine-tune on group A</text><text x="560" y="78" class="small">fine-tune on group B</text>
+  <rect x="100" y="95" width="200" height="40" rx="8" fill="var(--a)"/><text x="160" y="120" style="fill:#fff">copy A</text>
+  <rect x="560" y="95" width="200" height="40" rx="8" fill="var(--b)"/><text x="620" y="120" style="fill:#fff">copy B</text>
+  <rect x="40" y="160" width="370" height="76" rx="8" fill="none" stroke="var(--a)" stroke-width="2"/>
+  <text x="55" y="182" style="font-weight:650">Group A (7 datasets)</text>
+  <text x="55" y="202" class="small">COVID deaths, Dominick, FRED-MD, M3 monthly,</text><text x="55" y="218" class="small">NN5 (ATMs), restaurant, traffic</text>
+  <rect x="450" y="160" width="370" height="76" rx="8" fill="none" stroke="var(--b)" stroke-width="2"/>
+  <text x="465" y="182" style="font-weight:650">Group B (7 datasets)</text>
+  <text x="465" y="202" class="small">Bitbrains fast storage, Bitbrains rnd, hierarchical sales,</text><text x="465" y="218" class="small">LOOP Seattle, M5, SZ taxi, tourism monthly</text>
+</svg>
+<p class="note">Group A is "seen" by copy A and "unseen" by copy B; group B the other way round. All 14 were unseen by the original model.</p>
+</div>
+
+<div class="card">
+<h2><span class="num">2</span>How the fine-tuning was done (once, 23 October 2026)</h2>
+<div class="scroll"><table>
+<tr><th>Setting</th><th>Value</th><th>In plain words</th></tr>
+<tr><td>Starting model</td><td>Chronos-T5-small (46 M parameters)</td><td>the original public model</td></tr>
+<tr><td>Training data</td><td>the full series of the group's 7 datasets</td><td>every target we score later lies inside this data</td></tr>
+<tr><td>Training pieces</td><td>a random series, a random cut point; up to 512 values before it, the next 64 after it</td><td>the same way Chronos's own training script draws pieces</td></tr>
+<tr><td>How datasets are mixed</td><td>each dataset equally often, then a random series in it; no blending, no synthetic series</td><td>a direct, strong exposure (Chronos's real training blended series from different datasets)</td></tr>
+<tr><td>Pieces per step / learning rate</td><td>64 / 0.0001</td><td>standard settings</td></tr>
+<tr><td>Checkpoints saved</td><td>after 250, 1,000, 4,000 and 16,000 steps</td><td>four "doses" of training</td></tr>
+<tr><td>Time</td><td>about 1 hour per group, on one GPU</td><td></td></tr>
+</table></div>
+</div>
+
+<div class="card">
+<h2><span class="num">3</span>One fine-tuning, five scorings</h2>
+<p>The checkpoints were never retrained. Each time, only the <b>scoring</b> changed:</p>
+<div class="scroll"><table>
+<tr><th>When</th><th>Scoring setup</th><th>Checkpoints scored</th><th>Effect on the share score</th><th>Result</th></tr>
+<tr><td>Oct 23</td><td>own past (128 values) + context of the same dataset</td><td>250, 1k, 4k, 16k</td><td class="n">+0.085 … +0.20</td><td><span class="yes">significant</span> (p = 0.001)</td></tr>
+<tr><td>early Nov (PM1)</td><td>own past + fixed prefixes (ReCaLL-style)</td><td>16k</td><td class="n">+0.20</td><td><span class="yes">significant</span> (tested together with the same test on Chronos-2)</td></tr>
+<tr><td>Nov 9 (NH1)</td><td>no own past, four ways of scaling (S1–S4)</td><td>16k</td><td class="n">+0.06 … +0.18</td><td><span class="no">not significant</span> (p 0.13–0.56)</td></tr>
+<tr><td>Nov 12 (NH2, job 1091)</td><td>no own past, fifth scaling (S5)</td><td>16k</td><td class="n">+0.13</td><td><span class="no">not significant</span> (p 0.10)</td></tr>
+<tr><td>Nov 13 (NH2, job 1130)</td><td>no own past, S5</td><td>250, 1k, 4k</td><td class="n">+0.02 … +0.12</td><td><span class="no">not significant</span> (p 0.07–0.26)</td></tr>
+</table></div>
+<p class="note">Rows 1–2 used the target's own past, a design we have now closed; rows 3–5 use CoDeC's setup, which we keep.</p>
+</div>
+
+<div class="card">
+<h2><span class="num">4</span>What changed in the scoring</h2>
+<svg viewBox="0 0 860 150" role="img" aria-label="October input vs current input">
+  <text x="0" y="22" style="font-weight:700">October (worked)</text>
+  <rect x="0" y="32" width="250" height="32" rx="6" fill="var(--ctx)"/><text x="12" y="53" style="fill:#fff">context: other piece, same dataset</text>
+  <rect x="255" y="32" width="200" height="32" rx="6" fill="var(--own)"/><text x="267" y="53" style="fill:#fff">target's own past: 128</text>
+  <rect x="460" y="32" width="120" height="32" rx="6" fill="var(--tgt)"/><text x="472" y="53" style="fill:#fff">target: 64</text>
+  <text x="595" y="53" class="small">the model sees which series this is</text>
+  <text x="0" y="102" style="font-weight:700">Now (CoDeC's setup)</text>
+  <rect x="0" y="112" width="250" height="32" rx="6" fill="var(--ctx)"/><text x="12" y="133" style="fill:#fff">context: other piece, same dataset</text>
+  <rect x="255" y="112" width="120" height="32" rx="6" fill="var(--tgt)"/><text x="267" y="133" style="fill:#fff">target: 64</text>
+  <text x="390" y="133" class="small">no own past: the model does not know which series this is</text>
+</svg>
+<p>Other differences: October scaled the context with the target's own past; now context and target are each scaled on their own (S5). October scored 14 datasets with 100 targets; now 12 datasets (2 have series too short without the own past) with up to 1,000 targets.</p>
+</div>
+
+<div class="card">
+<h2><span class="num">5</span>The results side by side, per amount of training</h2>
+<p>Effect = how much more the share score rose on a copy's own group than on the other group (mean of the two copies).</p>
+<svg viewBox="0 0 860 290" role="img" aria-label="Effect per amount of training, October vs now">
+  <line x1="90" x2="820" y1="220" y2="220" stroke="var(--line)"/>
+  <line x1="90" x2="820" y1="182" y2="182" stroke="var(--line)" stroke-dasharray="2 4"/><line x1="90" x2="820" y1="144" y2="144" stroke="var(--line)" stroke-dasharray="2 4"/>
+  <line x1="90" x2="820" y1="106" y2="106" stroke="var(--line)" stroke-dasharray="2 4"/><line x1="90" x2="820" y1="68" y2="68" stroke="var(--line)" stroke-dasharray="2 4"/>
+  <text x="80" y="224" text-anchor="end" class="small">0</text><text x="80" y="186" text-anchor="end" class="small">+0.05</text><text x="80" y="148" text-anchor="end" class="small">+0.10</text>
+  <text x="80" y="110" text-anchor="end" class="small">+0.15</text><text x="80" y="72" text-anchor="end" class="small">+0.20</text>
+  <text x="150" y="242" text-anchor="middle" class="small">250 steps</text><text x="350" y="242" text-anchor="middle" class="small">1,000</text>
+  <text x="550" y="242" text-anchor="middle" class="small">4,000</text><text x="750" y="242" text-anchor="middle" class="small">16,000</text>
+  <text x="450" y="268" text-anchor="middle" class="small">amount of fine-tuning</text>
+  <polyline points="150,155.4 350,152.4 550,114.4 750,69.5" fill="none" stroke="var(--old)" stroke-width="2.5"/>
+  <circle cx="150" cy="155.4" r="6" fill="var(--old)"/><circle cx="350" cy="152.4" r="6" fill="var(--old)"/><circle cx="550" cy="114.4" r="6" fill="var(--old)"/><circle cx="750" cy="69.5" r="6" fill="var(--old)"/>
+  <polyline points="150,204.4 350,174.4 550,126.5 750,121.2" fill="none" stroke="var(--new)" stroke-width="2.5"/>
+  <circle cx="150" cy="204.4" r="6" fill="var(--new)"/><circle cx="350" cy="174.4" r="6" fill="var(--new)"/><circle cx="550" cy="126.5" r="6" fill="var(--new)"/><circle cx="750" cy="121.2" r="6" fill="var(--new)"/>
+  <text x="758" y="64" style="fill:var(--old);font-weight:650">October</text><text x="758" y="140" style="fill:var(--new);font-weight:650">now</text>
+</svg>
+<div class="scroll"><table>
+<tr><th>Fine-tuning steps</th><th class="n">250</th><th class="n">1,000</th><th class="n">4,000</th><th class="n">16,000</th></tr>
+<tr><td>October (own past): effect</td><td class="n">+0.085</td><td class="n">+0.089</td><td class="n">+0.14</td><td class="n">+0.20</td></tr>
+<tr><td>October: p</td><td class="n">0.001</td><td class="n">–</td><td class="n">–</td><td class="n">0.001</td></tr>
+<tr><td>Now (CoDeC's setup): effect</td><td class="n">+0.02</td><td class="n">+0.06</td><td class="n">+0.12</td><td class="n">+0.13</td></tr>
+<tr><td>Now: p</td><td class="n">0.26</td><td class="n">0.14</td><td class="n">0.07</td><td class="n">0.10</td></tr>
+</table></div>
+<p class="note">"–": not reported separately in October. The effect is computed the same way in both: each copy's change against the original model, own group minus other group, averaged over the two copies.</p>
+<p><b>How to read it:</b> in both setups the effect grows with training. At 4,000 and 16,000 steps the size is similar (now +0.12 / +0.13, October +0.14 / +0.20). At 250 and 1,000 steps the new setup shows much less. And none of the new values reaches significance.</p>
+</div>
+
+<div class="card">
+<h2><span class="num">6</span>Why it worked once and looks weaker now</h2>
+<h3>a. The new result is much noisier</h3>
+<p>Each copy's change can be split into two parts: a change on <i>every</i> dataset (the model's general behaviour) and an extra change on its own datasets (the training effect we want). In the new setup the general part is huge for copy A:</p>
+<div class="scroll"><table>
+<tr><th>16,000 steps, share score change vs the original model</th><th class="n">on its own group</th><th class="n">on the other group</th><th class="n">extra on its own group</th></tr>
+<tr><td>Copy A</td><td class="n">−0.46</td><td class="n">−0.61</td><td class="n">+0.15</td></tr>
+<tr><td>Copy B</td><td class="n">+0.02</td><td class="n">−0.09</td><td class="n">+0.11</td></tr>
+</table></div>
+<p>Copy A makes the context <i>help</i> on almost every dataset (its scores drop by about half). The extra effect on its own group (+0.15) is real but small next to that, and the drop differs a lot from dataset to dataset, so the test cannot tell the extra effect apart from chance. In October the general change was much smaller (for example, the seen datasets dropped from 0.94 to 0.75–0.78).</p>
+<h3>b. Without the own past, the model cannot recognize the series</h3>
+<p>Fine-tuning teaches the model the specific series of its group. With the own past in front of the target, the model can recognize <i>which</i> series it is looking at, and a context in front disturbs that recall: the trained data gets hurt more, from the very first doses on (+0.085 already at 250 steps). Without the own past there is nothing to recognize, so only a general effect of the training remains, and it needs more training to show (+0.02 at 250 steps).</p>
+<h3>c. A smaller test</h3>
+<p>October had 14 datasets (3,432 possible ways to split them into two groups); now 12 (924 ways). Fewer datasets give a less sensitive test.</p>
+<h3>d. Even October's effect was not only about the trained data</h3>
+<p>In October, a random-noise context also rose on the trained datasets (+0.11), and the seen datasets' score dropped during fine-tuning. So part of what we measured then was also "the model reacts to any context differently", not only "the model recognizes its training data".</p>
+</div>
+
+<div class="card todo">
+<h2><span class="num">7</span>Where this leaves us</h2>
+<ul>
+<li>In CoDeC's setup, training leaves a <b>small, consistent mark</b> that grows with the amount of training and points the expected way, but it is <b>not significant</b> with 12 datasets and is buried under a large general change of the model.</li>
+<li>Decided: <b>no new fine-tuning</b>, and <b>no further work on own-past designs</b>; these results stand as documented.</li>
+<li>Open question for the thesis: how to present the main result (seen vs unseen, AUC 0.73–0.82 across T5 sizes) given that this controlled test does not confirm that it follows training.</li>
+</ul>
+</div>
+</main>
+</body>
+</html>
