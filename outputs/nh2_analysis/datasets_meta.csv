@@ -1,0 +1,51 @@
+dataset,label,group,domain,note,step,series,datapoints
+m4_hourly,seen,in-domain,various,,0 days 01:00:00,414,828
+m4_daily,seen,in-domain,various,,1 days 00:00:00,4227,19796
+m4_weekly,seen,in-domain,various,,7 days 00:00:00,359,751
+m4_monthly,seen,in-domain,various,,29 days 00:00:00,48000,30068
+electricity_hourly,seen,in-domain,energy,,0 days 01:00:00,321,16692
+kdd_cup_2018,seen,in-domain,nature,air quality,0 days 01:00:00,270,5668
+taxi_30min,seen,in-domain,transport,,0 days 00:30:00,2428,7284
+uber_tlc_hourly,seen,in-domain,transport,,0 days 01:00:00,262,2358
+uber_tlc_daily,seen,in-domain,transport,,1 days 00:00:00,262,262
+rideshare,seen,in-domain,transport,price_mean of 15 variables,0 days 01:00:00,156,156
+temperature_rain,seen,in-domain,nature,t_mean of 76 variables,1 days 00:00:00,422,844
+taxi_1h,seen,pretraining-only,transport,,0 days 01:00:00,2428,4856
+wind_farms_hourly,seen,pretraining-only,energy,,0 days 01:00:00,337,5556
+solar_1h,seen,pretraining-only,energy,,0 days 01:00:00,5166,87822
+mexico_city_bikes,seen,pretraining-only,transport,,0 days 01:00:00,494,75655
+traffic,unseen,zero-shot,transport,road occupancy,0 days 01:00:00,862,29308
+m5,unseen,zero-shot,retail,,1 days 00:00:00,30490,98717
+dominick,unseen,zero-shot,retail,weekly in the data (Table 3 says daily),7 days 00:00:00,100014,100014
+nn5_daily,unseen,zero-shot,finance,ATM withdrawals,1 days 00:00:00,111,222
+fred_md,unseen,zero-shot,economics,,28 days 00:00:00,107,214
+covid_deaths,unseen,zero-shot,healthcare,,1 days 00:00:00,266,266
+tourism_monthly,unseen,zero-shot,tourism,,28 days 00:00:00,366,365
+loop_seattle,unseen,GIFT-Eval,transport,road speeds,0 days 01:00:00,323,5491
+sz_taxi,unseen,GIFT-Eval,transport,"taxi speeds on roads, not trip counts",0 days 01:00:00,156,312
+bitbrains_fast_storage,unseen,GIFT-Eval,cloud,first of 2 variables,0 days 01:00:00,1250,2500
+bitbrains_rnd,unseen,GIFT-Eval,cloud,first of 2 variables,0 days 01:00:00,500,1000
+restaurant,unseen,GIFT-Eval,retail,visitor counts,1 days 00:00:00,807,796
+m4_quarterly,cousin,zero-shot,various,other M4 parts are seen,91 days 00:00:00,24000,1964
+m4_yearly,cousin,zero-shot,various,other M4 parts are seen,366 days 00:00:00,23000,114
+weather,cousin,zero-shot,nature,"Australian stations, like the seen Temperature-Rain",1 days 00:00:00,3010,84220
+pedestrian_counts,seen,in-domain,transport,,0 days 01:00:00,66,6121
+ercot,unseen,zero-shot,energy,,0 days 01:00:00,8,2424
+exchange_rate,unseen,zero-shot,finance,,1 days 00:00:00,8,120
+australian_electricity,unseen,zero-shot,energy,,0 days 00:30:00,5,2258
+ett1,unseen,GIFT-Eval,energy,"ETTh1, first of 7 variables; zero-shot for Chronos",0 days 01:00:00,1,34
+ett2,unseen,GIFT-Eval,energy,"ETTh2, first of 7 variables; zero-shot for Chronos",0 days 01:00:00,1,34
+m_dense,unseen,GIFT-Eval,transport,,0 days 01:00:00,30,1020
+bizitobs_service,unseen,GIFT-Eval,cloud,first variable,0 days 00:00:10,21,357
+saugeenday,unseen,GIFT-Eval,nature,"river flow, one series",1 days 00:00:00,1,47
+electricity_15min,seen,in-domain,energy,"chronos_datasets electricity_15min; same clients as electricity_hourly; Chronos Benchmark I (H = 24; fixed 2026-11-12, was pretraining-only, H = 0)",0 days 00:15:00,370,82005
+ushcn_daily,seen,pretraining-only,nature,"chronos_datasets ushcn_daily, TMAX",1 days 00:00:00,1218,92120
+london_smart_meters,seen,in-domain,energy,"chronos_datasets monash_london_smart_meters, 30 min (1000 of 5560 series); Chronos Benchmark I (H = 48; fixed 2026-11-12, was pretraining-only, H = 0)",0 days 00:30:00,1000,57991
+wiki_daily_100k,seen,pretraining-only,web,chronos_datasets wiki_daily_100k (2000 of 100k series),1 days 00:00:00,2000,12000
+favorita_sales,unseen,addition,retail,"GiftEvalPretrain favorita_sales, first 2000 series of shard 0; ~23% NaN",1 days 00:00:00,2000,5412
+pems08,unseen,addition,transport,"GiftEvalPretrain PEMS08, 5 min, flow (first of 3 variables)",0 days 00:05:00,170,5950
+boom_hourly,unseen,addition,cloud,"Datadog BOOM, hourly datasets, first variable of each",0 days 01:00:00,378,3169
+wiki_pageviews_2026,fresh-seen-source,fresh,web,"Wikimedia pageviews, daily, articles of wiki_daily_100k",1 days 00:00:00,300,300
+era5_2026,fresh-seen-source,fresh,nature,"ERA5 2 m temperature via Open-Meteo archive, hourly",0 days 01:00:00,150,2100
+nyc_taxi_2026,fresh-seen-source,fresh,transport,"NYC TLC yellow taxi pickups per zone and hour, Jan-Jun",0 days 01:00:00,150,1350
+ecobici_2026,fresh-seen-source,fresh,transport,Ecobici trips per station and hour,0 days 01:00:00,300,3900
