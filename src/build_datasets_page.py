@@ -1,6 +1,6 @@
 """Build datasets.html (project root) from the NH2 runs on the four Chronos-T5 sizes (outputs/nh2_{size}_s5).
 
-Rebuilt 2026-11-17 on the latest results (the first version showed a 10-dataset Mac illustration, kept in git history
+Rebuilt 2026-11-16 on the latest results (the first version showed a 10-dataset Mac illustration, kept in git history
 and in figures/9_dataset_circles/). Per target: Δ = mean log-prob of the target values with a same-dataset context −
 without, averaged over its 5 contexts (first value left out, and all 64 values as a second version); a target is
 "hurt" if Δ < 0. Per dataset and model: the share of targets helped / hurt, the spread of Δ, and up to 120 targets' Δ

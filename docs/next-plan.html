@@ -39,11 +39,12 @@ code { font:0.82rem ui-monospace,Menlo,monospace; color:var(--text2); }
 <body>
 <header>
 <h1>Next plan: the feedback we accepted</h1>
-<p class="sub">codec-ts · 2026-11-16, updated 2026-11-17 · from a five-agent discussion (strategy, literature, evaluation, other models, devil's advocate) and Ronald's review · one tab per idea or change</p>
+<p class="sub">codec-ts · 2026-11-16 · from a five-agent discussion (strategy, literature, evaluation, other models, devil's advocate) and Ronald's review · one tab per idea or change</p>
 </header>
 <nav><div id="tabs">
 <button class="btn on" data-t="overview">Overview</button>
 <button class="btn" data-t="recall">ReCaLL &amp; Con-ReCall prefixes</button>
+<button class="btn" data-t="anti">Anti-CoDeC</button>
 <button class="btn" data-t="metrics">Extra scores</button>
 <button class="btn" data-t="noisy">Noisy neighbours</button>
 <button class="btn" data-t="pieces">More pieces in front</button>
@@ -60,18 +61,26 @@ code { font:0.82rem ui-monospace,Menlo,monospace; color:var(--text2); }
 <div class="card key">
 <h2>What we keep, in one list</h2>
 <div class="scroll"><table>
-<tr><th>Idea</th><th>What it is, in one line</th><th>Models</th></tr>
-<tr><td>ReCaLL &amp; Con-ReCall, redone</td><td>Run both again without the target's own past, with prefixes chosen <b>exactly as the papers say</b></td><td>T5 small, base, large</td></tr>
-<tr><td>Extra scores</td><td>A few standard scores next to ours and ReCaLL: plain loss, Min-K%++, a loss ratio</td><td>T5 first</td></tr>
-<tr><td>Noisy neighbours</td><td>Nudge the target's values slightly: does the probability drop faster on seen data?</td><td>T5 first, then others</td></tr>
-<tr><td>More pieces in front</td><td>1, 2, 4… context pieces in front, to recreate CoDeC's Figure 9a</td><td>T5</td></tr>
-<tr><td>Context length</td><td>The same context cut to 64, 128 and 256 values (we have 0 and 512), on the same targets: CoDeC's Figure 9a, right panel</td><td>T5 mini, small, base, large</td></tr>
-<tr><td>Held-out tail</td><td>Compare the trained part and the never-trained end of the <b>same</b> series</td><td>T5 sizes</td></tr>
-<tr><td>Fine-tuning like CoDeC Fig. 6</td><td>Fine-tune on one dataset at a time and follow its score over a few dozen batches</td><td>T5-small</td></tr>
-<tr><td>Twin models</td><td>Same model design, different training data: does the score change with the training list?</td><td>other models</td></tr>
-<tr><td>Other models: the input</td><td>How to give forecasting models an input without the target's own past</td><td>other models</td></tr>
-<tr><td>Metrics &amp; data handling</td><td>Uncertainty ranges, detection at few false alarms, matched data, a frozen check set</td><td>all</td></tr>
+<tr><th>Idea</th><th>What it is, in one line</th><th>Models</th><th>Status</th></tr>
+<tr><td>ReCaLL &amp; Con-ReCall, redone</td><td>Run both again without the target's own past, with prefixes chosen <b>exactly as the papers say</b></td><td>T5 sizes</td><td>prefix decisions pending (Ronald)</td></tr>
+<tr><td>Extra scores</td><td>Standard scores next to ours: plain loss, Min-K%, Min-K%++, zlib ratio</td><td>T5 sizes</td><td>next run</td></tr>
+<tr><td>Noisy neighbours</td><td>Slightly changed copies of the target: does its probability stand out more on seen data?</td><td>T5 first, then others</td><td>next run; method choice open</td></tr>
+<tr><td>Anti-CoDeC</td><td>Swap contexts between a seen and an unseen dataset (the other diagonal of the 2 × 2 table)</td><td>T5</td><td>idea, not designed yet</td></tr>
+<tr><td>More pieces in front</td><td>1, 2, 4… context pieces in front, to recreate CoDeC's Figure 9a</td><td>T5</td><td>later, not in the next jobs</td></tr>
+<tr><td>Context length</td><td>The same context cut to 64, 128 and 256 values (we have 0 and 512): CoDeC's Figure 9a, right panel</td><td>T5 sizes</td><td>later, not in the next jobs</td></tr>
+<tr><td>Held-out tail</td><td>Compare the trained part and the never-trained end of the <b>same</b> series</td><td>T5 sizes</td><td>later, not in the next jobs</td></tr>
+<tr><td>Fine-tuning like CoDeC Fig. 6</td><td>Fine-tune on one dataset at a time and follow its score over a few dozen batches</td><td>T5-small</td><td>later; needs the GPU and a decision</td></tr>
+<tr><td>Twin models</td><td>Same model design, different training data: does the score change with the training list?</td><td>other models</td><td>after the T5 series</td></tr>
+<tr><td>Other models: the input</td><td>How to give forecasting models an input without the target's own past</td><td>other models</td><td>after the T5 series</td></tr>
+<tr><td>Metrics &amp; data handling</td><td>Uncertainty ranges, detection at few false alarms, matched data, a frozen check set</td><td>all</td><td>kept</td></tr>
 </table></div>
+</div>
+<div class="card">
+<h2>Decided</h2>
+<ul>
+<li><b>Targets stay the same as the current runs</b> (target seed 2, 2026-11-16). The seed decides which pieces become targets and which pieces are drawn as their contexts; keeping it means every new score is computed on exactly the same targets as our existing results, so old and new numbers can be compared directly.</li>
+<li><b>Context length, more pieces in front and the held-out tail</b> are kept for later and are not part of the next jobs (2026-11-16).</li>
+</ul>
 </div>
 <div class="card">
 <h2>Not taken forward</h2>
@@ -87,8 +96,8 @@ code { font:0.82rem ui-monospace,Menlo,monospace; color:var(--text2); }
 <ol>
 <li>Fine-tuning like Figure 6 needs new fine-tuning (earlier decision: no more fine-tuning).</li>
 <li>For other models: is the "split target" input (tab "Other models: the input") allowed under "no own past"?</li>
-<li>Held-out tail: the target becomes shorter (7–48 values instead of 64). Acceptable?</li>
-<li>Con-ReCall: what to use as a "member" prefix for datasets that were never trained on (tab "ReCaLL &amp; Con-ReCall prefixes").</li>
+<li>ReCaLL and Con-ReCall: how the prefixes are chosen, including what to use as a "member" prefix for datasets that were never trained on (tab "ReCaLL &amp; Con-ReCall prefixes"). Ronald is thinking this through.</li>
+<li>Noisy neighbours: how neighbours are made (option A, B or both) and how many (tab "Noisy neighbours").</li>
 </ol>
 </div>
 </section>
@@ -129,6 +138,37 @@ code { font:0.82rem ui-monospace,Menlo,monospace; color:var(--text2); }
 </div>
 </section>
 
+<section id="anti">
+<div class="card">
+<h2>Anti-CoDeC: the other diagonal (idea, not designed yet)</h2>
+<p class="note">Added 2026-11-16 from Ronald's discussion. Written down to keep it; the design is still open.</p>
+<p>Every prefix method can be placed in a 2 × 2 table. The <b>rows</b> say whether the <b>target</b> is a member (from a seen dataset, M) or not (NM); the <b>columns</b> say whether the <b>prefix</b> in front is a member or not.</p>
+<div class="scroll"><table style="max-width:640px">
+<tr><th>target ↓ · prefix →</th><th>member prefix (M)</th><th>non-member prefix (NM)</th></tr>
+<tr><td><b>member target (M)</b></td><td style="background:var(--tint)"><b>M | M</b><br><span class="note">CoDeC on a seen dataset</span></td><td><b>M | NM</b><br><span class="note">ReCaLL on a seen dataset · <b>anti-CoDeC</b></span></td></tr>
+<tr><td><b>non-member target (NM)</b></td><td><b>NM | M</b><br><span class="note"><b>anti-CoDeC</b></span></td><td style="background:var(--tint)"><b>NM | NM</b><br><span class="note">CoDeC and ReCaLL on an unseen dataset</span></td></tr>
+</table></div>
+<h3>How the known methods read the table</h3>
+<ul>
+<li><b>CoDeC takes the diagonal</b> (shaded): the prefix always comes from the target's own dataset, so a seen target gets a seen prefix (M | M) and an unseen target an unseen prefix (NM | NM). It compares the two diagonal cells.</li>
+<li><b>ReCaLL takes the right column</b>: the prefix is always a non-member; it compares a member target (M | NM) with a non-member target (NM | NM).</li>
+<li><b>Con-ReCall takes the rows</b>: for each target it uses both a member and a non-member prefix and contrasts the two cells of the target's row.</li>
+</ul>
+<h3>Anti-CoDeC: the reverse diagonal</h3>
+<ul>
+<li>Take a <b>pair</b>: one seen dataset and one unseen dataset.</li>
+<li>Put a piece of the <b>unseen</b> dataset in front of the <b>seen</b> dataset's targets (M | NM), and a piece of the <b>seen</b> dataset in front of the <b>unseen</b> dataset's targets (NM | M).</li>
+<li>Compare the two, and compare them with CoDeC's diagonal for the same pair.</li>
+</ul>
+<h3>Open questions</h3>
+<ul>
+<li>What exactly is compared, and what result would mean "membership"?</li>
+<li>How to choose the pairs (similar kinds of data, to keep the prefix "of the same kind"?).</li>
+<li>A hint: our current runs already contain some of these cells. The "other dataset" context comes from a fixed partner dataset, which for some datasets has the opposite label (a seen target with an unseen partner's piece in front, or the reverse).</li>
+</ul>
+</div>
+</section>
+
 <section id="metrics">
 <div class="card">
 <h2>Extra scores next to ours and ReCaLL</h2>
@@ -138,8 +178,9 @@ code { font:0.82rem ui-monospace,Menlo,monospace; color:var(--text2); }
 <tr><td>Share score (ours, CoDeC)</td><td>how often a context hurts the prediction</td><td>exists</td></tr>
 <tr><td>Average change (ours)</td><td>how much the context hurts, on average (no ceiling)</td><td>exists</td></tr>
 <tr><td>Plain loss</td><td>how well the model predicts the target with nothing in front</td><td>exists</td></tr>
-<tr><td>Min-K%++</td><td>focuses on the values the model predicts worst, normalised by the model's own spread</td><td>small; from stored probabilities</td></tr>
-<tr><td>Loss ratio</td><td>loss divided by a simple yardstick (e.g. a seasonal-naive forecast), so "easy data" does not look "seen"</td><td>small</td></tr>
+<tr><td>Min-K%</td><td>the average over only the worst-predicted 20% of the target's values</td><td>none; from stored probabilities</td></tr>
+<tr><td>Min-K%++</td><td>like Min-K%, but each value is compared with what the model expected on average at that position; needs the model's full probability over all 4,096 bins, stored in the next run</td><td>next run</td></tr>
+<tr><td>Zlib ratio</td><td>loss divided by how compressible the target is (CoDeC's third baseline), so simple data does not look "seen"; uses only the target itself, no own past</td><td>none</td></tr>
 <tr><td>ReCaLL, Con-ReCall</td><td>see the previous tab</td><td>one job per size</td></tr>
 <tr><td>Noisy neighbours</td><td>see the next tab</td><td>one job per size</td></tr>
 </table></div>
@@ -149,27 +190,53 @@ code { font:0.82rem ui-monospace,Menlo,monospace; color:var(--text2); }
 <section id="noisy">
 <div class="card">
 <h2>Noisy neighbours</h2>
-<p><b>The idea</b> (Galli et al., arXiv 2406.16565; related to Min-K%++): training data tends to sit on a <b>sharp peak</b> of the model's probability. If you nudge it slightly, its probability falls a lot. Data the model never saw sits on a flatter surface, so a small nudge changes less.</p>
+<p><b>The idea:</b> training data tends to sit on a <b>sharp peak</b> of the model's probability. Make copies of a target that are only slightly different (its "neighbours"): if the target was trained on, the model gives the target itself a clearly higher probability than its neighbours; if not, the target and its neighbours get about the same probability.</p>
 <svg viewBox="0 0 860 150" role="img" aria-label="Sharp vs flat probability peaks">
   <path d="M40 130 Q140 128 170 60 Q185 20 200 60 Q230 128 330 130" fill="none" stroke="var(--mem)" stroke-width="2.5"/>
   <text x="120" y="20" style="fill:var(--mem)">seen: sharp peak</text>
-  <line x1="185" y1="35" x2="215" y2="80" stroke="var(--muted)" stroke-dasharray="3 3"/><text x="222" y="86" class="small">a small nudge → big drop</text>
+  <line x1="185" y1="35" x2="215" y2="80" stroke="var(--muted)" stroke-dasharray="3 3"/><text x="222" y="86" class="small">neighbours much less likely</text>
   <path d="M470 130 Q560 70 600 65 Q640 70 730 130" fill="none" stroke="var(--ctx)" stroke-width="2.5"/>
   <text x="545" y="50" style="fill:var(--ctx)">unseen: flatter</text>
-  <line x1="600" y1="65" x2="630" y2="72" stroke="var(--muted)" stroke-dasharray="3 3"/><text x="636" y="82" class="small">small drop</text>
+  <line x1="600" y1="65" x2="630" y2="72" stroke="var(--muted)" stroke-dasharray="3 3"/><text x="636" y="96" class="small">neighbours about as likely</text>
 </svg>
-<h3>Time-series version</h3>
-<ol>
-<li>Take the target, and make a few "neighbours" by nudging its values slightly (e.g. move each value by one of Chronos's value bins, or add tiny noise).</li>
-<li>Score the target and its neighbours (alone, and also with a context in front).</li>
-<li>Score = how much the probability drops from the real target to its neighbours. A bigger drop suggests "seen".</li>
-</ol>
-<p>Runs on Chronos-T5 first (it gives a probability per value), then on other models once their input is settled.</p>
+<h3>How it is done on text (two papers)</h3>
+<div class="scroll"><table>
+<tr><th></th><th>Neighbourhood comparison<br>Mattern et al., ACL Findings 2023 (arXiv 2305.18462)</th><th>Noisy neighbours<br>Galli et al., 2024 (arXiv 2406.16565)</th></tr>
+<tr><td>How a neighbour is made</td><td>replace <b>one word</b> of the text with a likely alternative proposed by a separate small model (BERT, 110 M parameters)</td><td>keep the words, but add small random (Gaussian) <b>noise to the model's internal word vectors</b> (the "embeddings") before the rest of the model reads them</td></tr>
+<tr><td>Score</td><td>loss of the text minus the average loss of its neighbours; much lower than the neighbours → member</td><td>the same comparison (text vs average of its neighbours)</td></tr>
+<tr><td>Number of neighbours</td><td><b>100</b> in the main results; tested 5, 10, 25, 50, 100: <b>more neighbours gave better results</b></td><td><b>10</b> per text</td></tr>
+<tr><td>Size of the change</td><td>1 word replaced (more words also tested)</td><td>noise strength σ: the result has one clear best value, found by a search</td></tr>
+</table></div>
+<h3>What we can do for time series (Chronos-T5)</h3>
+<div class="scroll"><table>
+<tr><th>Option</th><th>How a neighbour is made</th><th>Close to</th><th>Note</th></tr>
+<tr><td><b>A. Change a few values</b></td><td>move one or a few of the target's 64 values to a nearby value (e.g. one or two of Chronos's value bins up or down, or the average of the two neighbouring values), then score the changed series</td><td>Mattern (replace a word)</td><td>easy to build; the scored values change, so we compare the probability of two slightly different series</td></tr>
+<tr><td><b>B. Noise inside the model</b></td><td>keep the target's values, but add small noise to the model's internal vectors for the values it reads (the decoder input), keeping the scored values the same</td><td>Galli (embedding noise)</td><td>the closest copy of the newer paper; needs a small change inside the model code; the noise strength must be chosen</td></tr>
+</table></div>
+<ul>
+<li>Both options score the neighbours <b>alone</b> (no context): a no-prefix score like loss and Min-K%. A version with a context in front is possible later, at 5 times the cost.</li>
+<li>Choices (noise strength, how many values to change) are made on datasets that are not used in the reported results.</li>
+</ul>
+<h3>How many neighbours</h3>
+<ul>
+<li><b>Why several:</b> each neighbour is random, so one neighbour gives a noisy comparison; averaging over many neighbours makes the comparison stable. Mattern et al. found more neighbours better (up to 100); Galli et al. used 10.</li>
+<li><b>Cost:</b> each neighbour is one extra model evaluation per target. With about 28,500 targets per model size:</li>
+</ul>
+<div class="scroll"><table style="max-width:620px">
+<tr><th>Neighbours per target</th><th>Extra evaluations</th><th>T5-small</th><th>T5-large</th></tr>
+<tr><td>10</td><td>~285,000</td><td>~4 min</td><td>~45 min</td></tr>
+<tr><td>25</td><td>~710,000</td><td>~10 min</td><td>~1.8 h</td></tr>
+<tr><td>100</td><td>~2.9 million</td><td>~40 min</td><td>~7 h</td></tr>
+</table></div>
+<p><b>Suggestion:</b> 10 neighbours for every target (as Galli et al.), and a check with 25 and 50 on a subset of datasets to see whether more neighbours change the answer (as Mattern et al.'s test).</p>
+<p class="note">Open decision: option A, option B, or both.</p>
 </div>
 </section>
 
+
 <section id="pieces">
 <div class="card">
+<p style="border-left:4px solid var(--warn);background:var(--warnbg);padding:8px 12px;border-radius:6px"><b>Status: later.</b> Not part of the next jobs (decided 2026-11-16).</p>
 <h2>More pieces in front: recreate CoDeC's Figure 9a</h2>
 <p><b>In the paper:</b> with 1, 2, 3, 4 context samples in front, seen datasets stay near 100% and unseen datasets drop, so the gap grows with more context.</p>
 <svg viewBox="0 0 860 90" role="img" aria-label="One vs several context pieces">
@@ -191,8 +258,9 @@ code { font:0.82rem ui-monospace,Menlo,monospace; color:var(--text2); }
 
 <section id="ctxlen">
 <div class="card">
+<p style="border-left:4px solid var(--warn);background:var(--warnbg);padding:8px 12px;border-radius:6px"><b>Status: later.</b> Not part of the next jobs (decided 2026-11-16).</p>
 <h2>Context length: 0, 64, 128, 256, 512 values</h2>
-<p class="note">Added 2026-11-17 (Ronald's discussion feedback).</p>
+<p class="note">Added 2026-11-16 (Ronald's discussion feedback).</p>
 <p><b>The question:</b> how does the result change when the context in front is shorter? So far we only have two lengths: <b>0</b> (the target alone) and <b>up to 512</b> values (one whole other piece of the dataset). The ablation adds <b>64, 128 and 256</b>.</p>
 <svg viewBox="0 0 860 210" role="img" aria-label="The same context cut to different lengths">
   <text x="0" y="22" class="small">0 (alone)</text>
@@ -228,6 +296,7 @@ code { font:0.82rem ui-monospace,Menlo,monospace; color:var(--text2); }
 
 <section id="tail">
 <div class="card">
+<p style="border-left:4px solid var(--warn);background:var(--warnbg);padding:8px 12px;border-radius:6px"><b>Status: later.</b> Not part of the next jobs (decided 2026-11-16).</p>
 <h2>Held-out tail: trained vs never-trained part of the same series</h2>
 <p><b>The fact it uses:</b> for the datasets Chronos trained on "in-domain", the last few values of every series (7 to 48, depending on the dataset) were <b>kept out of training</b>. So the same series has a trained part and an untrained end.</p>
 <svg viewBox="0 0 860 120" role="img" aria-label="Trained part and held-out tail of one series">
