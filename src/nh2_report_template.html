@@ -73,7 +73,7 @@ details summary { cursor:pointer; color:var(--text2); font-size:0.9rem; margin-t
 <li>We put one other piece of the same dataset in front of each target and checked whether the model's prediction of the target got better or worse.</li>
 <li>On datasets Chronos was trained on, it gets worse more often than on datasets it was not trained on: a clear, stable difference (AUC 0.76).</li>
 <li>The difference survives every confound check we planned: clean datasets only, one score per data source, and without contexts from the target's own series.</li>
-<li>But when we take the <b>same</b> datasets and only change whether a fine-tuned copy was trained on them, the score does not reliably follow the training: one copy changes its behaviour on all datasets alike (in the wrong direction on its own data), the other shows the expected pattern only weakly.</li>
+<li>But when we take the <b>same</b> datasets and only change whether a fine-tuned copy was trained on them, the score does not reliably follow the training: both copies change in the expected direction only weakly <i>relative to the other group</i>, while one of them changes its behaviour on all datasets much more strongly.</li>
 <li>So the score is strongly <b>associated</b> with Chronos's training list, but we cannot show that it <b>detects training</b>; the difference more likely comes from properties of the datasets that go with "seen".</li>
 </ol>
 </div>
@@ -174,11 +174,11 @@ details summary { cursor:pointer; color:var(--text2); font-size:0.9rem; margin-t
 <h2>What the picture shows</h2>
 <ul>
 <li><b>The group-A copy moves left almost everywhere</b>: the context now <i>helps</i> on most datasets, on its own group (traffic 99% → 0.7% hurt) but just as much on group B, which it never saw (LOOP Seattle 82% → 0.2%, SZ taxi 99% → 11%).</li>
-<li>So on its <b>own</b> datasets, training made the context hurt <b>less</b>: the opposite of CoDeC's prediction.</li>
+<li>Compared with the <b>original model</b>, copy A's own datasets are hurt <b>less</b> after training. But compared with the <b>other group</b> (which is what the test compares), its own datasets drop <b>less</b> (−46 points on average) than the datasets it never saw (−61 points). Relative to the other group, that is the direction CoDeC predicts, only small next to the large general change.</li>
 <li><b>The group-B copy moves much less, and in the expected direction</b>: on its own group it hurts slightly <i>more</i> on 4 of 6 datasets (+2 to +6 points), on group A it hurts <i>less</i> on all 6 (−2 to −23 points). That is CoDeC's pattern, but weak.</li>
 <li>The planned test (pre-registered, one-sided, exact over all 924 ways to split the 12 datasets) gives effect +0.13 for the share (p = 0.10) and +0.17 for the average change (p = 0.06); after correcting for the two measures, p = 0.11 for both: <span class="no">not significant</span>. The small positive effect comes from group B datasets, and only because copy A changed on everything.</li>
 </ul>
-<p>So one copy shows the predicted pattern weakly and the other shows a large change on all datasets in the opposite direction. Taken together, fine-tuning mostly changes <b>how the model uses any context</b>, not specifically how it treats the data it was trained on. The earlier scaling versions (S1–S4) showed the same.</p>
+<p>So both copies point the predicted way <i>relative to the other group</i>, but weakly, and copy A adds a large change on all datasets alike. Taken together, fine-tuning mostly changes <b>how the model uses any context</b>, not specifically how it treats the data it was trained on. The earlier scaling versions (S1–S4) showed the same.</p>
 </div>
 </section>
 
@@ -188,7 +188,7 @@ details summary { cursor:pointer; color:var(--text2); font-size:0.9rem; margin-t
 <p>Before the runs we wrote down a rule: the claim "the score detects training membership" needs the main run <b>and</b> the fine-tuning test to succeed, with the confound checks agreeing.</p>
 <ul>
 <li><span class="yes">Can say:</span> on Chronos-T5-small, in CoDeC's own setup, the context effect is clearly and robustly <b>associated</b> with Chronos's training list (AUC 0.76), and this is not explained by mixed datasets, repeated sources, own-series contexts, how well the model predicts, or how smooth the series are.</li>
-<li><span class="no">Cannot say:</span> that it <b>detects training</b>. When only training changes (fine-tuning), the score does not reliably follow it: one copy weakly in the expected direction, the other strongly in the opposite one.</li>
+<li><span class="no">Cannot say:</span> that it <b>detects training</b>. When only training changes (fine-tuning), the score does not reliably follow it: both copies move the expected way relative to the other group, but only weakly, and one of them also changes strongly on every dataset.</li>
 <li><b>Most likely reading:</b> the main difference comes from properties of the datasets that go with "seen" in Chronos's list (beyond the ones we checked), or from how Chronos's original training exposed the data, which 16,000 steps of fine-tuning do not reproduce.</li>
 </ul>
 </div>
