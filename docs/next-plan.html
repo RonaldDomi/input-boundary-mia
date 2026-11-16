@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next Plan</title>
+<style>
+:root { --page:#f7f6f2; --surface:#fcfcfb; --card:#ffffff; --text:#0b0b0b; --text2:#52514e; --muted:#7a7972; --line:#e1e0d9; --accent:#2a78d6; --tint:#eef3fa;
+  --tgt:#16703a; --ctx:#2a78d6; --mem:#c4473a; --gray:#8a8a85; --warn:#9a6700; --warnbg:#fbf3e0; }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) { color-scheme:dark; --page:#141413; --surface:#1a1a19; --card:#1e1e1d;
+  --text:#ffffff; --text2:#c3c2b7; --muted:#9a998f; --line:#2c2c2a; --accent:#3987e5; --tint:#1d2836; --tgt:#4bb373; --ctx:#3987e5; --mem:#e0705f;
+  --gray:#9a998f; --warn:#e3b341; --warnbg:#2b2416; } }
+:root[data-theme="dark"] { color-scheme:dark; --page:#141413; --surface:#1a1a19; --card:#1e1e1d; --text:#ffffff; --text2:#c3c2b7; --muted:#9a998f;
+  --line:#2c2c2a; --accent:#3987e5; --tint:#1d2836; --tgt:#4bb373; --ctx:#3987e5; --mem:#e0705f; --gray:#9a998f; --warn:#e3b341; --warnbg:#2b2416; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--text); font:15.5px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif; }
+header, main { max-width:920px; margin:0 auto; padding:0 16px; }
+header { padding-top:26px; } h1 { font-size:1.6rem; margin:0 0 4px; } .sub { color:var(--text2); margin:0 0 14px; font-size:0.92rem; }
+h2 { font-size:1.22rem; margin:0 0 10px; } h3 { font-size:1rem; margin:16px 0 6px; } p, li { max-width:80ch; }
+nav { position:sticky; top:0; z-index:5; background:var(--page); border-bottom:1px solid var(--line); }
+nav div { max-width:920px; margin:0 auto; padding:8px 16px; display:flex; gap:6px; flex-wrap:wrap; }
+.btn { font:inherit; font-size:0.84rem; padding:6px 11px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--text); cursor:pointer; }
+.btn.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+section { display:none; padding:14px 0 60px; } section.on { display:block; }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px 20px; margin:12px 0; }
+.key { border-left:4px solid var(--accent); background:var(--tint); }
+.todo { border-left:4px solid var(--warn); background:var(--warnbg); }
+.scroll { overflow-x:auto; }
+table { border-collapse:collapse; font-size:0.9rem; width:100%; }
+th, td { padding:8px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+th { color:var(--text2); font-weight:600; font-size:0.82rem; }
+.note { color:var(--text2); font-size:0.88rem; }
+svg { display:block; width:100%; height:auto; }
+svg text { font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; fill:var(--text); }
+svg .small { font-size:11px; fill:var(--text2); }
+code { font:0.82rem ui-monospace,Menlo,monospace; color:var(--text2); }
+</style>
+</head>
+<body>
+<header>
+<h1>Next plan: the feedback we accepted</h1>
+<p class="sub">codec-ts · 2026-11-16 · from a five-agent discussion (strategy, literature, evaluation, other models, devil's advocate) and Ronald's review · one tab per idea or change</p>
+</header>
+<nav><div id="tabs">
+<button class="btn on" data-t="overview">Overview</button>
+<button class="btn" data-t="recall">ReCaLL &amp; Con-ReCall prefixes</button>
+<button class="btn" data-t="metrics">Extra scores</button>
+<button class="btn" data-t="noisy">Noisy neighbours</button>
+<button class="btn" data-t="pieces">More pieces in front</button>
+<button class="btn" data-t="tail">Held-out tail</button>
+<button class="btn" data-t="fig6">Fine-tuning: CoDeC Fig. 6</button>
+<button class="btn" data-t="twins">Twin models</button>
+<button class="btn" data-t="input">Other models: the input</button>
+<button class="btn" data-t="data">Metrics &amp; data</button>
+</div></nav>
+<main>
+
+<section id="overview" class="on">
+<div class="card key">
+<h2>What we keep, in one list</h2>
+<div class="scroll"><table>
+<tr><th>Idea</th><th>What it is, in one line</th><th>Models</th></tr>
+<tr><td>ReCaLL &amp; Con-ReCall, redone</td><td>Run both again without the target's own past, with prefixes chosen <b>exactly as the papers say</b></td><td>T5 small, base, large</td></tr>
+<tr><td>Extra scores</td><td>A few standard scores next to ours and ReCaLL: plain loss, Min-K%++, a loss ratio</td><td>T5 first</td></tr>
+<tr><td>Noisy neighbours</td><td>Nudge the target's values slightly: does the probability drop faster on seen data?</td><td>T5 first, then others</td></tr>
+<tr><td>More pieces in front</td><td>1, 2, 4… context pieces in front, to recreate CoDeC's Figure 9a</td><td>T5</td></tr>
+<tr><td>Held-out tail</td><td>Compare the trained part and the never-trained end of the <b>same</b> series</td><td>T5 sizes</td></tr>
+<tr><td>Fine-tuning like CoDeC Fig. 6</td><td>Fine-tune on one dataset at a time and follow its score over a few dozen batches</td><td>T5-small</td></tr>
+<tr><td>Twin models</td><td>Same model design, different training data: does the score change with the training list?</td><td>other models</td></tr>
+<tr><td>Other models: the input</td><td>How to give forecasting models an input without the target's own past</td><td>other models</td></tr>
+<tr><td>Metrics &amp; data handling</td><td>Uncertainty ranges, detection at few false alarms, matched data, a frozen check set</td><td>all</td></tr>
+</table></div>
+</div>
+<div class="card">
+<h2>Not taken forward</h2>
+<ul>
+<li><b>Per-dataset p-value test</b> (the "dataset inference" test): unclear what statement it adds to the report.</li>
+<li><b>ConStat</b>: needs extra reference models trained by us.</li>
+<li><b>Self-Comparison</b>: not clear enough yet; can be revisited.</li>
+<li><b>Repeating the old fine-tuning test on bigger T5 sizes</b>: replaced by the Figure 6 idea.</li>
+</ul>
+</div>
+<div class="card">
+<h2>Decisions still open</h2>
+<ol>
+<li>Fine-tuning like Figure 6 needs new fine-tuning (earlier decision: no more fine-tuning).</li>
+<li>For other models: is the "split target" input (tab "Other models: the input") allowed under "no own past"?</li>
+<li>Held-out tail: the target becomes shorter (7–48 values instead of 64). Acceptable?</li>
+<li>Con-ReCall: what to use as a "member" prefix for datasets that were never trained on (tab "ReCaLL &amp; Con-ReCall prefixes").</li>
+</ol>
+</div>
+</section>
+
+<section id="recall">
+<div class="card">
+<h2>ReCaLL &amp; Con-ReCall: prefixes chosen the way the papers say</h2>
+<p><b>Why redo it:</b> our first run had two problems. Every target had its own past in front (closed design), and the prefixes were <b>one river-discharge piece and one electricity piece for every dataset</b>. The papers do not do that, and it explains why Con-ReCall was weak.</p>
+<h3>What the papers do</h3>
+<div class="scroll"><table>
+<tr><th></th><th>ReCaLL (Xie et al., arXiv 2406.15968)</th><th>Con-ReCall (Wang et al., arXiv 2409.03363)</th></tr>
+<tr><td>Prefix content</td><td>non-member samples <b>from the same benchmark as the target</b></td><td>a set of <b>non-member</b> and a set of <b>member</b> samples, both <b>from the same benchmark</b></td></tr>
+<tr><td>How they are picked</td><td>taken from the test set's non-members, then <b>removed from the evaluation</b></td><td>7 members + 7 non-members, removed from the evaluation</td></tr>
+<tr><td>Fixed or redrawn</td><td>one <b>fixed</b> prefix per dataset; an "ensemble" averages over several prefix sets</td><td>fixed</td></tr>
+<tr><td>How many pieces</td><td>tried 1 to 12, best reported</td><td>–</td></tr>
+<tr><td>Weight γ</td><td>–</td><td>tried 0.1 to 1.0, best reported</td></tr>
+</table></div>
+<h3>What that means for us</h3>
+<svg viewBox="0 0 860 140" role="img" aria-label="Planned ReCaLL and Con-ReCall inputs">
+  <text x="0" y="20" style="font-weight:650">ReCaLL</text>
+  <rect x="0" y="30" width="300" height="30" rx="6" fill="var(--ctx)"/><text x="10" y="50" style="fill:#fff">non-member pieces, same kind of data</text>
+  <rect x="305" y="30" width="130" height="30" rx="6" fill="var(--tgt)"/><text x="317" y="50" style="fill:#fff">target: 64</text>
+  <text x="450" y="50" class="small">no own past; prefix directly in front, as in the paper</text>
+  <text x="0" y="96" style="font-weight:650">Con-ReCall adds</text>
+  <rect x="0" y="106" width="300" height="30" rx="6" fill="var(--mem)"/><text x="10" y="126" style="fill:#fff">member pieces, same kind of data</text>
+  <rect x="305" y="106" width="130" height="30" rx="6" fill="var(--tgt)"/><text x="317" y="126" style="fill:#fff">target: 64</text>
+</svg>
+<div class="scroll"><table>
+<tr><th>Target dataset</th><th>Non-member prefix "of the same kind"</th><th>Member prefix "of the same kind"</th></tr>
+<tr><td><b>Seen</b> (Chronos trained on it)</td><td>pieces Chronos did <b>not</b> train on: the held-out end of the series (the tail), or new data from the same source (2026 twins)</td><td>trained pieces of the same dataset</td></tr>
+<tr><td><b>Unseen</b></td><td>other pieces of the same dataset (all are non-members)</td><td><b>none exist</b>: the papers always have both kinds inside one benchmark; in our dataset-level setting we do not. <b>Open decision.</b></td></tr>
+</table></div>
+<ul>
+<li><b>Fixed in advance:</b> which pieces, how many (at most about 7 pieces of 64 values fit in Chronos-T5's 512-value limit), and γ, all chosen on datasets that are <b>not</b> used in the reported results, so we do not "pick the best" on our own test.</li>
+<li><b>Report the spread</b> over several prefix sets, not one prefix: newer papers (EM-MIA, arXiv 2410.07582) show the result depends strongly on the prefix.</li>
+<li>A label-free variant (EM-MIA) can be added as a second version.</li>
+</ul>
+</div>
+</section>
+
+<section id="metrics">
+<div class="card">
+<h2>Extra scores next to ours and ReCaLL</h2>
+<p>Reviewers will ask: "is your score better than the standard ones?" So every model gets a small table of scores, all computed in the same setup (target alone vs with context, no own past):</p>
+<div class="scroll"><table>
+<tr><th>Score</th><th>What it measures</th><th>Extra cost</th></tr>
+<tr><td>Share score (ours, CoDeC)</td><td>how often a context hurts the prediction</td><td>exists</td></tr>
+<tr><td>Average change (ours)</td><td>how much the context hurts, on average (no ceiling)</td><td>exists</td></tr>
+<tr><td>Plain loss</td><td>how well the model predicts the target with nothing in front</td><td>exists</td></tr>
+<tr><td>Min-K%++</td><td>focuses on the values the model predicts worst, normalised by the model's own spread</td><td>small; from stored probabilities</td></tr>
+<tr><td>Loss ratio</td><td>loss divided by a simple yardstick (e.g. a seasonal-naive forecast), so "easy data" does not look "seen"</td><td>small</td></tr>
+<tr><td>ReCaLL, Con-ReCall</td><td>see the previous tab</td><td>one job per size</td></tr>
+<tr><td>Noisy neighbours</td><td>see the next tab</td><td>one job per size</td></tr>
+</table></div>
+</div>
+</section>
+
+<section id="noisy">
+<div class="card">
+<h2>Noisy neighbours</h2>
+<p><b>The idea</b> (Galli et al., arXiv 2406.16565; related to Min-K%++): training data tends to sit on a <b>sharp peak</b> of the model's probability. If you nudge it slightly, its probability falls a lot. Data the model never saw sits on a flatter surface, so a small nudge changes less.</p>
+<svg viewBox="0 0 860 150" role="img" aria-label="Sharp vs flat probability peaks">
+  <path d="M40 130 Q140 128 170 60 Q185 20 200 60 Q230 128 330 130" fill="none" stroke="var(--mem)" stroke-width="2.5"/>
+  <text x="120" y="20" style="fill:var(--mem)">seen: sharp peak</text>
+  <line x1="185" y1="35" x2="215" y2="80" stroke="var(--muted)" stroke-dasharray="3 3"/><text x="222" y="86" class="small">a small nudge → big drop</text>
+  <path d="M470 130 Q560 70 600 65 Q640 70 730 130" fill="none" stroke="var(--ctx)" stroke-width="2.5"/>
+  <text x="545" y="50" style="fill:var(--ctx)">unseen: flatter</text>
+  <line x1="600" y1="65" x2="630" y2="72" stroke="var(--muted)" stroke-dasharray="3 3"/><text x="636" y="82" class="small">small drop</text>
+</svg>
+<h3>Time-series version</h3>
+<ol>
+<li>Take the target, and make a few "neighbours" by nudging its values slightly (e.g. move each value by one of Chronos's value bins, or add tiny noise).</li>
+<li>Score the target and its neighbours (alone, and also with a context in front).</li>
+<li>Score = how much the probability drops from the real target to its neighbours. A bigger drop suggests "seen".</li>
+</ol>
+<p>Runs on Chronos-T5 first (it gives a probability per value), then on other models once their input is settled.</p>
+</div>
+</section>
+
+<section id="pieces">
+<div class="card">
+<h2>More pieces in front: recreate CoDeC's Figure 9a</h2>
+<p><b>In the paper:</b> with 1, 2, 3, 4 context samples in front, seen datasets stay near 100% and unseen datasets drop, so the gap grows with more context.</p>
+<svg viewBox="0 0 860 90" role="img" aria-label="One vs several context pieces">
+  <text x="0" y="20" class="small">1 piece</text>
+  <rect x="80" y="8" width="300" height="20" rx="4" fill="var(--ctx)"/><rect x="385" y="8" width="80" height="20" rx="4" fill="var(--tgt)"/>
+  <text x="0" y="52" class="small">4 pieces</text>
+  <rect x="80" y="40" width="72" height="20" rx="4" fill="var(--ctx)"/><rect x="156" y="40" width="72" height="20" rx="4" fill="var(--ctx)"/>
+  <rect x="232" y="40" width="72" height="20" rx="4" fill="var(--ctx)"/><rect x="308" y="40" width="72" height="20" rx="4" fill="var(--ctx)"/><rect x="385" y="40" width="80" height="20" rx="4" fill="var(--tgt)"/>
+  <text x="480" y="36" class="small">all pieces together must fit in 512 values</text>
+</svg>
+<ul>
+<li><b>Limit:</b> Chronos-T5 reads at most 512 values in front. So more pieces means <b>shorter</b> pieces, or fewer values per piece.</li>
+<li><b>Two versions to separate "more pieces" from "more values":</b> (a) the same total length (e.g. 1 × 512, 2 × 256, 4 × 128, 8 × 64); (b) the same piece length, more of them (1, 2, 4, 7 pieces of 64).</li>
+<li><b>Expected, if the score measures membership:</b> seen datasets keep being hurt; unseen datasets are helped more and more as pieces are added.</li>
+<li>Output: our version of Figure 9a, for each T5 size.</li>
+</ul>
+</div>
+</section>
+
+<section id="tail">
+<div class="card">
+<h2>Held-out tail: trained vs never-trained part of the same series</h2>
+<p><b>The fact it uses:</b> for the datasets Chronos trained on "in-domain", the last few values of every series (7 to 48, depending on the dataset) were <b>kept out of training</b>. So the same series has a trained part and an untrained end.</p>
+<svg viewBox="0 0 860 120" role="img" aria-label="Trained part and held-out tail of one series">
+  <rect x="10" y="30" width="660" height="34" rx="6" fill="var(--gray)"/><text x="22" y="52" style="fill:#fff">trained part of the series (Chronos saw it)</text>
+  <rect x="675" y="30" width="150" height="34" rx="6" fill="var(--tgt)"/><text x="687" y="52" style="fill:#fff">held-out tail</text>
+  <text x="10" y="92" class="small">targets from the trained part ("seen")  vs  targets ending in the held-out tail ("not seen") — same series, same properties</text>
+</svg>
+<h3>What it answers</h3>
+<ul>
+<li><b>Question:</b> does the score treat a never-trained piece differently from a trained piece <b>of the same series</b>?</li>
+<li><b>If the tail looks "seen" too:</b> the score reacts to the <b>kind of data</b> (the distribution) it knows, not to the exact values it trained on. That is a valid, reportable finding: CoDeC itself says it detects training on "identically distributed or closely related data".</li>
+<li><b>If the tail looks "unseen":</b> the score reacts to the exact training data, which is strong evidence for membership.</li>
+<li><b>Control:</b> the same "body vs end" comparison on unseen datasets, to remove any effect of simply being at the end of a series.</li>
+</ul>
+<p class="note">This test does <b>not</b> answer whether fine-tuning raises the score; that is the next tab. Deviation: the target is shorter than 64 values (the tail length).</p>
+</div>
+</section>
+
+<section id="fig6">
+<div class="card">
+<h2>Fine-tuning: aiming for CoDeC's Figure 6</h2>
+<h3>What Figure 6 shows</h3>
+<ul>
+<li>Each line is <b>one dataset</b>. The model is fine-tuned on that dataset alone, and its score is measured after 0, 8, 16, … up to about 60 training batches.</li>
+<li><b>Unseen datasets start low</b> (roughly 5–70% "hurt") and climb above 90% within about 10–40 batches. Seen datasets stay near 100%.</li>
+<li>Four models; 5 training and 5 unseen datasets (Appendix B.3).</li>
+</ul>
+<h3>Why our fine-tuning test (E4) could not look like that</h3>
+<ul>
+<li>We fine-tuned on <b>groups of 7 datasets</b> for up to 16,000 steps, and compared groups with each other.</li>
+<li>Most of our unseen datasets are already <b>90–99% "hurt" before any fine-tuning</b> (traffic 99%, M5 99.8%, Bitbrains 97–98%). There is almost no room left to rise: a ceiling.</li>
+<li>Long fine-tuning also changed how the model uses <i>any</i> context, on every dataset.</li>
+</ul>
+<h3>Ideas to get a Figure 6</h3>
+<ol>
+<li><b>One dataset at a time, few batches</b>, like the paper: fine-tune Chronos-T5-small on a single unseen dataset, save after 8, 16, 24, … 64 batches, and score that dataset at each point. Each run takes minutes.</li>
+<li><b>Pick unseen datasets with room to rise</b>: those with a low starting share (e.g. NN5 5%, exchange rate, Saugeen river, ERCOT, Australian electricity, Dominick, LOOP Seattle).</li>
+<li><b>Also plot the average change</b> (it has no ceiling), next to the share score.</li>
+<li><b>Score a few untouched datasets at every point</b> as a control, so a general change of the model is visible.</li>
+<li><b>Use a gentle learning rate</b>: the paper's Figure 8b shows that a too-high learning rate disturbs everything.</li>
+</ol>
+<p class="note">Open decision: this needs new fine-tuning (small and short), against the earlier "no more fine-tuning" decision.</p>
+</div>
+</section>
+
+<section id="twins">
+<div class="card">
+<h2>Twin models: same design, different training data</h2>
+<p><b>Yes, the idea is as you understood it:</b> two versions of the same model, trained on different data. If the score detects training, the <b>same dataset</b> should score higher in the twin that trained on it. Everything else (the data, the model design) stays the same, so this is a controlled test, without us fine-tuning anything.</p>
+<div class="scroll"><table>
+<tr><th>Twin pair</th><th>Difference in training data</th><th>Use</th></tr>
+<tr><td>TiRex-2 "-g" vs "-gp"</td><td>-gp additionally trained on the GIFT-Eval pretraining collection (about 88 datasets, listed per dataset on Hugging Face); -g has no GIFT-Eval overlap</td><td>the same datasets flip seen/unseen. Not yet verified that the two differ <i>only</i> in data</td></tr>
+<tr><td>Toto 2.0 base vs fine-tuned</td><td>the base saw no public data; the fine-tuned version saw public datasets (including GIFT-Eval's training part)</td><td>does fine-tuning on public data raise their score? Exact per-dataset list to be verified</td></tr>
+<tr><td>Chronos-2 vs Chronos-2-synth</td><td>-synth was trained on synthetic data only</td><td><b>negative control</b>: for -synth everything is unseen, so if it still "separates" Chronos's seen/unseen labels, the score measures dataset properties</td></tr>
+</table></div>
+<p class="note">All three are forecasting models, so they need the input solution of the next tab first.</p>
+</div>
+</section>
+
+<section id="input">
+<div class="card">
+<h2>Other models: how to give them an input</h2>
+<h3>How Chronos-T5 scores a target with nothing in front</h3>
+<p>Chronos-T5 works like a language model. It has two halves: an <b>encoder</b> that reads what is in front, and a <b>decoder</b> that predicts the target <b>one value at a time</b>. When we score the target, we feed the decoder the true earlier values of the target ("teacher forcing"):</p>
+<svg viewBox="0 0 860 170" role="img" aria-label="How Chronos-T5 scores a target">
+  <text x="0" y="22" style="font-weight:650">Chronos-T5 (our setup)</text>
+  <rect x="0" y="34" width="150" height="30" rx="6" fill="var(--gray)"/><text x="12" y="54" style="fill:#fff">encoder: empty</text>
+  <text x="165" y="54" class="small">or: a context in front</text>
+  <text x="0" y="96" class="small">decoder scores value 1 from nothing, value 2 from value 1, value 3 from values 1–2, … value 64 from values 1–63</text>
+  <g>
+    <rect x="0" y="108" width="40" height="26" rx="4" fill="var(--tgt)"/><rect x="44" y="108" width="40" height="26" rx="4" fill="var(--tgt)"/>
+    <rect x="88" y="108" width="40" height="26" rx="4" fill="var(--tgt)"/><rect x="132" y="108" width="40" height="26" rx="4" fill="var(--tgt)"/>
+    <text x="182" y="126">…</text><rect x="200" y="108" width="40" height="26" rx="4" fill="var(--tgt)"/>
+    <text x="8" y="126" style="fill:#fff">1</text><text x="52" y="126" style="fill:#fff">2</text><text x="96" y="126" style="fill:#fff">3</text><text x="140" y="126" style="fill:#fff">4</text><text x="204" y="126" style="fill:#fff">64</text>
+  </g>
+  <text x="260" y="126" class="small">→ a probability for every value; the first value is not scored (it has nothing to go on)</text>
+  <text x="0" y="160" class="small">The scale (size of the values) is taken from the target itself, the same in both conditions.</text>
+</svg>
+<p>So Chronos-T5 never needs a history: inside the target, each value is predicted from the target's earlier values. That is why "target alone" works for it.</p>
+<h3>Why other models have the problem</h3>
+<p>Models like Chronos-Bolt, Chronos-2, TiRex and TimesFM are <b>forecasters</b>: they read a history and output a forecast (usually quantiles) for the next values <b>all at once</b>. They do not score value by value inside the forecast, and they need a non-empty history to work out the scale. With nothing in front, they have nothing to forecast from.</p>
+<h3>The proposed solution: split the target</h3>
+<svg viewBox="0 0 860 120" role="img" aria-label="Split target input for forecasting models">
+  <text x="0" y="20" class="small">alone</text>
+  <rect x="120" y="8" width="130" height="28" rx="5" fill="var(--tgt)" fill-opacity=".55"/><text x="130" y="27">values 1–32</text>
+  <rect x="255" y="8" width="130" height="28" rx="5" fill="var(--tgt)"/><text x="265" y="27" style="fill:#fff">values 33–64</text>
+  <text x="395" y="27" class="small">← scored (forecast from values 1–32)</text>
+  <text x="0" y="72" class="small">with context</text>
+  <rect x="0" y="60" width="115" height="28" rx="5" fill="var(--ctx)"/><text x="8" y="79" style="fill:#fff">context</text>
+  <rect x="120" y="60" width="130" height="28" rx="5" fill="var(--tgt)" fill-opacity=".55"/><text x="130" y="79">values 1–32</text>
+  <rect x="255" y="60" width="130" height="28" rx="5" fill="var(--tgt)"/><text x="265" y="79" style="fill:#fff">values 33–64</text>
+  <text x="395" y="79" class="small">← scored</text>
+  <text x="0" y="110" class="small">Nothing from before the 64-value target is used — the same information Chronos-T5's decoder uses, at a coarser grain.</text>
+</svg>
+<ul>
+<li>The first half of the target plays the role that the earlier values play in Chronos-T5's teacher forcing. Nothing outside the 64-value window is used.</li>
+<li>Score: probability of the second half for models that give one (Moirai, Toto 1.0); quantile loss for forecasters that only give quantiles.</li>
+<li>Care points: a context in front can change how the model scales the target (fix the scale where the model allows it); patch sizes of 16–64 values may need longer targets.</li>
+</ul>
+<p class="note">Open decision: whether this split counts as allowed under "no own past".</p>
+</div>
+</section>
+
+<section id="data">
+<div class="card">
+<h2>Metrics and data handling (all kept)</h2>
+<h3>Metrics</h3>
+<ul>
+<li><b>Uncertainty ranges per dataset</b> (resample datasets, not targets) next to every AUC. Example, Chronos-T5-large: 0.82, range 0.67–0.95. With these ranges, "the score grows with model size" is a trend, not a finding.</li>
+<li><b>Detection at almost no false alarms</b> (the standard headline in membership inference): for T5-large, 35% of seen datasets are flagged while 0 of 23 unseen ones are.</li>
+<li><b>Share score as the main score, average change next to it</b>: the share hits a ceiling on count-type data (taxi, bikes, Uber, solar, M5 are hurt about 100% whether seen or not); the average change does not.</li>
+<li><b>Blind baseline (done):</b> a classifier that never looks at the model, only at dataset properties, reaches AUC 0.58–0.64; our score reaches 0.82 on the same 36 datasets. After removing the properties' influence, our score still separates at about 0.74–0.77.</li>
+</ul>
+<h3>Data</h3>
+<ul>
+<li><b>More unseen datasets, matched</b> to the seen ones in size, frequency and type (a realistic small set).</li>
+<li><b>More and better-matched 2026 twins</b> (same stations or articles, same frequency); of the current three, Wikipedia works, taxi and bikes do not (partly the ceiling).</li>
+<li><b>Score "in-domain" and "pretraining-only" seen datasets separately</b>: pretraining-only data reached Chronos only blended and sampled with weights.</li>
+<li><b>Keep siblings and variants as their own group</b> (M4 quarterly/yearly, weather), never as unseen.</li>
+<li><b>A frozen confirmation set</b> of datasets not used for any design choice, with the decision rule written down before it is scored.</li>
+</ul>
+</div>
+</section>
+</main>
+<script>
+document.querySelectorAll("#tabs .btn").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("main section").forEach(s => s.classList.toggle("on", s.id === b.dataset.t));
+  document.querySelectorAll("#tabs .btn").forEach(x => x.classList.toggle("on", x === b));
+  history.replaceState(null, "", "#" + b.dataset.t); window.scrollTo({top: 0}); }));
+const start = document.querySelector(`#tabs .btn[data-t="${location.hash.slice(1)}"]`); if (start) start.click();
+</script>
+</body>
+</html>
