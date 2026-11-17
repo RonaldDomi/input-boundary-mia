@@ -40,6 +40,10 @@ th, td { padding:5px 10px; border-bottom:1px solid var(--line); text-align:left;
 th { background:var(--tint); } td.n { font-variant-numeric:tabular-nums; }
 .pos { color:var(--green); } .neg { color:var(--red); }
 .m { color: var(--muted); font-size: 0.8rem; }
+.sc h3 { font-size:1.25rem; }
+dl.facts { display:grid; grid-template-columns:max-content 1fr; gap:6px 16px; margin:0 0 12px; padding:12px 16px; background:var(--card); border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:10px; font-size:1.02rem; }
+dl.facts dt { font-weight:700; color:var(--muted); } dl.facts dd { margin:0; }
+@media (max-width:640px) { dl.facts { grid-template-columns:1fr; } dl.facts dd { margin-bottom:6px; } }
 </style>
 </head>
 <body>
@@ -47,18 +51,16 @@ th { background:var(--tint); } td.n { font-variant-numeric:tabular-nums; }
 <h1>Target examples: CoDeC's Figure 1 on single time-series targets</h1>
 <p class="sub">codec-ts · Chronos-T5-small · no own past (NH1 setup) · 7 datasets × 2 examples · made by <code>notebooks/examples_fig1.ipynb</code>, images in <code>figures/8_examples/</code></p>
 </header>
-<nav class="tabs"><div id="tabs"><button class="on" data-t="seen">Seen by Chronos-T5 ({{N_seen}} datasets)</button><button data-t="unseen">Unseen ({{N_unseen}} datasets)</button></div></nav>
+<nav class="tabs"><div id="tabs"><button class="on" data-t="seen">Seen by Chronos-T5 ({{N_seen}} datasets)</button><button data-t="unseen">Unseen ({{N_unseen}} datasets)</button><button data-t="scaling">Scaling</button><button data-t="first">First token influence</button><button data-t="guide">How to read each figure</button></div></nav>
 <main>
-<details class="box guide"><summary>How to read each figure</summary>
-<ul>
-<li><b>Middle row:</b> one target (the first 64 values of a datapoint, nothing of its own past) scored by the model without and with <b>one other datapoint of the same dataset</b> in front, scale version <b>S5</b> (context and target each divided by their own size). Gray bar = log-probability of that value without context (closer to 0 = more confident); thin bar = the change with the context (<span class="pos">green</span> helped, <span class="neg">red</span> hurt); blue line = running total. Left: all 64 values. Right: without the first value, which carries the "jump" (the model reads the target as the next value of the context series).</li>
-<li><b>Bottom row:</b> what the model actually reads: the token (bin number, 0–4095) of each value of the context (gray) and the target (black) under three scalings: <b>S1</b> both divided by the target's size, <b>S3</b> both by the context's size, <b>S5</b> each by its own size. Red dashed lines = the lowest and highest bin: values beyond are squashed ("clipped"). Each panel is zoomed to the bins actually used.</li>
-<li><b>Where the target and the context come from</b> (first row of each figure, and the line above it): every series is cut into <b>datapoints</b> (after skipping its first 64 values, consecutive pieces of up to 512 values). The <b>target</b> is the first 64 values of one randomly chosen datapoint (orange shading in the left panel). The <b>context</b> is one other randomly chosen datapoint of the same dataset, used whole (purple shading in the right panel) — almost always from a <b>different series</b>, and never the target's own datapoint or the one right next to it. The model reads the context and then the target glued together, even when they come from different series and different dates.</li>
+{{GROUPS}}
+<section id="g-guide"><div class="box"><ul>
+<li><b>Top row: where the target and the context come from</b> (and the line above each figure): every series is cut into <b>datapoints</b> (after skipping its first 64 values, consecutive pieces of up to 512 values). The <b>target</b> is the first 64 values of one randomly chosen datapoint (orange shading in the right panel). The <b>context</b> is one other randomly chosen datapoint of the same dataset, used whole (purple shading in the left panel) — almost always from a <b>different series</b>, and never the target's own datapoint or the one right next to it. The context is drawn on the left and the target on the right, in the order the model reads them glued together, even when they come from different series and different dates.</li>
+<li><b>Bottom left:</b> what the model actually reads: the token (bin number, 0–4095) of each value of the context (gray) and the target (black), scale version <b>S5</b> (each divided by its own size). The <b>Scaling</b> tab compares it with <b>S1</b> (both divided by the target's size) and <b>S3</b> (both by the context's size) on two examples. Red dashed lines = the lowest and highest bin: values beyond are squashed ("clipped"). Each panel is zoomed to the bins actually used.</li>
+<li><b>Bottom right:</b> one target (the first 64 values of a datapoint, nothing of its own past) scored by the model without and with <b>one other datapoint of the same dataset</b> in front, scale version <b>S5</b> (context and target each divided by their own size), <b>without the first value</b>. Gray bar = log-probability of that value without context (closer to 0 = more confident); thin bar = the change with the context (<span class="pos">green</span> helped, <span class="neg">red</span> hurt); blue line = running total. The strip above the bars shows the target's values on the same positions (value i directly above bar i), to see where the model is surprised: jumps, turns, flat stretches. The first value carries the "jump" (the model reads the target as the next value of the context series): it is shown on the <b>First token influence</b> tab, and in each example's summary line ("all 64").</li>
 <li>Targets and contexts were chosen by a fixed seeded rule, not by looking. For M4 only the <b>Finance</b> series are used (targets and contexts), at three frequencies. On text, CoDeC expects mostly green on unseen and mostly red on seen data.</li>
 <li>Single examples are illustrations: across all targets (the GPU jobs), seen and unseen datasets score alike in S1–S4, with some separation only in S5.</li>
-</ul>
-</details>
-{{GROUPS}}
+</ul></div></section>
 </main>
 <script>
 document.querySelectorAll("#tabs button").forEach(b => b.addEventListener("click", () => {

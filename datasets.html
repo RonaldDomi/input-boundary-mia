@@ -26,6 +26,10 @@ nav .sep { flex:1; }
 .btn.on { background:var(--blue); border-color:var(--blue); color:#fff; }
 .lab { color:var(--text2); font-size:0.85rem; }
 section { display:none; padding:18px 0 60px; } section.on { display:block; }
+.tile.pick { cursor:pointer; transition:border-color .15s, box-shadow .15s; }
+.tile.pick:hover { border-color:var(--blue); box-shadow:0 2px 10px rgba(47,109,181,.18); }
+.tile.pick.on { border:2px solid var(--blue); padding:9px 11px; background:color-mix(in srgb, var(--blue) 7%, var(--card)); }
+.tile .act { font-size:0.74rem; color:var(--blue); margin-top:2px; }
 .card { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin:12px 0; }
 .key { border-left:4px solid var(--blue); background:var(--tint); }
 .controls { display:flex; gap:6px; align-items:center; margin:0 0 14px; flex-wrap:wrap; } .controls span { color:var(--text2); font-size:0.85rem; }
@@ -75,35 +79,21 @@ ul { margin:6px 0; padding-left:20px; }
 <p class="sub">One experiment: a target (64 values) is scored by Chronos-T5 once alone and once with one other piece of the same dataset in front; this is repeated with 5 different pieces and averaged. <b>Hurt</b> = the target is predicted worse with the context in front (its average log-probability goes down); <b>helped</b> = better. 20 seen and 23 unseen datasets, up to 1,000 targets each, four model sizes (NH2 runs, 12–13 Nov 2026) · single examples: <a href="examples.html">examples.html</a></p>
 </header>
 <nav><div class="bar" id="tabs">
-<button class="btn on" data-t="often">1 · How often it helps</button>
-<button class="btn" data-t="much">2 · How much</button>
-<button class="btn" data-t="models">3 · Across models (Fig. 3)</button>
-<button class="btn" data-t="datasets">4 · Datasets &amp; method</button>
-<span class="sep"></span>
-<span class="lab">Model:</span><span id="modelbtns"></span>
+<button class="btn on" data-t="much">1 · CoDeC results</button>
+<button class="btn" data-t="models">2 · Summary (Fig. 3)</button>
+<button class="btn" data-t="datasets">3 · Table</button>
+<button class="btn" data-t="auc">4 · What is AUC?</button>
+
 </div></nav>
 <main>
 
-<section id="often" class="on">
-<div class="card">
-<h2>How often does the context help? <span class="lab" id="often-model"></span></h2>
-<div class="tiles" id="tiles"></div>
-<p class="note">AUC: how well the share of targets hurt sorts seen from unseen datasets (0.5 = coin flip, 1 = perfect), for the selected model. Range: 95% interval from re-drawing the datasets.</p>
-<p class="note">Each bar is one dataset's targets. <b>Dark green</b>: helped, counting all 64 values. <b>Light green</b>: helped only once the target's first value is left out (the first value carries the jump from the context into the target). <b>Red</b>: hurt either way. The last row of each group averages its datasets.</p>
-<div id="bars"></div>
-<div class="axis"><div></div><div class="ticks" id="ax-often"></div><div></div></div>
-<div class="key2"><span><i style="width:22px;height:10px;background:var(--good)"></i>helped with all 64 values</span><span><i style="width:22px;height:10px;background:var(--good-l)"></i>helped only without the first value</span><span><i style="width:22px;height:10px;background:var(--axis)"></i>helped only with all 64 values (rare, e.g. rideshare)</span><span><i style="width:22px;height:10px;background:var(--bad)"></i>hurt either way</span><span>numbers = helped, all 64 → without the first value</span></div>
-</div>
-<p class="note" id="note-often"></p>
-</section>
-
-<section id="much">
+<section id="much" class="on">
 <div class="card">
 <h2>How much does it help or hurt? <span class="lab" id="much-model"></span></h2>
-<p class="note">Each column is one dataset; each dot one target's change in log-probability per value (context − alone, averaged over its 5 contexts; up to 120 targets drawn per dataset). Above 0 the context helped, below it hurt. Box: middle 50% of the targets, line: median, whiskers: middle 80%. <b>Cumulative</b> puts all seen and all unseen datasets together. Red = seen, blue = unseen, as in CoDeC's Figure 3.</p>
+<div class="tiles" id="tiles"></div>
 <div class="controls"><span>Score:</span><button class="btn on" data-mode="skip1">without the first value</button><button class="btn" data-mode="all">all 64 values</button></div>
-<div class="scroll"><svg class="box" id="boxplot" viewBox="0 0 1300 470" style="min-width:1100px" role="img" aria-label="Change per value, one box per dataset"></svg></div>
-<div class="key2"><span><i style="width:14px;height:14px;border:2px solid var(--seen-c)"></i>seen by Chronos-T5</span><span><i style="width:14px;height:14px;border:2px solid var(--unseen-c)"></i>unseen</span><span id="clipped"></span></div>
+<svg class="box" id="boxplot" viewBox="0 0 1300 470" style="width:100%;height:auto" role="img" aria-label="Change per value, one box per dataset"></svg>
+<div class="key2"><span id="clipped"></span></div>
 </div>
 <p class="note" id="note-much"></p>
 </section>
@@ -111,10 +101,9 @@ ul { margin:6px 0; padding-left:20px; }
 <section id="models">
 <div class="card">
 <h2>Across the four model sizes (CoDeC Figure 3 layout)</h2>
-<p class="note">One column per model; every dot is one dataset (its share of targets hurt by the context); red = seen, blue = unseen; the AUC is above each column. <b>Cumulative</b> pools all model–dataset pairs (each dataset appears 4 times, so its dots are not independent). Hover a dot to highlight the same dataset in every column; click to keep it highlighted.</p>
+<p class="note">One column per model; every dot is one dataset (its share of targets hurt by the context); red = seen, blue = unseen; the AUC is above each column. <b>Cumulative</b> pools all model–dataset pairs (each dataset appears 4 times, so its dots are not independent). Hover a dot to highlight the same dataset in every column (its name appears above the mouse); click to keep it highlighted while the mouse is in the plot.</p>
 <div class="controls"><span>Score:</span><button class="btn on" data-mode="skip1">without the first value</button><button class="btn" data-mode="all">all 64 values</button>
 <span style="margin-left:14px">Dataset:</span><select id="pick" style="font:inherit;font-size:0.84rem;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text)"><option value="">— hover a dot, or pick one —</option></select></div>
-<div class="note" id="info" style="min-height:1.6em"></div>
 <div class="scroll"><svg class="box" id="fig3" viewBox="0 0 1060 470" style="min-width:760px" role="img" aria-label="Share of targets hurt per dataset for four model sizes and pooled"></svg></div>
 <div class="key2"><span><i style="width:11px;height:11px;border-radius:50%;background:var(--seen-c)"></i>seen by Chronos-T5 (20)</span><span><i style="width:11px;height:11px;border-radius:50%;background:var(--unseen-c)"></i>unseen (23)</span><span>box: middle half of the datasets, line: median, whiskers: up to 1.5 box-lengths</span></div>
 </div>
@@ -145,13 +134,23 @@ ul { margin:6px 0; padding-left:20px; }
 <ul>
 <li>Seen datasets are hurt more often than unseen ones in every size: AUC 0.73 (mini), 0.76 (small), 0.79 (base), 0.82 (large), all significant; the check without mixed datasets, with one score per source family and without contexts from the target's own series all hold. The plain prediction quality (loss) does not separate seen from unseen (AUC about 0.5).</li>
 <li>Uncertainty is wide with 43 datasets (e.g. large 0.82, range 0.67–0.95), so "higher with model size" is a trend, not a finding.</li>
-<li>Count-type datasets (taxi, bikes, Uber, solar, M5) are hurt about 100% whether seen or not: the share score has a ceiling there; the average change (tab 2) does not.</li>
+<li>Count-type datasets (taxi, bikes, Uber, solar, M5) are hurt about 100% whether seen or not: the share score has a ceiling there; the average change (tab 1) does not.</li>
 <li>The controlled fine-tuning test on Chronos-T5-small did not show that the score follows training significantly (<a href="docs/finetuning-e4.html">docs/finetuning-e4.html</a>). The 2026 twins are mixed (Wikipedia as expected; taxi and bikes not).</li>
 <li>Scaling S5 and leaving out the first value were chosen after seeing earlier results.</li>
 </ul>
 <p class="note">Built by <code>src/build_datasets_page.py</code> from <code>outputs/nh2_{mini,small,base,large}_s5</code> and <code>outputs/nh2_analysis/datasets_meta.csv</code>. Full results: <a href="docs/nh2-results.html">docs/nh2-results.html</a>. An earlier version of this page showed a 10-dataset illustration computed on the Mac (git history; <code>figures/9_dataset_circles/</code>).</p>
 </div>
 </section>
+<section id="auc">
+<div class="card">
+<h2>What does the AUC mean?</h2>
+<p class="note">The AUC is the chance that a random <b style="color:var(--seen-c)">seen</b> dataset gets a higher score than a random <b style="color:var(--unseen-c)">unseen</b> one. <b>1</b>: every seen dataset scores above every unseen one. <b>0.5</b>: a coin flip, the two groups overlap completely.</p>
+<div class="controls"><span>AUC</span><input type="range" id="aucr" min="0.5" max="1" step="0.01" value="0.76" style="width:300px;accent-color:var(--blue)"><b id="aucv" style="min-width:3em"></b>
+<span style="margin-left:14px">our results:</span><span id="aucbtns"></span></div>
+<svg class="box" id="aucfig" viewBox="0 0 1000 215" style="width:100%;height:auto" role="img" aria-label="100 seen and 100 unseen points separating as the AUC grows"></svg>
+</div>
+</section>
+
 </main>
 <div id="tip"></div>
 <script>
@@ -182,41 +181,20 @@ const label = s => `Chronos-T5 ${s} (${SIZES.find(x => x[0] === s)[1]})`;
 const tipText = d => `<b>${d.name}</b> (${d.label}, ${d.freq})<br>` + SIZES.map(([s]) => `${s}: ${pct(d.models[s].hurt_skip1)} hurt`).join(" · ") +
   `<br>${d.series} series · ${d.datapoints} pieces · ${d.models[model].n} targets`;
 
-// model buttons
-const mb = document.getElementById("modelbtns");
-SIZES.forEach(([s]) => { const b = document.createElement("button"); b.className = "btn" + (s === model ? " on" : ""); b.textContent = s; b.dataset.m = s;
-  b.style.marginLeft = "4px"; b.addEventListener("click", () => { model = s; mb.querySelectorAll(".btn").forEach(x => x.classList.toggle("on", x === b)); drawAll(); }); mb.appendChild(b); });
 
-// 1 · how often
-const stack = parts => `<div class="stack">${parts.filter(([w]) => w > 0.0005).map(([w, c]) => `<div style="flex:0 0 calc(${w * 100}% - 2px);background:var(${c})"></div>`).join("")}</div>`;
-function drawOften() {
-  document.getElementById("often-model").textContent = "· " + label(model);
-  const root = document.getElementById("bars"); root.innerHTML = "";
-  for (const [g, title] of groups) {
-    const h = document.createElement("div"); h.className = "ghead"; h.innerHTML = `<b class="${g}-h">${title}</b>`; root.appendChild(h);
-    const ds = AB.filter(d => d.label === g).sort((a, b) => b.models[model].helped_skip1 - a.models[model].helped_skip1);
-    const avg = {name: `Average of the ${ds.length} ${g} datasets`, freq: "each dataset counts once", total: true,
-      models: {[model]: {helped_all: mean(ds.map(d => d.models[model].helped_all)), helped_skip1: mean(ds.map(d => d.models[model].helped_skip1))}}};
-    for (const d of [...ds, avg]) {
-      const a = d.models[model].helped_all, s = d.models[model].helped_skip1;
-      const r = document.createElement("div"); r.className = "row" + (d.total ? " total" : "");
-      r.innerHTML = `<div class="lbl">${d.name}<small>${d.freq}</small></div><div>${stack([[Math.min(a, s), "--good"], [Math.max(0, s - a), "--good-l"], [Math.max(0, a - s), "--axis"], [1 - Math.max(a, s), "--bad"]])}</div><div class="val">${pct(a)} → ${pct(s)}</div>`;
-      if (!d.total) hover(r, () => tipText(d));
-      root.appendChild(r);
-    }
-  }
-  document.getElementById("ax-often").innerHTML = [0, .25, .5, .75, 1].map(v => `<span style="left:${v * 100}%">${pct(v)}</span>`).join("");
+// AUC tiles (top of tab 1)
+function drawTiles() {
   const tiles = document.getElementById("tiles");
   tiles.innerHTML = SIZES.map(([s, p]) => {
     const seen = AB.filter(d => d.label === "seen").map(d => d.models[s].hurt_skip1), uns = AB.filter(d => d.label === "unseen").map(d => d.models[s].hurt_skip1);
     const [lo, hi] = bootAUC(seen, uns);
-    return `<div class="tile" style="${s === model ? "border-color:var(--blue)" : ""}"><div class="k">AUC, T5-${s} (${p})</div><div class="v">${auc(seen, uns).toFixed(2)}</div><div class="k">range ${lo.toFixed(2)}–${hi.toFixed(2)}</div></div>`;
+    return `<div class="tile pick${s === model ? " on" : ""}" data-m="${s}" role="button" tabindex="0" title="Show T5-${s} in the chart below"><div class="k">AUC, T5-${s} (${p})</div><div class="v">${auc(seen, uns).toFixed(2)}</div><div class="k">range ${lo.toFixed(2)}–${hi.toFixed(2)}</div><div class="act">${s === model ? "● shown below" : "○ click to show below"}</div></div>`;
   }).join("");
-  const sv = mean(AB.filter(d => d.label === "seen").map(d => d.models[model].helped_skip1)), uv = mean(AB.filter(d => d.label === "unseen").map(d => d.models[model].helped_skip1));
-  document.getElementById("note-often").textContent = `${label(model)}: on average the context helps ${pct(sv)} of a seen dataset's targets and ${pct(uv)} of an unseen dataset's targets (without the first value). Most datasets are hurt most of the time; the difference comes from unseen datasets that are helped more often.`;
+  tiles.querySelectorAll(".tile.pick").forEach(t => { const go = () => { model = t.dataset.m; drawAll(); };
+    t.addEventListener("click", go); t.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }); });
 }
 
-// 2 · how much: box per dataset + cumulative
+// 1 · how much: box per dataset + cumulative
 let muchMode = "skip1";
 function drawMuch() {
   document.getElementById("much-model").textContent = "· " + label(model);
@@ -246,10 +224,10 @@ function drawMuch() {
     const x = cx(i), w = slot * 0.62, c = g === "seen" ? "var(--seen-c)" : "var(--unseen-c)";
     dots.forEach((y, j) => { if (y < lo || y > hi) { if (d) clipped++; return; }
       const jit = ((Math.sin((j + 1) * 12.9898 + i * 78.233) * 43758.5453) % 1) * w * 0.45;
-      el("circle", {cx: (x + jit).toFixed(1), cy: Y(y).toFixed(1), r: 1.5, fill: c, opacity: .25}, svg); });
+      el("circle", {cx: (x + jit).toFixed(1), cy: Y(y).toFixed(1), r: 1.5, fill: c, opacity: d ? .25 : .07}, svg); });
     const [q10, q25, q50, q75, q90] = q;
     [[q90, q75], [q25, q10]].forEach(([a, b]) => el("line", {x1: x, x2: x, y1: Y(a), y2: Y(b), stroke: c, "stroke-width": 1.3}, svg));
-    el("rect", {x: x - w / 2, y: Y(q75), width: w, height: Math.max(1, Y(q25) - Y(q75)), fill: "none", stroke: c, "stroke-width": 1.8, rx: 2}, svg);
+    el("rect", {x: x - w / 2, y: Y(q75), width: w, height: Math.max(1, Y(q25) - Y(q75)), fill: d ? "none" : "var(--card)", "fill-opacity": d ? 1 : .6, stroke: c, "stroke-width": d ? 1.8 : 2.6, rx: 2}, svg);
     el("line", {x1: x - w / 2, x2: x + w / 2, y1: Y(q50), y2: Y(q50), stroke: c, "stroke-width": 2.2}, svg);
     el("text", {transform: `translate(${x + 3},${B + 12}) rotate(-50)`, "text-anchor": "end", style: d ? "fill:var(--text);font-size:11px" : "fill:var(--text);font-weight:600;font-size:11px"}, svg, name);
     const hit = el("rect", {x: x - slot / 2, y: T - 18, width: slot, height: B - T + 22, fill: "transparent"}, svg);
@@ -259,12 +237,12 @@ function drawMuch() {
   pcols.forEach((p, j) => draw(cols.length + j, "Cumulative: " + p.label, p.label, p.q, p.dots, null));
   document.getElementById("clipped").textContent = clipped ? `${clipped} drawn targets lie beyond the axis and are not shown` : "";
   const ms = quant(AB.filter(d => d.label === "seen").map(med), .5), mu = quant(AB.filter(d => d.label === "unseen").map(med), .5);
-  document.getElementById("note-much").textContent = `${label(model)}: the median dataset changes by ${f2(ms)} per value if seen and ${f2(mu)} if unseen (${k === "skip1" ? "without the first value" : "all 64 values"}). Seen datasets are hurt more on average, but the columns overlap. The Cumulative boxes summarise the datasets' medians; their dots pool the drawn targets.`;
+  document.getElementById("note-much").textContent = `${label(model)}: the median dataset changes by ${f2(ms)} per value if seen and ${f2(mu)} if unseen (${k === "skip1" ? "without the first value" : "all 64 values"}).`;
 }
 
 // 3 · across models (Figure 3)
 let figMode = "skip1", pinned = null;
-const fig = document.getElementById("fig3"), info = document.getElementById("info");
+const fig = document.getElementById("fig3");
 const dotsBy = {};
 function drawFig() {
   fig.innerHTML = ""; for (const k in dotsBy) delete dotsBy[k];
@@ -295,7 +273,7 @@ function drawFig() {
       boxF(gp.map(p => p.v), c.x + o, color);
       gp.forEach(p => {
         const circ = el("circle", {class: "dot", cx: c.x + o + (hash(p.d.id + p.s) - 0.5) * slot * 0.16, cy: Y(p.v), r: c.key === "pooled" ? 3.2 : 4.2,
-          fill: color, "fill-opacity": c.key === "pooled" ? .5 : .7, "data-col": c.key}, fig);
+          fill: color, "fill-opacity": c.key === "pooled" ? .5 : .7, "data-col": c.key, "data-id": p.d.id}, fig);
         (dotsBy[p.d.id] = dotsBy[p.d.id] || []).push(circ);
         circ.addEventListener("mouseenter", () => { if (!pinned) showDs(p.d.id, links); });
         circ.addEventListener("mouseleave", () => { if (!pinned) showDs(null, links); });
@@ -306,25 +284,33 @@ function drawFig() {
     el("text", {x: c.x, y: T - 16, "text-anchor": "middle", style: "fill:var(--text);font-weight:700;font-size:14px"}, fig, auc(sv, uv).toFixed(2));
     c.label.forEach((t, j) => el("text", {x: c.x, y: B + 22 + 16 * j, "text-anchor": "middle", style: j ? "" : "fill:var(--text)"}, fig, t));
   });
+  fig._over = el("g", {style: "pointer-events:none"}, fig);   // highlighted copies, above everything
   fig._links = links;
   if (pinned) showDs(pinned, links);
 }
+function nameTip(e, d) {                                       // the dataset's name, just above the mouse
+  tipEl.innerHTML = `<b>${d.name}</b> <span style="color:var(--text2)">${d.label}</span>`; tipEl.style.display = "block";
+  tipEl.style.left = Math.max(4, e.clientX - tipEl.offsetWidth / 2) + "px"; tipEl.style.top = (e.clientY - tipEl.offsetHeight - 12) + "px";
+}
 function showDs(id, links) {
   fig.classList.toggle("focus", !!id);
-  fig.querySelectorAll(".dot.hl").forEach(c => { c.classList.remove("hl"); c.setAttribute("r", c.dataset.col === "pooled" ? 3.2 : 4.2); c.removeAttribute("stroke"); });
+  fig._over.innerHTML = "";
   links.innerHTML = "";
-  if (!id) { info.textContent = ""; return; }
+  if (!id) return;
   const d = DATA.find(x => x.id === id), sizeDots = dotsBy[id].filter(c => c.dataset.col !== "pooled");
   el("polyline", {points: sizeDots.map(c => `${c.getAttribute("cx")},${c.getAttribute("cy")}`).join(" "), fill: "none",
     stroke: d.label === "seen" ? "var(--seen-c)" : "var(--unseen-c)", "stroke-width": 2, "stroke-opacity": .8}, links);
-  dotsBy[id].forEach(c => { c.classList.add("hl"); c.setAttribute("r", c.dataset.col === "pooled" ? 5 : 6.5); c.setAttribute("stroke", "var(--text)"); c.setAttribute("stroke-width", 1.5); c.parentNode.appendChild(c); });
-  const key = `hurt_${figMode}`;
-  info.innerHTML = `<b>${d.name}</b> (${d.label}, ${d.freq}): ` + SIZES.map(([s]) => `${s} <b>${pct(d.models[s][key])}</b>`).join(" · ") + " of targets hurt";
+  dotsBy[id].forEach(c => { const k = c.cloneNode(); k.classList.add("hl"); k.setAttribute("r", c.dataset.col === "pooled" ? 5 : 6.5);
+    k.setAttribute("stroke", "var(--text)"); k.setAttribute("stroke-width", 1.5); fig._over.appendChild(k); });
 }
 const pick = document.getElementById("pick");
 [...AB].sort((a, b) => a.label.localeCompare(b.label) || a.name.localeCompare(b.name)).forEach(d => {
   const o = document.createElement("option"); o.value = d.id; o.textContent = `${d.name} (${d.label})`; pick.appendChild(o); });
 pick.addEventListener("change", () => { pinned = pick.value || null; showDs(pinned, fig._links); });
+// leaving the plot clears the highlight, also a clicked or picked one
+fig.addEventListener("mouseleave", () => { pinned = null; pick.value = ""; showDs(null, fig._links); tipEl.style.display = "none"; });
+fig.addEventListener("mousemove", e => { const id = e.target.dataset && e.target.dataset.id;
+  if (id) nameTip(e, DATA.find(x => x.id === id)); else tipEl.style.display = "none"; });
 
 // 4 · table
 function drawTable() {
@@ -338,7 +324,7 @@ function drawTable() {
       SIZES.map(([s]) => `<td class="n">${pct(d.models[s].hurt_skip1)}</td>`).join("") + "</tr>").join("");
 }
 
-function drawAll() { drawOften(); drawMuch(); }
+function drawAll() { drawTiles(); drawMuch(); }
 for (const [sec, set] of [["much", m => { muchMode = m; drawMuch(); }], ["models", m => { figMode = m; drawFig(); }]])
   document.querySelectorAll(`#${sec} .controls .btn`).forEach(b => b.addEventListener("click", () => {
     document.querySelectorAll(`#${sec} .controls .btn`).forEach(x => x.classList.toggle("on", x === b)); set(b.dataset.mode); }));
@@ -346,6 +332,36 @@ document.querySelectorAll("#tabs .btn[data-t]").forEach(b => b.addEventListener(
   document.querySelectorAll("main section").forEach(s => s.classList.toggle("on", s.id === b.dataset.t));
   document.querySelectorAll("#tabs .btn[data-t]").forEach(x => x.classList.toggle("on", x === b));
   history.replaceState(null, "", "#" + b.dataset.t); window.scrollTo({top: 0}); }));
+
+// 4 · what is AUC: 100 seen and 100 unseen points, at evenly spread positions of a bell curve, moved apart until the
+// two groups have the chosen AUC (for two equal bell curves, AUC = Phi(distance / sqrt 2))
+const Phi = x => { const t = 1 / (1 + 0.3275911 * Math.abs(x) / Math.SQRT2), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x / 2);
+  return 0.5 * (1 + Math.sign(x) * y); };
+const invPhi = p => { let lo = -8, hi = 8; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; Phi(m) < p ? lo = m : hi = m; } return (lo + hi) / 2; };
+const BELL = Array.from({length: 100}, (_, i) => invPhi((i + 0.5) / 100));
+const afig = document.getElementById("aucfig"), aucr = document.getElementById("aucr");
+function drawAuc() {
+  const a = +aucr.value, dist = a >= 0.995 ? 6 : Math.SQRT2 * invPhi(a);
+  const seen = BELL.map(z => z + dist / 2), uns = BELL.map(z => z - dist / 2);
+  afig.innerHTML = "";
+  const L = 30, R = 970, MID = 100, lo = -6, hi = 6, bw = 0.2, step = 7.4;
+  const X = v => L + (v - lo) / (hi - lo) * (R - L);
+  el("line", {x1: L, x2: R, y1: MID, y2: MID, stroke: "var(--text2)", "stroke-width": 1.2}, afig);
+  [[seen, -1, "var(--seen-c)", "seen ↑"], [uns, 1, "var(--unseen-c)", "unseen ↓"]].forEach(([vals, dir, c, name]) => {
+    const h = {};
+    vals.forEach(v => { const b = Math.round(v / bw), k = h[b] = (h[b] || 0) + 1;
+      el("circle", {cx: X(b * bw), cy: MID + dir * (k - 0.5) * step, r: 3.3, fill: c, "fill-opacity": .8}, afig); });
+    el("text", {x: L, y: MID + dir * 62 + (dir < 0 ? 10 : 0), style: `fill:${c};font-weight:700;font-size:14px`}, afig, name);
+  });
+  el("text", {x: (L + R) / 2, y: 205, "text-anchor": "middle"}, afig, "score (e.g. share of targets hurt): higher = looks more seen");
+  document.getElementById("aucv").textContent = auc(seen, uns).toFixed(2);
+}
+const ab = document.getElementById("aucbtns");
+SIZES.forEach(([s]) => { const sv = AB.filter(d => d.label === "seen").map(d => d.models[s].hurt_skip1), uv = AB.filter(d => d.label === "unseen").map(d => d.models[s].hurt_skip1);
+  const v = auc(sv, uv), b = document.createElement("button"); b.className = "btn"; b.style.marginLeft = "4px";
+  b.textContent = `T5-${s} ${v.toFixed(2)}`; b.addEventListener("click", () => { aucr.value = v.toFixed(2); drawAuc(); }); ab.appendChild(b); });
+aucr.addEventListener("input", drawAuc);
+drawAuc();
 drawAll(); drawFig(); drawTable();
 const start = document.querySelector(`#tabs .btn[data-t="${location.hash.slice(1)}"]`); if (start) start.click();
 </script>
