@@ -63,8 +63,8 @@ code { font:0.82rem ui-monospace,Menlo,monospace; color:var(--text2); }
 <div class="scroll"><table>
 <tr><th>Idea</th><th>What it is, in one line</th><th>Models</th><th>Status</th></tr>
 <tr><td>ReCaLL &amp; Con-ReCall, redone</td><td>Run both again without the target's own past, with prefixes chosen <b>exactly as the papers say</b></td><td>T5 sizes</td><td>prefix decisions pending (Ronald)</td></tr>
-<tr><td>Extra scores</td><td>Standard scores next to ours: plain loss, Min-K%, Min-K%++, zlib ratio</td><td>T5 sizes</td><td>next run</td></tr>
-<tr><td>Noisy neighbours</td><td>Slightly changed copies of the target: does its probability stand out more on seen data?</td><td>T5 first, then others</td><td>next run; method choice open</td></tr>
+<tr><td>Extra scores</td><td>Standard scores next to ours: plain loss, Min-K%, Min-K%++, zlib ratio</td><td>T5 sizes</td><td>queued 2026-11-17 (jobs 1221–1224, src/measure_alone.py)</td></tr>
+<tr><td>Noisy neighbours</td><td>Slightly changed copies of the target: does its probability stand out more on seen data?</td><td>T5 first, then others</td><td>option B, 10 neighbours; queued with the extra scores (jobs 1221–1224)</td></tr>
 <tr><td>Anti-CoDeC</td><td>Swap contexts between a seen and an unseen dataset (the other diagonal of the 2 × 2 table)</td><td>T5</td><td>idea, not designed yet</td></tr>
 <tr><td>More pieces in front</td><td>1, 2, 4… context pieces in front, to recreate CoDeC's Figure 9a</td><td>T5</td><td>later, not in the next jobs</td></tr>
 <tr><td>Context length</td><td>The same context cut to 64, 128 and 256 values (we have 0 and 512): CoDeC's Figure 9a, right panel</td><td>T5 sizes</td><td>later, not in the next jobs</td></tr>
