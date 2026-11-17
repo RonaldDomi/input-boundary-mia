@@ -97,7 +97,6 @@ code { font:0.82rem ui-monospace,Menlo,monospace; color:var(--text2); }
 <li>Fine-tuning like Figure 6 needs new fine-tuning (earlier decision: no more fine-tuning).</li>
 <li>For other models: is the "split target" input (tab "Other models: the input") allowed under "no own past"?</li>
 <li>ReCaLL and Con-ReCall: how the prefixes are chosen, including what to use as a "member" prefix for datasets that were never trained on (tab "ReCaLL &amp; Con-ReCall prefixes"). Ronald is thinking this through.</li>
-<li>Noisy neighbours: how neighbours are made (option A, B or both) and how many (tab "Noisy neighbours").</li>
 </ol>
 </div>
 </section>
@@ -229,7 +228,7 @@ code { font:0.82rem ui-monospace,Menlo,monospace; color:var(--text2); }
 <tr><td>100</td><td>~2.9 million</td><td>~40 min</td><td>~7 h</td></tr>
 </table></div>
 <p><b>Suggestion:</b> 10 neighbours for every target (as Galli et al.), and a check with 25 and 50 on a subset of datasets to see whether more neighbours change the answer (as Mattern et al.'s test).</p>
-<p class="note">Open decision: option A, option B, or both.</p>
+<p class="note"><b>Decided 2026-11-17:</b> option B (noise inside the model), 10 neighbours per target.</p>
 </div>
 </section>
 
