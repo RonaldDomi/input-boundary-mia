@@ -49,7 +49,7 @@ from prefixes import SOURCES, base_name, fixed_pieces, is_surrogate, match_piece
 from run_record import RunRecord
 from ts_data import ALL_DATASETS, CATALOGUE, MIN_FUTURE, OWN, Targets, cut, download, load, select_targets, valid_starts
 
-RESUME_FREE = {"batch_size", "out"}
+RESUME_FREE = {"batch_size", "targets_per_batch", "out"}
 
 
 def read_config():

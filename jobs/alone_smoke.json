@@ -1,0 +1,25 @@
+{
+  "out": "outputs/alone_smoke",
+  "models": [
+    "amazon/chronos-t5-mini"
+  ],
+  "target_seeds": [
+    2
+  ],
+  "n_targets": 6,
+  "n_neighbours": 10,
+  "alphas": [
+    1.0,
+    1.5,
+    2.0,
+    3.0,
+    4.0,
+    6.0
+  ],
+  "targets_per_batch": 4,
+  "datasets": [
+    "m4_weekly",
+    "ett1",
+    "london_smart_meters"
+  ]
+}
