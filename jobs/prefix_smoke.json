@@ -1,0 +1,27 @@
+{
+  "out": "outputs/prefix_smoke",
+  "models": [
+    "amazon/chronos-t5-mini"
+  ],
+  "target_seeds": [
+    2
+  ],
+  "n_targets": 40,
+  "map": "jobs/recall_map.json",
+  "sets": 5,
+  "shapes": [
+    "1x512",
+    "2x256"
+  ],
+  "targets_per_batch": 64,
+  "datasets": [
+    "wiki_daily_100k",
+    "wiki_pageviews_2026",
+    "m4_monthly",
+    "fred_md",
+    "solar_1h",
+    "saugeenday",
+    "electricity_hourly",
+    "traffic"
+  ]
+}

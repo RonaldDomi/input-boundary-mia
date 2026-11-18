@@ -1,0 +1,36 @@
+Seen dataset (first line) vs its 2026 twin (second line); profile corr = shape of the daily or weekly cycle; pieces = target pieces (as the runs); 256+ = whole 256-value pieces (prefix material)
+
+pair                                              series  length      step  missing  zeros     level  pieces   256+
+uber_tlc_hourly                                      262    4344 0 days 01:00:00     0.0%  31.4%      2.30    2358   4192
+  uber_tlc_hourly_2026                               260    6552 0 days 01:00:00     0.0%   3.6%     65.87    3380   6500
+  profile corr (time of day, 24 points): 0.92
+uber_tlc_daily                                       262     181 1 days 00:00:00     0.0%   6.1%     55.10     262      0
+  uber_tlc_daily_2026                                260     273 1 days 00:00:00     0.0%   1.0%   1580.81     260    260
+  profile corr (day of the week, 7 points): 0.86
+taxi_30min                                          2428    1478 0 days 00:30:00     0.0%  10.5%      7.09    7284  12140
+  taxi_30min_2026                                    150    8688 0 days 00:30:00     0.0%  24.5%      3.18    2550   4950
+  profile corr (time of day, 48 points): 0.74
+taxi_1h                                             2428     739 0 days 01:00:00     0.0%   5.5%     14.19    4856   4856
+  nyc_taxi_2026                                      150    4344 0 days 01:00:00     0.0%  14.9%      6.36    1350   2400
+  profile corr (time of day, 24 points): 0.74
+pedestrian_counts                                     66   45870 0 days 01:00:00     0.0%   0.8%    396.77    6130  12198
+  pedestrian_counts_2026                              83    7296 0 days 01:00:00     1.9%   0.0%    339.41    1162   2324
+  profile corr (time of day, 24 points): 0.90
+mexico_city_bikes                                    494   86227 0 days 01:00:00     0.0%  52.3%      1.43   75655 150860
+  ecobici_2026                                       300    6552 0 days 01:00:00     0.0%  27.5%      4.19    3900   7500
+  profile corr (time of day, 24 points): 0.88
+kdd_cup_2018                                          60   10920 0 days 01:00:00    16.9%   0.1%     18.19    1317   2515
+  kdd_cup_london_2026                                 13    7296 0 days 01:00:00     9.0%   0.2%     15.45     182    364
+  profile corr (time of day, 24 points): 0.88
+wind_farms_hourly                                    337    8784 0 days 01:00:00    17.0%  36.4%     14.16    5556  11103
+  wind_farms_hourly_2026                             458    7296 0 days 01:00:00     0.1%  38.0%     17.85    6412  12824
+  profile corr (time of day, 24 points): 0.96
+  wind_farms_hourly units: wind-like 48%, solar-like 13%, baseload-like 11%, mostly zero 24%, empty 3%
+  wind_farms_hourly_2026 units: wind-like 50%, solar-like 24%, baseload-like 7%, mostly zero 19%, empty 0%
+ushcn_daily                                         1218   42581 1 days 00:00:00     8.6%   0.0%     63.88   92120 183368
+  ushcn_daily_2026                                   474     304 1 days 00:00:00     3.0%   0.0%     69.64     474    474
+temperature_rain                                     422     725 1 days 00:00:00     0.5%   0.0%     17.36     844    844
+  temperature_rain_2026                              378     304 1 days 00:00:00     1.1%   0.0%     17.71     378    378
+wiki_daily_100k                                     2000    2741 1 days 00:00:00     0.0%   0.0%     44.17   12000  20000
+  wiki_pageviews_2026                                300     304 1 days 00:00:00     0.0%   0.1%    206.15     300    300
+  profile corr (day of the week, 7 points): 0.86

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReCaLL Prefix Map</title>
+<style>
+:root { --page:#f7f6f2; --surface:#fcfcfb; --card:#ffffff; --text:#0b0b0b; --text2:#52514e; --muted:#7a7972; --line:#e1e0d9;
+  --nm:#2a78d6; --nm-bg:#eaf2fc; --m:#c4473a; --m-bg:#fbecea; --tgt:#16703a; --tgt-bg:#e8f4ec; --warn:#9a6700; --warn-bg:#fbf3e0; --tint:#eef3fa; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme:dark; --page:#141413; --surface:#1a1a19; --card:#1e1e1d;
+  --text:#ffffff; --text2:#c3c2b7; --muted:#9a998f; --line:#2c2c2a; --nm:#5aa0f0; --nm-bg:#1b2a3b; --m:#e8796b; --m-bg:#3a201d;
+  --tgt:#4bb373; --tgt-bg:#17301f; --warn:#e3b341; --warn-bg:#2b2416; --tint:#1d2836; } }
+:root[data-theme="dark"] { color-scheme:dark; --page:#141413; --surface:#1a1a19; --card:#1e1e1d; --text:#ffffff; --text2:#c3c2b7;
+  --muted:#9a998f; --line:#2c2c2a; --nm:#5aa0f0; --nm-bg:#1b2a3b; --m:#e8796b; --m-bg:#3a201d; --tgt:#4bb373; --tgt-bg:#17301f;
+  --warn:#e3b341; --warn-bg:#2b2416; --tint:#1d2836; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--text); font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif; }
+main { max-width:1060px; margin:0 auto; padding:28px 16px 70px; }
+h1 { font-size:1.6rem; margin:0 0 4px; } .sub { color:var(--text2); margin:0 0 16px; font-size:0.92rem; }
+h2 { font-size:1.15rem; margin:0 0 4px; } p { max-width:86ch; }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin:14px 0; }
+.note { color:var(--text2); font-size:0.88rem; }
+svg { display:block; width:100%; height:auto; }
+svg text { font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; fill:var(--text); }
+svg .w { fill:#fff; font-weight:600; } svg .s { font-size:11.5px; fill:var(--text2); }
+.legend { display:flex; flex-wrap:wrap; gap:8px 18px; font-size:0.84rem; color:var(--text2); margin:10px 0 0; align-items:center; }
+.controls { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:4px 0 0; } .controls span { color:var(--text2); font-size:0.85rem; }
+.btn { font:inherit; font-size:0.84rem; padding:5px 12px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--text); cursor:pointer; }
+.btn.on { background:var(--nm); border-color:var(--nm); color:#fff; }
+.group-h { display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; }
+.group-h .count { color:var(--text2); font-size:0.85rem; }
+.colh { display:grid; grid-template-columns:1fr 40px minmax(150px,0.8fr) 40px 1fr; gap:0; margin:12px 0 4px; font-size:0.74rem; font-weight:650; letter-spacing:.04em; text-transform:uppercase; }
+.colh .l { color:var(--nm); text-align:right; } .colh .c { color:var(--tgt); text-align:center; grid-column:3; } .colh .r { color:var(--m); grid-column:5; }
+.row { display:grid; grid-template-columns:1fr 40px minmax(150px,0.8fr) 40px 1fr; align-items:center; padding:4px 0; }
+.row + .row { border-top:1px dashed var(--line); }
+.chip { border-radius:9px; padding:6px 10px; font-size:0.86rem; line-height:1.3; border:1.5px solid; }
+.chip .why { display:block; font-size:0.74rem; color:var(--text2); margin-top:2px; }
+.chip.nm { background:var(--nm-bg); border-color:var(--nm); justify-self:end; text-align:right; max-width:100%; }
+.chip.m { background:var(--m-bg); border-color:var(--m); justify-self:start; max-width:100%; }
+.chip.matched { border-style:dashed; }
+.badge { display:inline-block; font-size:0.68rem; font-weight:700; padding:0 6px; border-radius:999px; margin:0 4px; vertical-align:1px; white-space:nowrap; }
+.badge.own { background:var(--card); color:var(--text2); border:1px solid var(--line); }
+.badge.twin { background:var(--tgt); color:#fff; }
+.badge.matched { background:var(--warn-bg); color:var(--warn); border:1px solid var(--warn); }
+.tgt { text-align:center; font-weight:650; font-size:0.9rem; padding:6px 8px; border-radius:9px; background:var(--tgt-bg); border:1.5px solid var(--tgt); }
+.tgt small { display:block; font-weight:400; font-size:0.72rem; color:var(--text2); }
+.arrow { text-align:center; color:var(--muted); font-size:1.1rem; }
+.arrow.nm { color:var(--nm); } .arrow.m { color:var(--m); }
+.hide { display:none; }
+.tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:10px; }
+.tile { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+.tile .v { font-size:1.4rem; font-weight:650; } .tile .k { font-size:0.8rem; color:var(--text2); }
+@media (max-width:760px) { .row, .colh { grid-template-columns:1fr 22px minmax(100px,0.8fr) 22px 1fr; } .chip .why { display:none; } .tiles { grid-template-columns:1fr 1fr; } }
+</style>
+</head>
+<body>
+<main>
+<h1>ReCaLL &amp; Con-ReCall: which prefix goes in front of which dataset</h1>
+<p class="sub">codec-ts · 2026-11-18 · the mapping of <code>jobs/recall_map.json</code>, before the prefix jobs are built (nothing has run yet)</p>
+
+<div class="card">
+<h2>What every target gets</h2>
+<svg viewBox="0 0 900 190" role="img" aria-label="A target scored alone, with a non-member prefix and with a member prefix">
+  <text x="0" y="24" style="font-weight:650">Alone</text>
+  <rect x="300" y="8" width="130" height="28" rx="6" fill="var(--tgt)"/><text x="365" y="27" text-anchor="middle" class="w">target: 64</text>
+  <text x="450" y="27" class="s">already measured (jobs 1221–1224)</text>
+  <text x="0" y="84" style="font-weight:650">Job A · ReCaLL</text><text x="0" y="101" class="s">non-member prefix</text>
+  <rect x="120" y="66" width="175" height="28" rx="6" fill="var(--nm)"/><text x="207" y="85" text-anchor="middle" class="w">non-member, ≤ 512</text>
+  <rect x="300" y="66" width="130" height="28" rx="6" fill="var(--tgt)"/><text x="365" y="85" text-anchor="middle" class="w">target: 64</text>
+  <text x="450" y="85" class="s">ReCaLL score: how much the prefix changes the target's log-prob</text>
+  <text x="0" y="146" style="font-weight:650">Job B</text><text x="0" y="163" class="s">member prefix</text>
+  <rect x="120" y="128" width="175" height="28" rx="6" fill="var(--m)"/><text x="207" y="147" text-anchor="middle" class="w">member, ≤ 512</text>
+  <rect x="300" y="128" width="130" height="28" rx="6" fill="var(--tgt)"/><text x="365" y="147" text-anchor="middle" class="w">target: 64</text>
+  <text x="450" y="147" class="s">Con-ReCall = A and B combined (after the runs, no extra GPU)</text>
+  <text x="120" y="182" class="s">each prefix: 1 piece filling up to 512 values, or 2 pieces of up to 256 · 5 fixed sets per dataset · as long as the source allows</text>
+</svg>
+</div>
+
+<div class="card">
+<h2>Where the prefixes come from</h2>
+<div class="legend">
+  <span><span class="badge own">own</span> other pieces of the target's own dataset (for members: its trained part)</span>
+  <span><span class="badge twin">twin 2026</span> the same source, 2026 data (step 0)</span>
+  <span><span class="badge matched">matched ⚑</span> another dataset, chosen by domain, then frequency: flagged, reported with and without</span>
+</div>
+<div class="tiles" id="tiles"></div>
+<div class="controls" style="margin-top:12px"><span>Show:</span><button class="btn on" data-f="all">all</button><button class="btn" data-f="matched">only rows with a matched ⚑ source</button></div>
+</div>
+
+<div id="groups"></div>
+
+<div class="card">
+<h2>Rules</h2>
+<ul class="note">
+<li>Prefix pieces come from pieces that are <b>not targets</b> whenever possible; otherwise a target is dropped if its piece is a prefix piece or right next to one in the same series (as in NH2).</li>
+<li>The prefix is <b>fixed per dataset</b> (the same for all its targets), so within a dataset only the target changes the score. 5 different fixed sets give the spread.</li>
+<li>Weakest matches: <b>rideshare</b> (no price data anywhere), the <b>cloud</b> datasets (no seen cloud data), <b>tourism_monthly</b> (M4 has no tourism part), <b>era5_2026</b> (no seen hourly temperature).</li>
+</ul>
+</div>
+</main>
+<script>
+const MAP = {"m4_hourly": {"nm": {"source": "energinet_2026", "kind": "matched", "why": "no non-member M4; hourly consumption series with a daily cycle"}, "m": {"source": "m4_hourly", "kind": "own"}}, "m4_daily": {"nm": {"source": "exchange_rate", "kind": "matched", "why": "no non-member M4; M4 daily is mostly Finance (1,559 of 4,227)"}, "m": {"source": "m4_daily", "kind": "own"}}, "m4_weekly": {"nm": {"source": "dominick", "kind": "matched", "why": "no non-member M4; the only weekly unseen dataset (retail, M4 weekly has 112 Micro)"}, "m": {"source": "m4_weekly", "kind": "own"}}, "m4_monthly": {"nm": {"source": "m3_monthly", "kind": "matched", "why": "M3: the same kind of competition data, a different collection; not evaluated"}, "m": {"source": "m4_monthly", "kind": "own"}}, "electricity_hourly": {"nm": {"source": "energinet_2026", "kind": "matched", "why": "electricity consumption, hourly, 2026; not evaluated"}, "m": {"source": "electricity_hourly", "kind": "own"}}, "electricity_15min": {"nm": {"source": "energinet_2026", "kind": "matched", "why": "the same clients as electricity_hourly, so the same source"}, "m": {"source": "electricity_15min", "kind": "own"}}, "london_smart_meters": {"nm": {"source": "australian_electricity", "kind": "matched", "why": "electricity demand, 30 min"}, "m": {"source": "london_smart_meters", "kind": "own"}}, "solar_1h": {"nm": {"source": "wind_farms_hourly_2026", "units": "solar-like", "kind": "matched", "why": "AEMO solar farms 2026 (solar-like units of the AEMO twin)"}, "m": {"source": "solar_1h", "kind": "own"}}, "rideshare": {"nm": {"source": "uber_tlc_hourly_2026", "kind": "matched", "why": "no price data anywhere; ride-hailing, hourly"}, "m": {"source": "rideshare", "kind": "own"}}, "uber_tlc_hourly": {"nm": {"source": "uber_tlc_hourly_2026", "kind": "twin"}, "m": {"source": "uber_tlc_hourly", "kind": "own"}}, "uber_tlc_daily": {"nm": {"source": "uber_tlc_daily_2026", "kind": "twin"}, "m": {"source": "uber_tlc_daily", "kind": "own"}}, "taxi_30min": {"nm": {"source": "taxi_30min_2026", "kind": "twin", "why": "taxi zones, not the 1,214 locations"}, "m": {"source": "taxi_30min", "kind": "own"}}, "taxi_1h": {"nm": {"source": "nyc_taxi_2026", "kind": "twin", "why": "taxi zones, not the 1,214 locations"}, "m": {"source": "taxi_1h", "kind": "own"}}, "pedestrian_counts": {"nm": {"source": "pedestrian_counts_2026", "kind": "twin"}, "m": {"source": "pedestrian_counts", "kind": "own"}}, "mexico_city_bikes": {"nm": {"source": "ecobici_2026", "kind": "twin"}, "m": {"source": "mexico_city_bikes", "kind": "own"}}, "kdd_cup_2018": {"nm": {"source": "kdd_cup_london_2026", "kind": "twin", "why": "London sites only (13 series); Beijing has no open source"}, "m": {"source": "kdd_cup_2018", "kind": "own"}}, "wind_farms_hourly": {"nm": {"source": "wind_farms_hourly_2026", "kind": "twin"}, "m": {"source": "wind_farms_hourly", "kind": "own"}}, "ushcn_daily": {"nm": {"source": "ushcn_daily_2026", "kind": "twin"}, "m": {"source": "ushcn_daily", "kind": "own"}}, "temperature_rain": {"nm": {"source": "temperature_rain_2026", "kind": "twin", "why": "(max + min) / 2, close to the original t_mean"}, "m": {"source": "temperature_rain", "kind": "own"}}, "wiki_daily_100k": {"nm": {"source": "wiki_pageviews_2026", "kind": "twin"}, "m": {"source": "wiki_daily_100k", "kind": "own"}}, "traffic": {"nm": {"source": "traffic", "kind": "own"}, "m": {"source": "pedestrian_counts", "kind": "matched", "why": "transport; fixed road / street sensors, hourly"}}, "loop_seattle": {"nm": {"source": "loop_seattle", "kind": "own"}, "m": {"source": "pedestrian_counts", "kind": "matched", "why": "transport; fixed road / street sensors, hourly"}}, "m_dense": {"nm": {"source": "m_dense", "kind": "own"}, "m": {"source": "pedestrian_counts", "kind": "matched", "why": "transport; fixed sensors, hourly"}}, "sz_taxi": {"nm": {"source": "sz_taxi", "kind": "own"}, "m": {"source": "taxi_1h", "kind": "matched", "why": "transport; taxis, hourly"}}, "pems08": {"nm": {"source": "pems08", "kind": "own"}, "m": {"source": "taxi_30min", "kind": "matched", "why": "transport; the finest seen transport frequency (30 min) for 5 min data"}}, "m5": {"nm": {"source": "m5", "kind": "own"}, "m": {"source": "m4_daily", "part": "Micro", "kind": "matched", "why": "retail ~ M4 Micro, daily"}}, "restaurant": {"nm": {"source": "restaurant", "kind": "own"}, "m": {"source": "m4_daily", "part": "Micro", "kind": "matched", "why": "retail ~ M4 Micro, daily"}}, "favorita_sales": {"nm": {"source": "favorita_sales", "kind": "own"}, "m": {"source": "m4_daily", "part": "Micro", "kind": "matched", "why": "retail ~ M4 Micro, daily"}}, "dominick": {"nm": {"source": "dominick", "kind": "own"}, "m": {"source": "m4_weekly", "part": "Micro", "kind": "matched", "why": "retail ~ M4 Micro, weekly"}}, "nn5_daily": {"nm": {"source": "nn5_daily", "kind": "own"}, "m": {"source": "m4_daily", "part": "Finance", "kind": "matched", "why": "finance, daily"}}, "exchange_rate": {"nm": {"source": "exchange_rate", "kind": "own"}, "m": {"source": "m4_daily", "part": "Finance", "kind": "matched", "why": "finance, daily"}}, "fred_md": {"nm": {"source": "fred_md", "kind": "own"}, "m": {"source": "m4_monthly", "part": "Macro", "kind": "matched", "why": "macroeconomics, monthly"}}, "covid_deaths": {"nm": {"source": "covid_deaths", "kind": "own"}, "m": {"source": "m4_daily", "part": "Demographic", "kind": "matched", "why": "demographic counts, daily (only 10 M4 series)"}}, "tourism_monthly": {"nm": {"source": "tourism_monthly", "kind": "own"}, "m": {"source": "m4_monthly", "kind": "matched", "why": "monthly; no M4 tourism part, so all parts"}}, "ercot": {"nm": {"source": "ercot", "kind": "own"}, "m": {"source": "electricity_hourly", "kind": "matched", "why": "electricity load, hourly"}}, "ett1": {"nm": {"source": "ett1", "kind": "own"}, "m": {"source": "electricity_hourly", "kind": "matched", "why": "electricity (transformer), hourly"}}, "ett2": {"nm": {"source": "ett2", "kind": "own"}, "m": {"source": "electricity_hourly", "kind": "matched", "why": "electricity (transformer), hourly"}}, "australian_electricity": {"nm": {"source": "australian_electricity", "kind": "own"}, "m": {"source": "london_smart_meters", "kind": "matched", "why": "electricity demand, 30 min"}}, "saugeenday": {"nm": {"source": "saugeenday", "kind": "own"}, "m": {"source": "ushcn_daily", "kind": "matched", "why": "nature, daily (no seen river data)"}}, "bitbrains_fast_storage": {"nm": {"source": "bitbrains_fast_storage", "kind": "own"}, "m": {"source": "m4_hourly", "kind": "matched", "why": "no seen cloud data; hourly"}}, "bitbrains_rnd": {"nm": {"source": "bitbrains_rnd", "kind": "own"}, "m": {"source": "m4_hourly", "kind": "matched", "why": "no seen cloud data; hourly"}}, "boom_hourly": {"nm": {"source": "boom_hourly", "kind": "own"}, "m": {"source": "m4_hourly", "kind": "matched", "why": "no seen cloud data; hourly"}}, "bizitobs_service": {"nm": {"source": "bizitobs_service", "kind": "own"}, "m": {"source": "m4_hourly", "kind": "matched", "why": "no seen cloud data; 10 s data, hourly as for the other cloud datasets"}}, "m4_quarterly": {"nm": {"source": "m4_quarterly", "kind": "own"}, "m": {"source": "m4_monthly", "kind": "matched", "why": "sibling: the same M4 collection"}}, "m4_yearly": {"nm": {"source": "m4_yearly", "kind": "own"}, "m": {"source": "m4_monthly", "kind": "matched", "why": "sibling: the same M4 collection"}}, "weather": {"nm": {"source": "weather", "kind": "own"}, "m": {"source": "temperature_rain", "kind": "matched", "why": "sibling: Australian stations like temperature_rain"}}, "wiki_pageviews_2026": {"nm": {"source": "wiki_pageviews_2026", "kind": "twin", "why": "the same fixed prefix as wiki_daily_100k (twin test)"}, "m": {"source": "wiki_daily_100k", "kind": "twin"}}, "nyc_taxi_2026": {"nm": {"source": "nyc_taxi_2026", "kind": "twin", "why": "the same fixed prefix as taxi_1h (twin test)"}, "m": {"source": "taxi_1h", "kind": "twin"}}, "ecobici_2026": {"nm": {"source": "ecobici_2026", "kind": "twin", "why": "the same fixed prefix as mexico_city_bikes (twin test)"}, "m": {"source": "mexico_city_bikes", "kind": "twin"}}, "era5_2026": {"nm": {"source": "era5_2026", "kind": "own"}, "m": {"source": "kdd_cup_2018", "kind": "matched", "why": "no seen hourly temperature; nature, hourly"}}};
+const LABEL = {"m4_hourly": "seen", "m4_daily": "seen", "m4_weekly": "seen", "m4_monthly": "seen", "electricity_hourly": "seen", "electricity_15min": "seen", "london_smart_meters": "seen", "solar_1h": "seen", "rideshare": "seen", "uber_tlc_hourly": "seen", "uber_tlc_daily": "seen", "taxi_30min": "seen", "taxi_1h": "seen", "pedestrian_counts": "seen", "mexico_city_bikes": "seen", "kdd_cup_2018": "seen", "wind_farms_hourly": "seen", "ushcn_daily": "seen", "temperature_rain": "seen", "wiki_daily_100k": "seen", "traffic": "unseen", "loop_seattle": "unseen", "m_dense": "unseen", "sz_taxi": "unseen", "pems08": "unseen", "m5": "unseen", "restaurant": "unseen", "favorita_sales": "unseen", "dominick": "unseen", "nn5_daily": "unseen", "exchange_rate": "unseen", "fred_md": "unseen", "covid_deaths": "unseen", "tourism_monthly": "unseen", "ercot": "unseen", "ett1": "unseen", "ett2": "unseen", "australian_electricity": "unseen", "saugeenday": "unseen", "bitbrains_fast_storage": "unseen", "bitbrains_rnd": "unseen", "boom_hourly": "unseen", "bizitobs_service": "unseen", "m4_quarterly": "cousin", "m4_yearly": "cousin", "weather": "cousin", "wiki_pageviews_2026": "fresh-seen-source", "nyc_taxi_2026": "fresh-seen-source", "ecobici_2026": "fresh-seen-source", "era5_2026": "fresh-seen-source"};
+const GROUPS = [
+  ["Seen, with a 2026 twin", "non-member prefix = the twin; member prefix = own trained pieces", (n, v) => LABEL[n] === "seen" && v.nm.kind === "twin"],
+  ["Seen, without a twin", "no non-member data of the same source exists: the non-member prefix is matched", (n, v) => LABEL[n] === "seen" && v.nm.kind !== "twin"],
+  ["Unseen", "non-member prefix = own pieces; no members exist, so the member prefix is a matched seen dataset", (n, v) => LABEL[n] === "unseen"],
+  ["Not in the AUC: siblings and 2026 twins", "the 2026 twins get the same fixed prefix as their old twin: the twin test", (n, v) => LABEL[n] !== "seen" && LABEL[n] !== "unseen"]];
+const KIND = {own: "own", twin: "twin 2026", matched: "matched ⚑"};
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+function chip(side, p) {
+  const extra = p.part ? ` · ${p.part} part` : p.units ? ` · ${p.units} units` : "";
+  return `<div class="chip ${side} ${p.kind}"><b>${esc(p.source)}</b>${esc(extra)}<span class="badge ${p.kind}">${KIND[p.kind]}</span>` +
+    (p.why ? `<span class="why">${esc(p.why)}</span>` : "") + `</div>`;
+}
+const lab = n => ({seen: "seen", unseen: "unseen", cousin: "sibling", "fresh-seen-source": "2026 twin"}[LABEL[n]] || LABEL[n]);
+let filter = "all";
+function draw() {
+  const box = document.getElementById("groups"); box.innerHTML = "";
+  GROUPS.forEach(([title, sub, test]) => {
+    const rows = Object.entries(MAP).filter(([n, v]) => test(n, v));
+    const shown = rows.filter(([n, v]) => filter === "all" || v.nm.kind === "matched" || v.m.kind === "matched");
+    const card = document.createElement("div"); card.className = "card" + (shown.length ? "" : " hide");
+    card.innerHTML = `<div class="group-h"><h2>${title}</h2><span class="count">${rows.length} datasets</span></div><p class="note" style="margin:2px 0 0">${sub}</p>` +
+      `<div class="colh"><div class="l">non-member prefix (Job A)</div><div class="c">target dataset</div><div class="r">member prefix (Job B)</div></div>` +
+      shown.map(([n, v]) => `<div class="row">${chip("nm", v.nm)}<div class="arrow nm">→</div>` +
+        `<div class="tgt">${esc(n)}<small>${lab(n)}</small></div><div class="arrow m">←</div>${chip("m", v.m)}</div>`).join("");
+    box.appendChild(card);
+  });
+}
+const all = Object.values(MAP), cnt = (side, k) => all.filter(v => v[side].kind === k).length;
+document.getElementById("tiles").innerHTML = [
+  [Object.keys(MAP).length, "datasets in the runs"],
+  [Object.entries(MAP).filter(([n, v]) => LABEL[n] === "seen" && v.nm.kind === "twin").length + " / 20", "seen datasets with a same-source non-member prefix"],
+  [cnt("nm", "matched"), "matched ⚑ non-member prefixes"],
+  [cnt("m", "matched"), "matched ⚑ member prefixes"]].map(([v, k]) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`).join("");
+document.querySelectorAll(".btn[data-f]").forEach(b => b.addEventListener("click", () => {
+  filter = b.dataset.f; document.querySelectorAll(".btn[data-f]").forEach(x => x.classList.toggle("on", x === b)); draw(); }));
+draw();
+</script>
+</body>
+</html>

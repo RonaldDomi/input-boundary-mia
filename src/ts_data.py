@@ -313,7 +313,36 @@ SMALL_CATALOGUE = {
     "saugeenday":             _gift("saugeenday/D", "unseen", "nature", note="river flow, one series"),
 }
 
-ALL_DATASETS = {**CATALOGUE, **EXTRA_CATALOGUE, **SMALL_CATALOGUE}
+# ================================================================ more 2026 twins (added 2026-11-18)
+# Same source as a seen dataset, 2026 only (src/fetch_data.py, section "more twins"): non-member data of a seen
+# dataset, for same-dataset non-member prefixes (ReCaLL) and twin tests. A separate dict appended last, so the
+# positions of the datasets above in ALL_DATASETS (used in seeds) do not change. twin_of = the seen dataset.
+def _twin(twin_of, domain, sparse=False, note=""):
+    return dict(_local("fresh-seen-source", "fresh", domain, fresh="seen-source", period_start=FRESH_START,
+                       sparse=sparse, note=note), twin_of=twin_of)
+
+
+TWIN_CATALOGUE = {
+    "uber_tlc_hourly_2026":   _twin("uber_tlc_hourly", "transport", sparse=True,
+                                    note="NYC TLC high-volume FHV trips, Uber (HV0003), pickups per zone and hour"),
+    "uber_tlc_daily_2026":    _twin("uber_tlc_daily", "transport", note="the same, per day"),
+    "taxi_30min_2026":        _twin("taxi_30min", "transport",
+                                    note="NYC yellow taxi pickups per zone and 30 min (zones, not the 1,214 locations)"),
+    "pedestrian_counts_2026": _twin("pedestrian_counts", "transport",
+                                    note="Melbourne Pedestrian Counting System, hourly, per sensor location"),
+    "ushcn_daily_2026":       _twin("ushcn_daily", "nature", note="GHCN-Daily TMAX (deg F) of the USHCN stations"),
+    "temperature_rain_2026":  _twin("temperature_rain", "nature",
+                                    note="GHCN-Daily (TMAX + TMIN) / 2 of the same BoM stations; the original "
+                                         "t_mean is close to, not equal to, this"),
+    "kdd_cup_london_2026":    _twin("kdd_cup_2018", "nature",
+                                    note="LAQN, the London sites and pollutants of KDD Cup 2018 (not Beijing)"),
+    "wind_farms_hourly_2026": _twin("wind_farms_hourly", "energy",
+                                    note="AEMO dispatch SCADA, hourly mean per unit (all units, as the original)"),
+}
+for _name, _c in TWIN_CATALOGUE.items():
+    _c["path"] = _name
+
+ALL_DATASETS = {**CATALOGUE, **EXTRA_CATALOGUE, **SMALL_CATALOGUE, **TWIN_CATALOGUE}
 
 
 def _local_file(name):
@@ -328,7 +357,7 @@ def _load_local(name):
     offset = pd.tseries.frequencies.to_offset(df["freq"].iloc[0])
     first = pd.Timestamp(df["start"].iloc[0])
     step = (first + offset) - first
-    period_start = EXTRA_CATALOGUE[name]["period_start"]
+    period_start = ALL_DATASETS[name]["period_start"]
     series = []
     for start, values in zip(df["start"], df["values"]):
         y = np.asarray(values, dtype=np.float32)

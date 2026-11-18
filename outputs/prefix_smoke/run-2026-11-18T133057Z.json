@@ -1,0 +1,155 @@
+{
+  "status": "completed",
+  "started_at": "2026-11-18T13:30:57+00:00",
+  "ended_at": "2026-11-18T13:31:33+00:00",
+  "duration_s": 36.2,
+  "script": "src/measure_prefix.py",
+  "working_dir": "/Users/ronald/Desktop/Github/codec-ts",
+  "config": {
+    "out": "outputs/prefix_smoke",
+    "models": [
+      "amazon/chronos-t5-mini"
+    ],
+    "target_seeds": [
+      2
+    ],
+    "n_targets": 40,
+    "map": "jobs/recall_map.json",
+    "sets": 5,
+    "shapes": [
+      "1x512",
+      "2x256"
+    ],
+    "targets_per_batch": 64,
+    "datasets": [
+      "wiki_daily_100k",
+      "wiki_pageviews_2026",
+      "m4_monthly",
+      "fred_md",
+      "solar_1h",
+      "saugeenday",
+      "electricity_hourly",
+      "traffic"
+    ]
+  },
+  "code": {
+    "commit": "affec7c9c2040d122be990742fa018d796f7aeba",
+    "branch": "master",
+    "uncommitted_changes": true,
+    "changed_files": [
+      "M src/fetch_data.py",
+      " M src/ts_data.py",
+      "?? docs/conversation-history.html",
+      "?? docs/recall-prefix-map.html",
+      "?? jobs/prefix_smoke.json",
+      "?? jobs/recall_map.json",
+      "?? notebooks/token_position.ipynb",
+      "?? src/check_prefix.py",
+      "?? src/check_twins.py",
+      "?? src/measure_prefix.py"
+    ]
+  },
+  "software": {
+    "python": "3.12.9",
+    "packages": {
+      "torch": "2.14.0",
+      "transformers": "5.17.0",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6",
+      "pyarrow": "25.0.1",
+      "huggingface-hub": "1.33.0"
+    },
+    "uv_lock_sha256": "fa55d63e5f65ca824467d68c4f31639b7aff3fc3af9cb9ac66f6df2711ed8661"
+  },
+  "hardware": {
+    "hostname": "staff-net-als-1095.intern.ethz.ch",
+    "user": "ronald",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "device": "mps"
+  },
+  "job_environment": {},
+  "data": {
+    "wiki_daily_100k": {
+      "path": "/Users/ronald/Desktop/Github/codec-ts/data/extra/wiki_daily_100k.parquet",
+      "revision": null,
+      "bytes": 9154044
+    },
+    "wiki_pageviews_2026": {
+      "path": "/Users/ronald/Desktop/Github/codec-ts/data/extra/wiki_pageviews_2026.parquet",
+      "revision": null,
+      "bytes": 156788
+    },
+    "m4_monthly": {
+      "path": "/Users/ronald/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/m4_monthly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "fred_md": {
+      "path": "/Users/ronald/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_fred_md",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "solar_1h": {
+      "path": "/Users/ronald/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/solar_1h",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "saugeenday": {
+      "path": "/Users/ronald/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/saugeenday/D/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 96016
+    },
+    "electricity_hourly": {
+      "path": "/Users/ronald/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_electricity_hourly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "traffic": {
+      "path": "/Users/ronald/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_traffic",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "energinet_2026": {
+      "path": "/Users/ronald/Desktop/Github/codec-ts/data/extra/energinet_2026.parquet",
+      "revision": null,
+      "bytes": 1241621
+    },
+    "m3_monthly": {
+      "path": "/Users/ronald/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_m3_monthly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "pedestrian_counts": {
+      "path": "/Users/ronald/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_pedestrian_counts",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "ushcn_daily": {
+      "path": "/Users/ronald/Desktop/Github/codec-ts/data/extra/ushcn_daily.parquet",
+      "revision": null,
+      "bytes": 43823405
+    },
+    "wind_farms_hourly_2026": {
+      "path": "/Users/ronald/Desktop/Github/codec-ts/data/extra/wind_farms_hourly_2026.parquet",
+      "revision": null,
+      "bytes": 8347453
+    },
+    "map": {
+      "path": "jobs/recall_map.json",
+      "revision": null,
+      "bytes": 10041
+    },
+    "model:chronos-t5-mini": {
+      "path": "amazon/chronos-t5-mini",
+      "revision": null,
+      "bytes": null
+    }
+  },
+  "notes": {
+    "files_written": 8,
+    "files_skipped": 0,
+    "sequences": 6240,
+    "sequences_per_s": 385.9
+  },
+  "error": null
+}

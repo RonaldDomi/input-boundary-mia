@@ -12,7 +12,9 @@ Fresh data covers 2026 only (FRESH_START .. FRESH_END), so every window lies in 
 """
 
 import argparse
+import csv
 import hashlib
+import io
 import json
 import re
 import sys
@@ -20,6 +22,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -421,10 +424,283 @@ def ecobici_2026(limit=None, n=300):
                                           months=[links[m] for m in months], limit=limit))
 
 
+# ---------------------------------------------------------------- fresh, seen source: more twins (added 2026-11-18)
+# Same source (and, where it can be matched, the same series) as a seen dataset, 2026 only, so the data are
+# non-members for every model we score. Used as same-dataset non-member prefixes (ReCaLL) and as twins.
+
+class _HttpRangeFile(io.RawIOBase):
+    """A read-only, seekable file over HTTP range requests: pyarrow then fetches only the footer and the column
+    chunks it reads (an FHVHV month is ~500 MB; the three columns used are a small part of it)."""
+
+    def __init__(self, url):
+        self.url, self.pos = url, 0
+        req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": USER_AGENT})
+
+        def length():
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return int(r.headers["Content-Length"])
+        self.size = self._retry(length)
+
+    @staticmethod
+    def _retry(call, tries=6):
+        """CloudFront answers some bursts of range requests with 403 for a while (2026-11-18): wait and retry."""
+        for attempt in range(tries):
+            try:
+                return call()
+            except (urllib.error.HTTPError, RuntimeError) as e:
+                if "403" not in str(e) or attempt == tries - 1:
+                    raise
+                print(f"  403, waiting {60 * (attempt + 1)} s", flush=True)
+                time.sleep(60 * (attempt + 1))
+
+    def readable(self):
+        return True
+
+    def seekable(self):
+        return True
+
+    def tell(self):
+        return self.pos
+
+    def seek(self, offset, whence=0):
+        self.pos = {0: offset, 1: self.pos + offset, 2: self.size + offset}[whence]
+        return self.pos
+
+    def readinto(self, b):
+        n = min(len(b), self.size - self.pos)
+        if n <= 0:
+            return 0
+        data = self._retry(lambda: http_get(self.url, {"Range": f"bytes={self.pos}-{self.pos + n - 1}"}))
+        b[: len(data)] = data
+        self.pos += len(data)
+        return len(data)
+
+
+def _coverage_rows(wide, min_coverage, limit=None):
+    """(id, start, values) for the columns of a time x series frame with at least min_coverage values present."""
+    keep = [c for c in wide.columns if wide[c].notna().mean() >= min_coverage and wide[c].nunique() > 1]
+    return [(c, wide.index[0], wide[c].to_numpy()) for c in keep[: limit or None]]
+
+
+UBER_MONTHS = 9   # 2026-01 .. 2026-09: the FHVHV months published by 2026-11-18
+
+
+def _uber_counts(limit):
+    """Uber (licence HV0003) pickups per taxi zone and hour (local time), from the NYC TLC high-volume FHV trip
+    records of 2026; per month cached as counts (the trip files are read remotely, three columns only)."""
+    counts = []
+    for m in range(1, (1 if limit else UBER_MONTHS) + 1):
+        cache = RAW / "uber_tlc_2026" / f"counts_2026-{m:02d}.parquet"
+        if cache.exists() and not limit:
+            counts.append(pd.read_parquet(cache)["n"])
+            continue
+        url = f"https://d37ci6vzurychx.cloudfront.net/trip-data/fhvhv_tripdata_2026-{m:02d}.parquet"
+        pf = pq.ParquetFile(_HttpRangeFile(url))
+        part = []
+        for g in range(2 if limit else pf.num_row_groups):
+            df = pf.read_row_group(g, columns=["hvfhs_license_num", "pickup_datetime", "PULocationID"]).to_pandas()
+            df = df[df["hvfhs_license_num"] == "HV0003"]
+            t = df["pickup_datetime"]
+            df = df[(t >= f"2026-{m:02d}-01") & (t < pd.Timestamp(f"2026-{m:02d}-01") + pd.offsets.MonthBegin(1))]
+            part.append(df.groupby([df["pickup_datetime"].dt.floor("h"), "PULocationID"]).size())
+        c = pd.concat(part).groupby(level=[0, 1]).sum().rename("n")
+        if not limit:
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            c.to_frame().to_parquet(cache)
+        counts.append(c)
+        print(f"  uber 2026-{m:02d}: {int(c.sum()):,} pickups", flush=True)
+    c = pd.concat(counts).groupby(level=[0, 1]).sum().unstack(fill_value=0)
+    months = 1 if limit else UBER_MONTHS
+    index = pd.date_range(FRESH_START, pd.Timestamp(f"2026-{months:02d}-01") + pd.offsets.MonthBegin(1)
+                          - pd.Timedelta(hours=1), freq="h")
+    c = c.reindex(index, fill_value=0).fillna(0)
+    return c.drop(columns=[z for z in (264, 265) if z in c.columns]), months   # unknown zones
+
+
+def uber_tlc_hourly_2026(limit=None):
+    """Twin of uber_tlc_hourly (Uber pickups per NYC taxi zone and hour, Jan-Jun 2015): the same zones, 2026.
+    Zones without any pickup are dropped."""
+    c, months = _uber_counts(limit)
+    zones = [z for z in sorted(c.columns) if c[z].sum() > 0][: limit or None]
+    write("uber_tlc_hourly_2026", [(f"location_{z:03d}", c.index[0], c[z].to_numpy()) for z in zones], "h",
+          dict(source="https://d37ci6vzurychx.cloudfront.net/trip-data/ fhvhv 2026, hvfhs_license_num HV0003 (Uber)",
+               twin_of="uber_tlc_hourly", months=months, limit=limit))
+
+
+def uber_tlc_daily_2026(limit=None):
+    """Twin of uber_tlc_daily: the hourly counts of uber_tlc_hourly_2026 summed per day."""
+    c, months = _uber_counts(limit)
+    d = c.groupby(c.index.floor("D")).sum()
+    zones = [z for z in sorted(d.columns) if d[z].sum() > 0][: limit or None]
+    write("uber_tlc_daily_2026", [(f"location_{z:03d}", d.index[0], d[z].to_numpy()) for z in zones], "D",
+          dict(source="https://d37ci6vzurychx.cloudfront.net/trip-data/ fhvhv 2026, hvfhs_license_num HV0003 (Uber)",
+               twin_of="uber_tlc_daily", months=months, limit=limit))
+
+
+def taxi_30min_2026(limit=None, n=150, months=6):
+    """Twin of taxi_30min (NYC yellow taxi pickups per 30 min at 1,214 locations, January 2015/2016): yellow taxi
+    pickups per taxi zone and 30 min, Jan..Jun 2026, the n busiest zones (the same raw files and zones as
+    nyc_taxi_2026). Pickup coordinates are no longer published, so the series are zones, not the 1,214 locations."""
+    months = 1 if limit else months
+    counts = []
+    for m in range(1, months + 1):
+        f = f"yellow_tripdata_2026-{m:02d}.parquet"
+        path = cached("nyc_taxi_2026", f, f"https://d37ci6vzurychx.cloudfront.net/trip-data/{f}")
+        df = pd.read_parquet(path, columns=["tpep_pickup_datetime", "PULocationID"])
+        t = df["tpep_pickup_datetime"]
+        df = df[(t >= f"2026-{m:02d}-01") & (t < pd.Timestamp(f"2026-{m:02d}-01") + pd.offsets.MonthBegin(1))]
+        counts.append(df.groupby([df["tpep_pickup_datetime"].dt.floor("30min"), "PULocationID"]).size())
+    c = pd.concat(counts).unstack(fill_value=0)
+    index = pd.date_range(FRESH_START, pd.Timestamp(f"2026-{months:02d}-01") + pd.offsets.MonthBegin(1)
+                          - pd.Timedelta(minutes=30), freq="30min")
+    c = c.reindex(index, fill_value=0).fillna(0)
+    c = c.drop(columns=[z for z in (264, 265) if z in c.columns])
+    zones = c.sum().sort_values(ascending=False).index[: limit or n]
+    write("taxi_30min_2026", [(f"zone_{z}", index[0], c[z].to_numpy()) for z in zones], "30min",
+          dict(source="https://d37ci6vzurychx.cloudfront.net/trip-data/ yellow 2026", twin_of="taxi_30min",
+               months=months, limit=limit))
+
+
+def pedestrian_counts_2026(limit=None, min_coverage=0.9):
+    """Twin of pedestrian_counts (City of Melbourne Pedestrian Counting System, hourly counts per sensor,
+    2009-2018): the same counting system, hourly counts per sensor location (both directions), local time, 2026.
+    Sensors with at least 90% of the hours present. The original's sensor ids are not published, so the
+    sensors are not matched one by one."""
+    ds = "pedestrian-counting-system-monthly-counts-per-hour"
+    where = f"sensing_date>=date'{FRESH_START}' AND sensing_date<=date'{FRESH_END}'"
+    url = (f"https://data.melbourne.vic.gov.au/api/explore/v2.1/catalog/datasets/{ds}/exports/csv?"
+           + urllib.parse.urlencode({"select": "location_id,sensing_date,hourday,pedestriancount", "where": where,
+                                     "limit": 20000 if limit else -1, "delimiter": ","}))
+    path = cached("pedestrian_counts_2026", f"counts_{FRESH_START}_{FRESH_END}{'_test' if limit else ''}.csv", url)
+    df = pd.read_csv(path)
+    df["t"] = pd.to_datetime(df["sensing_date"]) + pd.to_timedelta(df["hourday"], unit="h")
+    wide = df.pivot_table(index="t", columns="location_id", values="pedestriancount", aggfunc="sum")
+    wide = wide.reindex(hourly_index())
+    rows = _coverage_rows(wide, 0 if limit else min_coverage, limit)
+    write("pedestrian_counts_2026", [(f"location_{c}", t, v) for c, t, v in rows], "h",
+          dict(source=f"https://data.melbourne.vic.gov.au/ {ds}", twin_of="pedestrian_counts",
+               min_coverage=min_coverage, limit=limit))
+
+
+def _chronos_column(path, columns):
+    """Some scalar columns of a dataset of autogluon/chronos_datasets, read remotely."""
+    repo, fs = "autogluon/chronos_datasets", HfFileSystem()
+    files = sorted(f for f in HfApi().list_repo_files(repo, repo_type="dataset")
+                   if f.startswith(path + "/") and f.endswith(".parquet"))
+    return pd.concat([pq.read_table(fs.open(f"datasets/{repo}/{f}"), columns=columns).to_pandas() for f in files],
+                     ignore_index=True)
+
+
+def _ghcn_daily(name, stations, types, units, limit, batch=25):
+    """NOAA GHCN-Daily values (NCEI access API) of some stations, 2026: {data type: day x station frame}."""
+    stations = stations[:limit] if limit else stations
+    out = []
+    for b in range(0, len(stations), batch):
+        part = stations[b: b + batch]
+        url = ("https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries&stations=" + ",".join(part)
+               + f"&startDate={FRESH_START}&endDate={FRESH_END}&dataTypes={','.join(types)}&units={units}&format=json")
+        path = RAW / name / f"batch_{b:05d}_{len(part)}.json"
+        fresh = not path.exists()
+        out += json.loads(cached(name, path.name, url).read_bytes())
+        if fresh:
+            time.sleep(1)
+    df = pd.DataFrame(out)
+    df["DATE"] = pd.to_datetime(df["DATE"])
+    index = pd.date_range(FRESH_START, FRESH_END, freq="D")
+    return {t: df.pivot_table(index="DATE", columns="STATION", values=t, aggfunc="first")
+            .apply(pd.to_numeric, errors="coerce").reindex(index) for t in types if t in df}
+
+
+def ushcn_daily_2026(limit=None, min_coverage=0.9):
+    """Twin of ushcn_daily (USHCN daily maximum temperature, deg F, 1,218 stations, up to 2014): the same stations
+    (GHCN-Daily id USC00 + coop id), TMAX in deg F, 2026; stations with at least 90% of the days present."""
+    meta = _chronos_column("ushcn_daily", ["id", "coop_id"])
+    ids = [f"USC00{int(c):06d}" for c in meta["coop_id"]]
+    wide = _ghcn_daily("ushcn_daily_2026", ids, ["TMAX"], "standard", limit)["TMAX"]
+    rows = _coverage_rows(wide, min_coverage)
+    write("ushcn_daily_2026", rows, "D", dict(source="https://www.ncei.noaa.gov/access/services/data/v1 "
+                                                     "daily-summaries TMAX (deg F)", twin_of="ushcn_daily",
+                                              stations_asked=len(ids[:limit] if limit else ids),
+                                              min_coverage=min_coverage, limit=limit))
+
+
+def temperature_rain_2026(limit=None, min_coverage=0.9):
+    """Twin of temperature_rain (Australian Bureau of Meteorology stations, daily mean temperature t_mean,
+    2015-2017): the same stations (GHCN-Daily id ASN + 8-digit BoM number), (TMAX + TMIN) / 2 in deg C, 2026;
+    stations with at least 90% of the days present. Approximation: the original t_mean is not exactly
+    (max + min) / 2 (correlation 0.99 on the original, differences up to 3 deg C)."""
+    meta = _chronos_column("monash_temperature_rain", ["id"])
+    ids = [f"ASN{int(i):08d}" for i in meta["id"]]
+    d = _ghcn_daily("temperature_rain_2026", ids, ["TMAX", "TMIN"], "metric", limit)
+    rows = _coverage_rows((d["TMAX"] + d["TMIN"]) / 2, min_coverage)
+    write("temperature_rain_2026", rows, "D",
+          dict(source="https://www.ncei.noaa.gov/access/services/data/v1 daily-summaries (TMAX + TMIN) / 2 (deg C)",
+               twin_of="temperature_rain", stations_asked=len(ids[:limit] if limit else ids),
+               min_coverage=min_coverage, limit=limit))
+
+
+def kdd_cup_london_2026(limit=None, min_coverage=0.8):
+    """Twin of the London part of kdd_cup_2018 (London Air Quality Network sites, hourly NO2, PM10, PM2.5,
+    2017-2018; 60 of its 270 series): the same sites and pollutants, hourly (GMT), 2026, from the LAQN API.
+    Series with at least 80% of the hours present. The Beijing part (210 series) has no open source."""
+    meta = _chronos_column("monash_kdd_cup_2018", ["id", "city", "station", "measurement"])
+    pairs = [(s, m) for s, m, c in zip(meta["station"], meta["measurement"], meta["city"]) if c == "London"]
+    pairs = pairs[:limit] if limit else pairs
+    end = (pd.Timestamp(FRESH_END) + pd.Timedelta(days=1)).strftime("%Y-%m-%d")
+    index = hourly_index()
+    cols = {}
+    for site, m in pairs:
+        species = {"PM2.5": "PM25"}.get(m, m)
+        url = (f"https://api.erg.ic.ac.uk/AirQuality/Data/SiteSpecies/SiteCode={site}/SpeciesCode={species}/"
+               f"StartDate={FRESH_START}/EndDate={end}/Json")
+        path = RAW / "kdd_cup_london_2026" / f"{site}_{species}.json"
+        fresh = not path.exists()
+        data = json.loads(cached("kdd_cup_london_2026", path.name, url).read_bytes())["RawAQData"].get("Data") or []
+        s = pd.Series({pd.Timestamp(r["@MeasurementDateGMT"]): r["@Value"] for r in data}, dtype=object)
+        cols[f"{site}_{m}"] = pd.to_numeric(s, errors="coerce").reindex(index)
+        if fresh:
+            time.sleep(0.5)
+    rows = _coverage_rows(pd.DataFrame(cols, index=index), min_coverage)
+    write("kdd_cup_london_2026", rows, "h",
+          dict(source="https://api.erg.ic.ac.uk/AirQuality (LAQN)", twin_of="kdd_cup_2018 (London part)",
+               series_asked=len(pairs), min_coverage=min_coverage, limit=limit))
+
+
+def wind_farms_hourly_2026(limit=None, min_coverage=0.9):
+    """Twin of wind_farms_hourly (AEMO dispatch SCADA of 337 units, Aug 2019 - Jul 2020): the same AEMO feed
+    (DISPATCH UNIT_SCADA, 5 min MW per unit), hourly mean per unit, NEM time (UTC+10), 2026. Every unit, not only
+    wind farms: the original also holds units that cannot be wind farms (capacity factors near 0.9). Units with
+    at least 90% of the hours present and not constant."""
+    days = pd.date_range(FRESH_START, FRESH_END, freq="D")[: 2 if limit else None]
+    sums = []   # per day: (hour, unit) -> sum and count of the 5 min values (a whole year of 5 min records is ~10 GB)
+    for day in days:
+        f = f"PUBLIC_DISPATCHSCADA_{day:%Y%m%d}.zip"
+        path = cached("wind_farms_hourly_2026", f, f"https://nemweb.com.au/Reports/ARCHIVE/Dispatch_SCADA/{f}")
+        recs = []
+        with zipfile.ZipFile(path) as outer:
+            for inner_name in outer.namelist():
+                with zipfile.ZipFile(io.BytesIO(outer.read(inner_name))) as inner:
+                    for member in inner.namelist():
+                        text = io.TextIOWrapper(inner.open(member), encoding="utf-8")
+                        recs += [(r[4], r[5], r[6]) for r in csv.reader(text) if r[:3] == ["D", "DISPATCH", "UNIT_SCADA"]]
+        df = pd.DataFrame(recs, columns=["end", "duid", "mw"])
+        df["hour"] = (pd.to_datetime(df["end"], format="%Y/%m/%d %H:%M:%S") - pd.Timedelta(minutes=5)).dt.floor("h")
+        df["mw"] = pd.to_numeric(df["mw"], errors="coerce")
+        sums.append(df.groupby(["hour", "duid"])["mw"].agg(["sum", "count"]))
+    g = pd.concat(sums).groupby(level=[0, 1]).sum()   # an hour can span two daily files
+    wide = (g["sum"] / g["count"].where(g["count"] > 0)).unstack()
+    wide = wide.reindex(pd.date_range(FRESH_START, days[-1] + pd.Timedelta(hours=23), freq="h"))
+    rows = _coverage_rows(wide, min_coverage, limit)
+    write("wind_farms_hourly_2026", rows, "h",
+          dict(source="https://nemweb.com.au/Reports/ARCHIVE/Dispatch_SCADA/ (UNIT_SCADA, hourly mean)",
+               twin_of="wind_farms_hourly", units_seen=int(wide.shape[1]), min_coverage=min_coverage, limit=limit))
+
+
 FETCHERS = {f.__name__: f for f in [
     favorita_sales, pems08, electricity_15min, ushcn_daily, london_smart_meters, wiki_daily_100k, solar_gift_hourly,
     boom_hourly, quitobench_hourly, sg_carpark, energinet_2026, usgs_discharge_2026, wiki_pageviews_2026, era5_2026,
-    nyc_taxi_2026, ecobici_2026]}
+    nyc_taxi_2026, ecobici_2026, uber_tlc_hourly_2026, uber_tlc_daily_2026, taxi_30min_2026,
+    pedestrian_counts_2026, ushcn_daily_2026, temperature_rain_2026, kdd_cup_london_2026, wind_farms_hourly_2026]}
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
