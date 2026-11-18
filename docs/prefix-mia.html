@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prefix MIA</title>
+<style>
+:root { --page:#f7f6f2; --surface:#fcfcfb; --card:#ffffff; --text:#0b0b0b; --text2:#52514e; --muted:#7a7972; --line:#e1e0d9;
+  --nm:#2a78d6; --nm-bg:#eaf2fc; --m:#c4473a; --m-bg:#fbecea; --tgt:#16703a; --tgt-bg:#e8f4ec; --accent:#2a78d6; --tint:#eef3fa;
+  --hl:#e9a100; --hl-bg:#fdf3dc; --model:#5b4bb7; --model-bg:#efecfa; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme:dark; --page:#141413; --surface:#1a1a19; --card:#1e1e1d;
+  --text:#ffffff; --text2:#c3c2b7; --muted:#9a998f; --line:#2c2c2a; --nm:#5aa0f0; --nm-bg:#1b2a3b; --m:#e8796b; --m-bg:#3a201d;
+  --tgt:#4bb373; --tgt-bg:#17301f; --accent:#5aa0f0; --tint:#1d2836; --hl:#f0b93a; --hl-bg:#2e2510; --model:#8a7be0; --model-bg:#221e36; } }
+:root[data-theme="dark"] { color-scheme:dark; --page:#141413; --surface:#1a1a19; --card:#1e1e1d; --text:#ffffff; --text2:#c3c2b7;
+  --muted:#9a998f; --line:#2c2c2a; --nm:#5aa0f0; --nm-bg:#1b2a3b; --m:#e8796b; --m-bg:#3a201d; --tgt:#4bb373; --tgt-bg:#17301f;
+  --accent:#5aa0f0; --tint:#1d2836; --hl:#f0b93a; --hl-bg:#2e2510; --model:#8a7be0; --model-bg:#221e36; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--text); font:15.5px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif; }
+main { max-width:960px; margin:0 auto; padding:28px 16px 70px; }
+h1 { font-size:1.75rem; margin:0 0 4px; line-height:1.25; } .sub { color:var(--text2); margin:0 0 18px; font-size:0.93rem; }
+h2 { font-size:1.25rem; margin:0 0 8px; } h3 { font-size:1.02rem; margin:16px 0 6px; } p, li { max-width:82ch; }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px 22px; margin:14px 0; }
+.key { border-left:4px solid var(--accent); background:var(--tint); }
+.num { display:inline-block; width:1.7em; height:1.7em; line-height:1.7em; text-align:center; border-radius:50%; background:var(--accent);
+  color:#fff; font-size:0.85rem; font-weight:700; margin-right:8px; }
+.note { color:var(--text2); font-size:0.88rem; }
+.scroll { overflow-x:auto; }
+table { border-collapse:collapse; font-size:0.9rem; width:100%; }
+th, td { padding:8px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+th { color:var(--text2); font-weight:600; font-size:0.82rem; } td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+code { font:0.84rem ui-monospace,Menlo,monospace; color:var(--text2); }
+.m { color:var(--m); font-weight:700; } .nm { color:var(--nm); font-weight:700; }
+blockquote { margin:0; font-size:1.02rem; }
+.big2 { display:grid; grid-template-columns:130px 1fr 1fr; gap:10px; max-width:760px; margin:16px auto 24px; }
+.big2 .hd { font-size:1.35rem; font-weight:700; display:flex; align-items:center; justify-content:center; text-align:center; }
+.big2 .bc { background:var(--card); border:1.5px solid var(--line); border-radius:12px; padding:30px 10px; text-align:center; font:700 2rem ui-monospace,Menlo,monospace; }
+@media (max-width:640px) { .big2 { grid-template-columns:80px 1fr 1fr; } .big2 .hd { font-size:1rem; } .big2 .bc { font-size:1.3rem; padding:20px 6px; } }
+.meths { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; margin:10px 0 14px; }
+.meth { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 14px 18px; }
+.meth h3 { margin:0 0 18px; font-size:1.15rem; } .meth .yr { color:var(--muted); font-weight:400; font-size:0.85rem; }
+.mg { display:grid; grid-template-columns:76px 1fr 1fr; gap:5px; margin-bottom:48px; }
+.mg .h { font-size:0.8rem; font-weight:700; text-align:center; }
+.mg .r { font-size:0.8rem; font-weight:700; display:flex; align-items:center; }
+.mc { border:1.5px solid var(--line); border-radius:8px; padding:12px 2px; text-align:center; font:700 0.95rem ui-monospace,Menlo,monospace; opacity:.35; }
+.mc.on { opacity:1; border-color:var(--hl); background:var(--hl-bg); box-shadow:0 0 0 1.5px var(--hl) inset; }
+.pfx { margin-top:22px; font-size:1.08rem; line-height:1.4; }
+.pfx .pl { display:block; font-size:0.78rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:2px; }
+.concl { font-size:1.12rem; line-height:1.5; margin:6px 0 0; padding-left:22px; } .concl li { margin:12px 0; }
+.kv { display:grid; grid-template-columns:72px 1fr; gap:4px 8px; margin:10px 0 0; font-size:0.82rem; }
+.kv dt { color:var(--muted); font-weight:600; } .kv dd { margin:0; }
+.legend3 { display:flex; gap:16px; flex-wrap:wrap; font-size:0.84rem; color:var(--text2); }
+.legend3 i { font-style:normal; font-weight:700; color:var(--text); margin-right:4px; }
+.legend3 .dot { display:inline-block; width:12px; height:12px; border-radius:50%; vertical-align:-1px; margin-right:4px; } .legend3 .dot.m { background:var(--m); } .legend3 .dot.nm { background:var(--nm); }
+.legend3 .sw { display:inline-block; width:14px; height:14px; border-radius:4px; background:var(--hl-bg); border:2px solid var(--hl); vertical-align:-2px; margin-right:4px; }
+@media (max-width:820px) { .meths { grid-template-columns:1fr; } }
+/* the 2 x 2 grid */
+.grid2 { display:grid; grid-template-columns:120px 1fr 1fr; gap:8px; max-width:640px; margin:10px 0 6px; }
+.grid2 .h { font-size:0.78rem; font-weight:650; color:var(--text2); display:flex; align-items:flex-end; justify-content:center; text-align:center; }
+.grid2 .r { font-size:0.82rem; font-weight:650; color:var(--text2); display:flex; align-items:center; }
+.cell { border:2px solid var(--line); border-radius:10px; padding:10px 12px; background:var(--card); min-height:86px; transition:all .15s; }
+.cell b { font:700 1.05rem ui-monospace,Menlo,monospace; } .cell span { display:block; font-size:0.78rem; color:var(--text2); margin-top:3px; }
+.cell.on { border-color:var(--hl); background:var(--hl-bg); box-shadow:0 0 0 2px var(--hl) inset; }
+.btns { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 2px; }
+.btn { font:inherit; font-size:0.85rem; padding:5px 13px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--text); cursor:pointer; }
+.btn.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+#how { min-height:3.2em; }
+svg { display:block; width:100%; height:auto; }
+svg text { font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; fill:var(--text); }
+svg .w { fill:#fff; font-weight:600; } svg .s { font-size:11.5px; fill:var(--text2); }
+.big { font-size:1.15rem; font-weight:700; }
+.find { display:grid; grid-template-columns:1fr; gap:10px; }
+.f { border:1px solid var(--line); border-radius:10px; background:var(--card); padding:12px 14px; }
+.f h3 { margin:0 0 4px; }
+.bars { display:grid; grid-template-columns:150px 1fr 48px; gap:4px 10px; align-items:center; font-size:0.84rem; margin-top:8px; }
+.bar { height:14px; border-radius:0 4px 4px 0; background:var(--accent); }
+.bar.base { background:var(--muted); } .bar.best { background:var(--tgt); }
+.us { margin-top:8px; font-size:0.86rem; color:var(--text2); border-top:1px dashed var(--line); padding-top:6px; }
+@media (max-width:640px) { .grid2 { grid-template-columns:80px 1fr 1fr; } .bars { grid-template-columns:110px 1fr 40px; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Prefix MIA</h1>
+<p class="sub">A ReCaLL tutorial, with Con-ReCall and CoDeC · codec-ts · 2026-11-18 · sources: ReCaLL (Xie et al., arXiv 2406.15968v2), Con-ReCall (Wang et al., arXiv 2409.03363v2), CoDeC (Zawalski et al., arXiv 2510.27055)</p>
+
+<div class="card">
+<h2>The notation</h2>
+<svg viewBox="0 -14 900 228" role="img" aria-label="The model, Chronos-T5, holds an encoder and a decoder. Alone: the decoder forecasts the target. With a prefix: the encoder reads the prefix, then the decoder forecasts the target.">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--model)"/></marker></defs>
+  <text x="0" y="10" style="font-weight:700;font-size:19px">Alone: LL(x)</text>
+  <rect x="140" y="24" width="370" height="64" rx="12" fill="var(--model-bg)" stroke="var(--model)" stroke-width="1.5"/>
+  <text x="325" y="37" text-anchor="middle" class="s" style="fill:var(--model);font-weight:650">Chronos-T5 (the model)</text>
+  <rect x="162" y="44" width="150" height="36" rx="8" fill="none" stroke="var(--model)" stroke-dasharray="5 4"/>
+  <text x="237" y="60" text-anchor="middle" class="s" style="fill:var(--model)">encoder</text><text x="237" y="74" text-anchor="middle" class="s">(empty: end token only)</text>
+  <line x1="314" y1="62" x2="336" y2="62" stroke="var(--model)" stroke-width="1.6" marker-end="url(#ar2)"/>
+  <rect x="340" y="44" width="150" height="36" rx="8" fill="var(--model)"/><text x="415" y="67" text-anchor="middle" class="w">decoder</text>
+  <line x1="513" y1="62" x2="556" y2="62" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#ar)"/>
+  <rect x="560" y="44" width="170" height="36" rx="8" fill="var(--tgt)"/><text x="645" y="67" text-anchor="middle" class="w">forecast of target x</text>
+  <text x="0" y="126" style="font-weight:700;font-size:19px">With a prefix: LL(x | P)</text>
+  <rect x="140" y="140" width="370" height="64" rx="12" fill="var(--model-bg)" stroke="var(--model)" stroke-width="1.5"/>
+  <text x="325" y="153" text-anchor="middle" class="s" style="fill:var(--model);font-weight:650">Chronos-T5 (the model)</text>
+  <rect x="0" y="160" width="110" height="36" rx="8" fill="var(--accent)"/><text x="55" y="183" text-anchor="middle" class="w">prefix P</text>
+  <line x1="113" y1="178" x2="158" y2="178" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#ar)"/>
+  <rect x="162" y="160" width="150" height="36" rx="8" fill="var(--model)"/><text x="237" y="183" text-anchor="middle" class="w">encoder</text>
+  <line x1="314" y1="178" x2="336" y2="178" stroke="var(--model)" stroke-width="1.6" marker-end="url(#ar2)"/>
+  <rect x="340" y="160" width="150" height="36" rx="8" fill="var(--model)"/><text x="415" y="183" text-anchor="middle" class="w">decoder</text>
+  <line x1="513" y1="178" x2="556" y2="178" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#ar)"/>
+  <rect x="560" y="160" width="170" height="36" rx="8" fill="var(--tgt)"/><text x="645" y="183" text-anchor="middle" class="w">forecast of target x</text>
+</svg>
+</div>
+
+<div class="card key">
+<h2>The table: three methods, four cells</h2>
+<div class="big2"><div></div><div class="hd">M prefix</div><div class="hd">NM prefix</div><div class="hd">M target</div><div class="bc">M | M</div><div class="bc">M | NM</div><div class="hd">NM target</div><div class="bc">NM | M</div><div class="bc">NM | NM</div></div>
+<div class="legend3"><span><b class="dot m"></b>M target</span><span><b class="dot nm"></b>NM target</span><span><b style="color:var(--hl)">gap / arrow</b>: what the method uses</span><span>positions: schematic, as each paper describes them</span><span><b style="color:var(--hl)">→</b> from M prefix to NM prefix</span></div>
+<div class="meths"><div class="meth"><h3>CoDeC <span class="yr">2025</span></h3><div class="mg"><div></div><div class="h">M prefix</div><div class="h">NM prefix</div><div class="r">M target</div><div class="mc on">M | M</div><div class="mc">M | NM</div><div class="r">NM target</div><div class="mc">NM | M</div><div class="mc on">NM | NM</div></div><svg viewBox="0 0 320 140" role="img" aria-label="Schematic: where each cell lies relative to no change"><text x="4" y="18" style="font-size:14px;fill:var(--text2)">← hurts</text><text x="316" y="18" text-anchor="end" style="font-size:14px;fill:var(--text2)">helps →</text><text x="160" y="18" text-anchor="middle" style="font-size:14px;fill:var(--text2)">0</text><line x1="160" y1="26" x2="160" y2="136" stroke="var(--muted)" stroke-dasharray="4 4"/><line x1="4" y1="78" x2="316" y2="78" stroke="var(--line)" stroke-width="2"/><path d="M94.0,92 v7 H226.0 v-7" fill="none" stroke="var(--hl)" stroke-width="3"/><text x="160.0" y="118" text-anchor="middle" style="font-size:16px;font-weight:700;fill:var(--hl)">gap</text><circle cx="94.0" cy="78" r="9" fill="var(--m)" stroke="var(--card)" stroke-width="2"/><text x="94.0" y="62" text-anchor="middle" style="font:700 15px ui-monospace,Menlo,monospace">M|M</text><circle cx="226.0" cy="78" r="9" fill="var(--nm)" stroke="var(--card)" stroke-width="2"/><text x="226.0" y="62" text-anchor="middle" style="font:700 15px ui-monospace,Menlo,monospace">NM|NM</text></svg><div class="pfx"><b class="pl">prefix</b>other samples of the <b>same dataset</b></div></div><div class="meth"><h3>ReCaLL <span class="yr">2024</span></h3><div class="mg"><div></div><div class="h">M prefix</div><div class="h">NM prefix</div><div class="r">M target</div><div class="mc">M | M</div><div class="mc on">M | NM</div><div class="r">NM target</div><div class="mc">NM | M</div><div class="mc on">NM | NM</div></div><svg viewBox="0 0 320 140" role="img" aria-label="Schematic: where each cell lies relative to no change"><text x="4" y="18" style="font-size:14px;fill:var(--text2)">← hurts</text><text x="316" y="18" text-anchor="end" style="font-size:14px;fill:var(--text2)">helps →</text><text x="160" y="18" text-anchor="middle" style="font-size:14px;fill:var(--text2)">0</text><line x1="160" y1="26" x2="160" y2="136" stroke="var(--muted)" stroke-dasharray="4 4"/><line x1="4" y1="78" x2="316" y2="78" stroke="var(--line)" stroke-width="2"/><path d="M46.0,92 v7 H124.0 v-7" fill="none" stroke="var(--hl)" stroke-width="3"/><text x="85.0" y="118" text-anchor="middle" style="font-size:16px;font-weight:700;fill:var(--hl)">gap</text><circle cx="46.0" cy="78" r="9" fill="var(--m)" stroke="var(--card)" stroke-width="2"/><text x="46.0" y="62" text-anchor="middle" style="font:700 15px ui-monospace,Menlo,monospace">M|NM</text><circle cx="124.0" cy="78" r="9" fill="var(--nm)" stroke="var(--card)" stroke-width="2"/><text x="124.0" y="62" text-anchor="middle" style="font:700 15px ui-monospace,Menlo,monospace">NM|NM</text></svg><div class="pfx"><b class="pl">prefix</b><span class="nm">non-members</span></div></div><div class="meth"><h3>Con-ReCall <span class="yr">2025</span></h3><div class="mg"><div></div><div class="h">M prefix</div><div class="h">NM prefix</div><div class="r">M target</div><div class="mc on">M | M</div><div class="mc on">M | NM</div><div class="r">NM target</div><div class="mc on">NM | M</div><div class="mc on">NM | NM</div></div><svg viewBox="0 0 320 244" role="img" aria-label="Schematic: where each cell lies relative to no change"><defs><marker id="hlar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--hl)"/></marker></defs><text x="4" y="18" style="font-size:14px;fill:var(--text2)">← hurts</text><text x="316" y="18" text-anchor="end" style="font-size:14px;fill:var(--text2)">helps →</text><text x="160" y="18" text-anchor="middle" style="font-size:14px;fill:var(--text2)">0</text><line x1="160" y1="26" x2="160" y2="240" stroke="var(--muted)" stroke-dasharray="4 4"/><text x="4" y="52" style="font-size:14px;font-weight:700">M target</text><line x1="4" y1="92" x2="316" y2="92" stroke="var(--line)" stroke-width="2"/><line x1="154.0" y1="112" x2="52.0" y2="112" stroke="var(--hl)" stroke-width="3" marker-end="url(#hlar)"/><circle cx="154.0" cy="92" r="9" fill="var(--m)" stroke="var(--card)" stroke-width="2"/><text x="154.0" y="76" text-anchor="middle" style="font:700 15px ui-monospace,Menlo,monospace">M|M</text><circle cx="46.0" cy="92" r="9" fill="var(--m)" stroke="var(--card)" stroke-width="2"/><text x="46.0" y="76" text-anchor="middle" style="font:700 15px ui-monospace,Menlo,monospace">M|NM</text><text x="4" y="156" style="font-size:14px;font-weight:700">NM target</text><line x1="4" y1="196" x2="316" y2="196" stroke="var(--line)" stroke-width="2"/><line x1="100.0" y1="216" x2="208.0" y2="216" stroke="var(--hl)" stroke-width="3" marker-end="url(#hlar)"/><circle cx="100.0" cy="196" r="9" fill="var(--nm)" stroke="var(--card)" stroke-width="2"/><text x="100.0" y="180" text-anchor="middle" style="font:700 15px ui-monospace,Menlo,monospace">NM|M</text><circle cx="214.0" cy="196" r="9" fill="var(--nm)" stroke="var(--card)" stroke-width="2"/><text x="214.0" y="180" text-anchor="middle" style="font:700 15px ui-monospace,Menlo,monospace">NM|NM</text></svg><div class="pfx"><b class="pl">prefix</b><span class="m">members</span> and <span class="nm">non-members</span></div></div></div>
+
+</div>
+
+<div class="card">
+<h2><span class="num">1</span>ReCaLL's conclusions</h2>
+<ul class="concl"><li>A fixed prefix beats a prefix chosen per target: a per-target prefix costs about 15 points, and among those, the more similar the prefix, the better.</li><li>The prefix should come from the same domain as the target: a same-domain prefix is almost as good as the original, other domains lose about 15 points.</li><li>Generated (synthetic) prefixes work almost as well as real non-members, only a few points lower.</li><li>More context is better, up to the model's context window: the score keeps rising with more shots and flattens once the window is full; one shot already beats every baseline.</li><li>An ensemble of several prefixes, averaged, is best, slightly above all shots in one long prefix.</li><li>Member prefixes do not work: neither members nor non-members change, so there is no gap.</li><li>The change happens in the first tokens of the target and fades along it.</li><li>Caution: with a date split, members and non-members also differ in content; a text classifier that never sees the model does as well, and without the date split every method is near chance.</li></ul>
+</div>
+
+<div class="card">
+<h2><span class="num">2</span>Con-ReCall's claims</h2>
+<ul class="concl"><li>Member and non-member prefixes push in opposite directions: members drop with a non-member prefix, non-members drop with a member prefix.</li><li>Non-members react more strongly to any prefix than members, which move mostly with a non-member prefix.</li><li>Contrasting the two prefixes beats ReCaLL, by about 7 points, and by far more at a low false-alarm rate.</li><li>Any weight on the member prefix helps: every γ above 0 beats ReCaLL, with a best value in between.</li><li>More shots are better for both methods, and Con-ReCall stays above ReCaLL at every count.</li><li>It is robust to edited text: deleted words, synonyms or paraphrases barely move it.</li><li>Members can be approximated when none are available: text the model generates itself reaches ReCaLL's level, real members are still clearly better.</li></ul>
+</div>
+
+<div class="card">
+<h2><span class="num">3</span>CoDeC's claims</h2>
+<ul class="concl"><li>Context from the same dataset helps unseen data and hurts memorized data, because it disturbs the memorized patterns.</li><li>It separates seen from unseen datasets almost perfectly, where loss-based baselines overlap heavily.</li><li>The score is a percentage that needs no calibration: seen datasets sit near 100%, unseen ones mostly below 20%.</li><li>Memorization shows up early in training: scores of training datasets jump within the first 2% of training, then stay flat.</li><li>Fine-tuning on a dataset drives its score above 90%, in four model families.</li><li>In-context learning behaves like fine-tuning: more context and moderate fine-tuning follow the same curve.</li><li>One in-context sample already works and more context separates better; about 100 samples per dataset give a stable score.</li><li>Contamination spreads to similar data, not to unrelated data: related benchmarks rise a little, unrelated ones not at all.</li><li>Caution: a high score does not prove membership; closely related or synthetic data raise it too, so compare across models.</li></ul>
+</div>
+</main>
+<script>
+
+</script>
+</body>
+</html>

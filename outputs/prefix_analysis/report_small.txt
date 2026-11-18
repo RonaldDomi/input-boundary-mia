@@ -1,0 +1,41 @@
+ReCaLL / Con-ReCall, Chronos-T5-small, first value left out; dataset score = mean over kept targets (scores averaged over the 5 prefix sets); AUC(seen > unseen), one-sided permutation p (100,000)
+
+1x512, all datasets (20 seen vs 20 unseen)
+  share           0.740  p 0.00417
+  recall          0.780  p 0.00098   5 sets: 0.700-0.807
+  mprefix         0.255  p 0.99677   5 sets: 0.230-0.350
+  conrecall_1     0.860  p 0.00003   5 sets: 0.790-0.882
+  conrecall_0.5   0.882  p 0.00002   5 sets: 0.790-0.882
+
+1x512, faithful: non-member prefix not matched (11 seen vs 20 unseen)
+  share           0.820  p 0.00145
+  recall          0.809  p 0.00208   5 sets: 0.709-0.832
+  mprefix         0.341  p 0.92815   5 sets: 0.309-0.459
+  conrecall_1     0.868  p 0.00021   5 sets: 0.800-0.859
+  conrecall_0.5   0.891  p 0.00014   5 sets: 0.773-0.886
+
+2x256, all datasets (20 seen vs 20 unseen)
+  share           0.740  p 0.00417
+  recall          0.765  p 0.00163   5 sets: 0.728-0.777
+  mprefix         0.130  p 1.00000   5 sets: 0.120-0.190
+  conrecall_1     0.953  p 0.00001   5 sets: 0.890-0.985
+  conrecall_0.5   0.915  p 0.00001   5 sets: 0.880-0.968
+
+2x256, faithful: non-member prefix not matched (11 seen vs 20 unseen)
+  share           0.820  p 0.00114
+  recall          0.759  p 0.00861   5 sets: 0.736-0.805
+  mprefix         0.218  p 0.99573   5 sets: 0.182-0.300
+  conrecall_1     0.955  p 0.00002   5 sets: 0.814-0.982
+  conrecall_0.5   0.914  p 0.00004   5 sets: 0.827-0.964
+
+Four cells (ReCaLL Figure 5): mean over datasets of the mean change per value (LL with prefix - LL alone) and of the share of targets hurt
+  1x512: M|M: change -0.432, hurt 85%   M|NM: change -0.470, hurt 92%   NM|M: change -0.614, hurt 98%   NM|NM: change -0.163, hurt 72%
+  2x256: M|M: change -0.227, hurt 77%   M|NM: change -0.351, hurt 86%   NM|M: change -0.501, hurt 97%   NM|NM: change -0.090, hurt 62%
+
+Twin test (same non-member prefix; AUC over targets, old > 2026): recall, and LL0 (time-shift check)
+  wiki_daily_100k vs wiki_pageviews_2026, 1x512: recall AUC 0.493   LL0 AUC 0.264   (1000 vs 286 targets)
+  wiki_daily_100k vs wiki_pageviews_2026, 2x256: recall AUC 0.744   LL0 AUC 0.264   (1000 vs 286 targets)
+  taxi_1h vs nyc_taxi_2026, 1x512: recall AUC 0.375   LL0 AUC 0.341   (1000 vs 1000 targets)
+  taxi_1h vs nyc_taxi_2026, 2x256: recall AUC 0.437   LL0 AUC 0.341   (1000 vs 1000 targets)
+  mexico_city_bikes vs ecobici_2026, 1x512: recall AUC 0.821   LL0 AUC 0.890   (1000 vs 1000 targets)
+  mexico_city_bikes vs ecobici_2026, 2x256: recall AUC 0.821   LL0 AUC 0.890   (1000 vs 1000 targets)
