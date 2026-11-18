@@ -1,0 +1,48 @@
+Con-ReCall checks, Chronos-T5-small (first value left out; one prefix shape per line; dataset = mean over its kept targets, then mean over datasets)
+
+1. Cells by prefix kind: mean change per value / share hurt (number of datasets)
+  1x512
+    seen   target, M  prefix, own     : -0.432   91%  (20.0)
+    seen   target, NM prefix, matched : -0.373   97%  (9.0)
+    seen   target, NM prefix, twin    : -0.549   95%  (11.0)
+    unseen target, M  prefix, matched : -0.614   99%  (23.0)
+    unseen target, NM prefix, own     : -0.163   76%  (23.0)
+    seen datasets, NM prefix: twin vs matched (same membership, other source): -0.549 vs -0.373, AUC(twin hurt less) 0.37, p 0.834
+  2x256
+    seen   target, M  prefix, own     : -0.227   86%  (20.0)
+    seen   target, NM prefix, matched : -0.306   93%  (9.0)
+    seen   target, NM prefix, twin    : -0.388   87%  (11.0)
+    unseen target, M  prefix, matched : -0.501   98%  (23.0)
+    unseen target, NM prefix, own     : -0.090   64%  (23.0)
+    seen datasets, NM prefix: twin vs matched (same membership, other source): -0.388 vs -0.306, AUC(twin hurt less) 0.46, p 0.617
+
+2. Twin pairs (old = member, 2026 = non-member; the same M and NM prefix for both): AUC(old > 2026)
+  wiki_daily_100k vs wiki_pageviews_2026, 1x512: recall 0.49  mprefix 0.53  conrecall_1 0.44  conrecall_0.5 0.49  ll0 0.26
+  wiki_daily_100k vs wiki_pageviews_2026, 2x256: recall 0.74  mprefix 0.38  conrecall_1 0.82  conrecall_0.5 0.82  ll0 0.26
+  taxi_1h vs nyc_taxi_2026, 1x512: recall 0.38  mprefix 0.36  conrecall_1 0.68  conrecall_0.5 0.57  ll0 0.34
+  taxi_1h vs nyc_taxi_2026, 2x256: recall 0.44  mprefix 0.31  conrecall_1 0.80  conrecall_0.5 0.75  ll0 0.34
+  mexico_city_bikes vs ecobici_2026, 1x512: recall 0.82  mprefix 0.66  conrecall_1 0.84  conrecall_0.5 0.87  ll0 0.89
+  mexico_city_bikes vs ecobici_2026, 2x256: recall 0.82  mprefix 0.69  conrecall_1 0.79  conrecall_0.5 0.84  ll0 0.89
+
+3. NH2 'other dataset' contexts (foreign for everyone): mean change per value / share hurt (number of datasets); 'same' = own dataset, for comparison
+    seen   target, other  partner: other -0.538 100%   same -0.246  98%   (3)
+    seen   target, seen   partner: other -0.804 100%   same -0.453  89%   (8)
+    seen   target, unseen partner: other -0.540 100%   same -0.369  88%   (9)
+    unseen target, other  partner: other -0.445 100%   same -0.113  81%   (2)
+    unseen target, seen   partner: other -0.866  94%   same -0.123  71%   (8)
+    unseen target, unseen partner: other -0.659 100%   same -0.198  87%   (13)
+    seen targets: partner of the same label hurts less? AUC 0.19, p 0.987 (8 vs 9 datasets)
+    unseen targets: partner of the same label hurts less? AUC 0.69, p 0.080 (13 vs 8 datasets)
+    seen vs unseen targets, foreign context (other): AUC(seen hurt less) 0.53; own context (same): AUC 0.24
+
+4. Placebo: Con-ReCall-shaped score from NH2 own-dataset vs foreign contexts (membership of the contexts unrelated to the target's), slotted as the map slots own prefixes
+    AUC(seen > unseen), dataset mean: 0.952
+    AUC(seen > unseen), dataset median: 0.989
+
+5. Seen datasets, gap LLnm - LLm per dataset (own member prefix as reference): twin vs matched
+  1x512: twin +0.011 (11), matched -0.098 (9)
+  2x256: twin -0.059 (11), matched -0.203 (9)
+
+6. Con-ReCall (g = 1), AUC(seen > unseen) by dataset statistic
+  1x512: mean 0.860   median 0.858   difference form LLnm - LLm 0.115
+  2x256: mean 0.953   median 0.970   difference form LLnm - LLm 0.010

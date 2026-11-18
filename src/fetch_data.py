@@ -591,24 +591,27 @@ def _chronos_column(path, columns):
                      ignore_index=True)
 
 
-def _ghcn_daily(name, stations, types, units, limit, batch=25):
-    """NOAA GHCN-Daily values (NCEI access API) of some stations, 2026: {data type: day x station frame}."""
+def _ghcn_daily(name, stations, types, units, limit, batch=25, start=FRESH_START, end=FRESH_END):
+    """NOAA GHCN-Daily values (NCEI access API) of some stations (default: 2026): {data type: day x station frame}."""
     stations = stations[:limit] if limit else stations
     out = []
     for b in range(0, len(stations), batch):
         part = stations[b: b + batch]
         url = ("https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries&stations=" + ",".join(part)
-               + f"&startDate={FRESH_START}&endDate={FRESH_END}&dataTypes={','.join(types)}&units={units}&format=json")
+               + f"&startDate={start}&endDate={end}&dataTypes={','.join(types)}&units={units}&format=json")
         path = RAW / name / f"batch_{b:05d}_{len(part)}.json"
         fresh = not path.exists()
         out += json.loads(cached(name, path.name, url).read_bytes())
         if fresh:
             time.sleep(1)
+    index = pd.date_range(start, end, freq="D")
+    if not out:                                   # none of the stations has data in the period
+        return {t: pd.DataFrame(index=index) for t in types}
     df = pd.DataFrame(out)
     df["DATE"] = pd.to_datetime(df["DATE"])
-    index = pd.date_range(FRESH_START, FRESH_END, freq="D")
     return {t: df.pivot_table(index="DATE", columns="STATION", values=t, aggfunc="first")
-            .apply(pd.to_numeric, errors="coerce").reindex(index) for t in types if t in df}
+            .apply(pd.to_numeric, errors="coerce").reindex(index) if t in df else pd.DataFrame(index=index)
+            for t in types}
 
 
 def ushcn_daily_2026(limit=None, min_coverage=0.9):
@@ -696,11 +699,97 @@ def wind_farms_hourly_2026(limit=None, min_coverage=0.9):
                twin_of="wind_farms_hourly", units_seen=int(wide.shape[1]), min_coverage=min_coverage, limit=limit))
 
 
+# ---------------------------------------------------------------- same-period non-members (added 2026-11-18)
+# Other series of a seen dataset's source from the SAME period as its trained data, never in Chronos's training
+# lists: non-member prefixes that differ from the member ones only in membership, not in period (the prefix-swap
+# runs, docs/prefix-mia.html).
+
+def _wiki_100k_names():
+    repo, fs = "autogluon/chronos_datasets", HfFileSystem()
+    files = sorted(f for f in HfApi().list_repo_files(repo, repo_type="dataset")
+                   if f.startswith("wiki_daily_100k/") and f.endswith(".parquet"))
+    return {n for f in files for n in pq.read_table(fs.open(f"datasets/{repo}/{f}"), columns=["page_name"])
+            .column("page_name").to_pylist()}
+
+
+def wiki_other_2018(limit=None, n=30, lo=100, hi=2000, start="2018-01-01", end="2022-12-31", starts=40):
+    """Random English Wikipedia articles NOT in Chronos's wiki_daily_100k, daily pageviews (all-access,
+    all-agents) 2018-2022: the same period as the end of wiki_daily_100k (2015-07 .. 2022-12). Candidates: 500
+    article titles (no redirects) from each of `starts` seeded random points of the alphabet (MediaWiki
+    list=allpages), in a seeded random order; kept: at least 90% of the days present and a median daily count in
+    [lo, hi] (the band of wiki_pageviews_2026, which kept 100k articles with >= 100 views a day). Only about 1% of
+    articles have >= 100 views a day; n = 30 is plenty (a prefix set needs 10 pieces of 256 days, one article holds
+    about 7). Raw answers are cached, so a rerun is identical."""
+    names, want = _wiki_100k_names(), limit or n
+    rng = np.random.default_rng(SEED)
+    letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    titles = []
+    for k in range(3 if limit else starts):
+        frm = "".join(rng.choice(list(letters), 1)) + "".join(rng.choice(list(letters.lower()), 2))
+        url = ("https://en.wikipedia.org/w/api.php?action=query&format=json&list=allpages&apnamespace=0"
+               f"&apfilterredir=nonredirects&aplimit=500&apfrom={frm}")
+        path = RAW / "wiki_other_2018" / f"allpages_{frm}.json"
+        fresh = not path.exists()
+        titles += [x["title"].replace(" ", "_") for x in
+                   json.loads(cached("wiki_other_2018", path.name, url).read_bytes())["query"]["allpages"]]
+        if fresh:
+            time.sleep(2)
+    titles = [t for t in dict.fromkeys(titles) if t not in names]
+    titles = list(rng.permutation(titles))
+    index = pd.date_range(start, end, freq="D")
+    rows, tried = [], 0
+    for title in titles:
+        if len(rows) == want:
+            break
+        tried += 1
+        url = ("https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/"
+               f"all-agents/{urllib.parse.quote(title, safe='')}/daily/{start.replace('-', '')}00/{end.replace('-', '')}00")
+        path = RAW / "wiki_other_2018" / (hashlib.md5(title.encode()).hexdigest() + ".json")
+        fresh = not path.exists()
+        try:
+            items = json.loads(cached("wiki_other_2018", path.name, url).read_bytes())["items"]
+        except urllib.error.HTTPError:          # 404: no views at all in the period
+            continue
+        v = pd.Series({pd.Timestamp(i["timestamp"][:8]): i["views"] for i in items}, dtype=float).reindex(index)
+        if v.notna().mean() >= 0.9 and lo <= v.median() <= hi:
+            rows.append((title, index[0], v.to_numpy()))
+        if fresh:
+            time.sleep(0.05)
+    write("wiki_other_2018", rows, "D", dict(source="https://wikimedia.org/api/rest_v1/metrics/pageviews (random "
+                                                    "en.wikipedia articles not in wiki_daily_100k)",
+                                             period=[start, end], views_band=[lo, hi], titles=len(titles),
+                                             candidates_fetched=tried, limit=limit))
+
+
+def ushcn_other_old(limit=None, n=300, min_coverage=0.9, start="2010-01-01", end="2014-12-31"):
+    """NOAA GHCN-Daily cooperative stations (USC00...) in the contiguous US that are NOT USHCN stations, TMAX in
+    deg F, 2010-2014: the same period as the end of Chronos's ushcn_daily (up to 2014). Candidates from the NCEI
+    search API (stations with TMAX in the period), in a seeded random order; kept: at least 90% of the days."""
+    ushcn = {f"USC00{int(c):06d}" for c in _chronos_column("ushcn_daily", ["coop_id"])["coop_id"]}
+    ids, off = [], 0
+    while True:
+        url = ("https://www.ncei.noaa.gov/access/services/search/v1/data?dataset=daily-summaries&dataTypes=TMAX"
+               f"&startDate={start}T00:00:00&endDate={end}T00:00:00&bbox=49,-125,25,-67&limit=1000&offset={off}")
+        res = json.loads(cached("ushcn_other_old", f"search_{off:06d}.json", url).read_bytes())["results"]
+        ids += [r["name"][:-4] for r in res if r["name"].startswith("USC00")]
+        off += 1000
+        if not res or limit:
+            break
+    cand = [i for i in dict.fromkeys(ids) if i not in ushcn]
+    cand = list(np.random.default_rng(SEED).permutation(cand))[: (10 * limit if limit else 3 * n)]
+    wide = _ghcn_daily("ushcn_other_old", cand, ["TMAX"], "standard", None, start=start, end=end)["TMAX"]
+    rows = _coverage_rows(wide, min_coverage)[: limit or n]
+    write("ushcn_other_old", rows, "D", dict(source="https://www.ncei.noaa.gov/access/services/data/v1 daily-summaries "
+                                                    "TMAX (deg F), non-USHCN USC00 stations", period=[start, end],
+                                             candidates=len(cand), min_coverage=min_coverage, limit=limit))
+
+
 FETCHERS = {f.__name__: f for f in [
     favorita_sales, pems08, electricity_15min, ushcn_daily, london_smart_meters, wiki_daily_100k, solar_gift_hourly,
     boom_hourly, quitobench_hourly, sg_carpark, energinet_2026, usgs_discharge_2026, wiki_pageviews_2026, era5_2026,
     nyc_taxi_2026, ecobici_2026, uber_tlc_hourly_2026, uber_tlc_daily_2026, taxi_30min_2026,
-    pedestrian_counts_2026, ushcn_daily_2026, temperature_rain_2026, kdd_cup_london_2026, wind_farms_hourly_2026]}
+    pedestrian_counts_2026, ushcn_daily_2026, temperature_rain_2026, kdd_cup_london_2026, wind_farms_hourly_2026,
+    wiki_other_2018, ushcn_other_old]}
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

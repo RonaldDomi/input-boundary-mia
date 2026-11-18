@@ -1,0 +1,237 @@
+{
+  "status": "completed",
+  "started_at": "2026-11-18T16:48:09+00:00",
+  "ended_at": "2026-11-18T16:48:35+00:00",
+  "duration_s": 25.2,
+  "script": "src/measure_prefix.py",
+  "working_dir": "/Users/ronald/Desktop/Github/codec-ts",
+  "config": {
+    "out": "outputs/swap_smoke",
+    "models": [
+      "amazon/chronos-t5-mini"
+    ],
+    "target_seeds": [
+      2
+    ],
+    "n_targets": 30,
+    "sets": 5,
+    "shapes": [
+      "2x256"
+    ],
+    "prefixes": [
+      {
+        "name": "wiki:M",
+        "family": "wiki",
+        "kind": "M",
+        "source": "wiki_daily_100k",
+        "last": 1826,
+        "median_band": [
+          100,
+          2000
+        ],
+        "max_zero": 0.2
+      },
+      {
+        "name": "wiki:NM2026",
+        "family": "wiki",
+        "kind": "NM2026",
+        "source": "wiki_pageviews_2026",
+        "median_band": [
+          100,
+          2000
+        ],
+        "max_zero": 0.2
+      },
+      {
+        "name": "ushcn:M",
+        "family": "ushcn",
+        "kind": "M",
+        "source": "ushcn_daily",
+        "last": 1826,
+        "max_zero": 0.2
+      },
+      {
+        "name": "ushcn:NM2026",
+        "family": "ushcn",
+        "kind": "NM2026",
+        "source": "ushcn_daily_2026",
+        "max_zero": 0.2
+      },
+      {
+        "name": "uber:M",
+        "family": "uber",
+        "kind": "M",
+        "source": "uber_tlc_hourly",
+        "max_zero": 0.2
+      },
+      {
+        "name": "uber:NM2026",
+        "family": "uber",
+        "kind": "NM2026",
+        "source": "uber_tlc_hourly_2026",
+        "max_zero": 0.2
+      },
+      {
+        "name": "ped:M",
+        "family": "ped",
+        "kind": "M",
+        "source": "pedestrian_counts",
+        "max_zero": 0.2
+      },
+      {
+        "name": "ped:NM2026",
+        "family": "ped",
+        "kind": "NM2026",
+        "source": "pedestrian_counts_2026",
+        "max_zero": 0.2
+      },
+      {
+        "name": "aemo:M",
+        "family": "aemo",
+        "kind": "M",
+        "source": "wind_farms_hourly",
+        "max_zero": 0.2
+      },
+      {
+        "name": "aemo:NM2026",
+        "family": "aemo",
+        "kind": "NM2026",
+        "source": "wind_farms_hourly_2026",
+        "max_zero": 0.2
+      }
+    ],
+    "targets_per_batch": 64,
+    "datasets": [
+      "wiki_daily_100k",
+      "uber_tlc_hourly",
+      "traffic",
+      "m4_monthly",
+      "saugeenday"
+    ]
+  },
+  "code": {
+    "commit": "cdde00fdeb57d7167dcfd64df0e7b2729770d29d",
+    "branch": "master",
+    "uncommitted_changes": true,
+    "changed_files": [
+      "M src/fetch_data.py",
+      " M src/measure_prefix.py",
+      "?? docs/conversation-history.html",
+      "?? jobs/make_swap_configs.py",
+      "?? jobs/swap_base.json",
+      "?? jobs/swap_base.sh",
+      "?? jobs/swap_large.json",
+      "?? jobs/swap_large.sh",
+      "?? jobs/swap_mini.json",
+      "?? jobs/swap_mini.sh",
+      "?? jobs/swap_small.json",
+      "?? jobs/swap_small.sh",
+      "?? jobs/swap_smoke.json",
+      "?? notebooks/token_position.ipynb",
+      "?? src/conrecall_checks.py"
+    ]
+  },
+  "software": {
+    "python": "3.12.9",
+    "packages": {
+      "torch": "2.14.0",
+      "transformers": "5.17.0",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6",
+      "pyarrow": "25.0.1",
+      "huggingface-hub": "1.33.0"
+    },
+    "uv_lock_sha256": "fa55d63e5f65ca824467d68c4f31639b7aff3fc3af9cb9ac66f6df2711ed8661"
+  },
+  "hardware": {
+    "hostname": "staff-net-als-1095.intern.ethz.ch",
+    "user": "ronald",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "device": "mps"
+  },
+  "job_environment": {},
+  "data": {
+    "wiki_daily_100k": {
+      "path": "/Users/ronald/Desktop/Github/codec-ts/data/extra/wiki_daily_100k.parquet",
+      "revision": null,
+      "bytes": 9154044
+    },
+    "uber_tlc_hourly": {
+      "path": "/Users/ronald/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/uber_tlc_hourly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "traffic": {
+      "path": "/Users/ronald/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_traffic",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "m4_monthly": {
+      "path": "/Users/ronald/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/m4_monthly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "saugeenday": {
+      "path": "/Users/ronald/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/saugeenday/D/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 96016
+    },
+    "pedestrian_counts": {
+      "path": "/Users/ronald/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_pedestrian_counts",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "pedestrian_counts_2026": {
+      "path": "/Users/ronald/Desktop/Github/codec-ts/data/extra/pedestrian_counts_2026.parquet",
+      "revision": null,
+      "bytes": 998733
+    },
+    "uber_tlc_hourly_2026": {
+      "path": "/Users/ronald/Desktop/Github/codec-ts/data/extra/uber_tlc_hourly_2026.parquet",
+      "revision": null,
+      "bytes": 2084924
+    },
+    "ushcn_daily": {
+      "path": "/Users/ronald/Desktop/Github/codec-ts/data/extra/ushcn_daily.parquet",
+      "revision": null,
+      "bytes": 43823405
+    },
+    "ushcn_daily_2026": {
+      "path": "/Users/ronald/Desktop/Github/codec-ts/data/extra/ushcn_daily_2026.parquet",
+      "revision": null,
+      "bytes": 149218
+    },
+    "wiki_pageviews_2026": {
+      "path": "/Users/ronald/Desktop/Github/codec-ts/data/extra/wiki_pageviews_2026.parquet",
+      "revision": null,
+      "bytes": 156788
+    },
+    "wind_farms_hourly": {
+      "path": "/Users/ronald/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/wind_farms_hourly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "wind_farms_hourly_2026": {
+      "path": "/Users/ronald/Desktop/Github/codec-ts/data/extra/wind_farms_hourly_2026.parquet",
+      "revision": null,
+      "bytes": 8347453
+    },
+    "prefixes": {
+      "path": "config: prefixes",
+      "revision": null,
+      "bytes": null
+    },
+    "model:chronos-t5-mini": {
+      "path": "amazon/chronos-t5-mini",
+      "revision": null,
+      "bytes": null
+    }
+  },
+  "notes": {
+    "files_written": 5,
+    "files_skipped": 0,
+    "sequences": 7500,
+    "sequences_per_s": 352.1
+  },
+  "error": null
+}

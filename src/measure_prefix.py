@@ -62,7 +62,17 @@ def unit_kind(y, hours):
 
 
 def series_filter(source, spec, series):
-    """Indices of the source's series in the pool (all, one M4 part, or one kind of AEMO unit)."""
+    """Indices of the source's series in the pool (all, one M4 part, or one kind of AEMO unit); with "median_band"
+    [lo, hi] only series whose median (over the "last" window, if given) lies in the band."""
+    keep = _series_filter(source, spec, series)
+    if "median_band" in spec:
+        lo, hi = spec["median_band"]
+        w = spec.get("last")
+        keep = [j for j in keep if lo <= np.nanmedian(series[j][-w:] if w else series[j]) <= hi]
+    return keep
+
+
+def _series_filter(source, spec, series):
     if "part" in spec:
         lab = parts_of(source, "category")
         return [j for j in range(len(series)) if lab[j] == spec["part"]]
@@ -73,15 +83,19 @@ def series_filter(source, spec, series):
     return list(range(len(series)))
 
 
-def candidates(series, keep, L):
-    """(series, start, length) chunks of up to L values from the start of each kept series, not flat; only those
-    with the most observed values (at least 90% of the best chunk's), so a prefix holds as many values as the
-    source allows (gaps are masked, as in NH2's contexts)."""
+def candidates(series, keep, L, last=None, max_zero=None):
+    """(series, start, length) chunks of up to L values from the start of each kept series (or of its last `last`
+    values), not flat (and with at most `max_zero` zeros among the observed values, if given); only those with the
+    most observed values (at least 90% of the best chunk's), so a prefix holds as many values as the source allows
+    (gaps are masked, as in NH2's contexts)."""
     out = []
     for j in keep:
         y = series[j]
-        for a in range(0, len(y), L):
+        first = max(0, len(y) - last) if last else 0
+        for a in range(first, len(y), L):
             c = y[a: a + L]
+            if max_zero is not None and np.isfinite(c).any() and np.nanmean(c[np.isfinite(c)] == 0) > max_zero:
+                continue
             if np.isfinite(c).any() and np.nanstd(c) > 0:
                 out.append((j, a, len(c), int(np.isfinite(c).sum())))
     if not out:
@@ -98,8 +112,11 @@ def touches(piece, target):
 def prefix_sets(source, spec, shape, n_sets, series, source_targets):
     """n_sets lists of pieces (series, start, length) for one source, filter and shape."""
     L, count = SHAPES[shape]
-    cands = candidates(series, series_filter(source, spec, series), L)
+    cands = candidates(series, series_filter(source, spec, series), L, spec.get("last"), spec.get("max_zero"))
     flt = spec.get("part") or spec.get("units") or ""
+    extra = [f"{k}={spec[k]}" for k in ("last", "median_band", "max_zero") if k in spec]
+    if extra:                       # only the prefix-swap specs have these; the map runs' seeds are unchanged
+        flt = "|".join([flt] + extra)
     order = np.random.default_rng([zlib.crc32(source.encode()), zlib.crc32(flt.encode()), L, count]).permutation(
         len(cands))
     free = [cands[k] for k in order if not any(touches(cands[k], t) for t in source_targets)]
@@ -146,15 +163,17 @@ def main():
     config = M.read_config()
     out = Path(config["out"])
     out.mkdir(parents=True, exist_ok=True)
-    pmap = json.loads(Path(config["map"]).read_text())["map"]
+    pmap = json.loads(Path(config["map"]).read_text())["map"] if "map" in config else None
+    plist = config.get("prefixes")      # prefix-swap runs: the same named prefixes for every target
     datasets, n_sets, shapes = config["datasets"], config["sets"], config["shapes"]
     with RunRecord(out, config) as record:
         check_same_settings(out, config)
         torch.backends.cuda.matmul.allow_tf32 = False
-        sources = {pmap[d][s]["source"] for d in datasets for s in ("nm", "m")}
+        sources = ({sp["source"] for sp in plist} if plist else {pmap[d][s]["source"] for d in datasets
+                                                                for s in ("nm", "m")})
         for name in dict.fromkeys(datasets + sorted(sources)):
             record.add_data(name, download(name))
-        record.add_data("map", config["map"])
+        record.add_data("prefixes", config.get("map") or "config: prefixes")
         series_cache, target_cache, set_cache = {}, {}, {}
 
         def series_of(name):
@@ -172,6 +191,7 @@ def main():
             return target_cache[name, seed]
 
         def sets_of(spec, shape, seed):
+            spec = {k: v for k, v in spec.items() if k not in ("name", "kind", "family", "why")}
             key = (json.dumps(spec, sort_keys=True), shape, seed)
             if key not in set_cache:
                 src = spec["source"]
@@ -198,8 +218,12 @@ def main():
                         print(f"  {name}: no targets", flush=True)
                         continue
                     # every prefix of this dataset, then the targets they touch
-                    conds = [(side, k, shape, pmap[name][side], sets_of(pmap[name][side], shape, seed)[k])
-                             for side in ("nm", "m") for shape in shapes for k in range(n_sets)]
+                    if plist:
+                        conds = [(sp["name"], k, shape, sp, sets_of(sp, shape, seed)[k])
+                                 for sp in plist for shape in shapes for k in range(n_sets)]
+                    else:
+                        conds = [(side, k, shape, pmap[name][side], sets_of(pmap[name][side], shape, seed)[k])
+                                 for side in ("nm", "m") for shape in shapes for k in range(n_sets)]
                     own = [p for _, _, _, spec, pieces in conds if spec["source"] == name for p in pieces]
                     kept = np.array([not any(touches(p, t) for p in own) for t in zip(tg.pool_index, tg.start)])
                     idx = np.flatnonzero(kept)
@@ -214,6 +238,7 @@ def main():
                         lp_rows += [dict(target=int(i), side=side, set=k, shape=shape, logprobs=lp[r].tolist())
                                     for r, i in enumerate(idx)]
                         pre_rows.append(dict(side=side, set=k, shape=shape, source=spec["source"], kind=spec["kind"],
+                                             family=spec.get("family", ""),
                                              filter=spec.get("part") or spec.get("units") or "",
                                              series=[int(p[0]) for p in pieces], start=[int(p[1]) for p in pieces],
                                              length=[int(p[2]) for p in pieces],

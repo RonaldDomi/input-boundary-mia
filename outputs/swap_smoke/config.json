@@ -1,0 +1,104 @@
+{
+  "out": "outputs/swap_smoke",
+  "models": [
+    "amazon/chronos-t5-mini"
+  ],
+  "target_seeds": [
+    2
+  ],
+  "n_targets": 30,
+  "sets": 5,
+  "shapes": [
+    "2x256"
+  ],
+  "prefixes": [
+    {
+      "name": "wiki:M",
+      "family": "wiki",
+      "kind": "M",
+      "source": "wiki_daily_100k",
+      "last": 1826,
+      "median_band": [
+        100,
+        2000
+      ],
+      "max_zero": 0.2
+    },
+    {
+      "name": "wiki:NM2026",
+      "family": "wiki",
+      "kind": "NM2026",
+      "source": "wiki_pageviews_2026",
+      "median_band": [
+        100,
+        2000
+      ],
+      "max_zero": 0.2
+    },
+    {
+      "name": "ushcn:M",
+      "family": "ushcn",
+      "kind": "M",
+      "source": "ushcn_daily",
+      "last": 1826,
+      "max_zero": 0.2
+    },
+    {
+      "name": "ushcn:NM2026",
+      "family": "ushcn",
+      "kind": "NM2026",
+      "source": "ushcn_daily_2026",
+      "max_zero": 0.2
+    },
+    {
+      "name": "uber:M",
+      "family": "uber",
+      "kind": "M",
+      "source": "uber_tlc_hourly",
+      "max_zero": 0.2
+    },
+    {
+      "name": "uber:NM2026",
+      "family": "uber",
+      "kind": "NM2026",
+      "source": "uber_tlc_hourly_2026",
+      "max_zero": 0.2
+    },
+    {
+      "name": "ped:M",
+      "family": "ped",
+      "kind": "M",
+      "source": "pedestrian_counts",
+      "max_zero": 0.2
+    },
+    {
+      "name": "ped:NM2026",
+      "family": "ped",
+      "kind": "NM2026",
+      "source": "pedestrian_counts_2026",
+      "max_zero": 0.2
+    },
+    {
+      "name": "aemo:M",
+      "family": "aemo",
+      "kind": "M",
+      "source": "wind_farms_hourly",
+      "max_zero": 0.2
+    },
+    {
+      "name": "aemo:NM2026",
+      "family": "aemo",
+      "kind": "NM2026",
+      "source": "wind_farms_hourly_2026",
+      "max_zero": 0.2
+    }
+  ],
+  "targets_per_batch": 64,
+  "datasets": [
+    "wiki_daily_100k",
+    "uber_tlc_hourly",
+    "traffic",
+    "m4_monthly",
+    "saugeenday"
+  ]
+}
