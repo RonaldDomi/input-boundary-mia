@@ -39,15 +39,15 @@ def lowest_mean(x, k=K):
     return np.sort(x, axis=1)[:, :m].mean(1)
 
 
-def target_scores(lp_path, nb_path):
+def target_scores(lp_path, nb_path, skip=SKIP):
     t = pq.read_table(lp_path).to_pandas()
-    lp, mu, sd = (np.stack(t[c].to_numpy())[:, SKIP:].astype(np.float64) for c in ["logprobs", "mu", "sigma"])
-    lab = np.stack(t.labels.to_numpy())[:, SKIP:].astype(np.int16)
+    lp, mu, sd = (np.stack(t[c].to_numpy())[:, skip:].astype(np.float64) for c in ["logprobs", "mu", "sigma"])
+    lab = np.stack(t.labels.to_numpy())[:, skip:].astype(np.int16)
     T = pd.DataFrame({"target": t.target, "loss": lp.mean(1), "mink": lowest_mean(lp),
                       "minkpp": lowest_mean((lp - mu) / np.maximum(sd, 1e-12)),
                       "zlib": lp.mean(1) / np.array([len(zlib.compress(r.tobytes())) for r in lab])})
     nb = pq.read_table(nb_path).to_pandas()
-    nb["m"] = [float(np.mean(v[SKIP:])) for v in nb.logprobs]
+    nb["m"] = [float(np.mean(v[skip:])) for v in nb.logprobs]
     per = nb.groupby(["target", "alpha"]).m.mean().unstack()                    # target x alpha
     for a in per.columns:
         T[f"nn_{a:g}"] = T.loss.to_numpy() - per[a].reindex(T.target).to_numpy()

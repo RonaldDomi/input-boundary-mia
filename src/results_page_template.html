@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Context Help by Dataset</title>
+<title>Chronos-T5 Results</title>
 <style>
 :root { --page:#f7f6f2; --surface:#fcfcfb; --card:#ffffff; --text:#0b0b0b; --text2:#52514e; --muted:#7a7972; --line:#e1e0d9;
   --axis:#c3c2b7; --grid:#ecebe6; --track:#e9eef6; --blue:#2a78d6; --tint:#eef3fa;
@@ -57,6 +57,10 @@ section { display:none; padding:18px 0 60px; } section.on { display:block; }
 .scroll { overflow-x:auto; }
 svg.box { display:block; width:100%; }
 svg text { font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; fill:var(--text2); }
+.panels { display:grid; grid-template-columns:1fr 1fr; gap:18px 26px; }
+.panel .phead { display:flex; justify-content:space-between; align-items:baseline; gap:8px; } .panel .phead b { font-size:0.95rem; }
+.panel .what { color:var(--text2); font-size:0.8rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.panel select { font:inherit; font-size:0.78rem; padding:2px 6px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--text); }
 .dot { cursor:pointer; } svg.focus .dot { opacity:.12; } svg.focus .dot.hl { opacity:1; } svg.focus .bx { opacity:.35; }
 #tip { position:fixed; pointer-events:none; background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:8px;
   padding:8px 10px; font-size:0.8rem; box-shadow:0 4px 18px rgba(0,0,0,.12); display:none; z-index:20; max-width:340px; }
@@ -70,7 +74,7 @@ dl { display:grid; grid-template-columns:190px 1fr; gap:4px 14px; font-size:0.86
 dt { font-weight:600; } dd { margin:0; color:var(--text2); }
 code { font:0.78rem ui-monospace,Menlo,monospace; color:var(--text2); }
 ul { margin:6px 0; padding-left:20px; }
-@media (max-width:760px) { .row, .axis { grid-template-columns:120px 1fr 80px; } dl { grid-template-columns:1fr; } .tiles { grid-template-columns:1fr 1fr; } }
+@media (max-width:760px) { .panels { grid-template-columns:1fr; } .row, .axis { grid-template-columns:120px 1fr 80px; } dl { grid-template-columns:1fr; } .tiles { grid-template-columns:1fr 1fr; } }
 </style>
 </head>
 <body>
@@ -91,7 +95,6 @@ ul { margin:6px 0; padding-left:20px; }
 <div class="card">
 <h2>How much does it help or hurt? <span class="lab" id="much-model"></span></h2>
 <div class="tiles" id="tiles"></div>
-<div class="controls"><span>Score:</span><button class="btn on" data-mode="skip1">without the first value</button><button class="btn" data-mode="all">all 64 values</button></div>
 <svg class="box" id="boxplot" viewBox="0 0 1300 470" style="width:100%;height:auto" role="img" aria-label="Change per value, one box per dataset"></svg>
 <div class="key2"><span id="clipped"></span></div>
 </div>
@@ -100,11 +103,10 @@ ul { margin:6px 0; padding-left:20px; }
 
 <section id="models">
 <div class="card">
-<h2>Across the four model sizes (CoDeC Figure 3 layout)</h2>
-<p class="note">One column per model; every dot is one dataset (its share of targets hurt by the context); red = seen, blue = unseen; the AUC is above each column. <b>Cumulative</b> pools all model–dataset pairs (each dataset appears 4 times, so its dots are not independent). Hover a dot to highlight the same dataset in every column (its name appears above the mouse); click to keep it highlighted while the mouse is in the plot.</p>
-<div class="controls"><span>Score:</span><button class="btn on" data-mode="skip1">without the first value</button><button class="btn" data-mode="all">all 64 values</button>
-<span style="margin-left:14px">Dataset:</span><select id="pick" style="font:inherit;font-size:0.84rem;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text)"><option value="">— hover a dot, or pick one —</option></select></div>
-<div class="scroll"><svg class="box" id="fig3" viewBox="0 0 1060 470" style="min-width:760px" role="img" aria-label="Share of targets hurt per dataset for four model sizes and pooled"></svg></div>
+<h2>CoDeC and the competitors across the four model sizes (CoDeC Figure 3 layout)</h2>
+<p class="note">One panel per method. Inside a panel: one column per model size; every dot is one dataset (red = seen, blue = unseen); the AUC is above each column; <b>Cumulative</b> pools the four sizes (each dataset appears 4 times, so its dots are not independent). <b>CoDeC</b> uses a context in front; the competitors score each target <b>alone</b> (nothing in front). Higher = looks more seen. For noisy neighbours, choosing the noise strength after seeing the results is optimistic. Hover a dot to follow the same dataset in every panel.</p>
+<div class="controls"><span>Dataset:</span><select id="pick" style="font:inherit;font-size:0.84rem;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text)"><option value="">— hover a dot, or pick one —</option></select></div>
+<div class="panels" id="panels"></div>
 <div class="key2"><span><i style="width:11px;height:11px;border-radius:50%;background:var(--seen-c)"></i>seen by Chronos-T5 (20)</span><span><i style="width:11px;height:11px;border-radius:50%;background:var(--unseen-c)"></i>unseen (23)</span><span>box: middle half of the datasets, line: median, whiskers: up to 1.5 box-lengths</span></div>
 </div>
 </section>
@@ -128,17 +130,17 @@ ul { margin:6px 0; padding-left:20px; }
 <li><b>Target:</b> the first 64 values of a random piece; up to 1,000 per dataset (target seed 2); nothing of its own past is given.</li>
 <li><b>Context:</b> one other random piece of the same dataset, up to 512 values, never the target's own piece or the one next to it; 5 different ones per target, averaged. The same targets and contexts are used for every model size.</li>
 <li><b>Scaling (version S5):</b> context and target are each divided by their own typical size before the model reads them.</li>
-<li><b>Hurt / helped:</b> the averaged change with context is below / above zero. The share of targets hurt is the main score (the first value left out; all 64 values as the second version).</li>
+<li><b>Hurt / helped:</b> the averaged change with context is below / above zero. The share of targets hurt is the main score (the first value left out).</li>
 </ul>
 <h2 style="margin-top:14px">Main results and caveats</h2>
 <ul>
-<li>Seen datasets are hurt more often than unseen ones in every size: AUC 0.73 (mini), 0.76 (small), 0.79 (base), 0.82 (large), all significant; the check without mixed datasets, with one score per source family and without contexts from the target's own series all hold. The plain prediction quality (loss) does not separate seen from unseen (AUC about 0.5).</li>
+<li>Seen datasets are hurt more often than unseen ones in every size: AUC 0.73 (mini), 0.76 (small), 0.79 (base), 0.82 (large), all significant; the check without mixed datasets, with one score per source family and without contexts from the target's own series all hold. Scores of the target alone (loss, Min-K%, zlib) do not separate seen from unseen (AUC 0.44–0.53 in every size). The best competitors, Min-K%++ (0.56–0.70) and noisy neighbours at noise 1× (0.44 for mini to 0.67 for large), stay below CoDeC in every size (tab 2).</li>
 <li>Uncertainty is wide with 43 datasets (e.g. large 0.82, range 0.67–0.95), so "higher with model size" is a trend, not a finding.</li>
 <li>Count-type datasets (taxi, bikes, Uber, solar, M5) are hurt about 100% whether seen or not: the share score has a ceiling there; the average change (tab 1) does not.</li>
 <li>The controlled fine-tuning test on Chronos-T5-small did not show that the score follows training significantly (<a href="docs/finetuning-e4.html">docs/finetuning-e4.html</a>). The 2026 twins are mixed (Wikipedia as expected; taxi and bikes not).</li>
 <li>Scaling S5 and leaving out the first value were chosen after seeing earlier results.</li>
 </ul>
-<p class="note">Built by <code>src/build_datasets_page.py</code> from <code>outputs/nh2_{mini,small,base,large}_s5</code> and <code>outputs/nh2_analysis/datasets_meta.csv</code>. Full results: <a href="docs/nh2-results.html">docs/nh2-results.html</a>. An earlier version of this page showed a 10-dataset illustration computed on the Mac (git history; <code>figures/9_dataset_circles/</code>).</p>
+<p class="note">Built by <code>src/build_results_page.py</code> from <code>outputs/nh2_{mini,small,base,large}_s5</code>, the target-alone runs <code>outputs/alone_{mini,small,base,large}</code> (jobs 1221–1224) and <code>outputs/nh2_analysis/datasets_meta.csv</code>. Full results: <a href="docs/nh2-results.html">docs/nh2-results.html</a>. An earlier version of this page showed a 10-dataset illustration computed on the Mac (git history; <code>figures/9_dataset_circles/</code>).</p>
 </div>
 </section>
 <section id="auc">
@@ -188,7 +190,7 @@ function drawTiles() {
   tiles.innerHTML = SIZES.map(([s, p]) => {
     const seen = AB.filter(d => d.label === "seen").map(d => d.models[s].hurt_skip1), uns = AB.filter(d => d.label === "unseen").map(d => d.models[s].hurt_skip1);
     const [lo, hi] = bootAUC(seen, uns);
-    return `<div class="tile pick${s === model ? " on" : ""}" data-m="${s}" role="button" tabindex="0" title="Show T5-${s} in the chart below"><div class="k">AUC, T5-${s} (${p})</div><div class="v">${auc(seen, uns).toFixed(2)}</div><div class="k">range ${lo.toFixed(2)}–${hi.toFixed(2)}</div><div class="act">${s === model ? "● shown below" : "○ click to show below"}</div></div>`;
+    return `<div class="tile pick${s === model ? " on" : ""}" data-m="${s}" role="button" tabindex="0" title="Show T5-${s} in the chart below"><div class="k">AUC, T5-${s} (${p})</div><div class="v">${auc(seen, uns).toFixed(2)}</div><div class="k">range ${lo.toFixed(2)}–${hi.toFixed(2)}</div></div>`;
   }).join("");
   tiles.querySelectorAll(".tile.pick").forEach(t => { const go = () => { model = t.dataset.m; drawAll(); };
     t.addEventListener("click", go); t.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }); });
@@ -237,79 +239,106 @@ function drawMuch() {
   pcols.forEach((p, j) => draw(cols.length + j, "Cumulative: " + p.label, p.label, p.q, p.dots, null));
   document.getElementById("clipped").textContent = clipped ? `${clipped} drawn targets lie beyond the axis and are not shown` : "";
   const ms = quant(AB.filter(d => d.label === "seen").map(med), .5), mu = quant(AB.filter(d => d.label === "unseen").map(med), .5);
-  document.getElementById("note-much").textContent = `${label(model)}: the median dataset changes by ${f2(ms)} per value if seen and ${f2(mu)} if unseen (${k === "skip1" ? "without the first value" : "all 64 values"}).`;
+  document.getElementById("note-much").textContent = `${label(model)}: the median dataset changes by ${f2(ms)} per value if seen and ${f2(mu)} if unseen (without the first value).`;
 }
 
-// 3 · across models (Figure 3)
-let figMode = "skip1", pinned = null;
-const fig = document.getElementById("fig3");
-const dotsBy = {};
-function drawFig() {
-  fig.innerHTML = ""; for (const k in dotsBy) delete dotsBy[k];
-  const key = `hurt_${figMode}`;
-  const L = 70, R = 1040, T = 40, B = 400;
-  const cols = SIZES.map(([s, p]) => ({key: s, label: [`T5 ${s}`, `(${p})`]})).concat([{key: "pooled", label: ["Cumulative", "(4 models)"]}]);
+// 2 · Figure 3: one panel per method, one column per model size + cumulative
+let nnA = "1", pinned = null;
+const NN = ["1", "1.5", "2", "3", "4", "6"];
+const PANELS = [
+  {key: "share", name: "CoDeC", what: "share of targets hurt by a context in front", fixed: true},
+  {key: "loss", name: "Loss", what: "average log-prob of the target's values"},
+  {key: "mink", name: "Min-K%", what: "average log-prob of its worst 20% of values"},
+  {key: "minkpp", name: "Min-K%++", what: "worst 20%, each value compared with the whole prediction"},
+  {key: "zlib", name: "zlib", what: "loss ÷ compressed size of the target"},
+  {key: "nn", name: "Noisy neighbours", what: "target minus 10 copies with noise inside the model"}];
+const panelVal = (P, d, s) => P.key === "share" ? d.models[s].hurt_skip1 : d.models[s].comp_skip1[P.key === "nn" ? `nn_${nnA}` : P.key];
+const dotsBy = {}, panelSvgs = [];
+const hash = str => { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 1000) / 1000; };
+function niceTicks(lo, hi) {
+  const raw = (hi - lo) / 6, mag = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(x => x >= raw);
+  const t = []; for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-6; v += step) t.push(v);
+  return [t, Math.max(0, -Math.floor(Math.log10(step) + 1e-9) + (step / mag === 2.5 ? 1 : 0))];
+}
+function drawPanels() {
+  const box = document.getElementById("panels"); box.innerHTML = ""; panelSvgs.length = 0;
+  for (const k in dotsBy) delete dotsBy[k];
+  PANELS.forEach(P => {
+    const div = document.createElement("div"); div.className = "panel";
+    div.innerHTML = `<div class="phead"><b>${P.name}</b>` + (P.key === "nn" ? `<span class="lab">noise <select>${NN.map(a => `<option${a === nnA ? " selected" : ""} value="${a}">${a}×</option>`).join("")}</select></span>` : "") + `</div><div class="what">${P.what}</div>`;
+    box.appendChild(div);
+    const sel = div.querySelector("select"); if (sel) sel.addEventListener("change", () => { nnA = sel.value; drawPanels(); });
+    const svg = el("svg", {class: "box", viewBox: "0 0 520 320", role: "img", "aria-label": `${P.name}: score per dataset, seen vs unseen, four model sizes and pooled`}, div);
+    drawPanel(svg, P); panelSvgs.push(svg);
+  });
+  if (pinned) showDs(pinned);
+}
+function drawPanel(svg, P) {
+  const L = 54, R = 512, T = 34, B = 262;
+  const cols = SIZES.map(([s, p]) => ({key: s, label: [s, `(${p})`]})).concat([{key: "pooled", label: ["Cumulative", ""]}]);
   const slot = (R - L) / (cols.length + 0.35);
   cols.forEach((c, i) => c.x = L + slot * (i + 0.5) + (c.key === "pooled" ? slot * 0.35 : 0));
-  const Y = v => B - (v + 0.03) / 1.06 * (B - T);
-  for (let v = 0; v <= 1.0001; v += 0.2) { el("line", {x1: L, x2: R, y1: Y(v), y2: Y(v), stroke: "var(--grid)"}, fig);
-    el("text", {x: L - 8, y: Y(v) + 4, "text-anchor": "end"}, fig, v.toFixed(1)); }
-  el("text", {transform: `translate(16,${(T + B) / 2}) rotate(-90)`, "text-anchor": "middle"}, fig, "share of targets hurt by the context");
+  const all = AB.flatMap(d => SIZES.map(([s]) => panelVal(P, d, s)));
+  let lo = Math.min(...all), hi = Math.max(...all);
+  if (P.fixed) { lo = 0; hi = 1; } else { const pad = (hi - lo) * 0.04; lo -= pad; hi += pad; }
+  const [ticks, dec] = P.fixed ? [[0, .2, .4, .6, .8, 1], 1] : niceTicks(lo, hi);
+  const Y = v => B - (v - lo) / (hi - lo) * (B - T);
+  ticks.forEach(v => { el("line", {x1: L, x2: R, y1: Y(v), y2: Y(v), stroke: "var(--grid)"}, svg);
+    el("text", {x: L - 6, y: Y(v) + 4, "text-anchor": "end"}, svg, v.toFixed(dec)); });
   const sep = (cols[3].x + cols[4].x) / 2 - slot * 0.05;
-  el("line", {x1: sep, x2: sep, y1: T - 22, y2: B, stroke: "var(--muted)", "stroke-dasharray": "4 4"}, fig);
-  const links = el("g", {}, fig);
-  const hash = str => { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 1000) / 1000; };
+  el("line", {x1: sep, x2: sep, y1: T - 22, y2: B, stroke: "var(--muted)", "stroke-dasharray": "4 4"}, svg);
+  svg._links = el("g", {}, svg);
   const boxF = (vals, x, color) => { const s = [...vals].sort((a, b) => a - b), q1 = quant(s, .25), q2 = quant(s, .5), q3 = quant(s, .75), iqr = q3 - q1;
-    const lo = s.find(v => v >= q1 - 1.5 * iqr), hi = [...s].reverse().find(v => v <= q3 + 1.5 * iqr), w = slot * 0.24;
-    const g = el("g", {class: "bx", stroke: color, fill: "none", "stroke-width": 1.4}, fig);
+    const lo = s.find(v => v >= q1 - 1.5 * iqr), hi = [...s].reverse().find(v => v <= q3 + 1.5 * iqr), w = slot * 0.26;
+    const g = el("g", {class: "bx", stroke: color, fill: "none", "stroke-width": 1.3}, svg);
     el("rect", {x: x - w / 2, y: Y(q3), width: w, height: Math.max(1, Y(q1) - Y(q3))}, g);
     el("line", {x1: x - w / 2, x2: x + w / 2, y1: Y(q2), y2: Y(q2), "stroke-width": 2.2}, g);
     el("line", {x1: x, x2: x, y1: Y(q3), y2: Y(hi)}, g); el("line", {x1: x, x2: x, y1: Y(q1), y2: Y(lo)}, g); };
   cols.forEach(c => {
-    const pts = c.key === "pooled" ? AB.flatMap(d => SIZES.map(([s]) => ({d, v: d.models[s][key], s}))) : AB.map(d => ({d, v: d.models[c.key][key], s: c.key}));
-    const off = slot * 0.17;
+    const pooled = c.key === "pooled";
+    const pts = pooled ? AB.flatMap(d => SIZES.map(([s]) => ({d, v: panelVal(P, d, s), s}))) : AB.map(d => ({d, v: panelVal(P, d, c.key), s: c.key}));
+    const off = slot * 0.18;
     [["unseen", -off, "var(--unseen-c)"], ["seen", off, "var(--seen-c)"]].forEach(([g, o, color]) => {
       const gp = pts.filter(p => p.d.label === g);
       boxF(gp.map(p => p.v), c.x + o, color);
       gp.forEach(p => {
-        const circ = el("circle", {class: "dot", cx: c.x + o + (hash(p.d.id + p.s) - 0.5) * slot * 0.16, cy: Y(p.v), r: c.key === "pooled" ? 3.2 : 4.2,
-          fill: color, "fill-opacity": c.key === "pooled" ? .5 : .7, "data-col": c.key, "data-id": p.d.id}, fig);
+        const circ = el("circle", {class: "dot", cx: c.x + o + (hash(p.d.id + p.s) - 0.5) * slot * 0.18, cy: Y(p.v), r: pooled ? 2.4 : 3.2,
+          fill: color, "fill-opacity": pooled ? .5 : .7, "data-col": c.key, "data-id": p.d.id}, svg);
         (dotsBy[p.d.id] = dotsBy[p.d.id] || []).push(circ);
-        circ.addEventListener("mouseenter", () => { if (!pinned) showDs(p.d.id, links); });
-        circ.addEventListener("mouseleave", () => { if (!pinned) showDs(null, links); });
-        circ.addEventListener("click", () => { pinned = pinned === p.d.id ? null : p.d.id; document.getElementById("pick").value = pinned || ""; showDs(pinned, links); });
+        circ.addEventListener("mouseenter", () => { if (!pinned) showDs(p.d.id); });
+        circ.addEventListener("mouseleave", () => { if (!pinned) showDs(null); });
+        circ.addEventListener("click", () => { pinned = pinned === p.d.id ? null : p.d.id; pick.value = pinned || ""; showDs(pinned); });
       });
     });
     const sv = pts.filter(p => p.d.label === "seen").map(p => p.v), uv = pts.filter(p => p.d.label === "unseen").map(p => p.v);
-    el("text", {x: c.x, y: T - 16, "text-anchor": "middle", style: "fill:var(--text);font-weight:700;font-size:14px"}, fig, auc(sv, uv).toFixed(2));
-    c.label.forEach((t, j) => el("text", {x: c.x, y: B + 22 + 16 * j, "text-anchor": "middle", style: j ? "" : "fill:var(--text)"}, fig, t));
+    el("text", {x: c.x, y: T - 14, "text-anchor": "middle", style: "fill:var(--text);font-weight:700;font-size:13px"}, svg, auc(sv, uv).toFixed(2));
+    c.label.forEach((t, j) => el("text", {x: c.x, y: B + 20 + 15 * j, "text-anchor": "middle", style: j ? "font-size:11px" : "fill:var(--text)"}, svg, t));
   });
-  fig._over = el("g", {style: "pointer-events:none"}, fig);   // highlighted copies, above everything
-  fig._links = links;
-  if (pinned) showDs(pinned, links);
+  svg._over = el("g", {style: "pointer-events:none"}, svg);   // highlighted copies, above everything
 }
 function nameTip(e, d) {                                       // the dataset's name, just above the mouse
   tipEl.innerHTML = `<b>${d.name}</b> <span style="color:var(--text2)">${d.label}</span>`; tipEl.style.display = "block";
   tipEl.style.left = Math.max(4, e.clientX - tipEl.offsetWidth / 2) + "px"; tipEl.style.top = (e.clientY - tipEl.offsetHeight - 12) + "px";
 }
-function showDs(id, links) {
-  fig.classList.toggle("focus", !!id);
-  fig._over.innerHTML = "";
-  links.innerHTML = "";
-  if (!id) return;
-  const d = DATA.find(x => x.id === id), sizeDots = dotsBy[id].filter(c => c.dataset.col !== "pooled");
-  el("polyline", {points: sizeDots.map(c => `${c.getAttribute("cx")},${c.getAttribute("cy")}`).join(" "), fill: "none",
-    stroke: d.label === "seen" ? "var(--seen-c)" : "var(--unseen-c)", "stroke-width": 2, "stroke-opacity": .8}, links);
-  dotsBy[id].forEach(c => { const k = c.cloneNode(); k.classList.add("hl"); k.setAttribute("r", c.dataset.col === "pooled" ? 5 : 6.5);
-    k.setAttribute("stroke", "var(--text)"); k.setAttribute("stroke-width", 1.5); fig._over.appendChild(k); });
+function showDs(id) {
+  const d = id && DATA.find(x => x.id === id);
+  panelSvgs.forEach(svg => {
+    svg.classList.toggle("focus", !!id); svg._over.innerHTML = ""; svg._links.innerHTML = "";
+    if (!id) return;
+    const mine = dotsBy[id].filter(c => c.ownerSVGElement === svg);
+    el("polyline", {points: mine.filter(c => c.dataset.col !== "pooled").map(c => `${c.getAttribute("cx")},${c.getAttribute("cy")}`).join(" "), fill: "none",
+      stroke: d.label === "seen" ? "var(--seen-c)" : "var(--unseen-c)", "stroke-width": 2, "stroke-opacity": .8}, svg._links);
+    mine.forEach(c => { const k = c.cloneNode(); k.classList.add("hl"); k.setAttribute("r", c.dataset.col === "pooled" ? 4 : 5.5);
+      k.setAttribute("stroke", "var(--text)"); k.setAttribute("stroke-width", 1.5); svg._over.appendChild(k); });
+  });
 }
-const pick = document.getElementById("pick");
+const pick = document.getElementById("pick"), panelsEl = document.getElementById("panels");
 [...AB].sort((a, b) => a.label.localeCompare(b.label) || a.name.localeCompare(b.name)).forEach(d => {
   const o = document.createElement("option"); o.value = d.id; o.textContent = `${d.name} (${d.label})`; pick.appendChild(o); });
-pick.addEventListener("change", () => { pinned = pick.value || null; showDs(pinned, fig._links); });
-// leaving the plot clears the highlight, also a clicked or picked one
-fig.addEventListener("mouseleave", () => { pinned = null; pick.value = ""; showDs(null, fig._links); tipEl.style.display = "none"; });
-fig.addEventListener("mousemove", e => { const id = e.target.dataset && e.target.dataset.id;
+pick.addEventListener("change", () => { pinned = pick.value || null; showDs(pinned); });
+// leaving the panels clears the highlight, also a clicked or picked one
+panelsEl.addEventListener("mouseleave", () => { pinned = null; pick.value = ""; showDs(null); tipEl.style.display = "none"; });
+panelsEl.addEventListener("mousemove", e => { const id = e.target.dataset && e.target.dataset.id;
   if (id) nameTip(e, DATA.find(x => x.id === id)); else tipEl.style.display = "none"; });
 
 // 4 · table
@@ -325,9 +354,6 @@ function drawTable() {
 }
 
 function drawAll() { drawTiles(); drawMuch(); }
-for (const [sec, set] of [["much", m => { muchMode = m; drawMuch(); }], ["models", m => { figMode = m; drawFig(); }]])
-  document.querySelectorAll(`#${sec} .controls .btn`).forEach(b => b.addEventListener("click", () => {
-    document.querySelectorAll(`#${sec} .controls .btn`).forEach(x => x.classList.toggle("on", x === b)); set(b.dataset.mode); }));
 document.querySelectorAll("#tabs .btn[data-t]").forEach(b => b.addEventListener("click", () => {
   document.querySelectorAll("main section").forEach(s => s.classList.toggle("on", s.id === b.dataset.t));
   document.querySelectorAll("#tabs .btn[data-t]").forEach(x => x.classList.toggle("on", x === b));
@@ -362,7 +388,7 @@ SIZES.forEach(([s]) => { const sv = AB.filter(d => d.label === "seen").map(d => 
   b.textContent = `T5-${s} ${v.toFixed(2)}`; b.addEventListener("click", () => { aucr.value = v.toFixed(2); drawAuc(); }); ab.appendChild(b); });
 aucr.addEventListener("input", drawAuc);
 drawAuc();
-drawAll(); drawFig(); drawTable();
+drawAll(); drawPanels(); drawTable();
 const start = document.querySelector(`#tabs .btn[data-t="${location.hash.slice(1)}"]`); if (start) start.click();
 </script>
 </body>

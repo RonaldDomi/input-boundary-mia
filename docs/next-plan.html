@@ -63,8 +63,8 @@ code { font:0.82rem ui-monospace,Menlo,monospace; color:var(--text2); }
 <div class="scroll"><table>
 <tr><th>Idea</th><th>What it is, in one line</th><th>Models</th><th>Status</th></tr>
 <tr><td>ReCaLL &amp; Con-ReCall, redone</td><td>Run both again without the target's own past, with prefixes chosen <b>exactly as the papers say</b></td><td>T5 sizes</td><td>prefix decisions pending (Ronald)</td></tr>
-<tr><td>Extra scores</td><td>Standard scores next to ours: plain loss, Min-K%, Min-K%++, zlib ratio</td><td>T5 sizes</td><td>queued 2026-11-17 (jobs 1221–1224, src/measure_alone.py)</td></tr>
-<tr><td>Noisy neighbours</td><td>Slightly changed copies of the target: does its probability stand out more on seen data?</td><td>T5 first, then others</td><td>option B, 10 neighbours; queued with the extra scores (jobs 1221–1224)</td></tr>
+<tr><td>Extra scores</td><td>Standard scores next to ours: plain loss, Min-K%, Min-K%++, zlib ratio</td><td>T5 sizes</td><td>in the GPU queue (jobs 1221–1224)</td></tr>
+<tr><td>Noisy neighbours</td><td>Slightly changed copies of the target: does its probability stand out more on seen data?</td><td>T5 first, then others</td><td>option B, 10 neighbours; in the GPU queue (jobs 1221–1224)</td></tr>
 <tr><td>Anti-CoDeC</td><td>Swap contexts between a seen and an unseen dataset (the other diagonal of the 2 × 2 table)</td><td>T5</td><td>idea, not designed yet</td></tr>
 <tr><td>More pieces in front</td><td>1, 2, 4… context pieces in front, to recreate CoDeC's Figure 9a</td><td>T5</td><td>later, not in the next jobs</td></tr>
 <tr><td>Context length</td><td>The same context cut to 64, 128 and 256 values (we have 0 and 512): CoDeC's Figure 9a, right panel</td><td>T5 sizes</td><td>later, not in the next jobs</td></tr>
@@ -76,10 +76,25 @@ code { font:0.82rem ui-monospace,Menlo,monospace; color:var(--text2); }
 </table></div>
 </div>
 <div class="card">
+<h2>Jobs in the GPU queue</h2>
+<p>Submitted 2026-11-17 12:28; on 2026-11-17 15:10 all four were still <b>pending</b> (queue positions 9–12, all four GPUs busy). Code: <code>src/measure_alone.py</code>, commit <code>a198ca3</code>.</p>
+<div class="scroll"><table>
+<tr><th>Job</th><th>Model</th><th>Time limit</th><th>Output</th><th>Status</th></tr>
+<tr><td>1221</td><td>Chronos-T5-mini</td><td>0:45</td><td><code>outputs/alone_mini</code></td><td>pending</td></tr>
+<tr><td>1222</td><td>Chronos-T5-small</td><td>0:45</td><td><code>outputs/alone_small</code></td><td>pending</td></tr>
+<tr><td>1223</td><td>Chronos-T5-base</td><td>1:00</td><td><code>outputs/alone_base</code></td><td>pending</td></tr>
+<tr><td>1224</td><td>Chronos-T5-large</td><td>2:30</td><td><code>outputs/alone_large</code></td><td>pending</td></tr>
+</table></div>
+<p><b>What each job does:</b> the same 50 datasets and targets as the NH2 runs (seed 2), each target scored <b>alone</b> (nothing in front). It stores, per value, the log-probability and what Min-K%++ needs (the model's average and spread at that position), and scores <b>10 noisy neighbours</b> per target (option B) at six noise strengths: 1, 1.5, 2, 3, 4 and 6 × the typical size of the model's value vectors. From this: <b>loss, Min-K%, Min-K%++, zlib</b> and <b>noisy neighbours</b>, next to CoDeC's share score.</p>
+<p><b>Checked before submitting:</b> the targets equal NH2's; the clean scores equal NH2's no-context scores (to 0.00001); Min-K%++ numbers match a direct computation; noise strength 0 gives the clean score; batch size does not change results; independent code review (no bugs; four small fixes applied).</p>
+<p><b>When done:</b> <code>zsh -ic 'wpull'</code>, then <code>uv run python src/alone_analysis.py &lt;mini|small|base|large&gt;</code> → <code>outputs/alone_analysis/report_&lt;size&gt;.txt</code> (AUC per score). Old numbers in a different setup (with the target's own past, October) exist for loss, Min-K% and Min-K%++; these runs replace them in the current setup.</p>
+</div>
+<div class="card">
 <h2>Decided</h2>
 <ul>
 <li><b>Targets stay the same as the current runs</b> (target seed 2, 2026-11-16). The seed decides which pieces become targets and which pieces are drawn as their contexts; keeping it means every new score is computed on exactly the same targets as our existing results, so old and new numbers can be compared directly.</li>
 <li><b>Context length, more pieces in front and the held-out tail</b> are kept for later and are not part of the next jobs (2026-11-16).</li>
+<li><b>Noisy neighbours:</b> option B (noise inside the model), 10 neighbours per target (2026-11-17).</li>
 </ul>
 </div>
 <div class="card">
@@ -96,6 +111,7 @@ code { font:0.82rem ui-monospace,Menlo,monospace; color:var(--text2); }
 <ol>
 <li>Fine-tuning like Figure 6 needs new fine-tuning (earlier decision: no more fine-tuning).</li>
 <li>For other models: is the "split target" input (tab "Other models: the input") allowed under "no own past"?</li>
+<li>Noisy neighbours: which of the six noise strengths to report. Picking the best one after seeing the results flatters the method; suggestion: choose it on T5-mini and use that value for the other sizes.</li>
 <li>ReCaLL and Con-ReCall: how the prefixes are chosen, including what to use as a "member" prefix for datasets that were never trained on (tab "ReCaLL &amp; Con-ReCall prefixes"). Ronald is thinking this through.</li>
 </ol>
 </div>
@@ -177,11 +193,11 @@ code { font:0.82rem ui-monospace,Menlo,monospace; color:var(--text2); }
 <tr><td>Share score (ours, CoDeC)</td><td>how often a context hurts the prediction</td><td>exists</td></tr>
 <tr><td>Average change (ours)</td><td>how much the context hurts, on average (no ceiling)</td><td>exists</td></tr>
 <tr><td>Plain loss</td><td>how well the model predicts the target with nothing in front</td><td>exists</td></tr>
-<tr><td>Min-K%</td><td>the average over only the worst-predicted 20% of the target's values</td><td>none; from stored probabilities</td></tr>
-<tr><td>Min-K%++</td><td>like Min-K%, but each value is compared with what the model expected on average at that position; needs the model's full probability over all 4,096 bins, stored in the next run</td><td>next run</td></tr>
-<tr><td>Zlib ratio</td><td>loss divided by how compressible the target is (CoDeC's third baseline), so simple data does not look "seen"; uses only the target itself, no own past</td><td>none</td></tr>
+<tr><td>Min-K%</td><td>the average over only the worst-predicted 20% of the target's values</td><td>in the GPU queue (jobs 1221–1224); also computable from NH2's stored probabilities</td></tr>
+<tr><td>Min-K%++</td><td>like Min-K%, but each value is compared with what the model expected on average at that position; needs the model's full probability over all 4,096 bins</td><td>in the GPU queue (jobs 1221–1224)</td></tr>
+<tr><td>Zlib ratio</td><td>loss divided by how compressible the target is (CoDeC's third baseline), so simple data does not look "seen"; uses only the target itself, no own past</td><td>in the GPU queue (jobs 1221–1224)</td></tr>
 <tr><td>ReCaLL, Con-ReCall</td><td>see the previous tab</td><td>one job per size</td></tr>
-<tr><td>Noisy neighbours</td><td>see the next tab</td><td>one job per size</td></tr>
+<tr><td>Noisy neighbours</td><td>see the next tab</td><td>in the GPU queue (jobs 1221–1224)</td></tr>
 </table></div>
 </div>
 </section>
@@ -228,7 +244,7 @@ code { font:0.82rem ui-monospace,Menlo,monospace; color:var(--text2); }
 <tr><td>100</td><td>~2.9 million</td><td>~40 min</td><td>~7 h</td></tr>
 </table></div>
 <p><b>Suggestion:</b> 10 neighbours for every target (as Galli et al.), and a check with 25 and 50 on a subset of datasets to see whether more neighbours change the answer (as Mattern et al.'s test).</p>
-<p class="note"><b>Decided 2026-11-17:</b> option B (noise inside the model), 10 neighbours per target.</p>
+<p class="note"><b>Decided 2026-11-17:</b> option B (noise inside the model), 10 neighbours per target. <b>In the GPU queue</b> (jobs 1221–1224). A local test showed the model ignores small noise: the score only drops once the noise is about as large as the value vectors themselves, so the jobs try six strengths (1–6 × their typical size); the same 10 random directions are used at every strength.</p>
 </div>
 </section>
 

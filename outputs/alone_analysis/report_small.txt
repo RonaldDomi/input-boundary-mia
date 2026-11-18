@@ -1,0 +1,16 @@
+Target alone, Chronos-T5-small, first value left out; 20 seen vs 23 unseen named datasets; dataset score = mean over targets; AUC(seen > unseen), one-sided permutation p (100,000)
+
+  score         AUC         p   p Holm   (Holm over the four primary scores)
+  share       0.763   0.00147         
+  loss        0.478   0.60203   1.0000
+  mink        0.498   0.51499   1.0000
+  minkpp      0.574   0.20969   0.8388
+  zlib        0.472   0.62986   1.0000
+  nn_1        0.474   0.61781         
+  nn_1.5      0.463   0.66557         
+  nn_2        0.480   0.58940         
+  nn_3        0.483   0.58018         
+  nn_4        0.480   0.59100         
+  nn_6        0.465   0.65530         
+
+share = CoDeC's share score (NH2, same model and targets), for comparison; nn_<a> = noisy neighbours at noise strength a (all six shown; choosing one afterwards is optimistic)

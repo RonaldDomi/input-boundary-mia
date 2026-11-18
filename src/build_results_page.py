@@ -1,12 +1,15 @@
-"""Build datasets.html (project root) from the NH2 runs on the four Chronos-T5 sizes (outputs/nh2_{size}_s5).
+"""Build results.html (project root; called datasets.html until 2026-11-18) from the NH2 runs on the four Chronos-T5
+sizes (outputs/nh2_{size}_s5) and the target-alone runs (outputs/alone_{size}: the competitors).
 
 Rebuilt 2026-11-16 on the latest results (the first version showed a 10-dataset Mac illustration, kept in git history
 and in figures/9_dataset_circles/). Per target: Δ = mean log-prob of the target values with a same-dataset context −
-without, averaged over its 5 contexts (first value left out, and all 64 values as a second version); a target is
+without, averaged over its 5 contexts (first value left out); a target is
 "hurt" if Δ < 0. Per dataset and model: the share of targets helped / hurt, the spread of Δ, and up to 120 targets' Δ
-for the dots. Dataset facts: outputs/nh2_analysis/datasets_meta.csv (src/nh2_datasets_meta.py).
+for the dots. Competitors per dataset and model (src/alone_analysis.py, mean over targets, first value left out): loss, Min-K%,
+Min-K%++, zlib ratio, noisy neighbours at the six noise strengths. Dataset facts: outputs/nh2_analysis/datasets_meta.csv
+(src/nh2_datasets_meta.py).
 
-    uv run python src/build_datasets_page.py
+    uv run python src/build_results_page.py
 """
 
 import json
@@ -15,6 +18,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
+
+from alone_analysis import target_scores
 
 ROOT = Path(__file__).resolve().parent.parent
 SIZES = [("mini", "20M"), ("small", "46M"), ("base", "200M"), ("large", "710M")]
@@ -60,7 +65,7 @@ def main():
         for size, _ in SIZES:
             path = ROOT / "outputs" / f"nh2_{size}_s5" / f"chronos-t5-{size}" / "seed2" / "logprobs" / f"{name}.parquet"
             r = {}
-            for key, skip in [("skip1", 1), ("all", 0)]:
+            for key, skip in [("skip1", 1)]:
                 v = deltas(path, skip)
                 r["n"] = len(v)
                 r[f"helped_{key}"] = round(float((v > 0).mean()), 4)
@@ -68,13 +73,17 @@ def main():
                 r[f"q_{key}"] = [round(float(x), 4) for x in np.percentile(v, Q)]
                 pick = v if len(v) <= DOTS else rng.choice(v, DOTS, replace=False)
                 r[f"dots_{key}"] = [round(float(x), 3) for x in pick]
+            alone = ROOT / "outputs" / f"alone_{size}" / f"chronos-t5-{size}" / "seed2"
+            for key, skip in [("skip1", 1)]:
+                T = target_scores(alone / "logprobs" / f"{name}.parquet", alone / "neighbours" / f"{name}.parquet", skip)
+                r[f"comp_{key}"] = {c: round(float(v), 5) for c, v in T.drop(columns="target").mean().items()}
             d["models"][size] = r
         data.append(d)
         print(f"{name:24s} " + " ".join(f"{s}:{d['models'][s]['hurt_skip1']:.3f}" for s, _ in SIZES), flush=True)
-    page = (Path(__file__).with_name("datasets_page_template.html").read_text()
+    page = (Path(__file__).with_name("results_page_template.html").read_text()
             .replace("__DATA__", json.dumps(data)).replace("__SIZES__", json.dumps(SIZES)))
-    (ROOT / "datasets.html").write_text(page)
-    print("written datasets.html")
+    (ROOT / "results.html").write_text(page)
+    print("written results.html")
 
 
 if __name__ == "__main__":
