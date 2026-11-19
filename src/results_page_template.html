@@ -75,6 +75,7 @@ dt { font-weight:600; } dd { margin:0; color:var(--text2); }
 code { font:0.78rem ui-monospace,Menlo,monospace; color:var(--text2); }
 ul { margin:6px 0; padding-left:20px; }
 @media (max-width:760px) { .panels { grid-template-columns:1fr; } .row, .axis { grid-template-columns:120px 1fr 80px; } dl { grid-template-columns:1fr; } .tiles { grid-template-columns:1fr 1fr; } }
+.mblock { margin-top:26px; } .mblock h3 { font-size:1.15rem; margin:0 0 4px; }
 </style>
 </head>
 <body>
@@ -93,12 +94,10 @@ ul { margin:6px 0; padding-left:20px; }
 
 <section id="much" class="on">
 <div class="card">
-<h2>How much does it help or hurt? <span class="lab" id="much-model"></span></h2>
+<h2 id="much-title">Per target, per dataset <span class="lab" id="much-model"></span></h2>
 <div class="tiles" id="tiles"></div>
-<svg class="box" id="boxplot" viewBox="0 0 1300 470" style="width:100%;height:auto" role="img" aria-label="Change per value, one box per dataset"></svg>
-<div class="key2"><span id="clipped"></span></div>
+<div id="much-plots"></div>
 </div>
-<p class="note" id="note-much"></p>
 </section>
 
 <section id="models">
@@ -188,7 +187,8 @@ const tipText = d => `<b>${d.name}</b> (${d.label}, ${d.freq})<br>` + SIZES.map(
 function drawTiles() {
   const tiles = document.getElementById("tiles");
   tiles.innerHTML = SIZES.map(([s, p]) => {
-    const seen = AB.filter(d => d.label === "seen").map(d => d.models[s].hurt_skip1), uns = AB.filter(d => d.label === "unseen").map(d => d.models[s].hurt_skip1);
+    const v = d => d.models[s].hurt_skip1;
+    const seen = AB.filter(d => d.label === "seen").map(v), uns = AB.filter(d => d.label === "unseen").map(v);
     const [lo, hi] = bootAUC(seen, uns);
     return `<div class="tile pick${s === model ? " on" : ""}" data-m="${s}" role="button" tabindex="0" title="Show T5-${s} in the chart below"><div class="k">AUC, T5-${s} (${p})</div><div class="v">${auc(seen, uns).toFixed(2)}</div><div class="k">range ${lo.toFixed(2)}–${hi.toFixed(2)}</div></div>`;
   }).join("");
@@ -196,29 +196,45 @@ function drawTiles() {
     t.addEventListener("click", go); t.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }); });
 }
 
-// 1 · how much: box per dataset + cumulative
-let muchMode = "skip1";
+// 1 · how much: box per dataset + cumulative; one score at a time
+let muchMode = "skip1", muchMetric = "codec";
+const METRICS = {codec: ["CoDeC", "hurt · change per value · helped"], loss: ["Loss", "log-likelihood per value"],
+  mink: ["Min-K%", "mean of the lowest 20% log-probs"], minkpp: ["Min-K%++", "mean of the lowest 20% z-scores"],
+  zlib: ["zlib", "log-likelihood ÷ compressed size"], nn_1: ["Noisy neighbours", "target − noisy copies (noise 1×)"]};
+const plotsBox = document.getElementById("much-plots");
+plotsBox.innerHTML = Object.entries(METRICS).map(([k, [n]]) =>
+  `<div class="mblock"><h3 id="mt-${k}">${n}</h3><svg class="box" id="bp-${k}" viewBox="0 0 1300 470" style="width:100%;height:auto" role="img" aria-label="${n} per target, one box per dataset"></svg>` +
+  `<div class="key2"><span id="cl-${k}"></span></div><p class="note" id="nt-${k}"></p></div>`).join("");
+const qKey = m => m === "codec" ? `q_${muchMode}` : `q_${m}`;
+const dKey = m => m === "codec" ? `dots_${muchMode}` : `dots_${m}`;
 function drawMuch() {
   document.getElementById("much-model").textContent = "· " + label(model);
-  const k = muchMode, svg = document.getElementById("boxplot"); svg.innerHTML = "";
-  const med = d => d.models[model][`q_${k}`][2];
+  Object.keys(METRICS).forEach(drawMetric);
+}
+function drawMetric(muchMetric) {
+  const svg = document.getElementById(`bp-${muchMetric}`); svg.innerHTML = "";
+  const qk = qKey(muchMetric), dk = dKey(muchMetric), codec = muchMetric === "codec";
+  const med = d => d.models[model][qk][2];
   const cols = [...AB.filter(d => d.label === "seen").sort((a, b) => med(b) - med(a)), ...AB.filter(d => d.label === "unseen").sort((a, b) => med(b) - med(a))];
-  const pool = g => { const ds = AB.filter(d => d.label === g); const all = ds.flatMap(d => d.models[model][`dots_${k}`]);
-    return {name: `all ${g}`, label: g, pooled: true, q: [.1, .25, .5, .75, .9].map(p => quant(ds.map(d => d.models[model][`q_${k}`][2]), p)), dots: all}; };
+  const pool = g => { const ds = AB.filter(d => d.label === g); const all = ds.flatMap(d => d.models[model][dk]);
+    return {name: `all ${g}`, label: g, pooled: true, q: [.1, .25, .5, .75, .9].map(p => quant(ds.map(d => d.models[model][qk][2]), p)), dots: all}; };
   const pcols = [pool("seen"), pool("unseen")];
-  const allv = AB.flatMap(d => d.models[model][`dots_${k}`]);
-  const qs = AB.flatMap(d => [d.models[model][`q_${k}`][0], d.models[model][`q_${k}`][4]]);
-  const lo = Math.floor(Math.min(quant(allv, .01), ...qs) * 4) / 4, hi = Math.ceil(Math.max(quant(allv, .99), ...qs, 0.05) * 4) / 4;
+  const allv = AB.flatMap(d => d.models[model][dk]);
+  const qs = AB.flatMap(d => [d.models[model][qk][0], d.models[model][qk][4]]);
+  let lo = Math.min(quant(allv, .01), ...qs), hi = Math.max(quant(allv, .99), ...qs);
+  if (codec) { lo = Math.floor(lo * 4) / 4; hi = Math.ceil(Math.max(hi, 0.05) * 4) / 4; }
+  else { const pad = (hi - lo) * 0.04; lo -= pad; hi += pad; }
   const L = 60, R = 1290, T = 26, B = 330, gap = 26, n = cols.length + 2, slot = (R - L - gap) / n;
   const cx = i => L + slot * (i + 0.5) + (i >= cols.length ? gap : 0);
   const Y = v => T + (hi - v) / (hi - lo) * (B - T);
-  const step = hi - lo > 2 ? 0.5 : 0.25;
-  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) {
-    const z = Math.abs(v) < 1e-9;
+  const [ticks, dec] = codec ? [[], 2] : niceTicks(lo, hi);
+  if (codec) { const step = hi - lo > 2 ? 0.5 : 0.25; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) ticks.push(v); }
+  ticks.forEach(v => {
+    const z = Math.abs(v) < 1e-9 && (codec || muchMetric === "nn_1");
     el("line", {x1: L, x2: R, y1: Y(v), y2: Y(v), stroke: z ? "var(--text2)" : "var(--grid)", "stroke-width": z ? 1.5 : 1}, svg);
-    el("text", {x: L - 6, y: Y(v) + 4, "text-anchor": "end"}, svg, z ? "0" : (v > 0 ? "+" : "") + v.toFixed(2));
-  }
-  el("text", {transform: `translate(12,${(T + B) / 2}) rotate(-90)`, "text-anchor": "middle"}, svg, "hurt · change per value · helped");
+    el("text", {x: L - 6, y: Y(v) + 4, "text-anchor": "end"}, svg, z ? "0" : (codec && v > 0 ? "+" : "") + v.toFixed(codec ? 2 : dec));
+  });
+  el("text", {transform: `translate(12,${(T + B) / 2}) rotate(-90)`, "text-anchor": "middle"}, svg, METRICS[muchMetric][1]);
   const sx = cx(cols.length) - slot / 2 - gap / 2;
   el("line", {x1: sx, x2: sx, y1: T - 14, y2: B, stroke: "var(--muted)", "stroke-dasharray": "4 4"}, svg);
   let clipped = 0;
@@ -233,13 +249,18 @@ function drawMuch() {
     el("line", {x1: x - w / 2, x2: x + w / 2, y1: Y(q50), y2: Y(q50), stroke: c, "stroke-width": 2.2}, svg);
     el("text", {transform: `translate(${x + 3},${B + 12}) rotate(-50)`, "text-anchor": "end", style: d ? "fill:var(--text);font-size:11px" : "fill:var(--text);font-weight:600;font-size:11px"}, svg, name);
     const hit = el("rect", {x: x - slot / 2, y: T - 18, width: slot, height: B - T + 22, fill: "transparent"}, svg);
-    if (d) hover(hit, () => tipText(d) + `<br>median change ${f2(q50)} per value`);
+    if (d) hover(hit, () => tipText(d) + `<br>median ${METRICS[muchMetric][0]}: ${q50.toFixed(codec ? 2 : 3)}`);
   };
-  cols.forEach((d, i) => draw(i, d.name, d.label, d.models[model][`q_${k}`], d.models[model][`dots_${k}`], d));
+  cols.forEach((d, i) => draw(i, d.name, d.label, d.models[model][qk], d.models[model][dk], d));
   pcols.forEach((p, j) => draw(cols.length + j, "Cumulative: " + p.label, p.label, p.q, p.dots, null));
-  document.getElementById("clipped").textContent = clipped ? `${clipped} drawn targets lie beyond the axis and are not shown` : "";
+  document.getElementById(`cl-${muchMetric}`).textContent = clipped ? `${clipped} drawn targets lie beyond the axis and are not shown` : "";
   const ms = quant(AB.filter(d => d.label === "seen").map(med), .5), mu = quant(AB.filter(d => d.label === "unseen").map(med), .5);
-  document.getElementById("note-much").textContent = `${label(model)}: the median dataset changes by ${f2(ms)} per value if seen and ${f2(mu)} if unseen (without the first value).`;
+  const sv = AB.filter(d => d.label === "seen").map(d => codec ? d.models[model].hurt_skip1 : d.models[model].comp_skip1[muchMetric]);
+  const uv = AB.filter(d => d.label === "unseen").map(d => codec ? d.models[model].hurt_skip1 : d.models[model].comp_skip1[muchMetric]);
+  document.getElementById(`mt-${muchMetric}`).innerHTML = `${METRICS[muchMetric][0]} <span class="lab">· AUC ${auc(sv, uv).toFixed(2)}</span>`;
+  document.getElementById(`nt-${muchMetric}`).textContent = codec
+    ? `${label(model)}: the median dataset changes by ${f2(ms)} per value if seen and ${f2(mu)} if unseen (without the first value).`
+    : `${label(model)}, ${METRICS[muchMetric][0]}: median dataset ${ms.toFixed(3)} if seen, ${mu.toFixed(3)} if unseen (without the first value).`;
 }
 
 // 2 · Figure 3: one panel per method, one column per model size + cumulative

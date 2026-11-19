@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prefix Jobs Recap</title>
+<style>
+:root { --page:#f7f6f2; --surface:#fcfcfb; --card:#ffffff; --text:#0b0b0b; --text2:#52514e; --muted:#7a7972; --line:#e1e0d9;
+  --accent:#2a78d6; --tint:#eef3fa; --m:#c4473a; --nm:#2a78d6; --warn:#9a6700; --warn-bg:#fbf3e0; --ok:#16703a; --ok-bg:#e8f4ec; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme:dark; --page:#141413; --surface:#1a1a19; --card:#1e1e1d;
+  --text:#ffffff; --text2:#c3c2b7; --muted:#9a998f; --line:#2c2c2a; --accent:#5aa0f0; --tint:#1d2836; --m:#e8796b; --nm:#5aa0f0;
+  --warn:#e3b341; --warn-bg:#2b2416; --ok:#4bb373; --ok-bg:#17301f; } }
+:root[data-theme="dark"] { color-scheme:dark; --page:#141413; --surface:#1a1a19; --card:#1e1e1d; --text:#ffffff; --text2:#c3c2b7;
+  --muted:#9a998f; --line:#2c2c2a; --accent:#5aa0f0; --tint:#1d2836; --m:#e8796b; --nm:#5aa0f0; --warn:#e3b341; --warn-bg:#2b2416;
+  --ok:#4bb373; --ok-bg:#17301f; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--text); font:15.5px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif; }
+main { max-width:1000px; margin:0 auto; padding:28px 16px 80px; }
+h1 { font-size:1.75rem; margin:0 0 4px; } .sub { color:var(--text2); margin:0 0 18px; font-size:0.92rem; }
+h2 { font-size:1.3rem; margin:0 0 8px; } h3 { font-size:1.05rem; margin:22px 0 6px; } p, li { max-width:88ch; }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px 22px; margin:16px 0; }
+.key { border-left:4px solid var(--accent); background:var(--tint); }
+.warn { border-left:4px solid var(--warn); background:var(--warn-bg); }
+.ok { border-left:4px solid var(--ok); background:var(--ok-bg); }
+.num { display:inline-block; width:1.75em; height:1.75em; line-height:1.75em; text-align:center; border-radius:50%; background:var(--accent);
+  color:#fff; font-size:0.85rem; font-weight:700; margin-right:8px; }
+.note { color:var(--text2); font-size:0.86rem; }
+.scroll { overflow-x:auto; }
+table { border-collapse:collapse; font-size:0.88rem; width:100%; margin:8px 0; }
+th, td { padding:7px 9px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+th { color:var(--text2); font-weight:600; font-size:0.8rem; } td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+td.s { font-size:0.8rem; }
+.sig { color:var(--accent); font-weight:700; }
+.read { margin:6px 0 0; padding-left:20px; } .read li { margin:3px 0; }
+code { font:0.82rem ui-monospace,Menlo,monospace; color:var(--text2); }
+.m { color:var(--m); font-weight:700; } .nm { color:var(--nm); font-weight:700; }
+.toc a { color:var(--accent); text-decoration:none; } .toc li { margin:2px 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>Prefix jobs recap: ReCaLL, Con-ReCall and the prefix swap</h1>
+<p class="sub">codec-ts · written 2026-11-19 · Chronos-T5 mini / small / base / large · jobs 1282–1285 (prefix map) and 1286–1289 (prefix swap) ·
+a working document: every table, why it exists, how to read it. Numbers are filled in from <code>outputs/prefix_analysis/</code> and <code>outputs/swap_analysis/</code>.</p>
+
+<div class="card key">
+<h2>The whole story in six sentences</h2>
+<ol>
+<li>We wanted to know whether the prefix methods from text MIA (ReCaLL, Con-ReCall) work for a time-series model, next to CoDeC.</li>
+<li>A first round (jobs 1282–1285) gave every dataset prefixes "of the same kind" as the papers ask: ReCaLL reached AUC ≈ 0.75 and Con-ReCall 0.86–0.97, far above CoDeC.</li>
+<li>That looked too good, and checks showed why: in that design the prefix in front of a target is its <b>own dataset</b> for some targets and a <b>foreign</b> dataset for others, and which one depends on the seen/unseen label.</li>
+<li>A placebo built only from "own vs foreign context", with no membership in it, reproduced Con-ReCall's AUC (0.93–1.00); two independent review agents confirmed the reasoning and every number.</li>
+<li>A second round (jobs 1286–1289) held the prefix source fixed and only swapped its membership (old trained data vs 2026 data of the same source): everything fell to chance (AUC ≈ 0.5), at every model size.</li>
+<li>Conclusion: for Chronos-T5, a prefix's membership carries no signal; the signal lives in putting the target's <b>own dataset</b> in front — which is exactly CoDeC's design.</li>
+</ol>
+</div>
+
+<div class="card">
+<h2>Contents</h2>
+<ol class="toc">
+<li><a href="#s1">The question, the notation and the three methods</a></li>
+<li><a href="#s2">Step 0: non-member data from the same sources (2026 twins)</a></li>
+<li><a href="#s3">Round 1, jobs 1282–1285: prefixes as the papers ask</a></li>
+<li><a href="#s4">Why is Con-ReCall so high? The investigation</a></li>
+<li><a href="#s5">Round 2, jobs 1286–1289: the prefix swap</a></li>
+<li><a href="#s6">What we can say, what is open</a></li>
+<li><a href="#s7">Provenance: jobs, code, files</a></li>
+</ol>
+</div>
+
+<div class="card" id="s1">
+<h2><span class="num">1</span>The question, the notation and the three methods</h2>
+<h3>Setting</h3>
+<p>Dataset-level membership inference ("was this whole dataset in the training data?") for Chronos-T5, an encoder–decoder forecaster. A <b>target</b> is 64 values of a series; we read how likely the model finds its true values (LL = mean log-probability per value, first value left out). A <b>prefix</b> is other data fed to the encoder before the target is forecast. Same 50 datasets and targets as all earlier runs (NH2, seed 2, up to 1,000 targets each); the AUCs compare the 20 seen with the 23 unseen datasets (one score per dataset = mean over its targets).</p>
+<p><b>Why prefixes at all:</b> the no-context scores (loss, Min-K%, zlib) are at chance for Chronos (jobs 1221–1224), while CoDeC — which puts a context in front — reaches 0.73–0.82. So the project became "perturbation MIA": what does putting something in front reveal? ReCaLL and Con-ReCall are the published prefix methods for text.</p>
+<h3>Notation and the 2 × 2 table</h3>
+<p><code>A | B</code> = a target of kind A with a prefix of kind B (M = member, NM = non-member). The three methods use different cells:</p>
+<div class="scroll"><table>
+<tr><th>method</th><th>prefix</th><th>score per target</th><th>cells it compares</th><th>member if</th></tr>
+<tr><td>CoDeC (2025)</td><td>other samples of the <b>same dataset</b>, redrawn per target</td><td>Δ = LL(x|ctx) − LL(x); dataset score = share with Δ &lt; 0</td><td>M|M vs NM|NM (diagonal)</td><td>share high</td></tr>
+<tr><td>ReCaLL (2024)</td><td>fixed non-member prefix P<sub>NM</sub></td><td>LL(x|P<sub>NM</sub>) / LL(x)</td><td>M|NM vs NM|NM (right column)</td><td>high (prefix lowers LL more)</td></tr>
+<tr><td>Con-ReCall (2025)</td><td>fixed P<sub>NM</sub> and fixed P<sub>M</sub></td><td>[LL(x|P<sub>NM</sub>) − γ·LL(x|P<sub>M</sub>)] / LL(x)</td><td>both columns of the target's row</td><td>high</td></tr>
+</table></div>
+<p class="note">LL is negative, so a ratio above 1 means the prefix made the target less likely. Con-ReCall subtracts the member term, so its member-prefix ratio LL(x|P<sub>M</sub>)/LL(x) is expected to be <b>lower</b> for members (an AUC below 0.5 on that term alone is the predicted direction).</p>
+<h3>What the papers recommend (the reason for round 1's design)</h3>
+<ul>
+<li>ReCaLL: a <b>fixed</b> prefix beats one chosen per target (~15 points); the prefix should come from the <b>same domain</b> (other domains lose ~15 points); more shots help up to the context window; an ensemble of prefix sets is best; member prefixes "do not work".</li>
+<li>Con-ReCall: contrasting a member and a non-member prefix beats ReCaLL by ~7 points; both prefixes come from the same benchmark.</li>
+<li>Both papers work inside one benchmark that contains members and non-members. Our setting is dataset level: an unseen dataset has no members of its own, a seen one has no non-members of its own. That is the root of everything below.</li>
+</ul>
+</div>
+
+<div class="card" id="s2">
+<h2><span class="num">2</span>Step 0: non-member data from the same sources (2026 twins)</h2>
+<p><b>Why:</b> ReCaLL wants a non-member prefix "of the same kind" as the target. For an unseen dataset that is easy (its own other pieces). For a seen dataset we need data from the same source that the model never saw: the same source after every model's release (2026). We fetched 8 new sources (Uber hourly/daily, NYC taxi 30 min, Melbourne pedestrians, USHCN and BoM temperature, LAQN London air quality, AEMO dispatch SCADA) on top of 3 we had (Wikipedia, NYC taxi hourly, Ecobici): <b>11 of the 20 seen datasets</b> got a same-source twin; the other 9 (M4 ×4, electricity ×2, London meters, solar, rideshare) are fixed historical collections and got a <b>matched</b> other dataset instead.</p>
+<p><b>Check</b> (<code>src/check_twins.py</code>): is each twin the same kind of data as its seen original? "profile corr" = correlation of the average daily (or weekly) cycle of the original and the twin.</p>
+<div class="scroll"><table>
+<tr><th>seen dataset</th><th>2026 twin</th><th class="n">series</th><th class="n">profile corr</th><th>caveat</th></tr>
+<tr><td>uber_tlc_hourly / daily</td><td>uber_tlc_hourly_2026 / daily_2026</td><td class="n">260</td><td class="n">0.92 / 0.86</td><td>Uber volume ~30× 2015 (each series is scaled anyway)</td></tr>
+<tr><td>taxi_30min / taxi_1h</td><td>taxi_30min_2026 / nyc_taxi_2026</td><td class="n">150</td><td class="n">0.74 / 0.74</td><td>taxi zones, not the 1,214 original locations; morning instead of evening peak</td></tr>
+<tr><td>pedestrian_counts</td><td>pedestrian_counts_2026</td><td class="n">83</td><td class="n">0.90</td><td>sensors not matched one by one</td></tr>
+<tr><td>mexico_city_bikes</td><td>ecobici_2026</td><td class="n">300</td><td class="n">0.88</td><td></td></tr>
+<tr><td>kdd_cup_2018</td><td>kdd_cup_london_2026</td><td class="n">13</td><td class="n">0.88</td><td>London part only; Beijing has no open source</td></tr>
+<tr><td>wind_farms_hourly</td><td>wind_farms_hourly_2026</td><td class="n">458</td><td class="n">0.96</td><td>the original is a mix of all AEMO unit types, so the twin is too (wind-like 48% vs 50%)</td></tr>
+<tr><td>ushcn_daily</td><td>ushcn_daily_2026</td><td class="n">474</td><td class="n">–</td><td>same stations, TMAX °F</td></tr>
+<tr><td>temperature_rain</td><td>temperature_rain_2026</td><td class="n">378</td><td class="n">–</td><td>(max+min)/2 approximates the original mean temperature</td></tr>
+<tr><td>wiki_daily_100k</td><td>wiki_pageviews_2026</td><td class="n">300</td><td class="n">0.86</td><td>the same articles, the popular ones (≥ 100 views a day)</td></tr>
+</table></div>
+</div>
+
+<div class="card" id="s3">
+<h2><span class="num">3</span>Round 1, jobs 1282–1285: prefixes as the papers ask</h2>
+<h3>Design</h3>
+<p>Each target dataset got a fixed non-member prefix (Job A, ReCaLL) and a fixed member prefix (Job B), from the source given in <code>jobs/recall_map.json</code> (visual: <code>docs/recall-prefix-map.html</code>):</p>
+<div class="scroll"><table>
+<tr><th>target datasets</th><th>non-member prefix</th><th>member prefix</th></tr>
+<tr><td>seen with a twin (11)</td><td>the 2026 twin (same source)</td><td><b>own</b> trained pieces</td></tr>
+<tr><td>seen without a twin (9)</td><td>a matched other dataset ⚑</td><td><b>own</b> trained pieces</td></tr>
+<tr><td>unseen (23)</td><td><b>own</b> other pieces</td><td>a matched seen dataset ⚑ (an unseen dataset has no members)</td></tr>
+<tr><td>siblings, 2026 twins (7; not in the AUC)</td><td>own / the old twin's prefix</td><td>matched / the old twin</td></tr>
+</table></div>
+<ul>
+<li><b>Fixed prefix per dataset</b> (ReCaLL's finding), 5 different prefix sets (ensemble + spread), two shapes: 1 piece of up to 512 values, or 2 pieces of up to 256 (filled as far as the source allows; never cut).</li>
+<li>Targets whose own piece (or its neighbour) is a prefix piece of their own dataset are dropped (NH2's rule). This drops three tiny one-series unseen datasets below 30 targets (ett1, ett2, saugeenday): all AUCs here use <b>20 seen vs 20 unseen</b>, CoDeC included.</li>
+<li>Checks before launch (<code>src/check_prefix.py</code>, T5-mini): empty prefix = target alone; reused encoder = plain forward; batch size has no effect; twin pair shares the prefix; dropped targets exactly right; filters right; reruns identical. Offline dry run on the workspace = Mac.</li>
+<li>Runs: ~718,000 scored sequences per size, 12–37 min.</li>
+</ul>
+<h3>Table A · main AUCs (seen &gt; unseen) — <span class="sig">*</span> = p &lt; 0.05 (permutation)</h3>
+<div class="scroll"><table><tr><th></th><th class='n'>mini</th><th class='n'>small</th><th class='n'>base</th><th class='n'>large</th></tr><tr><td>CoDeC share (NH2, same datasets) — reference</td><td class="n">0.71 <span class="sig">*</span></td><td class="n">0.74 <span class="sig">*</span></td><td class="n">0.77 <span class="sig">*</span></td><td class="n">0.81 <span class="sig">*</span></td></tr><tr><td>ReCaLL: LL(x|P<sub>NM</sub>) / LL(x) · 1x512</td><td class="n">0.73 <span class="sig">*</span></td><td class="n">0.78 <span class="sig">*</span></td><td class="n">0.74 <span class="sig">*</span></td><td class="n">0.71 <span class="sig">*</span></td></tr><tr><td>ReCaLL: LL(x|P<sub>NM</sub>) / LL(x) · 2x256</td><td class="n">0.81 <span class="sig">*</span></td><td class="n">0.77 <span class="sig">*</span></td><td class="n">0.77 <span class="sig">*</span></td><td class="n">0.76 <span class="sig">*</span></td></tr><tr><td>member-prefix term: LL(x|P<sub>M</sub>) / LL(x) · 1x512</td><td class="n">0.23</td><td class="n">0.26</td><td class="n">0.23</td><td class="n">0.25</td></tr><tr><td>member-prefix term: LL(x|P<sub>M</sub>) / LL(x) · 2x256</td><td class="n">0.10</td><td class="n">0.13</td><td class="n">0.18</td><td class="n">0.20</td></tr><tr><td>Con-ReCall γ = 1 · 1x512</td><td class="n">0.86 <span class="sig">*</span></td><td class="n">0.86 <span class="sig">*</span></td><td class="n">0.89 <span class="sig">*</span></td><td class="n">0.88 <span class="sig">*</span></td></tr><tr><td>Con-ReCall γ = 1 · 2x256</td><td class="n">0.97 <span class="sig">*</span></td><td class="n">0.95 <span class="sig">*</span></td><td class="n">0.95 <span class="sig">*</span></td><td class="n">0.94 <span class="sig">*</span></td></tr><tr><td>Con-ReCall γ = 0.5 · 1x512</td><td class="n">0.88 <span class="sig">*</span></td><td class="n">0.88 <span class="sig">*</span></td><td class="n">0.89 <span class="sig">*</span></td><td class="n">0.89 <span class="sig">*</span></td></tr><tr><td>Con-ReCall γ = 0.5 · 2x256</td><td class="n">0.95 <span class="sig">*</span></td><td class="n">0.92 <span class="sig">*</span></td><td class="n">0.94 <span class="sig">*</span></td><td class="n">0.94 <span class="sig">*</span></td></tr></table></div>
+<ul class="read">
+<li><b>What it is for:</b> the headline comparison of the three methods on the same datasets and targets.</li>
+<li><b>ReCaLL</b> ≈ 0.71–0.81, flat with model size; CoDeC on the same 40 datasets rises 0.71 → 0.81.</li>
+<li><b>Member-prefix term</b> 0.1–0.26: the direction Con-ReCall predicts for that term (it is subtracted).</li>
+<li><b>Con-ReCall</b> 0.86–0.97: far above both — the number that triggered the investigation (section 4).</li>
+</ul>
+<h3>Table B · "faithful" subset: only datasets whose non-member prefix is not matched (11 seen vs 20 unseen)</h3>
+<div class="scroll"><table><tr><th></th><th class='n'>mini</th><th class='n'>small</th><th class='n'>base</th><th class='n'>large</th></tr><tr><td>CoDeC share</td><td class="n">0.74</td><td class="n">0.82</td><td class="n">0.86</td><td class="n">0.91</td></tr><tr><td>ReCaLL · 1x512</td><td class="n">0.72</td><td class="n">0.81</td><td class="n">0.76</td><td class="n">0.74</td></tr><tr><td>ReCaLL · 2x256</td><td class="n">0.78</td><td class="n">0.76</td><td class="n">0.79</td><td class="n">0.79</td></tr><tr><td>Con-ReCall γ = 1 · 1x512</td><td class="n">0.86</td><td class="n">0.87</td><td class="n">0.91</td><td class="n">0.90</td></tr><tr><td>Con-ReCall γ = 1 · 2x256</td><td class="n">0.96</td><td class="n">0.95</td><td class="n">0.95</td><td class="n">0.94</td></tr></table></div>
+<ul class="read">
+<li><b>Why:</b> the 9 seen datasets with a matched (other-dataset) non-member prefix are the least faithful to the paper; this drops them.</li>
+<li>Numbers barely move. <b>Caveat found later:</b> this subset still gives every unseen target its own dataset as the non-member prefix, so it does not remove the own-vs-foreign problem.</li>
+</ul>
+<h3>Table C · spread over the 5 prefix sets (AUC range)</h3>
+<div class="scroll"><table><tr><th></th><th class='n'>mini</th><th class='n'>small</th><th class='n'>base</th><th class='n'>large</th></tr><tr><td>ReCaLL · 1x512</td><td class="n">0.68–0.76</td><td class="n">0.70–0.81</td><td class="n">0.71–0.77</td><td class="n">0.70–0.74</td></tr><tr><td>ReCaLL · 2x256</td><td class="n">0.75–0.82</td><td class="n">0.73–0.78</td><td class="n">0.71–0.81</td><td class="n">0.72–0.79</td></tr><tr><td>member-prefix term · 1x512</td><td class="n">0.22–0.27</td><td class="n">0.23–0.35</td><td class="n">0.22–0.35</td><td class="n">0.19–0.40</td></tr><tr><td>member-prefix term · 2x256</td><td class="n">0.08–0.19</td><td class="n">0.12–0.19</td><td class="n">0.15–0.21</td><td class="n">0.18–0.24</td></tr><tr><td>Con-ReCall γ = 1 · 1x512</td><td class="n">0.77–0.86</td><td class="n">0.79–0.88</td><td class="n">0.81–0.88</td><td class="n">0.76–0.92</td></tr><tr><td>Con-ReCall γ = 1 · 2x256</td><td class="n">0.90–0.99</td><td class="n">0.89–0.98</td><td class="n">0.90–0.97</td><td class="n">0.88–0.97</td></tr></table></div>
+<p class="note">Why: ReCaLL says the choice of non-members matters little; newer work says results depend strongly on the prefix. Here the 5 sets agree within a few points: the prefix choice is not what drives the numbers.</p>
+<h3>Table D · the four cells: mean change per value with the prefix (LL with − LL alone) · share of targets hurt, 1 × 512</h3>
+<div class="scroll"><table><tr><th></th><th class='n'>mini</th><th class='n'>small</th><th class='n'>base</th><th class='n'>large</th></tr><tr><td><b>M|M</b> <span class='note'>seen target, member prefix = its OWN dataset</span></td><td class="n">-0.38 · 83%</td><td class="n">-0.43 · 85%</td><td class="n">-0.39 · 85%</td><td class="n">-0.42 · 86%</td></tr><tr><td><b>M|NM</b> <span class='note'>seen target, non-member prefix = 2026 twin or matched dataset</span></td><td class="n">-0.42 · 90%</td><td class="n">-0.47 · 92%</td><td class="n">-0.44 · 91%</td><td class="n">-0.47 · 92%</td></tr><tr><td><b>NM|M</b> <span class='note'>unseen target, member prefix = a matched SEEN dataset (foreign)</span></td><td class="n">-0.60 · 97%</td><td class="n">-0.61 · 98%</td><td class="n">-0.63 · 98%</td><td class="n">-0.63 · 98%</td></tr><tr><td><b>NM|NM</b> <span class='note'>unseen target, non-member prefix = its OWN dataset</span></td><td class="n">-0.14 · 67%</td><td class="n">-0.16 · 72%</td><td class="n">-0.15 · 70%</td><td class="n">-0.15 · 71%</td></tr></table></div>
+<p class="note">Same, 2 × 256:</p>
+<div class="scroll"><table><tr><th></th><th class='n'>mini</th><th class='n'>small</th><th class='n'>base</th><th class='n'>large</th></tr><tr><td><b>M|M</b></td><td class="n">-0.17 · 72%</td><td class="n">-0.23 · 77%</td><td class="n">-0.26 · 77%</td><td class="n">-0.28 · 77%</td></tr><tr><td><b>M|NM</b></td><td class="n">-0.32 · 84%</td><td class="n">-0.35 · 86%</td><td class="n">-0.40 · 88%</td><td class="n">-0.42 · 88%</td></tr><tr><td><b>NM|M</b></td><td class="n">-0.49 · 96%</td><td class="n">-0.50 · 97%</td><td class="n">-0.51 · 97%</td><td class="n">-0.51 · 96%</td></tr><tr><td><b>NM|NM</b></td><td class="n">-0.04 · 56%</td><td class="n">-0.09 · 62%</td><td class="n">-0.10 · 62%</td><td class="n">-0.09 · 59%</td></tr></table></div>
+<ul class="read">
+<li><b>Why:</b> ReCaLL's token-level claim: "the changes are most dominant when a data point is prefixed with context from the same membership (M|M and NM|NM)". This table is the same picture for our data.</li>
+<li>The ordering is the same at every size: NM|M (a <b>foreign</b> prefix) hurts most, NM|NM (the target's <b>own</b> dataset) least. Read the descriptions: the cells mix membership with own vs foreign.</li>
+<li>The diagonal (M|M vs NM|NM) is the only like-for-like pair — both use the target's own dataset — and seen datasets are hurt clearly more there: CoDeC's effect, now with a fixed prefix.</li>
+</ul>
+<h3>Table E · twin test: the same prefix in front of old (member) and 2026 (non-member) targets of one source; target-level AUC(old &gt; 2026): ReCaLL / Con-ReCall / target alone</h3>
+<div class="scroll"><table><tr><th></th><th class='n'>mini</th><th class='n'>small</th><th class='n'>base</th><th class='n'>large</th></tr><tr><td>Wikipedia · 1x512</td><td class="n">0.39 / 0.44 / 0.19</td><td class="n">0.49 / 0.44 / 0.26</td><td class="n">0.68 / 0.58 / 0.49</td><td class="n">0.69 / 0.45 / 0.53</td></tr><tr><td>Wikipedia · 2x256</td><td class="n">0.72 / 0.82 / 0.19</td><td class="n">0.74 / 0.82 / 0.26</td><td class="n">0.76 / 0.84 / 0.49</td><td class="n">0.76 / 0.82 / 0.53</td></tr><tr><td>NYC taxi · 1x512</td><td class="n">0.25 / 0.74 / 0.28</td><td class="n">0.38 / 0.68 / 0.34</td><td class="n">0.44 / 0.77 / 0.38</td><td class="n">0.44 / 0.76 / 0.39</td></tr><tr><td>NYC taxi · 2x256</td><td class="n">0.22 / 0.84 / 0.28</td><td class="n">0.44 / 0.80 / 0.34</td><td class="n">0.53 / 0.87 / 0.38</td><td class="n">0.45 / 0.84 / 0.39</td></tr><tr><td>Mexico City bikes · 1x512</td><td class="n">0.87 / 0.81 / 0.89</td><td class="n">0.82 / 0.84 / 0.89</td><td class="n">0.82 / 0.69 / 0.89</td><td class="n">0.83 / 0.69 / 0.89</td></tr><tr><td>Mexico City bikes · 2x256</td><td class="n">0.87 / 0.86 / 0.89</td><td class="n">0.82 / 0.79 / 0.89</td><td class="n">0.81 / 0.62 / 0.89</td><td class="n">0.84 / 0.73 / 0.89</td></tr></table></div>
+<ul class="read">
+<li><b>Why:</b> the papers' exact setting — one source, members and non-members, the same prefixes for both. The "target alone" column is the time-shift check: if old and 2026 targets already differ alone, a separation is not evidence of membership.</li>
+<li>Wikipedia: ReCaLL flips with the prefix shape. Taxi: ReCaLL points the wrong way, Con-ReCall high. Bikes: everything high, but the targets alone separate even better (0.89).</li>
+<li>Not convincing: each prefix is "its own period" for one of the two sides (old data in front of old targets, 2026 in front of 2026), the same own-vs-foreign structure again.</li>
+</ul>
+</div>
+
+<div class="card" id="s4">
+<h2><span class="num">4</span>Why is Con-ReCall so high? The investigation</h2>
+<h3>The structural argument</h3>
+<p>In round 1's map, <b>every</b> seen dataset has its own data as the member prefix and <b>every</b> unseen dataset has its own data as the non-member prefix (confirmed with no exception by an independent check). With γ = 1, Con-ReCall = (LL<sub>NM</sub> − LL<sub>M</sub>) / LL<sub>0</sub>, and the target-alone LL<sub>0</sub> cancels from the comparison of the two prefixes. So for seen datasets the score is "foreign prefix minus own prefix", for unseen ones "own minus foreign": the <b>same</b> quantity with its sign flipped by the label. If the own dataset simply helps more than a foreign one — for any reason — this score separates seen from unseen perfectly, with no membership effect at all.</p>
+<h3>Table F · placebo: a Con-ReCall-shaped score with no membership in it</h3>
+<p class="note">Built from the old NH2 runs: each target's own-dataset context and its fixed foreign-partner context (whose label is unrelated to the target's), placed in the slots the map uses (seen: own in the member slot; unseen: own in the non-member slot).</p>
+<div class="scroll"><table><tr><th></th><th class='n'>mini</th><th class='n'>small</th><th class='n'>base</th><th class='n'>large</th></tr><tr><td>real Con-ReCall γ = 1 (2×256, dataset mean)</td><td class="n">0.97</td><td class="n">0.95</td><td class="n">0.95</td><td class="n">0.94</td></tr><tr><td><b>placebo</b>, dataset mean</td><td class="n">0.96</td><td class="n">0.95</td><td class="n">0.95</td><td class="n">0.93</td></tr><tr><td><b>placebo</b>, dataset median</td><td class="n">0.99</td><td class="n">0.99</td><td class="n">1.00</td><td class="n">0.98</td></tr></table></div>
+<p class="note"><b>Reading:</b> the placebo matches or beats the real Con-ReCall at every size. The slotting alone explains the result — the strongest single piece of evidence (suggested by the review agent).</p>
+<h3>Table G · own vs foreign context in NH2 (all 43 datasets)</h3>
+<div class="scroll"><table><tr><th></th><th class='n'>mini</th><th class='n'>small</th><th class='n'>base</th><th class='n'>large</th></tr><tr><td>own-dataset context (NH2 'same') — AUC(seen hurt less)</td><td class="n">0.24</td><td class="n">0.24</td><td class="n">0.22</td><td class="n">0.22</td></tr><tr><td>same thing read as CoDeC (seen hurt MORE) = 1 − above</td><td class="n">0.76</td><td class="n">0.76</td><td class="n">0.78</td><td class="n">0.78</td></tr><tr><td><b>foreign context</b> (NH2 'other') — AUC(seen hurt less)</td><td class="n">0.53</td><td class="n">0.53</td><td class="n">0.52</td><td class="n">0.52</td></tr></table></div>
+<p class="note"><b>Why:</b> NH2 gave every target both an own-dataset context and a fixed foreign one. <b>Reading:</b> with the own dataset in front, seen and unseen separate (CoDeC, 0.76–0.78); with a foreign dataset in front they do not (≈ 0.52). The membership signal needs the target's own data in front.</p>
+<h3>Table H · does the partner's membership matter? (NH2 foreign contexts, AUC "same-label partner hurts less")</h3>
+<div class="scroll"><table><tr><th></th><th class='n'>mini</th><th class='n'>small</th><th class='n'>base</th><th class='n'>large</th></tr><tr><td>seen targets: a partner of the same label hurts less?</td><td class="n">0.15</td><td class="n">0.19</td><td class="n">0.29</td><td class="n">0.28</td></tr><tr><td>unseen targets: a partner of the same label hurts less?</td><td class="n">0.66</td><td class="n">0.69</td><td class="n">0.70</td><td class="n">0.70</td></tr></table></div>
+<p class="note">Con-ReCall predicts both rows above 0.5. Seen targets go the other way (a seen partner hurts everyone more); unseen ones lean the predicted way, not significantly. Only 8–13 datasets per group, and a partner's label is tied to its domain: weak evidence either way.</p>
+<h3>Table I · seen datasets: gap LL<sub>NM</sub> − LL<sub>M</sub> inside each dataset, twin vs matched non-member prefix</h3>
+<div class="scroll"><table><tr><th></th><th class='n'>mini</th><th class='n'>small</th><th class='n'>base</th><th class='n'>large</th></tr><tr><td>twin NM prefix (same source) · 1x512</td><td class="n">+0.010</td><td class="n">+0.011</td><td class="n">-0.037</td><td class="n">-0.039</td></tr><tr><td>matched NM prefix (other dataset) · 1x512</td><td class="n">-0.104</td><td class="n">-0.098</td><td class="n">-0.078</td><td class="n">-0.079</td></tr><tr><td>twin NM prefix (same source) · 2x256</td><td class="n">-0.086</td><td class="n">-0.059</td><td class="n">-0.103</td><td class="n">-0.104</td></tr><tr><td>matched NM prefix (other dataset) · 2x256</td><td class="n">-0.235</td><td class="n">-0.203</td><td class="n">-0.189</td><td class="n">-0.177</td></tr></table></div>
+<p class="note"><b>Why:</b> for seen datasets the twin prefix changes membership while keeping the source; the matched prefix changes the source. <b>Reading:</b> changing the source costs 2–3× more than flipping membership: similarity dominates.</p>
+<h3>Table J · robust forms of Con-ReCall (AUC)</h3>
+<div class="scroll"><table><tr><th></th><th class='n'>mini</th><th class='n'>small</th><th class='n'>base</th><th class='n'>large</th></tr><tr><td>Con-ReCall, dataset mean · 1x512</td><td class="n">0.86</td><td class="n">0.86</td><td class="n">0.89</td><td class="n">0.88</td></tr><tr><td>Con-ReCall, dataset median · 1x512</td><td class="n">0.87</td><td class="n">0.86</td><td class="n">0.91</td><td class="n">0.90</td></tr><tr><td>difference form LL<sub>NM</sub> − LL<sub>M</sub> · 1x512</td><td class="n">0.09</td><td class="n">0.12</td><td class="n">0.08</td><td class="n">0.07</td></tr><tr><td>Con-ReCall, dataset mean · 2x256</td><td class="n">0.97</td><td class="n">0.95</td><td class="n">0.95</td><td class="n">0.94</td></tr><tr><td>Con-ReCall, dataset median · 2x256</td><td class="n">0.97</td><td class="n">0.97</td><td class="n">0.95</td><td class="n">0.95</td></tr><tr><td>difference form LL<sub>NM</sub> − LL<sub>M</sub> · 2x256</td><td class="n">0.00</td><td class="n">0.01</td><td class="n">0.03</td><td class="n">0.02</td></tr></table></div>
+<p class="note">The ratio has heavy tails (small |LL<sub>0</sub>|), so medians and the plain difference are shown. The difference form is ≈ 0 (= ≈ 1 flipped): the raw gap separates the labels almost perfectly, again the slotting.</p>
+<h3>Independent review (two agents, 2026-11-18)</h3>
+<ul>
+<li><b>Number check</b>: recomputed every AUC from the raw files with independent code — all matched within ±0.02; confirmed the map structure; showed the algebra above.</li>
+<li><b>Methodology review</b>: agreed with the own-vs-foreign explanation and added two corrections, adopted here: (1) the member-prefix term below 0.5 is Con-ReCall's predicted direction, not a reversal; (2) <b>ReCaLL is confounded the same way</b> (unseen targets get their own dataset as the non-member prefix) — its 0.71–0.81 is not a clean number either. It also proposed the placebo and the "same source, membership swapped" design of round 2.</li>
+</ul>
+</div>
+
+<div class="card" id="s5">
+<h2><span class="num">5</span>Round 2, jobs 1286–1289: the prefix swap</h2>
+<h3>Hypotheses and the test</h3>
+<div class="scroll"><table>
+<tr><th></th><th>claim</th><th>prediction in this test</th></tr>
+<tr><td><b>H1</b> (ours)</td><td>the prefix effect is similarity (own dataset, kind of data, period); membership adds nothing</td><td>swapping a prefix's membership with the source fixed moves seen and unseen targets equally: AUC ≈ 0.5</td></tr>
+<tr><td><b>H2</b> (Con-ReCall)</td><td>members prefer member prefixes, non-members non-member ones</td><td>seen targets prefer the member prefix more: AUC &gt; 0.5</td></tr>
+</table></div>
+<h3>Design</h3>
+<ul>
+<li>Every target of all 50 datasets gets the <b>same 10 fixed prefixes</b>: five foreign sources ("families"), each once as <span class="m">member</span> (the source's trained data) and once as <span class="nm">non-member</span> (the same source in 2026). Both prefixes of a family are equally foreign to a target; only membership (and period) differ.</li>
+<li>Families: Wikipedia (training articles 2018–22 vs 2026), USHCN temperature (training stations 2010–14 vs 2026), Uber (2015 vs 2026), Melbourne pedestrians (2009–18 vs 2026), AEMO units (2019–20 vs 2026).</li>
+<li>Matching: Wikipedia only articles with 100–2,000 views a day (both sides); every piece ≤ 20% zeros; 5 sets of 2 pieces of 256 values.</li>
+<li>Per target: d = LL(x|M) − LL(x|NM) (the member prefix's advantage); faithful ReCaLL = LL(x|NM)/LL(x) with one fixed foreign non-member prefix for every target, as the paper prescribes; Con-ReCall with both prefixes from the same source. Each family leaves out its own datasets (where a prefix is the target's own data): 19 vs 23 datasets per family, 14 vs 23 for the mean over families.</li>
+<li><b>Dropped for now:</b> a same-period non-member prefix (other Wikipedia articles 2018–22, non-USHCN stations 2010–14) to separate membership from period. Wikipedia throttled the fetch (~1 h) and NOAA's API was down; it matters mainly if a signal shows up. On the plan page as a next step.</li>
+<li>Checks (<code>src/check_swap.py</code>): identical prefixes for every dataset; filters respected; reused encoder = plain forward; reruns identical; round-1 prefixes reproduce exactly with the new code; all 10 prefixes build offline on the workspace. Runs: 1.8 M sequences per size, 4–70 min.</li>
+</ul>
+<h3>Table K · mean over the 5 families (AUC seen &gt; unseen)</h3>
+<div class="scroll"><table><tr><th></th><th class='n'>mini</th><th class='n'>small</th><th class='n'>base</th><th class='n'>large</th></tr><tr><td>member-prefix advantage d = LL(x|M) − LL(x|NM)</td><td class="n">0.48</td><td class="n">0.49</td><td class="n">0.49</td><td class="n">0.51</td></tr><tr><td>faithful ReCaLL LL(x|NM)/LL(x)</td><td class="n">0.47</td><td class="n">0.47</td><td class="n">0.48</td><td class="n">0.49</td></tr><tr><td>Con-ReCall γ = 1, same source</td><td class="n">0.50</td><td class="n">0.47</td><td class="n">0.56</td><td class="n">0.51</td></tr><tr><td><i>CoDeC (NH2), for comparison</i></td><td class="n"><i>0.71</i></td><td class="n"><i>0.74</i></td><td class="n"><i>0.77</i></td><td class="n"><i>0.81</i></td></tr></table></div>
+<p class="note"><b>Reading:</b> all three scores sit at chance at every size, against CoDeC's 0.73–0.82. <b>H1 holds.</b></p>
+<h3>Table L · per family: d / faithful ReCaLL / Con-ReCall (AUC; * = p &lt; 0.05, uncorrected)</h3>
+<div class="scroll"><table><tr><th></th><th class='n'>mini</th><th class='n'>small</th><th class='n'>base</th><th class='n'>large</th></tr><tr><td>Wikipedia <span class='note'>(19 vs 23)</span></td><td class="n">0.37 / 0.43 / 0.38</td><td class="n">0.44 / 0.44 / 0.47</td><td class="n">0.42 / 0.44 / 0.43</td><td class="n">0.48 / 0.46 / 0.54</td></tr><tr><td>USHCN temperature <span class='note'>(19 vs 23)</span></td><td class="n">0.62 / 0.49 / 0.59</td><td class="n">0.66* / 0.51 / 0.65</td><td class="n">0.55 / 0.54 / 0.55</td><td class="n">0.64 / 0.52 / 0.60</td></tr><tr><td>Uber (NYC TLC) <span class='note'>(18 vs 23)</span></td><td class="n">0.46 / 0.43 / 0.50</td><td class="n">0.51 / 0.43 / 0.50</td><td class="n">0.46 / 0.45 / 0.47</td><td class="n">0.49 / 0.48 / 0.54</td></tr><tr><td>Melbourne pedestrians <span class='note'>(19 vs 23)</span></td><td class="n">0.45 / 0.45 / 0.41</td><td class="n">0.44 / 0.46 / 0.42</td><td class="n">0.54 / 0.48 / 0.53</td><td class="n">0.54 / 0.50 / 0.52</td></tr><tr><td>AEMO units <span class='note'>(19 vs 23)</span></td><td class="n">0.43 / 0.49 / 0.48</td><td class="n">0.36 / 0.51 / 0.32</td><td class="n">0.39 / 0.54 / 0.45</td><td class="n">0.43 / 0.54 / 0.45</td></tr><tr><td><b>mean over the 5 families</b> <span class='note'>(14 vs 23)</span></td><td class="n">0.48 / 0.47 / 0.50</td><td class="n">0.49 / 0.47 / 0.47</td><td class="n">0.49 / 0.48 / 0.56</td><td class="n">0.51 / 0.49 / 0.51</td></tr></table></div>
+<ul class="read">
+<li><b>Why per family:</b> a single source could hide an effect another shows.</li>
+<li>Almost all values are 0.32–0.66; the single p &lt; 0.05 (USHCN on small) is one of 60 tests — what chance produces.</li>
+<li><b>Faithful ReCaLL is at chance in every family</b>: round 1's ≈ 0.75 came from unseen targets getting their own dataset as the non-member prefix.</li>
+</ul>
+<h3>Table M · mean change per value with the member / non-member prefix: seen | unseen targets</h3>
+<div class="scroll"><table><tr><th></th><th class='n'>mini</th><th class='n'>small</th><th class='n'>base</th><th class='n'>large</th></tr><tr><td>Wikipedia</td><td class="n">-0.49 / -0.57 | -0.48 / -0.62</td><td class="n">-0.60 / -0.62 | -0.61 / -0.67</td><td class="n">-0.73 / -0.70 | -0.70 / -0.73</td><td class="n">-0.74 / -0.68 | -0.73 / -0.70</td></tr><tr><td>USHCN temperature</td><td class="n">-0.51 / -0.51 | -0.48 / -0.45</td><td class="n">-0.58 / -0.52 | -0.54 / -0.43</td><td class="n">-0.62 / -0.56 | -0.56 / -0.48</td><td class="n">-0.60 / -0.54 | -0.55 / -0.47</td></tr><tr><td>Uber (NYC TLC)</td><td class="n">-0.99 / -0.73 | -1.05 / -0.81</td><td class="n">-1.01 / -0.74 | -1.06 / -0.79</td><td class="n">-0.89 / -0.81 | -0.89 / -0.83</td><td class="n">-0.94 / -0.78 | -0.95 / -0.77</td></tr><tr><td>Melbourne pedestrians</td><td class="n">-0.82 / -0.84 | -0.94 / -0.98</td><td class="n">-0.87 / -0.89 | -0.94 / -0.96</td><td class="n">-1.08 / -1.03 | -1.07 / -1.02</td><td class="n">-1.12 / -1.06 | -1.07 / -1.01</td></tr><tr><td>AEMO units</td><td class="n">-0.43 / -0.39 | -0.36 / -0.33</td><td class="n">-0.52 / -0.46 | -0.40 / -0.37</td><td class="n">-0.58 / -0.55 | -0.43 / -0.41</td><td class="n">-0.58 / -0.46 | -0.42 / -0.35</td></tr><tr><td><b>mean over the 5 families</b></td><td class="n">-0.67 / -0.63 | -0.67 / -0.64</td><td class="n">-0.74 / -0.68 | -0.71 / -0.65</td><td class="n">-0.80 / -0.75 | -0.73 / -0.69</td><td class="n">-0.81 / -0.72 | -0.74 / -0.66</td></tr></table></div>
+<p class="note"><b>Reading:</b> old (member) prefixes often hurt a bit more than 2026 ones, but by the same amount for seen and unseen targets: a property of the source data, not of membership.</p>
+<h3>Table N · positive control: the family's own seen dataset (its member prefix is its own data): mean d</h3>
+<div class="scroll"><table><tr><th></th><th class='n'>mini</th><th class='n'>small</th><th class='n'>base</th><th class='n'>large</th></tr><tr><td>Wikipedia</td><td class="s">wiki daily 100k -0.010<br><span class='note'>other seen: +0.082</span></td><td class="s">wiki daily 100k -0.014<br><span class='note'>other seen: +0.019</span></td><td class="s">wiki daily 100k -0.040<br><span class='note'>other seen: -0.031</span></td><td class="s">wiki daily 100k -0.028<br><span class='note'>other seen: -0.058</span></td></tr><tr><td>USHCN temperature</td><td class="s">ushcn daily -0.047<br><span class='note'>other seen: -0.002</span></td><td class="s">ushcn daily -0.064<br><span class='note'>other seen: -0.061</span></td><td class="s">ushcn daily -0.020<br><span class='note'>other seen: -0.063</span></td><td class="s">ushcn daily -0.038<br><span class='note'>other seen: -0.060</span></td></tr><tr><td>Uber (NYC TLC)</td><td class="s">uber tlc hourly +0.014, uber tlc daily -0.133<br><span class='note'>other seen: -0.267</span></td><td class="s">uber tlc hourly +0.088, uber tlc daily -0.104<br><span class='note'>other seen: -0.264</span></td><td class="s">uber tlc hourly +0.147, uber tlc daily -0.013<br><span class='note'>other seen: -0.079</span></td><td class="s">uber tlc hourly +0.049, uber tlc daily -0.020<br><span class='note'>other seen: -0.162</span></td></tr><tr><td>Melbourne pedestrians</td><td class="s">pedestrian counts -0.003<br><span class='note'>other seen: +0.020</span></td><td class="s">pedestrian counts -0.011<br><span class='note'>other seen: +0.019</span></td><td class="s">pedestrian counts -0.029<br><span class='note'>other seen: -0.044</span></td><td class="s">pedestrian counts -0.019<br><span class='note'>other seen: -0.052</span></td></tr><tr><td>AEMO units</td><td class="s">wind farms hourly -0.014<br><span class='note'>other seen: -0.041</span></td><td class="s">wind farms hourly -0.032<br><span class='note'>other seen: -0.051</span></td><td class="s">wind farms hourly -0.020<br><span class='note'>other seen: -0.027</span></td><td class="s">wind farms hourly -0.043<br><span class='note'>other seen: -0.127</span></td></tr></table></div>
+<p class="note"><b>Why:</b> where the member prefix is the target's own dataset, the own-dataset advantage should show up. It does clearly only for Uber hourly; for the others both prefixes are "own source" (the 2026 twin is the same source), so d stays near 0 — consistent with similarity, not membership, deciding.</p>
+</div>
+
+<div class="card ok" id="s6">
+<h2><span class="num">6</span>What we can say, what is open</h2>
+<h3>Can say</h3>
+<ul>
+<li>For Chronos-T5 (all four sizes), a prefix's <b>membership</b> carries no membership signal: with the source held fixed, member and non-member prefixes move seen and unseen datasets identically (AUC ≈ 0.5).</li>
+<li>ReCaLL and Con-ReCall only "worked" in round 1 because some targets had their <b>own dataset</b> in front; a placebo with no membership reproduces Con-ReCall's AUC, and faithful ReCaLL (one fixed foreign non-member prefix) is at chance.</li>
+<li>The working signal is CoDeC's: the target's own dataset as context separates seen from unseen (0.73–0.82); a foreign context does not (≈ 0.52).</li>
+<li>Methods finding: at the dataset level, membership-prefix methods need a symmetric design (same kind of prefix source for both labels), or they measure similarity.</li>
+</ul>
+<h3>Cannot say / open</h3>
+<ul>
+<li>That membership has <b>zero</b> effect in every setting: only five sources, 2026 non-members (period and membership not yet separated), one model family.</li>
+<li><b>Same-period control</b> (next step, fetchers written): non-members from the same years as the members.</li>
+<li>Whether the result transfers to the other models (TiRex, Moirai, Toto, …).</li>
+<li><b>Sweep of unused results</b> (next step): data from these jobs not yet shown anywhere — e.g. γ = 0.5, per-set and per-shape breakdowns, the twin-family Con-ReCall.</li>
+</ul>
+</div>
+
+<div class="card" id="s7">
+<h2><span class="num">7</span>Provenance</h2>
+<div class="scroll"><table>
+<tr><th>what</th><th>jobs / commit</th><th>files</th></tr>
+<tr><td>2026 twins, prefix map, prefix builder</td><td>commit d77ddf5</td><td><code>src/fetch_data.py</code>, <code>src/check_twins.py</code>, <code>jobs/recall_map.json</code>, <code>src/measure_prefix.py</code>, <code>src/check_prefix.py</code></td></tr>
+<tr><td>round 1 runs</td><td>1282 mini, 1283 small, 1284 base, 1285 large</td><td><code>outputs/prefix_{size}</code>; analysis <code>src/prefix_analysis.py</code> → <code>outputs/prefix_analysis/report_{size}.txt</code> (commit cdde00f)</td></tr>
+<tr><td>investigation</td><td>no new runs</td><td><code>src/conrecall_checks.py</code> → <code>outputs/prefix_analysis/conrecall_checks_{size}.txt</code> (commit ef5bd85)</td></tr>
+<tr><td>round 2 runs</td><td>1286 mini, 1287 small, 1288 base, 1289 large (commit ef5bd85)</td><td><code>outputs/swap_{size}</code>; analysis <code>src/swap_analysis.py</code> → <code>outputs/swap_analysis/report_{size}.txt</code></td></tr>
+<tr><td>related pages</td><td></td><td><code>docs/prefix-mia.html</code> (tutorial), <code>docs/recall-prefix-map.html</code> (round 1 map), <code>docs/next-plan.html</code></td></tr>
+</table></div>
+</div>
+</main>
+</body>
+</html>

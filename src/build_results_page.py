@@ -5,7 +5,7 @@ Rebuilt 2026-11-16 on the latest results (the first version showed a 10-dataset 
 and in figures/9_dataset_circles/). Per target: Δ = mean log-prob of the target values with a same-dataset context −
 without, averaged over its 5 contexts (first value left out); a target is
 "hurt" if Δ < 0. Per dataset and model: the share of targets helped / hurt, the spread of Δ, and up to 120 targets' Δ
-for the dots. Competitors per dataset and model (src/alone_analysis.py, mean over targets, first value left out): loss, Min-K%,
+for the dots (and the same for the competitors of COMP_DOTS). Competitors per dataset and model (src/alone_analysis.py, mean over targets, first value left out): loss, Min-K%,
 Min-K%++, zlib ratio, noisy neighbours at the six noise strengths. Dataset facts: outputs/nh2_analysis/datasets_meta.csv
 (src/nh2_datasets_meta.py).
 
@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SIZES = [("mini", "20M"), ("small", "46M"), ("base", "200M"), ("large", "710M")]
 Q = [10, 25, 50, 75, 90]
 DOTS = 120
+COMP_DOTS = ["loss", "mink", "minkpp", "zlib", "nn_1"]     # competitors shown per target in tab 1
 NAMES = {"m4_hourly": "M4 hourly", "m4_daily": "M4 daily", "m4_weekly": "M4 weekly", "m4_monthly": "M4 monthly",
          "m4_quarterly": "M4 quarterly", "m4_yearly": "M4 yearly", "kdd_cup_2018": "KDD Cup 2018", "nn5_daily": "NN5 (ATMs)",
          "fred_md": "FRED-MD", "covid_deaths": "COVID deaths", "loop_seattle": "LOOP Seattle", "sz_taxi": "SZ taxi",
@@ -57,6 +58,7 @@ def deltas(path, skip):
 def main():
     meta = pd.read_csv(ROOT / "outputs" / "nh2_analysis" / "datasets_meta.csv").set_index("dataset")
     rng = np.random.default_rng(0)
+    rng_comp = np.random.default_rng(1)       # separate stream: CoDeC's dots stay as before
     data = []
     for name, m in meta.iterrows():
         d = dict(id=name, name=NAMES.get(name, name.replace("_", " ")), label=m.label, group=m.group, domain=m.domain,
@@ -77,6 +79,11 @@ def main():
             for key, skip in [("skip1", 1)]:
                 T = target_scores(alone / "logprobs" / f"{name}.parquet", alone / "neighbours" / f"{name}.parquet", skip)
                 r[f"comp_{key}"] = {c: round(float(v), 5) for c, v in T.drop(columns="target").mean().items()}
+            for c in COMP_DOTS:                     # per target, for tab 1: quantiles and up to 120 dots
+                v = T[c].to_numpy()
+                r[f"q_{c}"] = [round(float(x), 4) for x in np.percentile(v, Q)]
+                pick = v if len(v) <= DOTS else rng_comp.choice(v, DOTS, replace=False)
+                r[f"dots_{c}"] = [round(float(x), 4) for x in pick]
             d["models"][size] = r
         data.append(d)
         print(f"{name:24s} " + " ".join(f"{s}:{d['models'][s]['hurt_skip1']:.3f}" for s, _ in SIZES), flush=True)

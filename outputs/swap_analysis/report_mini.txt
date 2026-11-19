@@ -1,0 +1,16 @@
+Prefix swap, Chronos-T5-mini: AUC(seen > unseen) over datasets, the family's own datasets left out; one-sided permutation p (100,000)
+
+  family           d = M - NM    faithful ReCaLL     Con-ReCall g=1   change with M / NM prefix, seen | unseen
+  wiki        0.373 (p 0.919)    0.430 (p 0.782)    0.382 (p 0.905)   -0.487 / -0.569 | -0.482 / -0.620   (19 vs 23)
+  ushcn       0.616 (p 0.103)    0.494 (p 0.531)    0.588 (p 0.172)   -0.509 / -0.507 | -0.482 / -0.453   (19 vs 23)
+  uber        0.457 (p 0.687)    0.432 (p 0.770)    0.502 (p 0.497)   -0.994 / -0.727 | -1.055 / -0.815   (18 vs 23)
+  ped         0.451 (p 0.708)    0.449 (p 0.722)    0.407 (p 0.849)   -0.817 / -0.837 | -0.945 / -0.977   (19 vs 23)
+  aemo        0.428 (p 0.791)    0.487 (p 0.561)    0.476 (p 0.610)   -0.431 / -0.390 | -0.361 / -0.330   (19 vs 23)
+  mean        0.484 (p 0.565)    0.472 (p 0.612)    0.497 (p 0.515)   -0.669 / -0.633 | -0.665 / -0.639   (14 vs 23)
+
+Positive control: the family's own seen dataset (its member prefix is its own data): mean d
+  wiki     wiki_daily_100k -0.010   (other seen datasets: +0.082)
+  ushcn    ushcn_daily -0.047   (other seen datasets: -0.002)
+  uber     uber_tlc_hourly +0.014, uber_tlc_daily -0.133   (other seen datasets: -0.267)
+  ped      pedestrian_counts -0.003   (other seen datasets: +0.020)
+  aemo     wind_farms_hourly -0.014   (other seen datasets: -0.041)
