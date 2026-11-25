@@ -8,7 +8,7 @@ and any change is written down with its reason.
 
 Framing: membership inference (MIA) for time-series foundation models. The question here is not "which method wins":
 with about 35 datasets per model and CIs of about ±0.15, small AUC gaps cannot be detected. The questions are:
-1. Is our share score more than ReCaLL (the published prefix MIA), done faithfully?
+1. Is our share score more than ReCaLL (the published context-perturbation MIA), done faithfully?
 2. Does a within-target contrast (Con-ReCall) or a difficulty reference remove the predictability confound behind the
    false alarms on new sources?
 3. Does prefix fragility carry exposure information beyond how regular a series is (IAAFT surrogates)?

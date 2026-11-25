@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Other Models Plan</title>
+<style>
+:root { --page:#f7f6f2; --surface:#fcfcfb; --card:#ffffff; --text:#0b0b0b; --text2:#52514e; --muted:#7a7972; --line:#e1e0d9;
+  --accent:#2a78d6; --tint:#eef3fa; --tgt:#16703a; --ctx:#2a78d6; --own:#8a8a85; --model:#5b4bb7; --model-bg:#efecfa;
+  --warn:#9a6700; --warn-bg:#fbf3e0; --bad:#c4473a; --ok:#16703a; --ok-bg:#e8f4ec; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme:dark; --page:#141413; --surface:#1a1a19; --card:#1e1e1d;
+  --text:#ffffff; --text2:#c3c2b7; --muted:#9a998f; --line:#2c2c2a; --accent:#5aa0f0; --tint:#1d2836; --tgt:#4bb373; --ctx:#5aa0f0;
+  --own:#9a998f; --model:#8a7be0; --model-bg:#221e36; --warn:#e3b341; --warn-bg:#2b2416; --bad:#e8796b; --ok:#4bb373; --ok-bg:#17301f; } }
+:root[data-theme="dark"] { color-scheme:dark; --page:#141413; --surface:#1a1a19; --card:#1e1e1d; --text:#ffffff; --text2:#c3c2b7;
+  --muted:#9a998f; --line:#2c2c2a; --accent:#5aa0f0; --tint:#1d2836; --tgt:#4bb373; --ctx:#5aa0f0; --own:#9a998f; --model:#8a7be0;
+  --model-bg:#221e36; --warn:#e3b341; --warn-bg:#2b2416; --bad:#e8796b; --ok:#4bb373; --ok-bg:#17301f; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--text); font:15.5px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif; }
+main { max-width:960px; margin:0 auto; padding:28px 16px 80px; }
+h1 { font-size:1.7rem; margin:0 0 4px; } .sub { color:var(--text2); margin:0 0 18px; font-size:0.92rem; }
+h2 { font-size:1.28rem; margin:0 0 8px; } h3 { font-size:1.05rem; margin:18px 0 6px; } p, li { max-width:84ch; }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px 22px; margin:16px 0; }
+.key { border-left:4px solid var(--accent); background:var(--tint); }
+.open { border-left:4px solid var(--warn); background:var(--warn-bg); }
+.num { display:inline-block; width:1.75em; height:1.75em; line-height:1.75em; text-align:center; border-radius:50%; background:var(--accent);
+  color:#fff; font-size:0.85rem; font-weight:700; margin-right:8px; }
+.note { color:var(--text2); font-size:0.88rem; }
+.scroll { overflow-x:auto; }
+table { border-collapse:collapse; font-size:0.9rem; width:100%; margin:8px 0; }
+th, td { padding:7px 9px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+th { color:var(--text2); font-weight:600; font-size:0.82rem; }
+svg { display:block; width:100%; height:auto; margin:8px 0; }
+svg text { font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; fill:var(--text); }
+svg .w { fill:#fff; font-weight:600; } svg .s { font-size:11.5px; fill:var(--text2); } svg .t { font-size:15px; font-weight:700; }
+code { font:0.84rem ui-monospace,Menlo,monospace; color:var(--text2); }
+.yes { color:var(--ok); font-weight:700; } .no { color:var(--bad); font-weight:700; }
+</style>
+</head>
+<body>
+<main>
+<h1>Other models: how to run CoDeC on forecasters</h1>
+<p class="sub">codec-ts · 2026-11-19 · after an internal discussion of four agents (model interfaces, methodology, data and feasibility, moderator) and Ronald's questions · nothing run yet</p>
+
+<div class="card key">
+<h2>In short</h2>
+<ul>
+<li>Chronos-T5 scores the target value by value; the other models are <b>forecasters</b>: they read what is in front and predict the next values all at once. With nothing in front they have nothing to forecast from — that is the whole problem.</li>
+<li>Two ways to give them "almost nothing" in front: the <b>first half of the target</b> (split 32/32) or Ronald's idea, <b>a single value</b>. Both keep CoDeC's "with vs without a context" comparison.</li>
+<li>Most forecasters give quantiles, not probabilities: their score is the <b>quantile loss</b> (section 5). Only Moirai gives a probability per value.</li>
+<li>Twins: only <b>one</b> real candidate (TiRex-2 -g vs -gp), plus one <b>control</b> (Chronos-2-synth). Section 6.</li>
+<li>Next: one pilot on Chronos-2 and Chronos-2-synth that tries both input designs; open questions in section 8.</li>
+</ul>
+</div>
+
+<div class="card">
+<h2><span class="num">1</span>Why T5 is easy and forecasters are not</h2>
+<svg viewBox="0 0 900 250" role="img" aria-label="T5 scores the target value by value; a forecaster predicts the whole target from what is in front">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <text x="0" y="20" class="t">Chronos-T5: value by value</text>
+  <g>
+    <rect x="0" y="34" width="160" height="34" rx="7" fill="var(--model-bg)" stroke="var(--model)"/><text x="80" y="56" text-anchor="middle" style="fill:var(--model);font-weight:650">encoder (empty)</text>
+    <line x1="164" y1="51" x2="196" y2="51" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#ar)"/>
+    <rect x="200" y="34" width="120" height="34" rx="7" fill="var(--model)"/><text x="260" y="56" text-anchor="middle" class="w">decoder</text>
+    <line x1="324" y1="51" x2="356" y2="51" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#ar)"/>
+    <rect x="360" y="34" width="34" height="34" rx="5" fill="var(--tgt)" opacity=".4"/><text x="377" y="56" text-anchor="middle" class="w">1</text>
+    <rect x="398" y="34" width="34" height="34" rx="5" fill="var(--tgt)" opacity=".55"/><text x="415" y="56" text-anchor="middle" class="w">2</text>
+    <rect x="436" y="34" width="34" height="34" rx="5" fill="var(--tgt)" opacity=".7"/><text x="453" y="56" text-anchor="middle" class="w">3</text>
+    <text x="482" y="56" class="s">…</text>
+    <rect x="500" y="34" width="34" height="34" rx="5" fill="var(--tgt)"/><text x="517" y="56" text-anchor="middle" class="w">64</text>
+    <text x="550" y="48" class="s">each value predicted from the true values before it</text>
+    <text x="550" y="64" class="s">→ a probability per value, even with nothing in front</text>
+  </g>
+  <text x="0" y="128" class="t">Forecaster (Chronos-2, TiRex-2, Toto, Moirai, …): all at once</text>
+  <g>
+    <rect x="0" y="144" width="160" height="34" rx="7" fill="var(--own)"/><text x="80" y="166" text-anchor="middle" class="w">what is in front</text>
+    <line x1="164" y1="161" x2="196" y2="161" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#ar)"/>
+    <rect x="200" y="144" width="120" height="34" rx="7" fill="var(--model)"/><text x="260" y="166" text-anchor="middle" class="w">model</text>
+    <line x1="324" y1="161" x2="356" y2="161" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#ar)"/>
+    <rect x="360" y="144" width="174" height="34" rx="7" fill="var(--tgt)"/><text x="447" y="166" text-anchor="middle" class="w">forecast of 64 values</text>
+    <text x="550" y="158" class="s">reads the input once, predicts the whole target</text>
+    <text x="550" y="174" class="s">→ needs something in front; scale comes from that input</text>
+  </g>
+  <text x="0" y="230" class="s">So "target alone" (nothing in front) is possible for T5 but not for a forecaster: we must decide what minimal thing to put in front.</text>
+</svg>
+</div>
+
+<div class="card">
+<h2><span class="num">2</span>The models: what they read and what they give back</h2>
+<div class="scroll"><table>
+<tr><th>model</th><th>predicts</th><th>gives back</th><th>one value at a time?</th><th>scale can be fixed by us?</th></tr>
+<tr><td>Chronos-2 / Chronos-2-synth</td><td>the future patches (16 values each) from the input, all at once</td><td>quantiles</td><td class="no">no</td><td class="yes">yes</td></tr>
+<tr><td>TiRex-2 (-g / -gp)</td><td>future patches of 32 values</td><td>quantiles</td><td class="no">no</td><td class="yes">yes</td></tr>
+<tr><td>Moirai-1.1</td><td>the masked future patches, all at once</td><td><b>a probability per value</b></td><td class="no">no</td><td>with a hook</td></tr>
+<tr><td>Toto 2.0</td><td>the next patch of 32 from the earlier ones</td><td>quantiles</td><td>per patch, not per value</td><td class="no">no (needs patching)</td></tr>
+<tr><td>Chronos-Bolt</td><td>64 values at once</td><td>quantiles</td><td class="no">no</td><td class="yes">yes</td></tr>
+<tr><td>TimesFM-2.5</td><td>the next patch from earlier ones</td><td>quantiles</td><td>per patch</td><td class="no">no</td></tr>
+</table></div>
+<h3>Your question: Moirai gives probabilities — but one value at a time?</h3>
+<p><b>No.</b> Moirai sees the input with the future part hidden ("masked") and predicts all hidden patches in <b>one pass</b>. It gives a full probability distribution for every hidden value, so we can read the log-probability of each true value — like T5 — but each value is predicted <b>without</b> the true values just before it inside the forecast. T5's value-by-value conditioning can only be imitated with several passes (reveal one patch, predict the next, and so on).</p>
+<p class="note">Earlier pilots on these models (tw1–tw6, pm1) all put 128 values of the target's own past in front, so none of them counts under the current rule; they only show the code works (Chronos-2 looked promising there, Moirai came out inverted).</p>
+</div>
+
+<div class="card">
+<h2><span class="num">3</span>The two candidate inputs</h2>
+<p>Both keep CoDeC's comparison: the <b>same</b> target scored with and without a context piece of its own dataset in front; Δ = score with − score without; the dataset score is the share of targets the context hurts.</p>
+<svg viewBox="0 0 900 300" role="img" aria-label="Design A: first half of the target in front, score the second half. Design B: one value in front, score the rest">
+  <text x="0" y="20" class="t">A · split target (agents' proposal)</text>
+  <text x="0" y="50" class="s">without</text>
+  <rect x="300" y="34" width="150" height="28" rx="6" fill="var(--tgt)" opacity=".45"/><text x="375" y="53" text-anchor="middle" class="w">values 1–32 (input)</text>
+  <rect x="454" y="34" width="150" height="28" rx="6" fill="var(--tgt)"/><text x="529" y="53" text-anchor="middle" class="w">33–64 scored</text>
+  <text x="0" y="92" class="s">with</text>
+  <rect x="120" y="76" width="176" height="28" rx="6" fill="var(--ctx)"/><text x="208" y="95" text-anchor="middle" class="w">piece of same dataset</text>
+  <rect x="300" y="76" width="150" height="28" rx="6" fill="var(--tgt)" opacity=".45"/><text x="375" y="95" text-anchor="middle" class="w">values 1–32 (input)</text>
+  <rect x="454" y="76" width="150" height="28" rx="6" fill="var(--tgt)"/><text x="529" y="95" text-anchor="middle" class="w">33–64 scored</text>
+  <text x="620" y="62" class="s">+ the model has 32 target values to lean on</text>
+  <text x="620" y="78" class="s">− half the target is not scored; needs "own past"</text>
+  <text x="620" y="94" class="s">  = outside the 64-value window (decision)</text>
+
+  <text x="0" y="160" class="t">B · a single value in front (Ronald's idea)</text>
+  <text x="0" y="190" class="s">without</text>
+  <rect x="300" y="174" width="24" height="28" rx="5" fill="var(--tgt)" opacity=".45"/><text x="312" y="193" text-anchor="middle" class="w">1</text>
+  <rect x="328" y="174" width="276" height="28" rx="6" fill="var(--tgt)"/><text x="466" y="193" text-anchor="middle" class="w">values 2–64 scored</text>
+  <text x="0" y="232" class="s">with</text>
+  <rect x="120" y="216" width="176" height="28" rx="6" fill="var(--ctx)"/><text x="208" y="235" text-anchor="middle" class="w">piece of same dataset</text>
+  <rect x="300" y="216" width="24" height="28" rx="5" fill="var(--tgt)" opacity=".45"/><text x="312" y="235" text-anchor="middle" class="w">1</text>
+  <rect x="328" y="216" width="276" height="28" rx="6" fill="var(--tgt)"/><text x="466" y="235" text-anchor="middle" class="w">values 2–64 scored</text>
+  <text x="620" y="202" class="s">+ closest to "nothing in front"; scores 63 values</text>
+  <text x="620" y="218" class="s">+ no first-value jump to skip (value 1 is given)</text>
+  <text x="620" y="234" class="s">− "without" forecast is very weak (see below)</text>
+  <text x="0" y="284" class="s">Value 1 in B plays the role T5's skipped first value played: it is given, never scored.</text>
+</svg>
+<h3>What I think of design B</h3>
+<ul>
+<li><b>Good:</b> it avoids the "own past" debate almost completely, scores almost the whole target, and makes the first-value jump disappear by construction.</li>
+<li><b>Risk:</b> with one value in front, the "without" forecast is close to a flat line. Then a context of the same dataset will <b>help nearly every target</b> (it at least tells the model the level and the daily shape), on seen and unseen datasets alike — the share of hurt targets could be near 0% everywhere, and the separation could vanish. In T5 this did not happen because T5's "alone" still had the earlier target values (teacher forcing): a strong baseline.</li>
+<li><b>How to find out:</b> try both A and B in the same pilot (section 7). If B keeps the separation, it is the simpler and cleaner choice.</li>
+<li><b>Technical:</b> one value is smaller than a patch (16–32 values): the model pads it; fine for Chronos-2 and TiRex-2. One value has no spread, so the model cannot compute a scale from it: we must set the scale ourselves (next card).</li>
+</ul>
+</div>
+
+<div class="card">
+<h2><span class="num">4</span>Scaling: two options (to discuss)</h2>
+<p>Forecasters divide the input by a typical size (mean and spread of what is in front) before reading it. If we change what is in front, we change that size, and with it how the target is scaled — then Δ would measure a rescaling, not the context. So the scale must be fixed by us, the same in both conditions.</p>
+<div class="scroll"><table>
+<tr><th>option</th><th>what it means</th><th>like in T5</th><th>note</th></tr>
+<tr><td><b>independent</b></td><td>each piece is scaled by its own typical size: the context piece by its own, the target by its own</td><td>S5 (our main T5 setting)</td><td>the model's scaling must then be switched off or fixed to the target's; the context arrives already scaled</td></tr>
+<tr><td><b>to the target</b></td><td>the context is rescaled to the target's level, then everything is scaled with the target's size</td><td>NH2's "other" condition</td><td>simplest with the models' own code (Chronos-2, TiRex-2 allow fixing one scale per row)</td></tr>
+</table></div>
+<p class="note">Open: which typical size of the target — from all 64 values (as T5's S5 did) or only from what is in front (value 1, or values 1–32)? With design B only the first option is possible.</p>
+</div>
+
+<div class="card">
+<h2><span class="num">5</span>What "quantile loss" is</h2>
+<p>Most forecasters do not give a probability for each value; they give a few <b>quantiles</b>: "there is a 10% chance the value is below this line, 50% below this one, 90% below that one". A probability score (log-likelihood) is not possible, so the forecast is scored with the <b>quantile loss</b> (also called pinball loss): for each quantile line, how far the true value lies on the wrong side, weighted by how wrong that side is.</p>
+<svg viewBox="0 0 900 190" role="img" aria-label="Example: forecast quantile lines and a true value, with the loss per line">
+  <line x1="60" y1="160" x2="60" y2="20" stroke="var(--line)" stroke-width="2"/>
+  <line x1="40" y1="130" x2="280" y2="130" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 4"/><text x="290" y="134" class="s">10% line = 6</text>
+  <line x1="40" y1="95" x2="280" y2="95" stroke="var(--accent)" stroke-width="3"/><text x="290" y="99" class="s">50% line (median) = 10</text>
+  <line x1="40" y1="60" x2="280" y2="60" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 4"/><text x="290" y="64" class="s">90% line = 14</text>
+  <circle cx="160" cy="42" r="8" fill="var(--tgt)"/><text x="174" y="38" style="font-weight:700;fill:var(--tgt)">true value = 16</text>
+  <text x="470" y="40" style="font-weight:650">loss per line (true value above the line):</text>
+  <text x="470" y="64" class="s">90% line: 0.9 × (16 − 14) = 1.8   (true value just above the line)</text>
+  <text x="470" y="88" class="s">50% line: 0.5 × (16 − 10) = 3.0</text>
+  <text x="470" y="112" class="s">10% line: 0.1 × (16 − 6) = 1.0   (low weight: being above it is normal)</text>
+  <text x="470" y="140" style="font-weight:650">quantile loss = average over lines and values,</text>
+  <text x="470" y="160" style="font-weight:650">divided by the target's typical size. Lower = better.</text>
+</svg>
+<ul>
+<li>It plays the role of "minus the log-likelihood": a bad forecast has a high loss. Averaged over many quantile lines it approximates the CRPS, a standard probabilistic forecast score.</li>
+<li>For CoDeC: Δ = loss with the context − loss without; the context <b>hurts</b> if the loss goes up. Dataset score = share of targets hurt, as before.</li>
+<li>Moirai (and T5) give real probabilities: there we keep the log-likelihood. A first pilot on T5 can compute both scores for the same targets and check they agree.</li>
+</ul>
+</div>
+
+<div class="card">
+<h2><span class="num">6</span>Twins: what we really have</h2>
+<p>A <b>twin pair</b> = two versions of the same model that differ <b>only</b> in their training data. Then, for the same dataset scored by both, a higher score in the version that trained on it can only come from training: the clean causal test our own fine-tuning (E4) could not give. Honestly, we have <b>one imperfect twin and one control</b>:</p>
+<div class="scroll"><table>
+<tr><th>pair</th><th>what differs</th><th>datasets that flip unseen → seen (vs unseen by both)</th><th>verdict</th></tr>
+<tr><td><b>TiRex-2 -g vs -gp</b> (<code>NX-AI/TiRex-2-gifteval-zs</code> vs <code>-gifteval-pretrain</code>)</td><td>same size and settings; -gp also trained on the GIFT-Eval pretraining collection</td><td>13 vs 19 of our 50 (labels inferred; m5 inconsistent)</td><td><b>the only real twin candidate</b>; weak statistics unless we add ~10–15 datasets from that collection; recipe per variant not confirmed (could ask NX-AI)</td></tr>
+<tr><td>Chronos-2 vs Chronos-2-synth</td><td>Synth trained on synthetic data <b>only</b></td><td>20 vs 17</td><td>not a twin (everything differs) but a <b>control</b>: Synth saw none of our datasets, so if it still separates Chronos-2's seen/unseen labels, the score reads dataset properties, not training</td></tr>
+<tr><td>Toto 2.0 base vs fine-tuned</td><td>the fine-tuned one = base + 10,000 steps on public data</td><td>40 vs about 1</td><td>like our E4 fine-tuning: almost every dataset flips, no datasets left to compare with → descriptive only</td></tr>
+<tr><td>Moirai-1.1</td><td>—</td><td>—</td><td>no twin; single model</td></tr>
+</table></div>
+</div>
+
+<div class="card">
+<h2><span class="num">7</span>Proposed first step: one pilot that decides the design</h2>
+<p>Chronos-2 is the best test bed (cheap, scale can be fixed, quantiles, its control Synth exists). One job each for Chronos-2 and Chronos-2-synth, same 50 datasets and targets as T5, five context draws:</p>
+<div class="scroll"><table>
+<tr><th>run</th><th>what is in front</th><th>scored</th></tr>
+<tr><td>A without / with</td><td>values 1–32 / [piece][1–32]</td><td>33–64</td></tr>
+<tr><td>B without / with</td><td>value 1 / [piece][value 1]</td><td>2–64</td></tr>
+<tr><td>controls</td><td>[piece of <b>another</b> dataset] in front, both designs</td><td>as above</td></tr>
+<tr><td>× 2 scaling options</td><td>independent / to the target</td><td></td></tr>
+</table></div>
+<p><b>Read-out:</b> per design and scaling: AUC seen vs unseen for Chronos-2 (want clearly &gt; 0.5), the same for Synth on the same labels (want ≈ 0.5), the foreign control (want ≈ 0.5). The design that passes all three becomes the rule for TiRex-2, Moirai and the rest. Cost: small (Chronos-2 is 5 GB, minutes per run).</p>
+<p class="note">Prerequisite: the GPU workspace was unreachable on 2026-11-19 ("connection timed out"); the pilot waits for it.</p>
+</div>
+
+<div class="card open">
+<h2><span class="num">8</span>Open questions</h2>
+<ol>
+<li><b>Input design:</b> split target (A) or single value (B)? Proposal: let the pilot decide; B is preferred if it keeps the separation.</li>
+<li><b>"Own past":</b> only needed if A wins — do the first 32 values of the target count as part of the target (inside the window) or as its past?</li>
+<li><b>Scaling:</b> independent (as T5's S5) or everything to the target's scale; and the target's typical size from all 64 values or only from what is in front.</li>
+<li><b>Score for quantile models:</b> quantile loss on which quantile lines (each model's own, or only the 9 shared ones for comparisons across models)?</li>
+<li><b>TiRex-2 twin:</b> add ~10–15 datasets from the GIFT-Eval pretraining collection (more flips, decided before the run)? Write to NX-AI to confirm the training data per variant?</li>
+<li><b>Moirai:</b> worth including? It is the only forecaster with real probabilities, but earlier pilots came out inverted.</li>
+</ol>
+</div>
+
+<div class="card">
+<h2>Rejected idea, explained: a "neutral synthetic prefix" as the baseline</h2>
+<p>One agent proposed to make the two conditions of design A the same length: instead of "nothing" in front in the <i>without</i> condition, put a <b>made-up filler series</b> of the same length as the context piece (for example random noise), so that only the <i>content</i> of what is in front differs:</p>
+<svg viewBox="0 0 900 120" role="img" aria-label="Without: a made-up filler series in front of the target; with: a piece of the same dataset">
+  <text x="0" y="28" class="s">"without" becomes</text>
+  <rect x="130" y="12" width="176" height="28" rx="6" fill="var(--own)"/><text x="218" y="31" text-anchor="middle" class="w">made-up filler (noise)</text>
+  <rect x="310" y="12" width="150" height="28" rx="6" fill="var(--tgt)" opacity=".45"/><text x="385" y="31" text-anchor="middle" class="w">values 1–32</text>
+  <rect x="464" y="12" width="140" height="28" rx="6" fill="var(--tgt)"/><text x="534" y="31" text-anchor="middle" class="w">33–64 scored</text>
+  <text x="0" y="74" class="s">"with" stays</text>
+  <rect x="130" y="58" width="176" height="28" rx="6" fill="var(--ctx)"/><text x="218" y="77" text-anchor="middle" class="w">piece of same dataset</text>
+  <rect x="310" y="58" width="150" height="28" rx="6" fill="var(--tgt)" opacity=".45"/><text x="385" y="77" text-anchor="middle" class="w">values 1–32</text>
+  <rect x="464" y="58" width="140" height="28" rx="6" fill="var(--tgt)"/><text x="534" y="77" text-anchor="middle" class="w">33–64 scored</text>
+  <text x="620" y="45" class="s">the filler is never "neutral":</text>
+  <text x="620" y="61" class="s">noise or a wave also pushes the forecast</text>
+</svg>
+<p><b>Why it was rejected:</b> no made-up series is truly "nothing" to the model — noise, a wave or a flat line all push the forecast in some direction. CoDeC's question is "does a context of the same dataset help or hurt compared with <b>no</b> context"; with a filler, the answer would depend on which filler we picked. The fair same-length comparison already exists as a control: a piece of <b>another</b> dataset in front.</p>
+</div>
+</main>
+</body>
+</html>

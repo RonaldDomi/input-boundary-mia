@@ -702,7 +702,7 @@ def wind_farms_hourly_2026(limit=None, min_coverage=0.9):
 # ---------------------------------------------------------------- same-period non-members (added 2026-11-18)
 # Other series of a seen dataset's source from the SAME period as its trained data, never in Chronos's training
 # lists: non-member prefixes that differ from the member ones only in membership, not in period (the prefix-swap
-# runs, docs/prefix-mia.html).
+# runs, docs/context-perturbation-mia.html).
 
 def _wiki_100k_names():
     repo, fs = "autogluon/chronos_datasets", HfFileSystem()
