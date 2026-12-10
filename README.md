@@ -6,7 +6,7 @@ The project began as an adaptation of CoDeC (Zawalski et al. 2025, arXiv 2510.27
 
 ## Start here
 
-- **`docs/presentation.html`** — the talk: the current state of the argument, 42 slides, every borrowed figure sourced. Open in a browser; `#N` jumps to a slide; `P` presents.
+- **`docs/presentation.html`** — the talk: the current state of the argument in eight chapters (question, the attack, the standard, time-series results, the exam, the modality, other modalities, verdict) plus an appendix of superseded slides; 67 slides, every borrowed figure sourced. Open in a browser; `#N` jumps to a slide; `P` presents.
 - **`docs/knowledge-base.html`** — every paper read, 167 cards in six chapters, with what each means for us.
 - `docs/literature-review.html`, `docs/literature-review-2.html` — the two literature passes (why CoDeC is weaker on time series; memorisation as usable information).
 - `docs/architecture-transfer.html` — does one time-series model speak for the modality.
