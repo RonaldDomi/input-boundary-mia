@@ -1,7 +1,7 @@
 # Validation by inference only: twins, more models, more data (plan)
 
 Fixed 2026-11-03, before any score of the new models or datasets exists. Background and reasoning:
-`validation-without-finetuning.html`. Rules as in earlier plans: every condition reported, nothing chosen after seeing
+`archive/validation-without-finetuning.html`. Rules as in earlier plans: every condition reported, nothing chosen after seeing
 the separation, changes reported with their reason.
 
 ## 1. Score (one per output type)

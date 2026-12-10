@@ -1,13 +1,29 @@
 # codec-ts — notes for agents
 
-Master's thesis project (Ronald, UZH, in the Agentic Systems Lab at ETH): adapt **CoDeC** (contamination detection via in-context learning, Zawalski et al., NVIDIA, arXiv 2510.27055, local copy `docs/CoDeC.pdf`) to **time-series models in general** (not one model, no continual-learning framing). Strategy notes live outside the repo in `~/Library/CloudStorage/GoogleDrive-ronalddomi4@gmail.com/My Drive/Thesis/01_Strategy/` (`brain_topic.md` = thesis science). Request to read or wait for instructions to read them, not at will. 
+Master's thesis project (Ronald, UZH, in the Agentic Systems Lab at ETH). **Thesis question (since 2026-12-03): why does membership inference that works on text models (CoDeC, ReCaLL) work less well on time-series foundation models? What is the modality shift?** The project started as an adaptation of CoDeC (Zawalski et al., NVIDIA, arXiv 2510.27055, `docs/CoDeC.pdf`) to time-series models; that is now the starting point, not the goal. Strategy notes live outside the repo in `~/Library/CloudStorage/GoogleDrive-ronalddomi4@gmail.com/My Drive/Thesis/01_Strategy/` (`brain_topic.md`); read them only when asked.
+
+Where things are: `docs/presentation.html` (the talk, current state of the argument), `docs/knowledge-base.html` (every paper read), `docs/literature-review*.html`, `docs/architecture-transfer.html`, `docs/open-questions.html`, `docs/compute-unlock-plan.html`. Old plans and recaps are in `docs/archive/` (superseded; read only for history). Style rules for decks and reports: **`docs/STYLE.md`**.
+
+## Wording
+
+- "Context-perturbation MIA" = CoDeC, ReCaLL, Con-ReCall (vs target perturbation: neighbour attacks). Not "prefix MIA", not "in-context MIA".
+- **Member / non-member**, not seen / unseen. Member = red, non-member = blue; context helped = green, hurt = red.
+- "Share score" (share of targets hurt by context), not "CoDeC score". "Contamination" only for the application or when quoting prior work.
+- The two TS quirks found early (the prefix changes the target's scale; the jump at the first value) are minor: skipping the first value fixes most of it. Don't push them as the main explanation.
+
+## Decisions Ronald has closed (don't propose; say so explicitly if new evidence makes one worth reopening)
+
+- **No own-history designs** (2026-11-13): the target never gets any of its own past. Experiments use CoDeC's set-up: target alone vs with one other piece as context. Old own-past results (PM1) stay citable, not extended.
+- **No CPU cluster** (2026-11-17): all model runs on wurm.
 
 ## Working with Ronald
 
-- Strong engineer, new to research practice. Explain **slowly and simply**, with concrete examples; define terms.
+- He owns direction, priorities and deadlines. The agent's role is a senior researcher alongside him: keep him on track, point out the better question, the cheaper test, the stronger baseline, the cleaner design. After a result or plan, add a short "branches / alternatives" note with one recommendation (or "none worth taking"). Don't plan around deadlines; don't reopen his decisions without new evidence.
+- Strong engineer, new to research practice. Explain **slowly and simply**, with concrete examples; define every term the first time; recap the experiment before the number; say what each number measures and what chance would be.
 - **Minimal setup that grows naturally.** No tooling "just in case"; propose the small version first.
-- Notebooks are also learning material: small cells, one step each, markdown explaining why, exploration cells (`shape`, `head`, a printed example). 
+- Notebooks are also learning material: small cells, one step each, markdown explaining why, exploration cells (`shape`, `head`, a printed example). Write and compile-check them; Ronald runs them.
 - Don't start long runs (local or GPU) without asking. Say how long something will take.
+- Reports are standalone HTML in `docs/`, mostly visuals, little text (see `docs/STYLE.md`). Commit at a stopping point, not per tweak. Numbers for the thesis come only from `outputs/`.
 
 ## Environment
 
