@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memorisation, as a story</title>
+<style>
+  :root { --bg: #f4f2ee; --card: #fff; --ink: #1f2328; --mute: #6b7280; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 32px 16px 80px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 20px; margin: 40px 0 12px; padding-top: 14px; border-top: 2px solid #d9d6cf; color: #2f5bd3; }
+  .by { color: var(--mute); margin: 0 0 20px; }
+  .present { font: 600 15px/1 inherit; padding: 10px 16px; border: 0; border-radius: 8px; background: #1f2328; color: #fff; cursor: pointer; margin: 0 0 28px; }
+  section { margin: 0 0 28px; }
+  svg { width: 100%; height: auto; display: block; background: var(--card); border-radius: 12px; font-family: inherit;
+        box-shadow: 0 1px 3px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.05); }
+  section svg { cursor: zoom-in; }
+  #stage { position: fixed; inset: 0; background: #fff; display: none; z-index: 10; }
+  #stage.on { display: block; }
+  #stage svg { width: 100vw; height: 100vh; border-radius: 0; box-shadow: none; cursor: default; }
+  #count { position: fixed; right: 18px; bottom: 12px; font-size: 13px; color: #9aa0a6; z-index: 11; display: none; pointer-events: none; }
+  #stage.on + #count { display: block; }
+  #ink { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 11; display: none; touch-action: none;
+         cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><circle cx='12' cy='12' r='7' fill='%23e0241b' stroke='white' stroke-width='2'/></svg>") 12 12, crosshair; }
+  #clear { position: fixed; left: 16px; bottom: 12px; z-index: 13; display: none; font: 600 13px/1 system-ui, sans-serif;
+           padding: 7px 12px; border: 1px solid #d9d6cf; border-radius: 8px; background: #fff; color: #1f2328; cursor: pointer; opacity: .75; }
+  #clear:hover { opacity: 1; }
+  body.presenting #ink, body.presenting #clear { display: block; }
+  #menu { position: fixed; z-index: 14; display: none; min-width: 210px; padding: 6px; border: 1px solid #d9d6cf; border-radius: 10px;
+          background: #fff; box-shadow: 0 8px 28px rgba(0,0,0,.18); font: 500 15px/1 system-ui, sans-serif; }
+  #menu.on { display: block; }
+  #menu button { display: flex; justify-content: space-between; gap: 18px; width: 100%; padding: 10px 12px; border: 0; border-radius: 6px;
+                 background: none; color: #1f2328; font: inherit; text-align: left; cursor: pointer; }
+  #menu button:hover { background: #f1efe9; }
+  #menu button:first-child { font-weight: 700; color: #e0241b; }
+  #menu kbd { font: 12px system-ui, sans-serif; color: #9aa0a6; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Memorisation in language models, as a story</h1>
+  <p class="by">Chapter 2 of the knowledge base, told in six acts · use ← → to move, the mouse draws in red, Esc to leave</p>
+  <button class="present" onclick="present(0)">▶ Present (P)</button>
+  <div id="deck"></div>
+</main>
+<div id="stage"></div><div id="count"></div><canvas id="ink"></canvas>
+<div id="menu"><button data-do="clear">Clear drawing <kbd>⌫</kbd></button></div>
+<button id="clear" title="Clear the drawing on this slide (Backspace)">Clear ⌫</button>
+
+<script>
+// ---------------------------------------------------------------- helpers
+const NS = "http://www.w3.org/2000/svg";
+const C = { ink: "#1f2328", mute: "#6b7280", line: "#d9d6cf", track: "#f1f2f4", bar: "#c9ced6",
+            m: "#c4473a", mbg: "#fbe7e5",        // member = red
+            nm: "#2a78d6", nmbg: "#e8eefc",      // non-member = blue
+            ok: "#1a9e5c", okbg: "#e3f5ea",      // helped / good = green
+            bad: "#d1453b", badbg: "#fbe7e5",    // hurt / bad = red
+            acc: "#2f5bd3", accbg: "#e8eefc", warn: "#b7791f", warnbg: "#fdf3dc", grey: "#7d848c", greybg: "#eceef0" };
+const deck = document.getElementById("deck");
+let ACT = "";
+function E(tag, a = {}, kids = []) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in a) e.setAttribute(k, a[k]);
+  for (const c of [].concat(kids)) if (c != null) e.append(typeof c === "string" ? document.createTextNode(c) : c);
+  return e;
+}
+function act(label) { ACT = label; const h = document.createElement("h2"); h.textContent = label; deck.append(h); }
+function slide() {
+  const sec = document.createElement("section"), s = E("svg", { viewBox: "0 0 1280 720", role: "img" });
+  sec.append(s); deck.append(sec);
+  if (ACT) T(s, 60, 690, ACT, { size: 15, fill: "#9aa0a6" });
+  return s;
+}
+function T(s, x, y, txt, o = {}) {
+  const t = E("text", { x, y, "font-size": o.size || 22, fill: o.fill || C.ink, "font-weight": o.weight || 400,
+    "text-anchor": o.anchor || "start", "dominant-baseline": "middle", "font-style": o.italic ? "italic" : "normal" }, String(txt));
+  s.append(t); return t;
+}
+function R(s, x, y, w, h, fill, stroke = "none", rx = 10, extra = {}) {
+  s.append(E("rect", { x, y, width: w, height: h, rx, fill, stroke, "stroke-width": 2, ...extra }));
+}
+function L(s, x1, y1, x2, y2, col = C.line, sw = 2, dash = "none") {
+  s.append(E("line", { x1, y1, x2, y2, stroke: col, "stroke-width": sw, "stroke-dasharray": dash, "stroke-linecap": "round" }));
+}
+function cw(size, weight) { return size * (weight >= 600 ? 0.56 : 0.52); }
+function wrap(s, x, y, text, w, o = {}) {              // greedy word wrap; returns y of the next free line
+  const size = o.size || 22, lh = o.lh || size * 1.38, per = cw(size, o.weight || 400);
+  const words = String(text).split(" "); let line = "", yy = y;
+  const flush = () => { if (line) T(s, x, yy, line, o); yy += lh; line = ""; };
+  for (const wd of words) {
+    const cand = line ? line + " " + wd : wd;
+    if (cand.length * per > w && line) flush();
+    line = line ? line + " " + wd : wd;
+  }
+  flush(); return yy;
+}
+function bullets(s, x, y, items, w, o = {}) {
+  const size = o.size || 22;
+  for (const it of items) { T(s, x, y, "•", { size, fill: o.dot || C.acc, weight: 700 }); y = wrap(s, x + 24, y, it, w - 24, o) + (o.gap || 6); }
+  return y;
+}
+function title(s, txt, sub) { T(s, 60, 64, txt, { size: txt.length * cw(38, 700) > 1160 ? 30 : 38, weight: 700 }); if (sub) wrap(s, 60, 106, sub, 1160, { size: 21, fill: C.mute }); }
+function head(s, p) {                                    // paper header: title + meta, shrunk when long
+  T(s, 60, 58, p.t, { size: p.t.length * cw(34, 700) > 1160 ? 28 : 34, weight: 700 });
+  const meta = [p.who, p.venue, p.id].filter(Boolean).join(" · ");
+  T(s, 60, 96, meta, { size: meta.length * cw(18) > 1160 ? 15 : 18, fill: C.mute });
+}
+function msg(s, text, kind = "acc") {                   // bottom banner with the key message; wraps to two lines when long
+  const bg = { acc: C.accbg, ok: C.okbg, bad: C.badbg, warn: C.warnbg, grey: C.greybg }[kind], fg = C[kind] || C.acc;
+  const one = text.length * cw(21, 600) <= 1110, y = one ? 616 : 604, h = one ? 54 : 72;
+  R(s, 60, y, 1160, h, bg, "none", 12); R(s, 60, y, 8, h, fg, "none", 4);
+  if (one) T(s, 86, y + 28, text, { size: 21, weight: 600 }); else wrap(s, 86, y + 23, text, 1110, { size: 19, weight: 600, lh: 25 });
+}
+function thesis(s, text) { wrap(s, 60, 578, "For the thesis: " + text, 1160, { size: 16, fill: C.mute, italic: true, lh: 21 }); }
+function box(s, x, y, w, h, label, bg = C.greybg, fg = C.ink, o = {}) {
+  R(s, x, y, w, h, bg, o.stroke || "none", o.rx || 12, o.dash ? { "stroke-dasharray": "7 5" } : {});
+  if (label) wrap(s, x + (o.pad || 16), y + (o.top || h / 2), label, w - 2 * (o.pad || 16), { size: o.size || 21, fill: fg, weight: o.weight || 500, anchor: o.anchor || "start" });
+}
+function cbox(s, x, y, w, h, label, bg, fg = C.ink, size = 21, weight = 600) {   // centred one-line label
+  R(s, x, y, w, h, bg, "none", 12); T(s, x + w / 2, y + h / 2 + 1, label, { anchor: "middle", size, fill: fg, weight });
+}
+function arrow(s, x1, y1, x2, y2, col = C.mute, sw = 3, dash = "none") {
+  const a = Math.atan2(y2 - y1, x2 - x1), Lh = 14, W = 8;
+  s.append(E("line", { x1, y1, x2: x2 - Lh * 0.8 * Math.cos(a), y2: y2 - Lh * 0.8 * Math.sin(a), stroke: col, "stroke-width": sw, "stroke-dasharray": dash }));
+  const p = [[x2, y2], [x2 - Lh * Math.cos(a) + W * Math.sin(a), y2 - Lh * Math.sin(a) - W * Math.cos(a)], [x2 - Lh * Math.cos(a) - W * Math.sin(a), y2 - Lh * Math.sin(a) + W * Math.cos(a)]];
+  s.append(E("polygon", { points: p.map(q => q.join(",")).join(" "), fill: col }));
+}
+function model(s, x, y, w = 220, h = 70, label = "Model") { R(s, x, y, w, h, C.ink, "none", 16); T(s, x + w / 2, y + h / 2 + 1, label, { anchor: "middle", size: 22, fill: "#fff", weight: 600 }); }
+function doc(s, x, y, w = 70, h = 90, col = C.grey, label) {    // a document icon
+  R(s, x, y, w, h, "#fff", col, 6); for (let i = 1; i <= 4; i++) L(s, x + 12, y + 16 * i, x + w - 12 - (i === 4 ? 20 : 0), y + 16 * i, col, 3);
+  if (label) T(s, x + w / 2, y + h + 18, label, { anchor: "middle", size: 17, fill: col });
+}
+function pill(s, x, y, txt, bg, fg, size = 17) { const w = txt.length * size * 0.56 + 22; R(s, x, y - 15, w, 30, bg, "none", 15); T(s, x + w / 2, y + 1, txt, { anchor: "middle", size, fill: fg, weight: 700 }); return x + w; }
+function hbars(s, x, y, items, { w = 420, h = 34, gap = 12, max = 1, fs = 20, fmt = v => v } = {}) {    // label | bar | value
+  items.forEach((it, i) => {
+    const yy = y + i * (h + gap), bw = Math.max(3, w * it.v / max);
+    T(s, x - 14, yy + h / 2, it.l, { anchor: "end", size: fs, fill: it.col || C.ink, weight: it.bold ? 700 : 400 });
+    R(s, x, yy, w, h, C.track, "none", 6); R(s, x, yy, bw, h, it.col || C.bar, "none", 6);
+    T(s, x + bw + 10, yy + h / 2, fmt(it.v), { size: fs - 1, fill: it.col || C.mute, weight: it.bold ? 700 : 500 });
+  });
+  return y + items.length * (h + gap);
+}
+function bell(s, cx, base, width, height, col, fill = "none", sw = 3) {      // a bell curve centred at cx
+  let d = ""; for (let i = 0; i <= 60; i++) { const t = (i / 60 - 0.5) * 2, x = cx + t * width / 2, y = base - height * Math.exp(-t * t * 4.5); d += (i ? "L" : "M") + x + "," + y; }
+  if (fill !== "none") s.append(E("path", { d: d + "L" + (cx + width / 2) + "," + base + "L" + (cx - width / 2) + "," + base + "Z", fill, stroke: "none" }));
+  s.append(E("path", { d, fill: "none", stroke: col, "stroke-width": sw }));
+}
+function axes(s, x, y, w, h, xl, yl, xo = 26) { L(s, x, y, x, y + h, C.mute, 2); L(s, x, y + h, x + w, y + h, C.mute, 2);
+  if (xl) T(s, x + w / 2, y + h + xo, xl, { anchor: "middle", size: 18, fill: C.mute }); if (yl) { const t = T(s, 0, 0, yl, { anchor: "middle", size: 18, fill: C.mute }); t.setAttribute("transform", `translate(${x - 26},${y + h / 2}) rotate(-90)`); } }
+function path(s, pts, col, sw = 3, dash = "none", fill = "none") { s.append(E("path", { d: pts.map((p, i) => (i ? "L" : "M") + p[0] + "," + p[1]).join(""), fill, stroke: col, "stroke-width": sw, "stroke-dasharray": dash, "stroke-linejoin": "round" })); }
+function dot(s, x, y, r, col) { s.append(E("circle", { cx: x, cy: y, r, fill: col })); }
+function tokrow(s, x, y, toks, { fs = 20, h = 46, bars = true, barH = 90 } = {}) {    // tokens with per-token probability bars above
+  for (const tk of toks) {
+    const w = Math.max(50, tk.t.length * fs * 0.6 + 22), col = tk.col || C.ink, bg = tk.bg || "#fff";
+    if (bars && tk.p != null) { const bh = Math.max(3, barH * tk.p); R(s, x + 6, y - 10 - bh, w - 12, bh, tk.hl ? C.bad : C.bar, "none", 4); }
+    R(s, x, y, w, h, bg, tk.hl ? C.bad : C.line, 8); T(s, x + w / 2, y + h / 2 + 1, tk.t, { anchor: "middle", size: fs, fill: col, weight: tk.hl ? 700 : 400 });
+    x += w + 8;
+  }
+  return x;
+}
+function timeline(s, y, eras, active) {
+  const x0 = 140, x1 = 1140, n = eras.length;
+  L(s, x0, y, x1, y, C.line, 4);
+  eras.forEach((e, i) => {
+    const x = x0 + (x1 - x0) * i / (n - 1), on = i === active;
+    dot(s, x, y, on ? 16 : 11, on ? C.acc : C.bar);
+    T(s, x, y - 34, e.y, { anchor: "middle", size: on ? 22 : 19, weight: 700, fill: on ? C.acc : C.mute });
+    wrap(s, x, y + 36, e.t, 200, { size: 18, fill: on ? C.ink : C.mute, anchor: "middle", weight: on ? 600 : 400 });
+  });
+}
+
+function trio(s, did, found, ours, o = {}) {                 // what they did (steps) · what they found · for our system
+  const cols = [["What they did", did, C.accbg, C.acc, true], ["What they found", found, C.okbg, C.ok, false], ["For our system", ours, C.mbg, C.m, false]];
+  cols.forEach((c, i) => { const x = 60 + i * 390; R(s, x, 135, 370, 445, "#fff", C.line, 14); R(s, x, 135, 370, 42, c[2], "none", 14); R(s, x, 160, 370, 17, c[2], "none", 0);
+    T(s, x + 16, 157, c[0], { size: 18, weight: 700, fill: c[3] });
+    let y = 204; c[1].forEach((t, k) => { if (c[4]) { cbox(s, x + 14, y - 13, 26, 26, String(k + 1), c[2], c[3], 13); y = wrap(s, x + 50, y, t, 304, { size: o.size || 15, lh: 19 }) + 9; }
+      else { T(s, x + 16, y, "•", { size: 15, fill: c[3], weight: 700 }); y = wrap(s, x + 36, y, t, 318, { size: o.size || 15, lh: 19 }) + 9; } }); });
+}
+const ERAS = [{ y: "2017–19", t: "Born on classifiers: shadow models, overfitting theory" }, { y: "2021–22", t: "References and calibration; LiRA; TPR at low FPR" },
+              { y: "2023–24", t: "Cheap LLM scores: Min-K%, neighbours, prefixes" }, { y: "2024–25", t: "The critique: shift, blind baselines, chance" },
+              { y: "2025–26", t: "Clean benchmarks, dataset level, honest statistics" }];
+
+
+const MERAS = [{ y: "2020–21", t: "Why models must memorise; the first definitions" }, { y: "2022–23", t: "Scaling laws: size, repetition, training length" },
+               { y: "2024–25", t: "A storage budget: bits per parameter" }, { y: "2024–26", t: "Fuzzy copies, augmentation, planted data" },
+               { y: "2023–26", t: "Where it lives: neurons, layers, probes" }];
+
+// ================================================================= ACT 0
+act("Act 0 · The question");
+{ const s = slide();
+  R(s, 90, 200, 12, 250, C.acc, "none", 4);
+  T(s, 130, 250, "What does a model", { size: 64, weight: 800 }); T(s, 130, 330, "keep from its data?", { size: 64, weight: 800 });
+  T(s, 130, 405, "Memorisation in language models: what is stored, how much, and where", { size: 26, fill: C.mute });
+  T(s, 130, 445, "Chapter 2 of the knowledge base, told as a story in six acts", { size: 22, fill: C.mute });
+  T(s, 130, 560, "Ronald Domi", { size: 28, weight: 700 }); T(s, 130, 598, "30 papers · 2020 → 2026", { size: 20, fill: C.mute });
+}
+{ const s = slide(); title(s, "What \"memorise\" means", "A model memorises a piece of training data when it keeps something specific to that piece, beyond the general patterns");
+  T(s, 90, 160, "training document, somewhere on the web", { size: 18, fill: C.mute });
+  tokrow(s, 90, 180, [{ t: "John's phone number is", bg: C.greybg }, { t: "555-0134", bg: C.mbg, col: C.m }], { fs: 20, bars: false });
+  arrow(s, 640, 203, 640, 250, C.mute, 3); T(s, 660, 228, "train", { size: 16, fill: C.mute });
+  T(s, 90, 275, "after training, prompt the model with the start", { size: 18, fill: C.mute });
+  tokrow(s, 90, 295, [{ t: "John's phone number is", bg: C.greybg }], { fs: 20, bars: false }); model(s, 430, 290, 180, 56, "model"); arrow(s, 610, 318, 660, 318);
+  tokrow(s, 670, 295, [{ t: "555-0134", bg: C.mbg, col: C.m, hl: true }], { fs: 20, bars: false });
+  R(s, 60, 385, 560, 150, "#fff", C.m, 12); T(s, 80, 412, "verbatim memorisation", { size: 20, weight: 700, fill: C.m }); wrap(s, 80, 445, "The model reproduces the exact continuation. A privacy leak you can see. Measured by extraction: prompt with the first k tokens, check whether the next tokens come out exactly.", 520, { size: 16, lh: 21 });
+  R(s, 660, 385, 560, 150, "#fff", C.nm, 12); T(s, 680, 412, "the soft trace", { size: 20, weight: 700, fill: C.nm }); wrap(s, 680, 445, "The model does not reproduce the text, but gives it a slightly higher probability than it would an unseen text. Invisible to the eye; membership inference (chapter 1) tries to detect exactly this.", 520, { size: 16, lh: 21 });
+  msg(s, "Two strengths of the same thing: recite it, or merely find it a little more likely.", "acc");
+}
+{ const s = slide(); title(s, "Memorisation is not the opposite of generalisation", "Both are things the model learned; they differ in what they are about");
+  cbox(s, 60, 150, 560, 60, "generalisation: a rule that works on new data", C.okbg, C.ok, 20);
+  tokrow(s, 80, 230, [{ t: "after 'phone number is' comes", bg: C.greybg }, { t: "a number", bg: C.okbg, col: C.ok }], { fs: 18, bars: false });
+  cbox(s, 660, 150, 560, 60, "memorisation: a fact about one training example", C.mbg, C.m, 20);
+  tokrow(s, 680, 230, [{ t: "John's number is", bg: C.greybg }, { t: "555-0134", bg: C.mbg, col: C.m }], { fs: 18, bars: false });
+  // long tail
+  const x = 90, y = 320, w = 520, h = 200; axes(s, x, y, w, h, "kinds of example, from common to rare", "how many of each");
+  const pts = []; for (let i = 0; i <= 60; i++) { const f = i / 60; pts.push([x + f * w, y + h - h * 0.95 * Math.exp(-f * 4) - 3]); } path(s, pts, C.acc, 4);
+  T(s, x + 60, y + 30, "the head: golden retrievers", { size: 15, fill: C.acc }); T(s, x + w - 10, y + h - 30, "the long tail: a breed seen once", { anchor: "end", size: 15, fill: C.m });
+  wrap(s, 680, 330, "Feldman (2020): when data has a long tail of rare cases, a learner that predicts well MUST memorise the rare examples, because one example may be all it ever sees of that kind. So the question is not \"does the model memorise?\" but \"how much, of what, and can we see it from outside?\"", 520, { size: 17, lh: 23 });
+  msg(s, "Some memorisation is a necessary part of learning, not a bug.", "ok");
+}
+{ const s = slide(); title(s, "Words you will meet, with the arithmetic");
+  const W = [["token", "the unit a language model reads and predicts: a word or a piece of one. Chronos's tokens are binned values."],
+    ["epoch", "one full pass over the training data. Modern LLMs train for about one pass; small models often for many."],
+    ["duplication", "how many times a text occurs in the training set. Boilerplate and licences: thousands; most web text: once."],
+    ["tokens per parameter", "training tokens ÷ number of weights. Pythia-410M: 300B ÷ 405M ≈ 740. Chronos-T5-Large: ≈ 42 (our estimate). The \"Chinchilla\" rule of thumb for compute-optimal training is ≈ 20."],
+    ["extractable", "a string is extractable with k tokens of context if prompting with the k tokens that preceded it in training makes the model output it exactly (greedy decoding: always the most likely next token)."],
+    ["counterfactual", "\"what if this document had been left out?\" The change in the model's behaviour is the document's influence."],
+    ["bits", "the unit of information. 8 bits = 1 byte. A 100M-parameter model storing 2 bits per parameter holds ≈ 25 MB of facts."],
+    ["probe", "a small classifier trained on a model's internal activations (the numbers flowing through a layer) to read something out of them, e.g. \"member or not\"."]];
+  W.forEach((w, i) => { const y = 138 + i * 60; R(s, 60, y, 1160, 52, i % 2 ? "#fff" : "#faf9f6", C.line, 10); T(s, 80, y + 26, w[0], { size: 17, weight: 700, fill: C.acc }); wrap(s, 290, y + 16, w[1], 910, { size: 14, lh: 18 }); });
+}
+{ const s = slide(); title(s, "The story in five acts", "Each act is one question the field asked"); timeline(s, 330, MERAS, -1);
+  wrap(s, 90, 500, "First why models memorise at all and how to define it. Then how much, and what drives it (size, repetition, training length). Then a storage budget in bits. Then what counts as a copy, and planting data on purpose. Finally where inside the network it sits, and whether the output shows it.", 1100, { size: 22, fill: C.mute }); }
+
+// ================================================================= ACT 1
+act("Act 1 · 2020–2021 · Why models must memorise, and what counts");
+{ const s = slide(); title(s, "Act 1 · 2020–2021", "Why memorisation is unavoidable, and four ways to define it"); timeline(s, 330, MERAS, 0);
+  wrap(s, 90, 500, "Theory first: for long-tailed data, accurate learners must store rare examples, sometimes whole examples. Then four definitions, each flagging different examples: verbatim extraction, counterfactual influence, compression, and the recite / reconstruct / recollect split.", 1100, { size: 22, fill: C.mute }); }
+{ const s = slide(); head(s, { t: "Does learning require memorisation? A short tale about a long tail", who: "Feldman 2020", venue: "STOC", id: "arXiv 1906.05271" });
+  trio(s, ["Model the data as a mixture of subpopulations: a few common ones (the head), many rare ones (the tail). Example: \"golden retriever\" is head; \"a breed photographed once\" is tail.",
+      "Ask what an optimal learner does with a tail example it sees exactly once: it cannot tell whether the example is typical of its subgroup or noise.",
+      "Prove that fitting (memorising) it is the best bet for future examples of that subgroup, and that this is needed to reach near-optimal accuracy."],
+    ["\"Memorization is necessary whenever frequencies are long-tailed. Image and text data are known to follow such distributions.\"",
+      "Explains why state-of-the-art image models fit their training sets almost perfectly (even random labels) and still generalise.",
+      "Consequence: limiting memorisation, for privacy or by compressing the model, hurts the rare subgroups most."],
+    ["Turns memorisation from a bug into a sometimes-necessary part of learning.",
+      "Are time-series corpora long-tailed in the same way, or are most series head patterns (trend, seasonality) that need no memorising? If the latter, there is less to detect."]);
+  msg(s, "Memorisation of rare examples is part of learning well. The question becomes how much, of what.", "ok");
+}
+{ const s = slide(); head(s, { t: "For some tasks every accurate learner stores whole examples", who: "Brown, Bun, Feldman, Smith, Talwar 2021", venue: "STOC", id: "10.1145/3406325.3451131 (abstract)" });
+  trio(s, ["A theory paper: define natural learning tasks, among them next-symbol prediction, the language-model task.",
+      "Prove a lower bound: what any sufficiently accurate algorithm must do, whatever network it uses."],
+    ["\"Every sufficiently accurate training algorithm must encode, in the prediction model, essentially all the information about a large subset of its training examples.\"",
+      "Not only the label of a rare example (Feldman): essentially the whole example, including bits irrelevant to the task.",
+      "A lower bound: it says what must happen, not how a given network does it."],
+    ["Memorisation is not a training accident that better regularisation removes; for some tasks it is unavoidable.",
+      "Forecasting is also next-value prediction, so the same argument could apply to time series. Nobody has shown it."]);
+  msg(s, "A theoretical anchor for why language models memorise text.", "grey");
+}
+{ const s = slide(); head(s, { t: "Counterfactual memorisation: what if this document had been left out?", who: "Zhang, Ippolito, Lee, Jagielski, Tramèr, Carlini 2023", venue: "NeurIPS", id: "arXiv 2112.12938" });
+  trio(s, ["Train about 400 models per dataset (≈ 112M parameters, 60 epochs), each on a random 25% of the data. Every document is therefore inside some models and outside others.",
+      "For each document, compare the prediction of the models that saw it with the models that did not. The difference is its counterfactual memorisation.",
+      "Also trace which training document influenced a given validation prediction or generated text."],
+    ["Documents with many near-duplicates get LOW scores (Pearson −0.39): removing one copy changes little when other copies remain.",
+      "Total memorisation grows steadily with the number of training epochs.",
+      "The measure filters out \"common\" memorisation of text that appears everywhere (quotes, licences, templates), which the model would know anyway."],
+    ["The cleanest causal definition. The same in/out-model idea is what LiRA (chapter 1) uses for membership inference. The price: hundreds of models.",
+      "For a dataset-level question like ours, the counterfactual is \"what if this whole dataset had been left out\": Chronos-2 vs chronos-2-synth is a rough version of it."]);
+  msg(s, "Memorisation = influence: the change in the model from one document's presence.", "acc");
+}
+{ const s = slide(); head(s, { t: "Memorisation as compression: can a short prompt unlock a long string?", who: "Schwarzschild, Feng, Maini, Lipton, Kolter 2024", venue: "NeurIPS", id: "arXiv 2404.15146" });
+  T(s, 90, 150, "Adversarial Compression Ratio (ACR) = length of the string ÷ length of the shortest prompt that makes the model output it", { size: 18, fill: C.mute });
+  tokrow(s, 90, 195, [{ t: "5-token prompt", bg: C.accbg, col: C.acc }], { fs: 19, bars: false }); model(s, 300, 190, 150, 54, "model"); arrow(s, 450, 217, 500, 217);
+  R(s, 510, 190, 400, 54, C.mbg, "none", 8); T(s, 710, 218, "a 60-token paragraph, exactly", { anchor: "middle", size: 18, fill: C.m, weight: 600 });
+  T(s, 940, 218, "ACR = 60 / 5 = 12 → memorised", { size: 18, weight: 700, fill: C.m });
+  bullets(s, 90, 290, ["A 5-token prompt cannot carry 60 tokens of information by itself, so the paragraph must already be inside the model. ACR > 1 means memorised.",
+    "The shortest prompt is found by an optimiser (adversarially), so this measures worst-case memorisation: useful for checking whether \"unlearning\" really removed something.",
+    "Works for any string at moderate compute; pitched as a possible legal test for data use."], 1100, { size: 18, gap: 8 });
+  thesis(s, "a time-series analogue: the shortest real context after which the model reproduces the target window within a tolerance; members should need less.");
+  msg(s, "\"A string is memorised if it can be elicited by a prompt much shorter than the string itself.\"", "acc");
+}
+{ const s = slide(); head(s, { t: "Memorisation is three things: recite, reconstruct, recollect", who: "Prashanth et al. 2025", venue: "ICLR", id: "arXiv 2406.17746" });
+  const card = (x, t, ex, body, col) => { R(s, x, 150, 360, 260, "#fff", col, 14); T(s, x + 18, 180, t, { size: 21, weight: 700, fill: col }); tokrow(s, x + 18, 200, [{ t: ex, bg: C.greybg }], { fs: 15, bars: false, h: 36 }); wrap(s, x + 18, 265, body, 324, { size: 16, lh: 21 }); };
+  card(60, "Recitation", "MIT License … Permission is hereby", "Highly duplicated text (licences, famous passages). Memorised because it was seen many times.", C.m);
+  card(460, "Reconstruction", "1, 2, 3, 4, 5, 6, 7, 8", "Inherently predictable text. The model reproduces it by following the pattern, not by storing it. Looks memorised; is not.", C.warn);
+  card(860, "Recollection", "a rare paragraph, seen once", "Everything else: rare text that is neither repeated nor predictable, yet reproduced. The purest form of memory.", C.acc);
+  hbars(s, 400, 450, [{ l: "recollection share, Pythia 70M", v: 4.49, col: C.grey }, { l: "Pythia 12B", v: 11.34, col: C.acc, bold: true }], { w: 320, h: 26, gap: 8, max: 15, fs: 16, fmt: v => v + "% of memorised examples" });
+  thesis(s, "reconstruction is exactly the trap in time series: a smooth seasonal series looks memorised because it is easy to predict. Much apparent TS memorisation may be reconstruction.");
+  msg(s, "Different factors drive each kind, so one number for \"memorisation\" hides three stories.", "warn");
+}
+{ const s = slide(); title(s, "Four definitions, one example each", "They do not agree on which examples are \"memorised\"");
+  const rows = [["verbatim / extractable", "prompt with the first 50 tokens → the next 50 come out exactly", "Carlini 2021, 2023", "counts predictable text too (reconstruction)"],
+    ["counterfactual", "models that saw the document vs models that did not: how much changes?", "Zhang 2023", "needs hundreds of models; low for duplicated text"],
+    ["compression (ACR)", "the shortest prompt that elicits the string is much shorter than the string", "Schwarzschild 2024", "worst case; needs an optimiser"],
+    ["bits of information", "how many bits about this dataset the weights hold (vs bits about the general process)", "Morris 2025, Act 3", "a budget, not a per-example verdict"]];
+  rows.forEach((r, i) => { const y = 150 + i * 92; R(s, 60, y, 1160, 80, i % 2 ? "#fff" : "#faf9f6", C.line, 12); T(s, 80, y + 24, r[0], { size: 19, weight: 700, fill: C.acc }); T(s, 80, y + 54, r[2], { size: 14, fill: C.mute }); wrap(s, 330, y + 24, r[1], 520, { size: 16, lh: 20 }); wrap(s, 890, y + 24, "limit: " + r[3], 320, { size: 14, fill: C.mute, lh: 18 }); });
+  msg(s, "When a paper says \"x% memorised\", first ask which definition.", "grey");
+}
+
+// ================================================================= ACT 2
+act("Act 2 · 2022–2023 · How much: size, repetition, training length");
+{ const s = slide(); title(s, "Act 2 · 2022–2023", "The scaling laws of memorisation"); timeline(s, 330, MERAS, 1);
+  wrap(s, 90, 500, "Carlini turns extraction into numbers: memorisation grows with model size, with how often a text is repeated, and with how much context the prompt gives. Then the training process: when memorisation happens, how duplicates inflate it, how it is forgotten, and why data per parameter matters as much as the model.", 1100, { size: 22, fill: C.mute }); }
+{ const s = slide(); head(s, { t: "Quantifying memorisation: the experiment", who: "Carlini, Ippolito, Jagielski, Lee, Tramèr, Zhang 2023", venue: "ICLR", id: "arXiv 2202.07646" });
+  trio(s, ["Definition: a string s is \"extractable with k tokens of context\" if the k tokens that preceded s in the training data make the model output s under greedy decoding.",
+      "Sample 50,000–500,000 sequences from The Pile (GPT-Neo's training set), balanced by length and by how often each is duplicated.",
+      "Prompt each GPT-Neo model (125M to 6B) with the prefix; check whether the next 50 tokens come out exactly.",
+      "Control: GPT-2, which was not trained on The Pile, to separate real memorisation from mere predictability."],
+    ["Everything grows log-linearly: with model size, with duplication count, and with context length (next slide).",
+      "GPT-2 (never saw The Pile) reproduces far less: the effect is memorisation, not prediction.",
+      "Memorisation is often hidden until you give the right prompt: \"discoverability\"."],
+    ["The reference paper that most later work repeats: size × duplication × context.",
+      "Our measurements never used extraction; we used the soft trace (likelihoods). The two can disagree (Hayes 2025, chapter 1)."]);
+  msg(s, "Extraction becomes a measurement with three knobs.", "acc");
+}
+{ const s = slide(); head(s, { t: "Three laws", who: "Carlini et al. 2023", venue: "§4", id: "" });
+  const law = (x, lab, xl, pts, note, col) => { R(s, x, 140, 360, 330, "#fff", C.line, 14); T(s, x + 180, 170, lab, { anchor: "middle", size: 20, weight: 700, fill: col });
+    const ax = x + 60, ay = 195, aw = 270, ah = 170; axes(s, ax, ay, aw, ah, xl, "% extractable"); path(s, pts.map(([f, g]) => [ax + f * aw, ay + ah - g * ah]), col, 4); wrap(s, x + 18, 405, note, 324, { size: 14, lh: 18 }); };
+  law(60, "1 · model size", "parameters (log)", [[0, 0.15], [0.33, 0.3], [0.66, 0.5], [1, 0.75]], "A ten-fold increase in size adds about 19 percentage points (R² 99.8%). Shape is the paper's; points are illustrative.", C.acc);
+  law(460, "2 · duplication", "copies in training (log)", [[0, 0.05], [0.33, 0.25], [0.66, 0.55], [1, 0.85]], "More copies, more memorised, again log-linearly. T5-XL (3B, masked objective) memorises 3.5% of strings repeated 100×; GPT-Neo 2.7B 53.6%.", C.m);
+  law(860, "3 · context", "tokens of context", [[0, 0.2], [0.11, 0.33], [0.5, 0.5], [1, 0.65]], "The 6B model reproduces ≈ 33% of sequences with 50 tokens of context and ≈ 65% with 450.", C.ok);
+  wrap(s, 60, 495, "Architecture: the masked-objective T5 memorises about 10× less than causal LMs of similar size.", 1160, { size: 16, fill: C.mute });
+  thesis(s, "Chronos uses the T5 architecture but trains it with a next-value loss, not T5's span masking, so the 10× figure may not carry over.");
+  msg(s, "\"A ten fold increase in model size corresponds to an increase in memorization of 19 percentage points.\"", "acc");
+}
+{ const s = slide(); head(s, { t: "Memorisation without overfitting: watching it happen during training", who: "Tirumala, Markosyan, Zettlemoyer, Aghajanyan 2022", venue: "NeurIPS", id: "arXiv 2205.10770" });
+  trio(s, ["Track exact memorisation at every training step for causal and masked LMs from 125M to 13B.", "Vary dataset size, learning rate and model size.", "Watch which kinds of tokens get memorised first."],
+    ["Larger models memorise training data faster, in every setting tried.",
+      "Overfitting (validation loss going up) and memorisation are different: large models memorise a lot while their validation loss still improves.",
+      "Nouns and numbers are memorised first; the authors argue they act as unique identifiers of individual examples."],
+    ["Memorisation is a normal part of healthy training, not a symptom of overfitting: a second reason why \"no generalisation gap\" does not mean \"nothing stored\" (chapter 1, Theorem 4).",
+      "Numbers memorised first is intriguing for a model whose tokens are all numbers."]);
+  msg(s, "\"Larger language models memorize training data faster across all settings.\"", "grey");
+}
+{ const s = slide(); head(s, { t: "Duplication is the strongest driver", who: "Kandpal, Wallace, Raffel 2022 (ICML) · Lee et al. 2022 (ACL)", venue: "arXiv 2202.06539 · arXiv 2107.06499", id: "" });
+  T(s, 90, 150, "how often a sequence is generated, relative to one present once in training (illustrative log scale)", { size: 17, fill: C.mute });
+  const b = [["1 copy", 1, C.grey], ["2 copies", 2.2, C.grey], ["5 copies", 3.2, C.warn], ["10 copies", 4, C.m]]; b.forEach(([l, v, col], i) => { const x = 120 + i * 150, h = v * 60; R(s, x, 440 - h, 90, h, col, "none", 6); T(s, x + 45, 440 - h - 12, i === 3 ? "≈ 1,000×" : i === 0 ? "1×" : "", { anchor: "middle", size: 15, weight: 700, fill: col }); T(s, x + 45, 462, l, { anchor: "middle", size: 15, fill: C.mute }); });
+  L(s, 110, 440, 720, 440, C.mute, 2);
+  bullets(s, 760, 150, ["Superlinear: \"a sequence that is present 10 times in the training data is on average generated ≈ 1,000 times more often than a sequence present only once\".",
+    "Text seen once is barely memorised: on generated sequences found only once in training, the usual detectors are close to chance.",
+    "Lee 2022: removing exact and near-exact repeats makes models \"emit memorized text ten times less frequently\" without hurting them. Deduplication became a standard pipeline step.",
+    "Larger models (117M–1.5B) regenerate more at every duplication level."], 460, { size: 16, gap: 6, lh: 21 });
+  thesis(s, "a specific Chronos window is shown unmixed about once in 551 times (Yang 2026): the \"seen once\" regime where Kandpal finds chance.");
+  msg(s, "Attack success often says more about the data pipeline than about the model.", "warn");
+}
+{ const s = slide(); head(s, { t: "Pythia: the testbed that made memorisation measurable", who: "Biderman, Schoelkopf, Anthony et al. 2023", venue: "ICML", id: "arXiv 2304.01373" });
+  wrap(s, 90, 150, "eight sizes, 70M to 12B, all trained on The Pile (300B tokens) in the same order, with 154 saved checkpoints each", 600, { size: 16, fill: C.mute, lh: 20 });
+  T(s, 90, 200, "tokens per parameter", { size: 15, fill: C.mute }); hbars(s, 330, 215, [{ l: "160M", v: 1875, col: C.grey }, { l: "410M", v: 740, col: C.acc, bold: true }, { l: "1.4B", v: 214, col: C.grey }, { l: "12B", v: 25, col: C.grey }], { w: 260, h: 26, gap: 8, max: 1900, fs: 15, fmt: v => "≈ " + v.toLocaleString() });
+  wrap(s, 90, 365, "Because the data is fixed, data-per-parameter shrinks as size grows: size and tokens-per-parameter are confounded. Any \"bigger models memorise more\" result on Pythia is also \"models with less data per parameter memorise more\".", 620, { size: 16, lh: 21 });
+  bullets(s, 780, 160, ["\"All models were trained on the same data in the same order\" (§2): checkpoints plus known data order make training-order splits possible (chapter 1, clean benchmarks).",
+    "A deduplicated variant (≈ 1.5 epochs) shows memorisation \"is decreased… albeit slightly\".",
+    "The testbed of Carlini 2023, Biderman 2023a, Prashanth 2025, Duan 2024, CoDeC."], 440, { size: 16, gap: 6, lh: 21 });
+  thesis(s, "CoDeC reaches 100% dataset-level AUC on Pythia-410M, a model smaller than Chronos-T5-Large and trained on far more tokens per parameter. The Chronos family has the same confound: all sizes, same steps.");
+  msg(s, "Open checkpoints and a known data order turned memorisation into a measurable science.", "ok");
+}
+{ const s = slide(); head(s, { t: "Can a small model predict what a big one memorises? Only half", who: "Biderman, Prashanth, Sutawika et al. 2023", venue: "NeurIPS", id: "arXiv 2304.11158" });
+  trio(s, ["Motivation: if a big model memorises personal data you may have to discard it after a costly run; predicting that early would save compute.",
+      "Measure which sequences each Pythia size memorises, and fit scaling laws to forecast the 12B model's memorised set from smaller or partially trained runs."],
+    ["Using 1.4B to predict 12B gives recall 0.554: about half of what the large model memorises is missed by the small one.", "Pythia-12B memorised 1.62% of the sequences tested.", "The authors caution that results may not generalise to other hyperparameters or data."],
+    ["A warning for anyone studying memorisation in small, cheap models and expecting it to transfer: a small \"model organism\" of Chronos would carry this caveat."]);
+  msg(s, "Small models predict large-model memorisation only partly.", "warn");
+}
+{ const s = slide(); head(s, { t: "Forgetting, and the economics of repetition", who: "Jagielski et al. 2023 (ICLR) · Muennighoff et al. 2023 (NeurIPS)", venue: "arXiv 2207.00099 · arXiv 2305.16264", id: "" });
+  R(s, 60, 145, 560, 320, "#fff", C.line, 14); T(s, 80, 175, "Models forget", { size: 21, weight: 700 });
+  L(s, 90, 300, 580, 300, C.line, 6); dot(s, 150, 300, 10, C.bar); dot(s, 520, 300, 10, C.m); T(s, 150, 330, "seen early: weak trace", { anchor: "middle", size: 14, fill: C.mute }); T(s, 520, 330, "seen late: strong trace", { anchor: "middle", size: 14, fill: C.m }); T(s, 335, 270, "training run →", { anchor: "middle", size: 14, fill: C.mute });
+  wrap(s, 80, 370, "Image, speech and text models. With very large datasets, early examples \"may observe privacy benefits at the expense of examples seen later\". Hayes 2025 agrees: later samples are more vulnerable to MIA.", 520, { size: 15, lh: 20 });
+  R(s, 660, 145, 560, 320, "#fff", C.line, 14); T(s, 680, 175, "Repeating data is almost free in loss", { size: 21, weight: 700 });
+  hbars(s, 900, 215, [{ l: "1 epoch, unique data", v: 1, col: C.grey }, { l: "4 epochs, repeated", v: 0.99, col: C.acc }], { w: 240, h: 26, gap: 10, max: 1, fs: 15, fmt: v => "loss ≈ same" });
+  wrap(s, 680, 310, "\"Training with up to 4 epochs of repeated data yields negligible changes to loss compared to having unique data.\" This is about quality, not memorisation, but it explains why multi-epoch training is common where data is scarce; and more epochs means more memorisation (Duan 2024, Hayes 2025).", 520, { size: 15, lh: 20 });
+  thesis(s, "if a TSFM saw some datasets mostly early, they may look like non-members; and time-series data is scarce, so TSFMs repeat data or lean on augmentation and synthetic series.");
+  msg(s, "\"Was it in the training set?\" is not enough: when, and how often, matter.", "grey");
+}
+{ const s = slide(); head(s, { t: "How much can we forget? A grid of size × repeats × data", who: "Bordt, Srinivas, Boreiko, von Luxburg 2025", venue: "ICML", id: "arXiv 2410.03249" });
+  trio(s, ["Train models from scratch, 124M to 1.6B parameters, on 1× to 15× the Chinchilla amount of data (up to 40B tokens).",
+      "Plant benchmark questions into the training data at known rates: 4, 12, 32 or 144 times.",
+      "Measure how much the planted items inflate the benchmark score, across the whole grid.",
+      "Confirm with continued pretraining of OLMo-7B."],
+    ["Size: the boost from contamination grows with parameters: ≈ 5 points at 124M, ≈ 20 at 1.6B (4× contamination).",
+      "Data: the boost shrinks with more training tokens. \"Even 144 times of contamination can be forgotten if the training data is scaled beyond five times Chinchilla.\"",
+      "Examples are forgotten faster than weight decay alone predicts; large runs (Llama 3 405B) have likely forgotten data seen early."],
+    ["Memorisation depends on the whole regime, not on size alone.",
+      "Chronos-Large processed ≈ 42 tokens per parameter (≈ 2× Chinchilla), Chronos-Mini ≈ 1,475: in the Chronos family size and data-per-parameter move together, in opposite directions."]);
+  msg(s, "Small contamination matters at Chinchilla scale and is forgotten far beyond it.", "warn");
+}
+{ const s = slide(); title(s, "Tokens per parameter: where our models sit", "The one number that ties size, repetition and forgetting together (Chronos figures are our estimates)");
+  const x = 120, y = 180, w = 1040; L(s, x, y + 120, x + w, y + 120, C.line, 4);
+  const pos = v => x + w * (Math.log10(v) - 1) / 3.5;    // 10 … 30,000 on a log axis
+  [10, 100, 1000, 10000].forEach(v => { L(s, pos(v), y + 112, pos(v), y + 128, C.mute, 2); T(s, pos(v), y + 150, String(v), { anchor: "middle", size: 14, fill: C.mute }); });
+  T(s, x + w / 2, y + 180, "training tokens per parameter (log scale)", { anchor: "middle", size: 16, fill: C.mute });
+  const mark = (v, lab, col, up) => { dot(s, pos(v), y + 120, 10, col); T(s, pos(v), y + (up ? 80 : 215), lab, { anchor: "middle", size: 15, weight: 700, fill: col }); T(s, pos(v), y + (up ? 100 : 235), "≈ " + v, { anchor: "middle", size: 13, fill: col }); };
+  mark(20, "Chinchilla rule of thumb", C.mute, true); mark(42, "Chronos-T5-Large", C.m, false); mark(740, "Pythia-410M (CoDeC: 100%)", C.acc, true); mark(1475, "Chronos-T5-Mini", C.m, false); mark(2300, "CroissantLLM (traps: 0.52)", C.grey, true);
+  bullets(s, 120, 440, ["Few tokens per parameter → each example is a larger share of what the model saw → more memorised per example (Bordt, Kandpal).",
+    "Chronos-Large sits near Chinchilla; Pythia-410M far beyond it; yet CoDeC is perfect on Pythia-410M and 0.73–0.82 on Chronos. Data per parameter cannot explain the text–TS gap on its own.",
+    "Within the Chronos family, bigger = fewer tokens per parameter: our rising AUC (0.73 → 0.82) may be either effect."], 1040, { size: 16, gap: 6, lh: 21 });
+  msg(s, "Always ask: how many tokens per parameter, and how many passes?", "acc");
+}
+
+// ================================================================= ACT 3
+act("Act 3 · 2024–2025 · A storage budget: bits per parameter");
+{ const s = slide(); title(s, "Act 3 · 2024–2025", "How much can a model store at all?"); timeline(s, 330, MERAS, 2);
+  wrap(s, 90, 500, "Count memorisation in bits. A model has a budget of roughly 2 to 3.6 bits per parameter. Once the training data holds far more bits than that, per-example memorisation must fade, and attacks on the average example go to chance. The split between \"bits about this dataset\" and \"bits about the process\" is the one to keep.", 1100, { size: 22, fill: C.mute }); }
+{ const s = slide(); title(s, "Words you will meet in this act");
+  const W = [["bit", "the unit of information: one yes/no answer. 8 bits = 1 byte; 1 MB ≈ 8 million bits."],
+    ["capacity", "how many bits a model can store in its weights. Measured by training on data with a known amount of information and seeing how much the model retains."],
+    ["unintended memorisation", "Morris's term: bits the model holds about this specific dataset (document 4,812 says John's number is 555-0134)."],
+    ["generalisation (as bits)", "bits the model holds about the process that generated the data (English sentences have subject, verb, object)."],
+    ["grokking", "a sudden switch from memorising to generalising during training, seen when the data outgrows the capacity."],
+    ["prequential coding", "encode the data one example at a time, each time with the model trained on all earlier examples. Early examples cost many bits; later ones fewer, once the model has learned."]];
+  W.forEach((w, i) => { const y = 150 + i * 72; R(s, 60, y, 1160, 62, i % 2 ? "#fff" : "#faf9f6", C.line, 10); T(s, 80, y + 31, w[0], { size: 18, weight: 700, fill: C.acc }); wrap(s, 330, y + 20, w[1], 870, { size: 15, lh: 20 }); });
+}
+{ const s = slide(); head(s, { t: "Two bits of knowledge per parameter", who: "Allen-Zhu & Li 2024 (Physics of LMs 3.3)", venue: "arXiv 2404.05405 (abstract)", id: "" });
+  trio(s, ["Generate synthetic biographies (name, birth date, city, employer, …) so the exact amount of knowledge in the data, in bits, is known.",
+      "Train language models of many sizes on them, then test how many of the facts the model can retrieve.",
+      "Vary training time, architecture, quantisation (int8 weights) and the signal-to-noise ratio of the data."],
+    ["A fixed storage rate: \"language models can and only can store 2 bits of knowledge per parameter, even when quantized to int8\".",
+      "Example: a 100M-parameter model holds ≈ 200M bits ≈ 25 MB of facts.",
+      "Noisy, low-value data uses up capacity: the signal-to-noise ratio of the training data changes what is left for the facts."],
+    ["A concrete budget for \"how much can it memorise\".",
+      "Time-series data is noisy. By the SNR result, less capacity may be left for dataset-specific detail, which is the part a membership test needs."]);
+  msg(s, "Knowledge has a price in parameters: about 2 bits each.", "acc");
+}
+{ const s = slide(); head(s, { t: "How much do language models memorise? 3.6 bits per parameter", who: "Morris, Sitawarin, Guo, Kokhlikyan, Suh, Rush, Chaudhuri, Mahloujifar 2025", venue: "arXiv 2505.24832", id: "" });
+  trio(s, ["Split what a model knows into two parts: unintended memorisation (bits about this particular dataset) and generalisation (bits about the data-generating process).",
+      "Train on data with NO learnable pattern (uniformly random bitstrings): then everything stored is memorisation, which gives the capacity.",
+      "Train hundreds of transformers from 500K to 1.5B parameters on growing datasets; watch what happens as data outgrows capacity.",
+      "Fit scaling laws from capacity and data size to membership-inference success."],
+    ["Capacity ≈ 3.6 bits per parameter for GPT-style models.",
+      "Dynamics: models memorise until capacity is full; then grokking starts (sudden generalisation) and unintended memorisation of individual points goes down.",
+      "Prediction: models trained far beyond capacity are near chance on membership of the average training point."],
+    ["In bits, why MIAs on huge-data LLMs are near chance.",
+      "A dataset-level score like CoDeC may detect generalisation about the dataset's distribution rather than unintended memorisation of points. The question becomes: how distinct are time-series datasets from each other, in bits?"]);
+  msg(s, "\"Unintended memorization: the information a model contains about a specific dataset; generalization: … about the true data-generation process.\"", "acc");
+}
+{ const s = slide(); head(s, { t: "Excess description length: the bits that fine-tuning writes", who: "Donoway, Joren, Roger, Leike 2026", venue: "arXiv 2601.04728", id: "" });
+  T(s, 90, 150, "prequential coding: encode the labels one at a time with the model trained so far", { size: 18, fill: C.mute });
+  const x = 110, y = 185, w = 540, h = 200; axes(s, x, y, w, h, "examples, in training order", "bits to encode the label");
+  const pts = []; for (let i = 0; i <= 50; i++) { const f = i / 50; pts.push([x + f * w, y + h - h * (0.2 + 0.7 * Math.exp(-f * 5))]); } path(s, pts, C.acc, 4);
+  L(s, x, y + h - 0.2 * h, x + w, y + h - 0.2 * h, C.m, 2, "6 5"); T(s, x + w - 6, y + h - 0.2 * h - 12, "final model's cost", { anchor: "end", size: 14, fill: C.m });
+  s.append(E("path", { d: pts.map((p, i) => (i ? "L" : "M") + p[0] + "," + p[1]).join("") + `L${x + w},${y + h - 0.2 * h}L${x},${y + h - 0.2 * h}Z`, fill: "rgba(47,91,211,.12)", stroke: "none" }));
+  T(s, x + 200, y + 60, "EDL = the shaded area", { size: 16, weight: 700, fill: C.acc });
+  bullets(s, 720, 160, ["EDL = bits spent while learning online − bits needed by the final model. Non-negative in expectation; it bounds the expected generalisation gain.",
+    "Random labels give EDL ≈ 0: nothing generalisable to learn. One example can remove many bits of uncertainty about a rule.",
+    "Distinguishes eliciting an existing capability from teaching a new one."], 500, { size: 16, gap: 6, lh: 21 });
+  thesis(s, "CoDeC's Δ measures the bits an in-context example saves; EDL is the same idea on the fine-tuning side (review 2).");
+  msg(s, "A principled bit-count of what training adds.", "grey");
+}
+{ const s = slide(); title(s, "Budget arithmetic: both our models are far over capacity", "Our own back-of-envelope, with the 3.6 bits/parameter estimate (a GPT-style number; for T5 on binned values it is an assumption)");
+  const row = (y, m, p, cap, data, col) => { R(s, 60, y, 1160, 90, "#fff", col, 12); T(s, 80, y + 30, m, { size: 20, weight: 700, fill: col }); T(s, 80, y + 62, p, { size: 15, fill: C.mute }); cbox(s, 520, y + 20, 300, 50, cap, C.greybg, C.ink, 17); T(s, 835, y + 45, "vs", { size: 16, fill: C.mute }); cbox(s, 870, y + 20, 330, 50, data, C.accbg, C.acc, 17); };
+  row(160, "Pythia-410M", "405M parameters × 3.6 bits", "capacity ≈ 1.5 Gbit", "data: 300B tokens × a few bits each", C.acc);
+  row(270, "Chronos-T5-Large", "710M parameters × 3.6 bits", "capacity ≈ 2.6 Gbit", "data: ≈ 84B values × several bits each", C.m);
+  wrap(s, 60, 400, "Both training sets hold hundreds of times more bits than the models can store. So capacity alone does not explain why text CoDeC is perfect and ours is not; what differs is WHICH bits are kept: structure that separates one dataset from the rest, or noise that no model can learn (review 2).", 1160, { size: 17, lh: 23 });
+  msg(s, "The budget says per-example memory must fade in both; dataset-level signals are about distinctness, not storage.", "warn");
+}
+
+// ================================================================= ACT 4
+act("Act 4 · 2024–2026 · Fuzzy copies, augmentation, planted data");
+{ const s = slide(); title(s, "Act 4 · 2024–2026", "What counts as a copy, and planting data on purpose"); timeline(s, 330, MERAS, 3);
+  wrap(s, 90, 500, "Real data is full of near-copies: the same story with a few words changed, the same code with renamed variables. They add to memorisation and blur \"was this exact record trained on\". Augmentation is the controlled version of the question. Planted traps and watermarks turn membership into a clean, causal test.", 1100, { size: 22, fill: C.mute }); }
+{ const s = slide(); head(s, { t: "Mosaic memory: near-copies count almost like exact copies", who: "Shilov, Meeus, de Montjoye 2024", venue: "Nature Communications", id: "arXiv 2405.15523" });
+  T(s, 90, 150, "a fuzzy duplicate: the same sequence with some tokens changed", { size: 18, fill: C.mute });
+  tokrow(s, 90, 175, ["The", "quick", "brown", "fox", "jumps", "over", "the", "lazy", "dog"].map(t => ({ t })), { fs: 16, bars: false, h: 38 });
+  tokrow(s, 90, 225, ["The", "quick", "brown", "fox", "leaps", "over", "the", "lazy", "cat"].map((t, i) => ({ t, hl: i === 4 || i === 8 })), { fs: 16, bars: false, h: 38 });
+  hbars(s, 420, 300, [{ l: "exact duplicate", v: 1, col: C.m, bold: true }, { l: "fuzzy, 10% of tokens replaced", v: 0.55, col: C.warn }, { l: "heavily modified copy", v: 0.3, col: C.grey }], { w: 300, h: 26, gap: 10, max: 1, fs: 15, fmt: v => v === 1 ? "1.0 (reference)" : "≈ " + v.toFixed(2) + " of an exact copy" });
+  T(s, 90, 420, "the last bar is illustrative; the paper gives ρ = 0.50–0.60 for 10% replaced and up to ≈ 0.8 for mild changes", { size: 13, fill: C.mute, italic: true });
+  bullets(s, 760, 160, ["Two fuzzy duplicates with 10% of tokens replaced can add more memorisation than one exact repeat.",
+    "The memory is \"predominantly syntactic rather than semantic\": about surface form, not meaning.",
+    "Such fuzzy duplicates are common in real data and survive standard deduplication, so \"number of copies\" is a blurry count."], 460, { size: 16, gap: 6, lh: 21 });
+  thesis(s, "Chronos's TSMixup blends are a kind of fuzzy duplicate, yet Yang 2026 found that blends and near-duplicates did not register in Chronos.");
+  msg(s, "Exact deduplication is not enough; memory is assembled from many similar pieces.", "warn");
+}
+{ const s = slide(); head(s, { t: "Near-duplicate families break exact-record membership inference", who: "Liu, Liu, Tan et al. 2026", venue: "arXiv 2609.33909", id: "" });
+  wrap(s, 90, 150, "the four-world audit: vary independently whether the exact record was trained on, and whether its near-duplicate family was", 620, { size: 16, fill: C.mute, lh: 20 });
+  T(s, 330, 195, "family absent", { anchor: "middle", size: 16, weight: 700, fill: C.mute }); T(s, 560, 195, "family present", { anchor: "middle", size: 16, weight: 700, fill: C.mute });
+  T(s, 90, 245, "exact record in", { size: 16, weight: 700, fill: C.m }); T(s, 90, 325, "exact record out", { size: 16, weight: 700, fill: C.nm });
+  cbox(s, 240, 220, 180, 50, "member", C.mbg, C.m, 17); cbox(s, 470, 220, 180, 50, "member", C.mbg, C.m, 17);
+  cbox(s, 240, 300, 180, 50, "non-member", C.nmbg, C.nm, 17); cbox(s, 470, 300, 180, 50, "says member: 99.7%", C.badbg, C.bad, 16);
+  T(s, 90, 385, "CC-News, LiRA with a clean reference, at 1% FPR: 99.70% of exact non-members whose family was present are labelled members", { size: 15, fill: C.mute });
+  bullets(s, 760, 200, ["Membership evidence may only prove that the family was seen, not the exact record.",
+    "The training objective matters: in classification the family fully replaces the exact record; autoregressive LMs keep a small detectable residual for the exact sequence."], 460, { size: 16, gap: 6, lh: 21 });
+  thesis(s, "time series come in families (neighbouring sensors, overlapping windows): a positive TS signal may be family-level exposure.");
+  msg(s, "\"Positive model-only membership evidence may establish family-level exposure without establishing exact-record provenance.\"", "warn");
+}
+{ const s = slide(); head(s, { t: "Does augmentation protect privacy? Only when it costs accuracy", who: "Kaya & Dumitras 2021 (ICML) · Yu et al. 2021 (AAAI)", venue: "PMLR 139 · arXiv 2007.10567 · vision models", id: "" });
+  trio(s, ["Data augmentation: during training, show the model altered versions of each example (flipped, cropped images) so it sees variants instead of the same image repeatedly.",
+      "Train image classifiers with augmentation of increasing strength; attack them with standard MIAs and with augmentation-aware attacks that test many altered versions of the candidate (Yu: a set of k = 10 augmentations)."],
+    ["Augmentation used to improve accuracy does not reduce MIA risk.",
+      "High-intensity augmentation does reduce MIA, but it \"resembles reducing the number of iterations (epochs)\" and lowers accuracy.",
+      "Yu: attacking with a set of augmented copies: 70.1% vs 61.9% for the best earlier attack; the risk of augmented models \"could be largely underestimated\". Kaya: at high intensity such attacks often do no better than a strong standard one."],
+    ["Corrects \"augmentation = privacy\". Fracarolli 2025 found the opposite for clinical time-series forecasters (synthetic augmentation cut loss-MIA without hurting accuracy), so the vision result may not transfer.",
+      "An attacker who knows TSMixup and mean scaling could test blended or rescaled versions of a candidate series."]);
+  msg(s, "\"Applying augmentation to increase the model's utility does not mitigate the risk, and protection comes with a utility penalty.\"", "grey");
+}
+{ const s = slide(); head(s, { t: "Copyright traps: planted sentences, and how often they must repeat", who: "Meeus, Shilov, Faysse, de Montjoye 2024", venue: "ICML", id: "arXiv 2402.09363" });
+  trio(s, ["Write fictitious \"trap\" sentences and insert them into books, at random, with controlled length and repetition count.",
+      "Train a 1.3B model (CroissantLLM) from scratch on about 3T tokens (≈ 2,300 tokens per parameter), with the trapped books inside.",
+      "Afterwards, test whether document-level MIAs can tell trapped from untrapped documents. Randomised insertion allows causal claims."],
+    ["Baseline, no traps: existing document-level MIAs get AUC 0.513 / 0.524 on this model (vs 0.86 / 0.88 reported on larger models). A data-rich 1B model barely memorises.",
+      "50-token traps repeated 100×: AUC 0.521, undetectable. 100-token traps repeated 1,000×: AUC 0.748.",
+      "Traps with higher perplexity (more surprising text) are memorised more (r = 0.715)."],
+    ["A template for planted-member experiments, and a sobering number for how much repetition detection needs.",
+      "Planting series at controlled repetition counts in a small Chronos-like model would be the TS version (Yang 2026 and TimeCanary did it by continued training)."]);
+  msg(s, "\"Even medium-length trap sentences repeated a significant number of times (100) are not detectable using existing methods.\"", "warn");
+}
+{ const s = slide(); head(s, { t: "Data watermarks: membership as a hypothesis test with a known null", who: "Wei, Wang, Jia 2024", venue: "ACL", id: "arXiv 2402.10892" });
+  T(s, 90, 150, "before publishing, hide random marks in your documents", { size: 18, fill: C.mute });
+  tokrow(s, 90, 175, [{ t: "… the committee met on Tuesday", bg: C.greybg }, { t: "x7q-aa9", bg: C.accbg, col: C.acc, hl: true }, { t: "and agreed …", bg: C.greybg }], { fs: 16, bars: false, h: 38 });
+  T(s, 90, 250, "later: does the model score the exact marks better than random alternative marks it never saw?", { size: 18, fill: C.mute });
+  cbox(s, 90, 280, 260, 50, "my mark: x7q-aa9", C.accbg, C.acc, 17); cbox(s, 370, 280, 260, 50, "random: p2m-kk4", C.greybg, C.mute, 17); cbox(s, 650, 280, 260, 50, "random: zz1-e5r", C.greybg, C.mute, 17);
+  T(s, 90, 360, "the random marks are the null: a model that never saw the documents treats them all alike", { size: 16, fill: C.mute });
+  bullets(s, 90, 400, ["Models trained from scratch, 70M on 100M tokens up to 410M on 12B tokens.", "More watermarked documents strengthen the effect, with gains tapering after about 200 documents.",
+    "\"Watermarks are stronger on larger models, when training on a fixed amount of data.\" As the dataset grows, detection weakens."], 1100, { size: 16, gap: 4, lh: 21 });
+  thesis(s, "the time-series analogue is TimeCanary 2026 (random secret marks in series).");
+  msg(s, "A proper test with a known null avoids the distribution-shift problems of natural MIAs.", "ok");
+}
+
+// ================================================================= ACT 5
+act("Act 5 · 2023–2026 · Where it lives");
+{ const s = slide(); title(s, "Act 5 · 2023–2026", "Neurons, layers, activations, gradients, and whether the output shows it"); timeline(s, 330, MERAS, 4);
+  wrap(s, 90, 500, "Information about the training set is stored in the weights. It becomes visible in internal activations, in gradients, and finally in the output probabilities. Studies that read internal states often see membership better than output-only scores, which raises the question for every model family: how much of what is stored reaches the output?", 1100, { size: 22, fill: C.mute }); }
+{ const s = slide(); title(s, "Words you will meet in this act");
+  const W = [["layer", "one stage of the network; a transformer has dozens, each transforming the representation of every token."],
+    ["activation / hidden state", "the vector of numbers a layer produces for a token. \"Internal states\" means these."],
+    ["gradient", "how much each weight would change to make an example more likely. Large gradients = the example still has something to teach the model."],
+    ["attention head", "a unit that decides which earlier tokens to look at. Induction heads (chapter 1) copy patterns."],
+    ["linear probe", "a one-layer classifier trained on activations of one layer to read out a property. A per-layer probe curve shows where the property is easiest to read."],
+    ["activation patching", "swap the activations of one run into another and see what changes in the output: localises where an effect sits."],
+    ["stable rank", "roughly, how many directions in a weight matrix carry substantial weight. Near 1 when one direction dominates."]];
+  W.forEach((w, i) => { const y = 145 + i * 66; R(s, 60, y, 1160, 56, i % 2 ? "#fff" : "#faf9f6", C.line, 10); T(s, 80, y + 28, w[0], { size: 18, weight: 700, fill: C.acc }); wrap(s, 330, y + 18, w[1], 870, { size: 15, lh: 19 }); });
+}
+{ const s = slide(); head(s, { t: "Memorisation sits in a few neurons, not in the last layers", who: "Maini, Mozer, Sedghi, Lipton, Kolter, Zhang 2023", venue: "ICML", id: "arXiv 2307.09542" });
+  trio(s, ["Image classifiers. \"Memorisation\" = correctly predicting atypical or mislabelled training examples (the ones only memory can get right).",
+      "Three ways to find where it sits: gradient accounting (how much memorised vs clean examples contribute to each layer's gradient), layer rewinding (reset one layer to an early checkpoint, see what breaks), retraining (retrain rewound layers on clean data only).",
+      "Example-tied dropout: during training, route memorisation to chosen neurons; then drop them."],
+    ["Most layers are redundant for memorisation, and the layers that matter are usually NOT the final ones.",
+      "Often about 5 neurons or channels suffice to hold a memorised example.",
+      "Dropping the tied neurons cuts accuracy on memorised examples from 100% to 3% and shrinks the generalisation gap."],
+    ["Probing only the final layer of a TSFM could miss the memory entirely; a per-layer scan is needed."]);
+  msg(s, "\"Memorization is a phenomenon confined to a small set of neurons in various layers of the model.\"", "acc");
+}
+{ const s = slide(); head(s, { t: "Where a recited paragraph lives: lower-layer gradients and a rare-token head", who: "Stoehr, Gordon, Zhang, Lewis 2024", venue: "arXiv 2403.19851", id: "" });
+  trio(s, ["Take paragraphs a language model recites verbatim and paragraphs it does not.",
+      "Compare the gradients of the two groups, layer by layer; look for attention heads with a distinctive pattern.",
+      "Unlearning test: fine-tune only the high-gradient weights. Fragility test: change a few tokens in the prefix and see whether the recitation survives."],
+    ["Memorised paragraphs have larger gradients in the LOWER layers than non-memorised ones.",
+      "A low-layer attention head attends mostly to distinctive, rare tokens (the least frequent in the corpus).",
+      "Fine-tuning only the high-gradient weights removes the memorised paragraphs. Changing a few distinctive early tokens can corrupt the continuation, yet memorised continuations are harder to corrupt and unlearn than non-memorised ones."],
+    ["Memorised text is keyed on rare identifier tokens, which fits Tirumala's \"nouns and numbers first\".",
+      "A per-layer gradient profile, members vs non-members, is a white-box check on a TSFM (review 2, bite 12)."]);
+  msg(s, "\"Gradients of memorized paragraphs … larger in lower model layers than gradients of non-memorized examples.\"", "grey");
+}
+{ const s = slide(); head(s, { t: "Probes: internal states see membership that the output hides", who: "Liu et al. 2024 (ACL) · Ibañez-Lissen et al. 2025, LUMIA (ESORICS)", venue: "arXiv 2406.01333 · arXiv 2411.19876", id: "" });
+  T(s, 90, 150, "a per-layer probe curve (illustrative shape): where is \"member or not\" easiest to read?", { size: 17, fill: C.mute });
+  const x = 110, y = 185, w = 540, h = 220; axes(s, x, y, w, h, "layer, input → output", "probe AUC");
+  const pts = []; for (let i = 0; i <= 50; i++) { const f = i / 50; pts.push([x + f * w, y + h - h * (0.3 + 0.55 * Math.exp(-Math.pow((f - 0.55) * 3, 2)))]); } path(s, pts, C.acc, 4);
+  L(s, x, y + h - 0.4 * h, x + w, y + h - 0.4 * h, C.m, 2, "6 5"); T(s, x + w - 6, y + h - 0.4 * h + 16, "output-only score (perplexity)", { anchor: "end", size: 13, fill: C.m });
+  bullets(s, 720, 160, ["Liu 2024: train a simple classifier (a probe) on a layer's activations to decide whether a text was in pretraining; state of the art on WikiMIA and their new ArxivMIA (CS and maths abstracts).",
+    "LUMIA: a linear probe on every layer, one at a time. Average gain of 15.71% AUC over previous techniques; shows which layers make membership most readable; works on text and text+image models.",
+    "Contrast: Sablayrolles 2019 (chapter 1) says the loss is enough under idealised assumptions. Probes doing better means those assumptions fail, or the output score is badly calibrated."], 500, { size: 15, gap: 6, lh: 20 });
+  thesis(s, "the same per-layer curve for a TSFM encoder and decoder is a simple, untried experiment (with the Braun checklist from chapter 1).");
+  msg(s, "Internal states carry membership information the output does not show.", "acc");
+}
+{ const s = slide(); head(s, { t: "Attention as the signal, and a caveat", who: "Zaree et al. 2026, AttenMIA", venue: "arXiv 2601.18110", id: "" });
+  trio(s, ["Use attention patterns (which tokens each head looks at) across layers as features, plus how those patterns change when the input is perturbed.",
+      "Train a classifier on these features to tell members from non-members; analyse by layer and by head."],
+    ["Up to 0.996 AUC on WikiMIA-32 with Llama2-13b.", "Argues that output-confidence and embedding features are \"often brittle\"."],
+    ["Caveat from chapter 1: WikiMIA's members and non-members come from different time periods, so a very high AUC there can partly be distribution shift (Das 2024).",
+      "In Chronos, the decoder's cross-attention to the encoded context is the analogous place to look."]);
+  msg(s, "Attention is a natural place where \"the model recognises this text\" may show; the benchmark is the weak point.", "grey");
+}
+{ const s = slide(); head(s, { t: "Stored but not read out: representation vs readout", who: "Dai, Hu, Yang, Du 2026", venue: "arXiv 2610.41445", id: "" });
+  T(s, 90, 150, "two questions, measured separately (the DUG measures)", { size: 18, fill: C.mute });
+  hbars(s, 420, 185, [{ l: "Decodable: in the representations", v: 0.9, col: C.acc, bold: true }, { l: "Used: exposed through the output", v: 0.55, col: C.grey }], { w: 300, h: 30, gap: 12, max: 1, fs: 15, fmt: v => "illustrative" });
+  T(s, 420, 290, "Gap = readout accessibility: what is stored but does not reach the output", { size: 15, weight: 700, fill: C.m });
+  bullets(s, 90, 330, ["SFT (supervised fine-tuning): membership effects appear both in the decodable information and in the readout.",
+    "RL-based training: effects appear mainly in the readout. With RL from verifiable rewards, behaviour can change with no rise in likelihood-based MIA signals: contamination that output-likelihood attacks cannot see.",
+    "Activation patching localises the effect to intermediate layers."], 1100, { size: 16, gap: 6, lh: 21 });
+  thesis(s, "if a TSFM's representations hold much more membership information than its output shows, a weak black-box MIA is a readout problem (scaling and quantisation may hide it). Nobody has measured this gap for a TSFM.");
+  msg(s, "\"Information is stored but not read out\" becomes a measurable gap.", "acc");
+}
+{ const s = slide(); head(s, { t: "A weight-level proxy: predicting leakage from the weight spectrum", who: "Preen et al. 2026", venue: "arXiv 2609.11780 · image and tabular models", id: "" });
+  trio(s, ["Compute statistics of each weight matrix's singular values, such as the stable rank (how many directions carry substantial weight) and the log α-norm.",
+      "Correlate them with the success of membership attacks across many trained models, and compare with the usual predictor, the generalisation gap."],
+    ["\"Stable rank exhibits a strong positive correlation with overall MIA success\", stronger than the train-vs-test accuracy gap.",
+      "Restates Nasr 2019: gradients, especially of later layers, leak more than activations or outputs, and this leakage is not well predicted by the generalisation gap."],
+    ["A cheap, attack-free privacy proxy, computable across the four Chronos-T5 sizes; four points give only an anecdote."]);
+  msg(s, "You can estimate how much a model leaks by looking at its weights alone.", "grey");
+}
+{ const s = slide(); title(s, "The levels, and who sees what", "From the weights outward: each level is a place to measure memorisation");
+  const lv = (x, t, m, who, note, col) => { R(s, x, 150, 270, 330, "#fff", col, 14); T(s, x + 135, 180, t, { anchor: "middle", size: 20, weight: 700, fill: col }); T(s, x + 135, 206, m, { anchor: "middle", size: 13, fill: C.mute }); wrap(s, x + 16, 240, who, 238, { size: 14, lh: 18, weight: 600 }); wrap(s, x + 16, 330, note, 238, { size: 14, lh: 18, fill: C.mute }); };
+  lv(60, "weights", "bits / param · spectrum", "Allen-Zhu, Morris: a budget of 2–3.6 bits/param. Preen: stable rank predicts leakage.", "everything is ultimately here; only a budget and proxies can be read directly", C.ink);
+  lv(355, "neurons & activations", "probes · patching", "Maini: ~5 neurons across layers. Liu, LUMIA: probes beat perplexity. Dai: decodable vs used.", "membership often readable here even when the output hides it", C.acc);
+  lv(650, "gradients & attention", "white-box", "Stoehr: lower-layer gradients, a rare-token head. AttenMIA: attention features. Nasr: gradients leak.", "needs the model's internals; strongest signals, own statistical traps (Braun)", C.warn);
+  lv(945, "output", "likelihood · extraction", "Carlini: extraction laws. Loss, Min-K%, CoDeC: the soft trace. Hayes: limited even for LiRA.", "what a black-box auditor gets; readout may hide what is stored", C.m);
+  for (let i = 0; i < 3; i++) arrow(s, 330 + i * 295, 315, 355 + i * 295, 315, C.mute, 3);
+  msg(s, "For a TSFM every level except the output is unmeasured. The readout gap is the open question.", "acc");
+}
+
+// ================================================================= CLOSE
+act("Close");
+{ const s = slide(); title(s, "What to remember");
+  const items = ["\"Memorisation\" has several definitions (verbatim, counterfactual, compression, bits), and they flag different examples.", "Some memorisation is necessary when data has a long tail of rare cases (Feldman, Brown).",
+    "Verbatim memorisation grows log-linearly with model size, duplication and prompt length (Carlini 2023).", "Duplication is the strongest driver: text seen once is hardly memorised, and attacks on it are near chance (Kandpal).",
+    "Bigger models memorise faster and forget less; more data per parameter and fewer repeats wash it out (Tirumala, Bordt).", "A storage budget of roughly 2–3.6 bits per parameter: once data far exceeds it, per-example memory fades (Allen-Zhu, Morris).",
+    "Near-copies count almost like exact copies, so membership evidence may only prove a family was seen (Shilov, Liu).", "Augmentation protects only when it costs accuracy, at least in vision (Kaya); planted traps need many long repeats (Meeus, Wei).",
+    "Memorisation sits in a few neurons across lower and middle layers, and probes often see more than the output (Maini, Stoehr, Dai)."];
+  let y = 150; items.forEach((it, i) => { cbox(s, 60, y - 17, 38, 38, String(i + 1), C.accbg, C.acc, 17); y = wrap(s, 116, y, it, 1090, { size: 19, lh: 25 }) + 7; });
+}
+{ const s = slide(); title(s, "Open questions in this area");
+  bullets(s, 60, 160, ["Do Carlini's three laws hold for models of continuous data, and what is \"verbatim\" when values only need to match within a tolerance?",
+    "Do blends and rescaled copies (TSMixup, mean scaling) act like fuzzy duplicates, or erase the trace of the original series?",
+    "How many bits per parameter can a forecasting model store, and how much of a noisy series is learnable at all?",
+    "How large is the gap between what is decodable inside a TSFM and what reaches its output? Nobody has measured it.",
+    "How well does memorisation in small, cheap models predict memorisation in large deployed ones?",
+    "Which definition matches what a dataset-level score like CoDeC detects: per-example memory, or a familiar distribution?"], 1160, { size: 21, gap: 10 });
+}
+{ const s = slide(); title(s, "What this means for the thesis", "Chapter 2's lessons against our Chronos set-up");
+  const rows = [["loss-type scores ≈ 0.5 on Chronos", "once-seen data (1 in 551 unmixed, Yang) + a budget far exceeded: per-example memory must be faint (Kandpal, Morris)", C.ok, "fits"],
+    ["CoDeC 0.73–0.82 at the dataset level", "may detect generalisation about the dataset's distribution, not point memory (Morris); which definition it matches is open", C.warn, "open"],
+    ["AUC rising with size", "in the Chronos family bigger = fewer tokens per parameter (Pythia has the same confound); size alone is not the explanation", C.warn, "confounded"],
+    ["\"T5 memorises 10× less\"", "measured for span masking; Chronos trains with a next-value loss, so it may not apply", C.warn, "unclear"],
+    ["smooth seasonal series", "reconstruction, not recollection (Prashanth): predictable ≠ memorised; the TS trap", C.bad, "watch"],
+    ["TSMixup blends", "fuzzy duplicates in text add memory (Shilov); in Chronos they did not register (Yang): a modality difference to explain", C.acc, "lead"],
+    ["probing Chronos's layers", "untried; per-layer probes and gradient profiles with the Braun checklist (review 2, bites 5 and 12)", C.bad, "to do"]];
+  rows.forEach((r, i) => { const y = 150 + i * 62; R(s, 60, y, 1160, 54, i % 2 ? "#fff" : "#faf9f6", C.line, 10); T(s, 80, y + 27, r[0], { size: 16, weight: 700 }); wrap(s, 420, y + 18, r[1], 640, { size: 14, lh: 17, fill: C.mute }); pill(s, 1090, y + 27, r[3], r[2] === C.ok ? C.okbg : r[2] === C.warn ? C.warnbg : r[2] === C.acc ? C.accbg : C.badbg, r[2], 14); });
+}
+
+// ---------------------------------------------------------------- present mode
+const SLIDES = [...document.querySelectorAll("section > svg")];
+const stage = document.getElementById("stage"), count = document.getElementById("count");
+let cur = -1;
+function show(k) {
+  cur = Math.max(0, Math.min(SLIDES.length - 1, k));
+  stage.replaceChildren(SLIDES[cur].cloneNode(true)); count.textContent = `${cur + 1} / ${SLIDES.length}`; redraw();
+}
+function present(i) {
+  stage.classList.add("on"); document.body.classList.add("presenting"); show(i);
+  if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+}
+function stop() { closeMenu(); stage.classList.remove("on"); document.body.classList.remove("presenting"); cur = -1; if (document.fullscreenElement) document.exitFullscreen(); }
+SLIDES.forEach((svg, i) => svg.addEventListener("click", () => present(i)));
+// drawing: the mouse draws in red; each slide keeps its drawing while moving (in memory only); Clear empties the current slide
+const ink = document.getElementById("ink"), pen = ink.getContext("2d"), clearBtn = document.getElementById("clear");
+const DRAWN = {}; let stroke = null;
+function line(pts) {
+  pen.strokeStyle = "#e0241b"; pen.lineWidth = 4; pen.lineCap = pen.lineJoin = "round"; pen.beginPath();
+  pts.forEach(([x, y], k) => k ? pen.lineTo(x * innerWidth, y * innerHeight) : pen.moveTo(x * innerWidth, y * innerHeight));
+  if (pts.length === 1) pen.lineTo(pts[0][0] * innerWidth + 0.1, pts[0][1] * innerHeight);
+  pen.stroke();
+}
+function redraw() { pen.clearRect(0, 0, innerWidth, innerHeight); if (cur >= 0) (DRAWN[cur] || []).forEach(line); }
+function sizeInk() { const r = devicePixelRatio || 1; ink.width = innerWidth * r; ink.height = innerHeight * r; pen.setTransform(r, 0, 0, r, 0, 0); redraw(); }
+const menu = document.getElementById("menu"), closeMenu = () => menu.classList.remove("on");
+ink.addEventListener("contextmenu", e => {
+  if (cur < 0) return;
+  if (menu.classList.contains("on")) { closeMenu(); return; }
+  e.preventDefault(); menu.classList.add("on");
+  menu.style.left = Math.min(e.clientX, innerWidth - menu.offsetWidth - 8) + "px"; menu.style.top = Math.min(e.clientY, innerHeight - menu.offsetHeight - 8) + "px";
+});
+menu.addEventListener("contextmenu", closeMenu);
+menu.addEventListener("click", e => { if (e.target.closest("button")) { closeMenu(); clearBtn.click(); } });
+ink.addEventListener("pointerdown", e => {
+  if (menu.classList.contains("on")) { closeMenu(); if (e.button !== 0) return; }
+  if (cur < 0 || e.button !== 0) return;
+  ink.setPointerCapture(e.pointerId);
+  stroke = [[e.clientX / innerWidth, e.clientY / innerHeight]]; (DRAWN[cur] ||= []).push(stroke); line(stroke);
+});
+ink.addEventListener("pointermove", e => { if (!stroke) return; stroke.push([e.clientX / innerWidth, e.clientY / innerHeight]); line(stroke.slice(-2)); });
+for (const t of ["pointerup", "pointercancel"]) ink.addEventListener(t, () => { stroke = null; });
+clearBtn.addEventListener("click", () => { if (cur >= 0) { DRAWN[cur] = []; redraw(); } });
+addEventListener("resize", sizeInk); sizeInk();
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && cur >= 0) stop(); });
+document.addEventListener("keydown", e => {
+  if (cur < 0) { if (e.key === "p" || e.key === "P") present(0); return; }
+  if (e.key !== "Escape") closeMenu();
+  const next = ["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"], prev = ["ArrowLeft", "ArrowUp", "PageUp"];
+  if (next.includes(e.key)) { show(cur + 1); e.preventDefault(); }
+  else if (prev.includes(e.key)) { show(cur - 1); e.preventDefault(); }
+  else if (e.key === "Home") show(0); else if (e.key === "End") show(SLIDES.length - 1);
+  else if (e.key === "Backspace" || e.key === "Delete") { clearBtn.click(); e.preventDefault(); }
+  else if (e.key === "Escape") stop();
+});
+if (/^#\d+$/.test(location.hash)) present(+location.hash.slice(1) - 1);     // #12 opens slide 12 directly
+</script>
+</body>
+</html>

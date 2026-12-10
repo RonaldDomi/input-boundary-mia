@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time-series models, as a story</title>
+<style>
+  :root { --bg: #f4f2ee; --card: #fff; --ink: #1f2328; --mute: #6b7280; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 32px 16px 80px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 20px; margin: 40px 0 12px; padding-top: 14px; border-top: 2px solid #d9d6cf; color: #2f5bd3; }
+  .by { color: var(--mute); margin: 0 0 20px; }
+  .present { font: 600 15px/1 inherit; padding: 10px 16px; border: 0; border-radius: 8px; background: #1f2328; color: #fff; cursor: pointer; margin: 0 0 28px; }
+  section { margin: 0 0 28px; }
+  svg { width: 100%; height: auto; display: block; background: var(--card); border-radius: 12px; font-family: inherit;
+        box-shadow: 0 1px 3px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.05); }
+  section svg { cursor: zoom-in; }
+  #stage { position: fixed; inset: 0; background: #fff; display: none; z-index: 10; }
+  #stage.on { display: block; }
+  #stage svg { width: 100vw; height: 100vh; border-radius: 0; box-shadow: none; cursor: default; }
+  #count { position: fixed; right: 18px; bottom: 12px; font-size: 13px; color: #9aa0a6; z-index: 11; display: none; pointer-events: none; }
+  #stage.on + #count { display: block; }
+  #ink { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 11; display: none; touch-action: none;
+         cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><circle cx='12' cy='12' r='7' fill='%23e0241b' stroke='white' stroke-width='2'/></svg>") 12 12, crosshair; }
+  #clear { position: fixed; left: 16px; bottom: 12px; z-index: 13; display: none; font: 600 13px/1 system-ui, sans-serif;
+           padding: 7px 12px; border: 1px solid #d9d6cf; border-radius: 8px; background: #fff; color: #1f2328; cursor: pointer; opacity: .75; }
+  #clear:hover { opacity: 1; }
+  body.presenting #ink, body.presenting #clear { display: block; }
+  #menu { position: fixed; z-index: 14; display: none; min-width: 210px; padding: 6px; border: 1px solid #d9d6cf; border-radius: 10px;
+          background: #fff; box-shadow: 0 8px 28px rgba(0,0,0,.18); font: 500 15px/1 system-ui, sans-serif; }
+  #menu.on { display: block; }
+  #menu button { display: flex; justify-content: space-between; gap: 18px; width: 100%; padding: 10px 12px; border: 0; border-radius: 6px;
+                 background: none; color: #1f2328; font: inherit; text-align: left; cursor: pointer; }
+  #menu button:hover { background: #f1efe9; }
+  #menu button:first-child { font-weight: 700; color: #e0241b; }
+  #menu kbd { font: 12px system-ui, sans-serif; color: #9aa0a6; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Time-series foundation models and their privacy, as a story</h1>
+  <p class="by">Chapter 3 of the knowledge base, told in six acts · use ← → to move, the mouse draws in red, Esc to leave</p>
+  <button class="present" onclick="present(0)">▶ Present (P)</button>
+  <div id="deck"></div>
+</main>
+<div id="stage"></div><div id="count"></div><canvas id="ink"></canvas>
+<div id="menu"><button data-do="clear">Clear drawing <kbd>⌫</kbd></button></div>
+<button id="clear" title="Clear the drawing on this slide (Backspace)">Clear ⌫</button>
+
+<script>
+// ---------------------------------------------------------------- helpers
+const NS = "http://www.w3.org/2000/svg";
+const C = { ink: "#1f2328", mute: "#6b7280", line: "#d9d6cf", track: "#f1f2f4", bar: "#c9ced6",
+            m: "#c4473a", mbg: "#fbe7e5",        // member = red
+            nm: "#2a78d6", nmbg: "#e8eefc",      // non-member = blue
+            ok: "#1a9e5c", okbg: "#e3f5ea",      // helped / good = green
+            bad: "#d1453b", badbg: "#fbe7e5",    // hurt / bad = red
+            acc: "#2f5bd3", accbg: "#e8eefc", warn: "#b7791f", warnbg: "#fdf3dc", grey: "#7d848c", greybg: "#eceef0" };
+const deck = document.getElementById("deck");
+let ACT = "";
+function E(tag, a = {}, kids = []) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in a) e.setAttribute(k, a[k]);
+  for (const c of [].concat(kids)) if (c != null) e.append(typeof c === "string" ? document.createTextNode(c) : c);
+  return e;
+}
+function act(label) { ACT = label; const h = document.createElement("h2"); h.textContent = label; deck.append(h); }
+function slide() {
+  const sec = document.createElement("section"), s = E("svg", { viewBox: "0 0 1280 720", role: "img" });
+  sec.append(s); deck.append(sec);
+  if (ACT) T(s, 60, 690, ACT, { size: 15, fill: "#9aa0a6" });
+  return s;
+}
+function T(s, x, y, txt, o = {}) {
+  const t = E("text", { x, y, "font-size": o.size || 22, fill: o.fill || C.ink, "font-weight": o.weight || 400,
+    "text-anchor": o.anchor || "start", "dominant-baseline": "middle", "font-style": o.italic ? "italic" : "normal" }, String(txt));
+  s.append(t); return t;
+}
+function R(s, x, y, w, h, fill, stroke = "none", rx = 10, extra = {}) {
+  s.append(E("rect", { x, y, width: w, height: h, rx, fill, stroke, "stroke-width": 2, ...extra }));
+}
+function L(s, x1, y1, x2, y2, col = C.line, sw = 2, dash = "none") {
+  s.append(E("line", { x1, y1, x2, y2, stroke: col, "stroke-width": sw, "stroke-dasharray": dash, "stroke-linecap": "round" }));
+}
+function cw(size, weight) { return size * (weight >= 600 ? 0.56 : 0.52); }
+function wrap(s, x, y, text, w, o = {}) {              // greedy word wrap; returns y of the next free line
+  const size = o.size || 22, lh = o.lh || size * 1.38, per = cw(size, o.weight || 400);
+  const words = String(text).split(" "); let line = "", yy = y;
+  const flush = () => { if (line) T(s, x, yy, line, o); yy += lh; line = ""; };
+  for (const wd of words) {
+    const cand = line ? line + " " + wd : wd;
+    if (cand.length * per > w && line) flush();
+    line = line ? line + " " + wd : wd;
+  }
+  flush(); return yy;
+}
+function bullets(s, x, y, items, w, o = {}) {
+  const size = o.size || 22;
+  for (const it of items) { T(s, x, y, "•", { size, fill: o.dot || C.acc, weight: 700 }); y = wrap(s, x + 24, y, it, w - 24, o) + (o.gap || 6); }
+  return y;
+}
+function title(s, txt, sub) { T(s, 60, 64, txt, { size: txt.length * cw(38, 700) > 1160 ? 30 : 38, weight: 700 }); if (sub) wrap(s, 60, 106, sub, 1160, { size: 21, fill: C.mute }); }
+function head(s, p) {                                    // paper header: title + meta, shrunk when long
+  T(s, 60, 58, p.t, { size: p.t.length * cw(34, 700) > 1160 ? 28 : 34, weight: 700 });
+  const meta = [p.who, p.venue, p.id].filter(Boolean).join(" · ");
+  T(s, 60, 96, meta, { size: meta.length * cw(18) > 1160 ? 15 : 18, fill: C.mute });
+}
+function msg(s, text, kind = "acc") {                   // bottom banner with the key message; wraps to two lines when long
+  const bg = { acc: C.accbg, ok: C.okbg, bad: C.badbg, warn: C.warnbg, grey: C.greybg }[kind], fg = C[kind] || C.acc;
+  const one = text.length * cw(21, 600) <= 1110, y = one ? 616 : 604, h = one ? 54 : 72;
+  R(s, 60, y, 1160, h, bg, "none", 12); R(s, 60, y, 8, h, fg, "none", 4);
+  if (one) T(s, 86, y + 28, text, { size: 21, weight: 600 }); else wrap(s, 86, y + 23, text, 1110, { size: 19, weight: 600, lh: 25 });
+}
+function thesis(s, text) { wrap(s, 60, 578, "For the thesis: " + text, 1160, { size: 16, fill: C.mute, italic: true, lh: 21 }); }
+function box(s, x, y, w, h, label, bg = C.greybg, fg = C.ink, o = {}) {
+  R(s, x, y, w, h, bg, o.stroke || "none", o.rx || 12, o.dash ? { "stroke-dasharray": "7 5" } : {});
+  if (label) wrap(s, x + (o.pad || 16), y + (o.top || h / 2), label, w - 2 * (o.pad || 16), { size: o.size || 21, fill: fg, weight: o.weight || 500, anchor: o.anchor || "start" });
+}
+function cbox(s, x, y, w, h, label, bg, fg = C.ink, size = 21, weight = 600) {   // centred one-line label
+  R(s, x, y, w, h, bg, "none", 12); T(s, x + w / 2, y + h / 2 + 1, label, { anchor: "middle", size, fill: fg, weight });
+}
+function arrow(s, x1, y1, x2, y2, col = C.mute, sw = 3, dash = "none") {
+  const a = Math.atan2(y2 - y1, x2 - x1), Lh = 14, W = 8;
+  s.append(E("line", { x1, y1, x2: x2 - Lh * 0.8 * Math.cos(a), y2: y2 - Lh * 0.8 * Math.sin(a), stroke: col, "stroke-width": sw, "stroke-dasharray": dash }));
+  const p = [[x2, y2], [x2 - Lh * Math.cos(a) + W * Math.sin(a), y2 - Lh * Math.sin(a) - W * Math.cos(a)], [x2 - Lh * Math.cos(a) - W * Math.sin(a), y2 - Lh * Math.sin(a) + W * Math.cos(a)]];
+  s.append(E("polygon", { points: p.map(q => q.join(",")).join(" "), fill: col }));
+}
+function model(s, x, y, w = 220, h = 70, label = "Model") { R(s, x, y, w, h, C.ink, "none", 16); T(s, x + w / 2, y + h / 2 + 1, label, { anchor: "middle", size: 22, fill: "#fff", weight: 600 }); }
+function doc(s, x, y, w = 70, h = 90, col = C.grey, label) {    // a document icon
+  R(s, x, y, w, h, "#fff", col, 6); for (let i = 1; i <= 4; i++) L(s, x + 12, y + 16 * i, x + w - 12 - (i === 4 ? 20 : 0), y + 16 * i, col, 3);
+  if (label) T(s, x + w / 2, y + h + 18, label, { anchor: "middle", size: 17, fill: col });
+}
+function pill(s, x, y, txt, bg, fg, size = 17) { const w = txt.length * size * 0.56 + 22; R(s, x, y - 15, w, 30, bg, "none", 15); T(s, x + w / 2, y + 1, txt, { anchor: "middle", size, fill: fg, weight: 700 }); return x + w; }
+function hbars(s, x, y, items, { w = 420, h = 34, gap = 12, max = 1, fs = 20, fmt = v => v } = {}) {    // label | bar | value
+  items.forEach((it, i) => {
+    const yy = y + i * (h + gap), bw = Math.max(3, w * it.v / max);
+    T(s, x - 14, yy + h / 2, it.l, { anchor: "end", size: fs, fill: it.col || C.ink, weight: it.bold ? 700 : 400 });
+    R(s, x, yy, w, h, C.track, "none", 6); R(s, x, yy, bw, h, it.col || C.bar, "none", 6);
+    T(s, x + bw + 10, yy + h / 2, fmt(it.v), { size: fs - 1, fill: it.col || C.mute, weight: it.bold ? 700 : 500 });
+  });
+  return y + items.length * (h + gap);
+}
+function bell(s, cx, base, width, height, col, fill = "none", sw = 3) {      // a bell curve centred at cx
+  let d = ""; for (let i = 0; i <= 60; i++) { const t = (i / 60 - 0.5) * 2, x = cx + t * width / 2, y = base - height * Math.exp(-t * t * 4.5); d += (i ? "L" : "M") + x + "," + y; }
+  if (fill !== "none") s.append(E("path", { d: d + "L" + (cx + width / 2) + "," + base + "L" + (cx - width / 2) + "," + base + "Z", fill, stroke: "none" }));
+  s.append(E("path", { d, fill: "none", stroke: col, "stroke-width": sw }));
+}
+function axes(s, x, y, w, h, xl, yl, xo = 26) { L(s, x, y, x, y + h, C.mute, 2); L(s, x, y + h, x + w, y + h, C.mute, 2);
+  if (xl) T(s, x + w / 2, y + h + xo, xl, { anchor: "middle", size: 18, fill: C.mute }); if (yl) { const t = T(s, 0, 0, yl, { anchor: "middle", size: 18, fill: C.mute }); t.setAttribute("transform", `translate(${x - 26},${y + h / 2}) rotate(-90)`); } }
+function path(s, pts, col, sw = 3, dash = "none", fill = "none") { s.append(E("path", { d: pts.map((p, i) => (i ? "L" : "M") + p[0] + "," + p[1]).join(""), fill, stroke: col, "stroke-width": sw, "stroke-dasharray": dash, "stroke-linejoin": "round" })); }
+function dot(s, x, y, r, col) { s.append(E("circle", { cx: x, cy: y, r, fill: col })); }
+function tokrow(s, x, y, toks, { fs = 20, h = 46, bars = true, barH = 90 } = {}) {    // tokens with per-token probability bars above
+  for (const tk of toks) {
+    const w = Math.max(50, tk.t.length * fs * 0.6 + 22), col = tk.col || C.ink, bg = tk.bg || "#fff";
+    if (bars && tk.p != null) { const bh = Math.max(3, barH * tk.p); R(s, x + 6, y - 10 - bh, w - 12, bh, tk.hl ? C.bad : C.bar, "none", 4); }
+    R(s, x, y, w, h, bg, tk.hl ? C.bad : C.line, 8); T(s, x + w / 2, y + h / 2 + 1, tk.t, { anchor: "middle", size: fs, fill: col, weight: tk.hl ? 700 : 400 });
+    x += w + 8;
+  }
+  return x;
+}
+function timeline(s, y, eras, active) {
+  const x0 = 140, x1 = 1140, n = eras.length;
+  L(s, x0, y, x1, y, C.line, 4);
+  eras.forEach((e, i) => {
+    const x = x0 + (x1 - x0) * i / (n - 1), on = i === active;
+    dot(s, x, y, on ? 16 : 11, on ? C.acc : C.bar);
+    T(s, x, y - 34, e.y, { anchor: "middle", size: on ? 22 : 19, weight: 700, fill: on ? C.acc : C.mute });
+    wrap(s, x, y + 36, e.t, 200, { size: 18, fill: on ? C.ink : C.mute, anchor: "middle", weight: on ? 600 : 400 });
+  });
+}
+
+function trio(s, did, found, ours, o = {}) {                 // what they did (steps) · what they found · for our system
+  const cols = [["What they did", did, C.accbg, C.acc, true], ["What they found", found, C.okbg, C.ok, false], ["For our system", ours, C.mbg, C.m, false]];
+  cols.forEach((c, i) => { const x = 60 + i * 390; R(s, x, 135, 370, 445, "#fff", C.line, 14); R(s, x, 135, 370, 42, c[2], "none", 14); R(s, x, 160, 370, 17, c[2], "none", 0);
+    T(s, x + 16, 157, c[0], { size: 18, weight: 700, fill: c[3] });
+    let y = 204; c[1].forEach((t, k) => { if (c[4]) { cbox(s, x + 14, y - 13, 26, 26, String(k + 1), c[2], c[3], 13); y = wrap(s, x + 50, y, t, 304, { size: o.size || 15, lh: 19 }) + 9; }
+      else { T(s, x + 16, y, "•", { size: 15, fill: c[3], weight: 700 }); y = wrap(s, x + 36, y, t, 318, { size: o.size || 15, lh: 19 }) + 9; } }); });
+}
+const ERAS = [{ y: "2017–19", t: "Born on classifiers: shadow models, overfitting theory" }, { y: "2021–22", t: "References and calibration; LiRA; TPR at low FPR" },
+              { y: "2023–24", t: "Cheap LLM scores: Min-K%, neighbours, prefixes" }, { y: "2024–25", t: "The critique: shift, blind baselines, chance" },
+              { y: "2025–26", t: "Clean benchmarks, dataset level, honest statistics" }];
+
+
+
+const TERAS = [{ y: "≤ 2022", t: "Before: predictability, global models" }, { y: "2023–24", t: "First TSFMs: numbers become tokens" },
+               { y: "2025–26", t: "Second generation: patches, quantiles, groups" }, { y: "2025–26", t: "How they use context" },
+               { y: "2024–26", t: "Benchmarks and leakage" }, { y: "2021–26", t: "Privacy and membership" }];
+// a small series drawer: pts in [0,1]x[0,1] inside a box
+function series(s, x, y, w, h, vals, col = C.acc, sw = 3) { const mx = Math.max(...vals), mn = Math.min(...vals); path(s, vals.map((v, i) => [x + w * i / (vals.length - 1), y + h - h * (v - mn) / (mx - mn || 1)]), col, sw); }
+const SIN = n => Array.from({ length: n }, (_, i) => Math.sin(i / 3) + 1.2);
+
+// ================================================================= ACT 0
+act("Act 0 · The question");
+{ const s = slide();
+  R(s, 90, 200, 12, 250, C.acc, "none", 4);
+  T(s, 130, 250, "What does a forecaster", { size: 64, weight: 800 }); T(s, 130, 330, "learn, and remember?", { size: 64, weight: 800 });
+  T(s, 130, 405, "Time-series foundation models: how they work, how they use context, what is known about their privacy", { size: 21, fill: C.mute });
+  T(s, 130, 445, "Chapter 3 of the knowledge base, told as a story in six acts", { size: 22, fill: C.mute });
+  T(s, 130, 560, "Ronald Domi", { size: 28, weight: 700 }); T(s, 130, 598, "45 papers · 2013 → 2026", { size: 20, fill: C.mute });
+}
+{ const s = slide(); title(s, "From one model per series to one model for all series", "Three generations of forecasting");
+  const col = (x, t, sub, col, draw) => { R(s, x, 150, 360, 330, "#fff", col, 14); T(s, x + 180, 180, t, { anchor: "middle", size: 21, weight: 700, fill: col }); T(s, x + 180, 206, sub, { anchor: "middle", size: 14, fill: C.mute }); draw(x); };
+  col(60, "local", "ARIMA, ETS · one small model per series", C.grey, x => { for (let i = 0; i < 3; i++) { series(s, x + 30, 235 + i * 70, 140, 40, SIN(30).map((v, k) => v + 0.3 * Math.sin(k / (1.3 + i))), C.grey, 2); cbox(s, x + 200, 240 + i * 70, 130, 32, "model " + (i + 1), C.greybg, C.ink, 14); } });
+  col(460, "global", "one neural net trained on many series", C.acc, x => { for (let i = 0; i < 3; i++) series(s, x + 30, 235 + i * 70, 140, 40, SIN(30).map((v, k) => v + 0.3 * Math.sin(k / (1.3 + i))), C.acc, 2); cbox(s, x + 200, 300, 130, 60, "one model", C.accbg, C.acc, 16); for (let i = 0; i < 3; i++) L(s, x + 172, 255 + i * 70, x + 200, 330, C.line, 1.5); });
+  col(860, "foundation (TSFM)", "pretrained once on billions of values, used zero-shot", C.m, x => { T(s, x + 180, 250, "energy · traffic · weather · retail · synthetic …", { anchor: "middle", size: 13, fill: C.mute }); cbox(s, x + 80, 270, 200, 60, "pretrained once", C.mbg, C.m, 16); arrow(s, x + 180, 330, x + 180, 370, C.m, 3); series(s, x + 50, 380, 160, 50, SIN(30), C.ink, 2); L(s, x + 210, 380, x + 210, 430, C.m, 2, "5 4"); series(s, x + 210, 380, 100, 50, SIN(20).map((v, k) => Math.sin((k + 30) / 3) + 1.2), C.m, 2, "4 3"); T(s, x + 180, 455, "a series it never saw → forecast, no training", { anchor: "middle", size: 13, fill: C.mute }); });
+  wrap(s, 60, 505, "Montero-Manso & Hyndman: a global model can reproduce anything a set of local models can, with no assumption that the series resemble each other. A TSFM is the extreme global model.", 1160, { size: 17, lh: 22 });
+  msg(s, "Zero-shot forecasting: the model infers the pattern from the context and continues it. No gradient step.", "acc");
+}
+{ const s = slide(); title(s, "Three design choices define every TSFM", "Scaling, input unit, output. They decide what a membership test can even measure");
+  R(s, 60, 150, 370, 300, "#fff", C.line, 14); T(s, 80, 180, "1 · scaling", { size: 20, weight: 700, fill: C.acc });
+  tokrow(s, 80, 200, [{ t: "10" }, { t: "20" }, { t: "30" }], { fs: 16, bars: false, h: 34 }); T(s, 80, 262, "÷ mean |value| = 20", { size: 15, fill: C.mute });
+  tokrow(s, 80, 280, [{ t: "0.5", bg: C.accbg, col: C.acc }, { t: "1.0", bg: C.accbg, col: C.acc }, { t: "1.5", bg: C.accbg, col: C.acc }], { fs: 16, bars: false, h: 34 });
+  wrap(s, 80, 345, "Every model divides its input by a statistic of the context: whole-context mean (Chronos), first patch (TimesFM), first 30% (Moirai 2.0), median/IQR (Lag-Llama). Glue data in front and the statistic changes.", 330, { size: 13, lh: 17 });
+  R(s, 455, 150, 370, 300, "#fff", C.line, 14); T(s, 475, 180, "2 · input unit", { size: 20, weight: 700, fill: C.acc });
+  T(s, 475, 210, "one value = one token (Chronos-T5: 4,096 bins)", { size: 14 }); tokrow(s, 475, 222, [{ t: "b1012" }, { t: "b2047" }, { t: "b3081" }], { fs: 13, bars: false, h: 30 });
+  T(s, 475, 285, "a block of values = one patch (TimesFM 32, Chronos-2 16)", { size: 14 }); R(s, 475, 300, 330, 44, C.accbg, "none", 8); series(s, 485, 305, 310, 34, SIN(32), C.acc, 2);
+  wrap(s, 475, 375, "Bins give a vocabulary, like words; patches give an embedding of a stretch of values.", 330, { size: 13, lh: 17 });
+  R(s, 850, 150, 370, 300, "#fff", C.line, 14); T(s, 870, 180, "3 · output", { size: 20, weight: 700, fill: C.acc });
+  const o = [["full distribution → exact likelihood", "Chronos-T5, Moirai 1, Lag-Llama, Toto", C.ok], ["quantiles (e.g. 9 or 21 levels)", "Chronos-Bolt, Chronos-2, TiRex, Moirai 2.0", C.warn], ["point forecast", "TimesFM (quantile head optional)", C.grey], ["samples", "Sundial", C.grey]];
+  o.forEach((r, i) => { const y = 210 + i * 56; T(s, 870, y, r[0], { size: 14, weight: 700, fill: r[2] }); T(s, 870, y + 20, r[1], { size: 12, fill: C.mute }); });
+  msg(s, "Only a full distribution gives \"how probable was the true value\": the number every likelihood-based membership test needs.", "warn");
+}
+{ const s = slide(); title(s, "Words you will meet");
+  const W = [["context / history / lookback", "the past values the model looks at before forecasting. Chronos-T5: up to 512; Chronos-2: 8,192; TimesFM 2.5: 16k."],
+    ["horizon", "how many steps ahead it predicts (Chronos-T5: 64 at a time)."],
+    ["zero-shot", "forecasting a series the model never trained on, with no fine-tuning."],
+    ["instance normalisation", "rescale each input window by its own statistics (mean, std, mean |value| …), not by dataset-wide ones. Every TSFM does a version of it."],
+    ["patch", "a block of consecutive values embedded as one input token."],
+    ["exact likelihood", "a probability for the true next value under the model, so log p(value) exists. Only full-distribution outputs give it."],
+    ["in-context learning (TS)", "plain forecasting from the history already counts as ICL; the richer kind uses other series as context."],
+    ["direct / indirect leakage", "the test series itself was in training / a correlated series over the same dates was (two weather stations, one storm)."]];
+  W.forEach((w, i) => { const y = 138 + i * 60; R(s, 60, y, 1160, 52, i % 2 ? "#fff" : "#faf9f6", C.line, 10); T(s, 80, y + 26, w[0], { size: 16, weight: 700, fill: C.acc }); wrap(s, 340, y + 16, w[1], 860, { size: 14, lh: 18 }); });
+}
+{ const s = slide(); title(s, "How forecasts are scored", "The score decides what \"the model did well\" means, and what a context-perturbation test can compare");
+  const card = (x, t, body, col) => { R(s, x, 150, 270, 300, "#fff", col, 14); T(s, x + 16, 180, t, { size: 19, weight: 700, fill: col }); wrap(s, x + 16, 212, body, 238, { size: 14, lh: 18 }); };
+  card(60, "MASE", "mean absolute error ÷ the error of a seasonal-naive forecast (repeat last season). 1.0 = no better than naive. For point forecasts.", C.grey);
+  card(355, "NLL (nats, bits)", "negative log-likelihood of the true value under the model's distribution. Needs a full distribution. This is Chronos-T5's loss and our log-prob.", C.ok);
+  card(650, "quantile (pinball) loss", "for the 0.9 quantile, under-predicting costs 9× more than over-predicting. Averaged over many levels it approximates CRPS. Chronos reports WQL.", C.warn);
+  card(945, "CRPS", "continuous ranked probability score: a strictly proper score, so the forecaster is best off reporting its honest belief. The natural score for quantile-only models.", C.acc);
+  wrap(s, 60, 480, "Consequence: a model that only outputs quantiles cannot give you a log-probability. You work with CRPS-type differences, or rebuild a density from the quantiles (Gasthaus 2019). Nobody has used either for membership yet.", 1160, { size: 16, lh: 21 });
+  thesis(s, "our CoDeC on Chronos-T5 uses NLL (log-probs of bins); on Chronos-2 and TiRex we used scaled quantile loss, a different unit.");
+}
+{ const s = slide(); title(s, "The story in six acts"); timeline(s, 330, TERAS, -1);
+  wrap(s, 90, 500, "First the classical ideas: why some series are easy, why one global model works. Then how numbers become tokens, and the second generation that gave up exact likelihoods. Then what these models do with their context. Then where benchmarks leak. Finally what is known about membership: small forecasters leak, big TSFMs sit at chance on loss.", 1100, { size: 21, fill: C.mute }); }
+
+// ================================================================= ACT 1
+act("Act 1 · Before foundation models");
+{ const s = slide(); title(s, "Act 1 · before 2023", "Predictability, normalisation, and why one model for all series works"); timeline(s, 330, TERAS, 0);
+  wrap(s, 90, 500, "Classical forecasting gives us the vocabulary we need later: how to say a series is easy or hard without any model, why rescaling each window is standard, and why a global model is not a strange idea.", 1100, { size: 21, fill: C.mute }); }
+{ const s = slide(); title(s, "How predictable is a series? Five model-free answers", "Hyndman & Athanasopoulos (FPP3) · Goerg 2013 · Pennekamp 2019 · Catt 2026 · Shu & Lampos 2026");
+  // spectra
+  R(s, 60, 150, 560, 230, "#fff", C.line, 14); T(s, 80, 178, "spectral entropy", { size: 18, weight: 700, fill: C.acc });
+  const ax1 = (x, lab, bars, col) => { L(s, x, 340, x + 220, 340, C.mute, 2); bars.forEach((b, i) => R(s, x + 10 + i * 22, 340 - b * 95, 14, b * 95, col, "none", 2)); T(s, x + 110, 362, lab, { anchor: "middle", size: 13, fill: C.mute }); };
+  ax1(90, "clean daily cycle: one peak → entropy ≈ 0", [0.05, 0.08, 1, 0.1, 0.05, 0.04, 0.03, 0.03, 0.02], C.ok); ax1(360, "white noise: flat → entropy ≈ 1", [0.55, 0.6, 0.5, 0.58, 0.52, 0.6, 0.55, 0.57, 0.53], C.bad);
+  wrap(s, 80, 202, "Take the power spectrum (how much variance sits at each frequency), normalise it, compute its entropy.", 520, { size: 13, lh: 16 });
+  R(s, 660, 150, 560, 230, "#fff", C.line, 14); T(s, 680, 178, "and its cousins", { size: 18, weight: 700, fill: C.acc });
+  bullets(s, 680, 210, ["Ω = 1 − spectral entropy (Goerg): white noise 0, pure sine ≈ 1; \"predictable\" here means by linear predictors.", "permutation entropy (Pennekamp): count how often each ordering (up, up, down …) occurs in short windows.", "auto-mutual information at lag h (Catt): how much the past says about the value h steps ahead; decays with h: the \"knowable future\" shrinks.", "MAPS (Shu): a model-free predictability score for multivariate tasks (r = 0.963 vs known reference on synthetic data)."], 520, { size: 13, lh: 16, gap: 2 });
+  wrap(s, 60, 410, "\"A series which has strong trend and seasonality (and so is easy to forecast) will have entropy close to 0. A series that is very noisy … close to 1.\" (FPP3, ch. 4)", 1160, { size: 15, italic: true, fill: C.mute, lh: 20 });
+  thesis(s, "easy series have low loss whether or not the model saw them; these are the tools to stratify membership signals by difficulty (review 1 bite: predictability tertiles).");
+  msg(s, "These numbers separate limits that come from the data from limits that come from the model.", "acc");
+}
+{ const s = slide(); head(s, { t: "Locality and globality: why one model for all series", who: "Montero-Manso & Hyndman 2021", venue: "International Journal of Forecasting", id: "arXiv 2008.00444 (abstract)" });
+  trio(s, ["Compare two ways to forecast a group of series: local (one model fitted per series) and global (one model trained on all of them).",
+      "Ask formally whether the global approach can lose anything, and derive generalisation bounds for both."],
+    ["Global methods are not more restrictive than local ones: both can produce the same forecasts with no assumption that the series resemble each other.",
+      "The complexity of the local approach grows with the number of series; a global model's stays constant, so on big datasets it can afford to be complex (more lags, more memory).",
+      "Deliberately naive global models, even global linear ones, are very accurate, sometimes with two orders of magnitude fewer parameters."],
+    ["The bridge from classical forecasting to foundation models: a TSFM is the extreme global model.",
+      "It also frames \"how much information series share\", which is what cross-series context (and CoDeC's premise) relies on."]);
+  msg(s, "One model can serve many unrelated series without assuming they are alike.", "grey");
+}
+{ const s = slide(); head(s, { t: "RevIN: rescale each window by its own statistics", who: "Kim et al. 2022", venue: "ICLR (abstract)", id: "" });
+  T(s, 90, 150, "the problem: the level and spread of a series drift, so a model trained on one level fails on another", { size: 17, fill: C.mute });
+  series(s, 100, 180, 300, 90, Array.from({ length: 60 }, (_, i) => 10 + i * 0.5 + 3 * Math.sin(i / 3)), C.grey, 2.5); T(s, 250, 290, "raw: level 10 → 40", { anchor: "middle", size: 13, fill: C.mute });
+  arrow(s, 420, 225, 480, 225, C.acc, 3); T(s, 450, 205, "normalise", { anchor: "middle", size: 12, fill: C.acc });
+  series(s, 500, 180, 270, 90, Array.from({ length: 60 }, (_, i) => Math.sin(i / 3)), C.acc, 2.5); T(s, 635, 290, "per window: mean 0, std 1", { anchor: "middle", size: 13, fill: C.mute });
+  arrow(s, 820, 225, 880, 225, C.acc, 3); T(s, 850, 205, "forecast, then undo", { anchor: "middle", size: 12, fill: C.acc });
+  series(s, 900, 180, 300, 90, Array.from({ length: 60 }, (_, i) => 40 + i * 0.5 + 3 * Math.sin(i / 3)), C.ok, 2.5); T(s, 1050, 290, "back on the original scale", { anchor: "middle", size: 13, fill: C.mute });
+  bullets(s, 90, 340, ["\"Instance\" = statistics computed per input window, not over the whole dataset. \"Reversible\" = the same statistics map the forecast back.",
+    "Most TSFMs use a variant: Chronos (mean |value|), TiRex and Moirai (z-score), Lag-Llama (median and IQR), Time-LLM (RevIN itself)."], 1100, { size: 16, gap: 6, lh: 21 });
+  R(s, 90, 440, 1100, 70, C.warnbg, "none", 12); wrap(s, 106, 462, "The TS-specific side effect with no text equivalent: prepend another series to the context and the instance statistics change, so the target is rescaled too. A token's probability is a density × bin width, and the bin width moves with the scale (review 2, bookkeeping).", 1070, { size: 14, lh: 18 });
+  thesis(s, "this is why S5 (each part scaled by its own mean) was the only scaling version where CoDeC separated, and why the prefix jobs need a scale correction.");
+}
+{ const s = slide(); head(s, { t: "From quantiles back to a density", who: "Gasthaus et al. 2019", venue: "AISTATS (abstract)", id: "PMLR 89" });
+  const x = 110, y = 170, w = 480, h = 280; axes(s, x, y, w, h, "probability level τ", "value: Q(τ)");
+  const q = [[0, 0.05], [0.1, 0.18], [0.3, 0.35], [0.5, 0.5], [0.7, 0.62], [0.9, 0.78], [1, 0.95]]; path(s, q.map(([a, b]) => [x + a * w, y + h - b * h]), C.acc, 4); q.forEach(([a, b]) => dot(s, x + a * w, y + h - b * h, 6, C.acc));
+  T(s, x + 240, y + 30, "quantile function: a monotone spline through the predicted quantiles", { anchor: "middle", size: 13, fill: C.mute });
+  T(s, x + 120, y + h - 60, "steep → low density", { size: 13, fill: C.m }); T(s, x + 300, y + 120, "flat → high density", { size: 13, fill: C.ok });
+  bullets(s, 660, 160, ["A quantile function Q(τ) answers: below which value does the series fall with probability τ? Making it a monotone spline guarantees quantiles never cross.",
+    "Training uses CRPS, which equals the integral of the quantile loss over all levels, so it fits naturally with quantile outputs.",
+    "From Q you can recover a density: density = 1 / slope of Q, with extra assumptions for the tails."], 540, { size: 16, gap: 6, lh: 21 });
+  thesis(s, "one route to a CoDeC-style log-probability for quantile-only models (Chronos-2, TiRex). Nobody has used it for membership.");
+  msg(s, "The conceptual link between quantile-only TSFMs and likelihoods.", "grey");
+}
+
+// ================================================================= ACT 2
+act("Act 2 · 2023–2024 · The first TSFMs");
+{ const s = slide(); title(s, "Act 2 · 2023–2024", "Numbers become tokens"); timeline(s, 330, TERAS, 1);
+  wrap(s, 90, 500, "LLMTime shows a text LLM can forecast digits. Then four purpose-built models: Chronos turns values into 4,096 \"words\" and trains an unchanged T5; TimesFM, Lag-Llama and Moirai choose patches, lags and mixtures. All four still give something a likelihood test can use.", 1100, { size: 21, fill: C.mute }); }
+{ const s = slide(); head(s, { t: "LLMTime: a text model can forecast digits", who: "Gruver, Finzi, Qiu, Wilson 2023", venue: "NeurIPS", id: "arXiv 2310.07820" });
+  tokrow(s, 90, 160, [{ t: "1 2 3 , 1 3 1 , 1 4 2 , 1 3 8 ," }], { fs: 18, bars: false }); arrow(s, 480, 183, 530, 183); model(s, 540, 158, 160, 50, "GPT-3"); arrow(s, 700, 183, 750, 183); tokrow(s, 760, 160, [{ t: "1 4 5 , 1 5 1 , …", bg: C.mbg, col: C.m }], { fs: 18, bars: false });
+  trio(s, ["Rescale the series so a chosen percentile maps to a fixed value; fix the number of digits; separate digits with spaces and values with commas.", "Feed the string to an ordinary LLM (GPT-3, LLaMA-2) and sample continuations.", "Convert token probabilities to a continuous density: each digit string is a bin; place a uniform density inside the bin; add a change-of-variables term for the rescaling."],
+    ["Surprisingly competitive with purpose-built forecasters, zero-shot.", "GPT-4 can be worse than GPT-3: number tokenisation and RLHF hurt its uncertainty calibration.", "Memorisation check: TS datasets \"are unlikely to appear in GPT-3's training data sufficiently frequently to lead to memorization\"; tested on series after the cutoff."],
+    ["\"Forecasting = next-token prediction\" works.", "The discrete-to-continuous recipe is how to correct Chronos token log-probs when the scale changes (the Jacobian term)."], { size: 14 });
+  msg(s, "Likelihoods become comparable across tokenisations once you convert bins to densities.", "acc");
+}
+{ const s = slide(); head(s, { t: "Chronos: learning the language of time series", who: "Ansari et al. 2024", venue: "TMLR", id: "arXiv 2403.07815" });
+  T(s, 90, 150, "the tokeniser, on three values", { size: 17, fill: C.mute });
+  tokrow(s, 90, 170, [{ t: "10" }, { t: "20" }, { t: "30" }], { fs: 16, bars: false, h: 34 }); T(s, 300, 187, "÷ mean |value| 20", { size: 14, fill: C.mute });
+  tokrow(s, 440, 170, [{ t: "0.5", bg: C.accbg, col: C.acc }, { t: "1.0", bg: C.accbg, col: C.acc }, { t: "1.5", bg: C.accbg, col: C.acc }], { fs: 16, bars: false, h: 34 }); T(s, 660, 187, "bin [−15, 15] into 4,096", { size: 14, fill: C.mute });
+  tokrow(s, 860, 170, [{ t: "bin 2116", bg: C.mbg, col: C.m }, { t: "bin 2184", bg: C.mbg, col: C.m }, { t: "bin 2252", bg: C.mbg, col: C.m }], { fs: 14, bars: false, h: 34 });
+  T(s, 90, 230, "bin width 30 ÷ 4,096 ≈ 0.0073 scaled units; the bin numbers are illustrative", { size: 12, fill: C.mute, italic: true });
+  cbox(s, 90, 270, 1100, 50, "scaled value → bin index → the T5 predicts the next bin with ordinary cross-entropy → a probability for every bin", C.greybg, C.ink, 16);
+  bullets(s, 90, 360, ["One value = one token, so a 512-value context is 512 tokens; the model is a text T5 with a new vocabulary of 4,096 \"words\" (plus special tokens).", "The output is a categorical distribution over bins: an exact likelihood of the next bin, the number our CoDeC on Chronos-T5 uses (log-prob per value, first value skipped).", "The scale is the mean |value| of the WHOLE context. Prepend a prefix and the mean changes, so every target bin index changes with it."], 1100, { size: 16, gap: 8, lh: 21 });
+  msg(s, "\"Mean scaling normalizes individual entries of the time series by the mean of the absolute values in the historical context.\"", "acc");
+}
+{ const s = slide(); head(s, { t: "Chronos: the experiment and its privacy-relevant details", who: "Ansari et al. 2024", venue: "TMLR", id: "arXiv 2403.07815" });
+  trio(s, ["Mean-scale, quantise into a fixed vocabulary of 4,096 tokens: one value = one token. Context 512, prediction length 64.", "Train an unchanged T5 encoder-decoder (20M Mini … 710M Large) with ordinary cross-entropy to predict the next bin.", "Corpus: 28 public datasets (≈ 890K series, ≈ 84B observations) plus TSMixup (random convex mixes of up to 3 series) and KernelSynth (Gaussian-process synthetic series), mixed 9:1.", "Evaluate on Benchmark I (in-domain) and Benchmark II (27 zero-shot datasets)."],
+    ["Clearly beats other methods in-domain; comparable or better zero-shot.", "Output = categorical over bins: an exact likelihood of the next bin.", "Loss improves with size; context helps up to 1,024 then saturates; larger models \"can potentially be improved by training them for longer\". On pure noise its 80% interval matches the truth."],
+    ["Our main model. Whole-context mean scaling is why a prepended prefix rescales the target.", "Sampling detail: TSMixup picks a dataset uniformly at random, so small datasets are seen far more often per value than huge ones (exposure ≈ 0.02 to ≈ 580 per value, our estimate)."], { size: 14 });
+  msg(s, "The most influential \"LLM recipe applied to numbers\" model, fully open: code, configs, data.", "grey");
+}
+{ const s = slide(); title(s, "Three other first-generation designs", "TimesFM (Das et al. 2024, ICML) · Lag-Llama (Rasul et al. 2023) · Moirai (Woo et al. 2024, ICML)");
+  const rows = [["", "TimesFM", "Lag-Llama", "Moirai"], ["architecture", "decoder-only, patches of 32 in, 128 out", "small LLaMA-style decoder", "masked encoder, any-variate attention, multi patch size"],
+    ["scaling", "mean and std of the first input patch", "median and IQR of the context", "instance z-score"], ["input unit", "patch of 32 values", "value + lag features (1 day, 7 days, 1 year ago …)", "patch, size chosen per frequency"],
+    ["output", "point (MSE); quantile head optional", "Student-t: exact likelihood", "mixture of Student-t, neg. binomial, log-normal, normal: exact likelihood"],
+    ["corpus", "Google Trends, Wikipedia pageviews, synthetic, public", "diverse open datasets (listed)", "LOTSA, 27B observations, open"],
+    ["size", "200M (2.0: 500M; 2.5: 200M, 16k context)", "small", "14M / 91M / 311M"]];
+  rows.forEach((r, i) => { const y = 150 + i * 56; if (i) R(s, 60, y - 20, 1160, 50, i % 2 ? "#fff" : "#faf9f6", C.line, 8); [80, 260, 580, 900].forEach((xx, j) => wrap(s, xx, y + 4, r[j], j ? 300 : 160, { size: i ? 14 : 15, weight: j === 0 || i === 0 ? 700 : 400, fill: i === 0 ? C.acc : j === 0 ? C.ink : C.ink, lh: 17 })); });
+  wrap(s, 60, 548, "Moirai: \"the relationship between performance and model size is tenuous\" at fixed data. TimesFM 2.5 states data cut-offs (Wikipedia Nov 2023, Trends end of 2022), so later data are natural non-members. Edwards 2024: counting one float as one \"token\" overstates how much information TS models see; Chronos-Large ≈ 42 tokens per parameter vs ≈ 740 for Pythia-410M, but a TS token carries far less.", 1160, { size: 13, lh: 17, fill: C.mute });
+  msg(s, "Scaling statistic, input unit and output differ in every model; each choice changes what a prefix does to the target.", "grey");
+}
+
+// ================================================================= ACT 3
+act("Act 3 · 2025–2026 · The second generation");
+{ const s = slide(); title(s, "Act 3 · 2025–2026", "Patches, quantiles, recurrence, and series that attend to each other"); timeline(s, 330, TERAS, 2);
+  wrap(s, 90, 500, "The field moves to quantile outputs (no exact likelihood), handles several series at once, and gets smaller while getting better. Chronos-2 adds group attention: other series as in-context examples without gluing and without rescaling. A synthetic-only twin is released with it.", 1100, { size: 21, fill: C.mute }); }
+{ const s = slide(); head(s, { t: "Chronos-2: series that attend to each other", who: "Ansari et al. 2025", venue: "arXiv 2510.15821", id: "" });
+  // group attention picture
+  const names = ["target", "series B", "series C"]; names.forEach((n, i) => { const y = 170 + i * 62; T(s, 90, y + 18, n, { size: 14, fill: i ? C.nm : C.m, weight: 700 }); for (let p = 0; p < 5; p++) R(s, 180 + p * 62, y, 52, 36, i ? C.nmbg : C.mbg, "none", 6); });
+  arrow(s, 206, 212, 206, 250, C.acc, 3); arrow(s, 206, 274, 206, 312, C.acc, 3); T(s, 500, 312, "group attention: same patch position, across series (no order)", { size: 13, fill: C.acc });
+  arrow(s, 240, 188, 480, 188, C.m, 3); T(s, 500, 188, "time attention: along one series", { size: 13, fill: C.m });
+  bullets(s, 90, 380, ["Group attention has no positional encoding: series in a group have no natural order. Each series is normalised on its own, so adding series to the group does not change the target's scale.", "A prefix series is therefore an in-context example WITHOUT gluing in time and WITHOUT rescaling the target: the two time-series problems of our Chronos-T5 set-up do not arise.", "The price: 21 quantiles instead of a distribution, so no exact likelihood."], 1100, { size: 16, gap: 8, lh: 21 });
+  msg(s, "\"The group attention layer shares information within groups across the batch axis.\"", "acc");
+}
+{ const s = slide(); head(s, { t: "Chronos-2: the experiment", who: "Ansari et al. 2025", venue: "arXiv 2510.15821", id: "" });
+  trio(s, ["Encoder-only, T5-style, 120M (plus 28M small); patches of 16; context up to 8,192. Two kinds of attention alternate: time attention along a series, group attention across the series of a group at the same patch position.", "Each series is normalised on its own (mean, std, then arcsinh): adding series to the group does not change a series' scale.", "Output: 21 quantiles (0.01 … 0.99). A REG token separates context from future patches.", "Multivariate and covariate skills come from synthetic \"multivariatizers\". A synthetic-only twin, Chronos-2-Synth, is released."],
+    ["State of the art on fev-bench, GIFT-Eval and Benchmark II at release.", "Chronos-2-Synth performs \"only slightly below\" the real-data model.", "Cross-series ICL: modest gains on fev-bench's multivariate subset, strong gains when histories are short.", "Leakage note: no overlap with fev-bench or Benchmark II; partial with GIFT-Eval training portions."],
+    ["Context without temporal gluing and without rescaling the target: the fairest test of CoDeC's idea on a TS model.", "No exact likelihood: score with CRPS-type differences.", "A matched reference that never saw real data: the Synth twin (our Q runs: twin AUC 0.34–0.44)."], { size: 13 });
+  msg(s, "State of the art at release, and the first widely used TSFM where other series act as in-context examples by design.", "grey");
+}
+{ const s = slide(); title(s, "The Chronos family: four architectures in under three years", "What changed at each step; Chronos-3 from its model card and Amazon's blog (no paper yet, Dec 2026)");
+  const rows = [["", "Chronos-T5 · Mar 2024", "Chronos-Bolt · Nov 2024", "Chronos-2 · Oct 2025", "Chronos-3 · Dec 2026"],
+    ["backbone", "T5 encoder-decoder, unchanged", "T5 encoder-decoder", "encoder-only, T5-style", "encoder-only"],
+    ["input unit", "one value = one token (4,096 bins)", "patches of 16", "patches of 16", "patches"],
+    ["scaling", "mean |value| of the whole context", "instance", "per series: mean, std, arcsinh", "per series (card does not say more)"],
+    ["output", "categorical over bins: exact likelihood", "9 quantiles, direct multi-step", "21 quantiles", "103 non-crossing quantiles + an aggregation head (total, max, min)"],
+    ["context", "512", "2,048", "8,192", "32,768"],
+    ["other series", "none", "none", "group attention", "group attention + covariates"],
+    ["text", "–", "–", "–", "prefix tokens from a frozen Qwen3-Embedding-0.6B"],
+    ["sizes", "Tiny … Large (20M–710M)", "9M–205M", "28M, 120M", "25M, 46M, 156M, 473M, 1.5B"]];
+  rows.forEach((r, i) => { const y = 150 + i * 46; if (i) R(s, 60, y - 18, 1160, 42, i % 2 ? "#fff" : "#faf9f6", C.line, 8); [80, 210, 470, 730, 990].forEach((xx, j) => wrap(s, xx, y + 2, r[j], j ? 230 : 110, { size: i ? 13 : 14, weight: j === 0 || i === 0 ? 700 : 400, fill: i === 0 ? C.acc : C.ink, lh: 15 })); });
+  msg(s, "The trend: likelihood → quantiles, token → patch, context ×64, other series join, then text joins. Only the first model gives log p(value).", "warn");
+}
+{ const s = slide(); head(s, { t: "Chronos-3: group attention, 32k context, and forecasts steered by text", who: "Ansari et al. / Amazon 2026", venue: "model card + Amazon Science blog, 4–6 Dec 2026; no paper or technical report yet", id: "" });
+  trio(s, ["Encoder-only transformer over patches; 103 quantile levels (0.001 … 0.999) for many steps at once, no autoregressive sampling; quantiles non-crossing by construction.",
+      "Each layer: self-attention along time plus group attention across related series and covariates (Chronos-2's design). Context up to 32,768. Five sizes, 25M to 1.5B.",
+      "Text steering: a frozen Qwen3-Embedding-0.6B turns templated statements into prefix tokens every layer can attend to; event markers flag the steps a statement refers to; an LLM translates free text into the templates.",
+      "Training: real plus synthetic data, cutoff 2025-01-15; generators inject events and write the matching text; fev-bench and TIME series removed."],
+    ["Reported first on fev-bench, GIFT-Eval and TIME; Base beats Chronos-2 on 90% of tasks; \"even the smallest Chronos-3 model is more accurate than Chronos-2\".",
+      "Skill scores (model card): fev-bench 53.5 / 53.1 (Large / Base) vs 47.3 for Chronos-2; GIFT-Eval 56.9 / 56.4 vs 51.5; TIME 48.5 / 48.4 vs 44.4.",
+      "fev-text (515 forecasts from 44 tasks, 7 families of text context): text cuts error by ≈ 30% on average. Base + an Opus 5.5 translator: skill 59.1 vs 62.1 for Opus revising the forecasts itself, at ≈ 12× the speed and ≈ 2% of the cost.",
+      "Aggregation head: up to 30% lower error than summing per-step forecasts. All numbers are Amazon's own; no independent evaluation yet."],
+    ["Decontaminated by construction: fev-bench and TIME series are non-members, and data after 2025-01-15 are natural non-members. The cleanest labels of any TSFM so far.",
+      "Five sizes with one recipe: a real size sweep (25M → 1.5B) for the AUC-vs-size question.",
+      "Text prefix tokens are a third kind of context after gluing and group rows: a true statement about a seen series vs an unseen one is a new perturbation to try.",
+      "103 non-crossing quantiles make a density rebuilt from quantiles (Gasthaus) far better defined than with 9 or 21. No synthetic-only twin announced."], { size: 13 });
+  msg(s, "The architecture study so far: same encoder and group attention as Chronos-2, scaled up, with text as one more context channel.", "acc");
+}
+{ const s = slide(); title(s, "The rest of the second generation", "Moirai 2.0 (Liu C. 2025) · Toto (Cohen 2025) · TiRex (Auer 2025) · TiRex-2 (Podest 2026)");
+  const rows = [["", "Moirai 2.0", "Toto 1.0", "TiRex", "TiRex-2"], ["design", "decoder-only, one patch size, quantile loss, multi-token prediction", "decoder-only, factorised attention (time × variables)", "xLSTM, a modern recurrent net; patches of 32", "TiRex + a variate mixer; streaming at constant cost"],
+    ["output", "quantiles", "Student-T mixture: exact likelihood", "9 quantiles", "quantiles"], ["scaling", "stats from the first 30% only", "instance", "instance z-score", "instance"],
+    ["corpus", "36M series incl. undisclosed Salesforce data", "≈ 1T points of private Datadog telemetry + public", "Chronos datasets (TSMixup), GIFT-Eval pretrain, synthetic", "synthetic coupling of univariate corpora"],
+    ["note", "2× faster, 30× smaller than Moirai-Large, better; plateaus with size", "random time offsets \"to prevent memorization\" from patch-grid alignment; BOOM benchmark", "35M beats much larger models on GIFT-Eval; zero-shot = ICL", "a leak-free checkpoint per benchmark (overlaps removed)"]];
+  rows.forEach((r, i) => { const y = 150 + i * 66; if (i) R(s, 60, y - 20, 1160, 60, i % 2 ? "#fff" : "#faf9f6", C.line, 8); [80, 200, 460, 720, 980].forEach((xx, j) => wrap(s, xx, y + 2, r[j], j ? 230 : 110, { size: i ? 13 : 15, weight: j === 0 || i === 0 ? 700 : 400, fill: i === 0 ? C.acc : C.ink, lh: 16 })); });
+  R(s, 60, 550, 1160, 56, C.warnbg, "none", 12); wrap(s, 76, 568, "Output type matters for membership work: only Chronos-T5, Moirai 1.x / Moirai-MoE, Lag-Llama and Toto 1.0 give exact likelihoods. Private corpora (Toto, Moirai 2.0, Sundial) mean non-membership cannot always be certified.", 1130, { size: 13, lh: 16 });
+  msg(s, "Smaller and better, but likelihoods are disappearing, and corpora are getting private.", "warn");
+}
+{ const s = slide(); title(s, "Two notes on training data", "Kairos (Feng et al. 2025, NeurIPS 2026) · Nagpal et al. 2026 (ICML FMSD workshop)");
+  R(s, 60, 150, 560, 330, "#fff", C.line, 14); T(s, 80, 180, "A corpus that oversamples predictable data", { size: 19, weight: 700 });
+  wrap(s, 80, 215, "Kairos chooses patch sizes dynamically (fine where the series is busy, coarse where it is smooth) and trains on a Predictability-Stratified corpus: Tier 1 holds periodic, low-noise datasets, and sampling gives more weight to more predictable datasets. Their argument: fixed tokenisation \"entangles diverse temporal patterns … encouraging memorization rather than adaptation\".", 520, { size: 15, lh: 20 });
+  R(s, 80, 400, 520, 60, C.warnbg, "none", 10); wrap(s, 94, 420, "For our system: such a corpus mixes up \"predictable\" with \"seen more often\", a confound for any membership study on Kairos (one of TSFMAudit's six models).", 490, { size: 13, lh: 17 });
+  R(s, 660, 150, 560, 330, "#fff", C.line, 14); T(s, 680, 180, "Small TSFMs can be trained from scratch", { size: 19, weight: 700 });
+  wrap(s, 680, 215, "Nagpal trains Chronos-T5-Mini and Moirai-Small from scratch on synthetic data from 11 generator families. Best and worst single generator differ by up to 2× in forecast error; generator rankings change between architectures; an equal-weight mixture of all generators matches or beats the best single one, and adding real data on top is best.", 520, { size: 15, lh: 20 });
+  R(s, 680, 400, 520, 60, C.okbg, "none", 10); wrap(s, 694, 420, "For our system: proof that training small Chronos-like models from scratch is practical, the basis of a model-organism study with planted members (review 1 step 4, your call).", 490, { size: 13, lh: 17 });
+  msg(s, "Synthetic data is now a core TSFM ingredient, and it is cheap enough to train your own.", "grey");
+}
+
+// ================================================================= ACT 4
+act("Act 4 · 2025–2026 · How TSFMs use their context");
+{ const s = slide(); title(s, "Act 4 · 2025–2026", "What a forecaster does with its context, and with other series"); timeline(s, 330, TERAS, 3);
+  wrap(s, 90, 500, "Gluing series together makes fake shapes; a learned separator fixes it. Much of what TSFMs do is copy a matching stretch of the context. Cross-series attention helps only with care. And long windows mostly serve to identify which process generated the series. This act is the mechanism side of our thesis.", 1100, { size: 21, fill: C.mute }); }
+{ const s = slide(); head(s, { t: "TimesFM-ICF: in-context examples rival fine-tuning, once gluing is fixed", who: "Faw, Sen, Zhou, Das 2025", venue: "ICML", id: "arXiv 2410.24087" });
+  T(s, 90, 150, "the gluing problem", { size: 17, fill: C.mute });
+  series(s, 100, 175, 150, 70, Array.from({ length: 30 }, (_, i) => i), C.nm, 2.5); T(s, 260, 215, "+", { size: 22, fill: C.mute }); series(s, 290, 175, 150, 70, Array.from({ length: 30 }, (_, i) => i), C.nm, 2.5); T(s, 450, 215, "=", { size: 22, fill: C.mute });
+  path(s, [[480, 245], [555, 180], [555, 245], [630, 180]], C.bad, 2.5); T(s, 555, 268, "a triangle wave: an entirely different series", { anchor: "middle", size: 12, fill: C.bad });
+  T(s, 700, 150, "the fix", { size: 17, fill: C.mute }); tokrow(s, 700, 170, [{ t: "example 1", bg: C.nmbg, col: C.nm }, { t: "SEP", bg: C.accbg, col: C.acc, hl: true }, { t: "example 2", bg: C.nmbg, col: C.nm }, { t: "SEP", bg: C.accbg, col: C.acc, hl: true }, { t: "target", bg: C.mbg, col: C.m }], { fs: 14, bars: false, h: 34 });
+  wrap(s, 700, 230, "a learned separator token after each example, continued pretraining so the model learns to attend to it, no positional encoding; up to 50 examples of 512 steps", 500, { size: 13, lh: 17 });
+  bullets(s, 90, 330, ["Two linear trends concatenated look like a triangle wave: the model reads the junction as part of the signal. This is our \"problem 2\" (the jump at the first value after the prefix) in its original form.", "Google's fix needed a new token AND continued pretraining: a model has to be taught to read a boundary. Chronos-T5 was never taught, which is why our prefix results carry a junction effect."], 1100, { size: 16, gap: 8, lh: 21 });
+  thesis(s, "we skip the first value after the prefix; the proper fix is a learned separator, which Chronos-T5 lacks.");
+  msg(s, "\"The combination of these trends may appear to the model as an entirely different time-series (e.g., a triangle wave).\"", "warn");
+}
+{ const s = slide(); head(s, { t: "TimesFM-ICF: the experiment", who: "Faw, Sen, Zhou, Das 2025", venue: "ICML", id: "arXiv 2410.24087" });
+  trio(s, ["Place related series in front of the target as in-context examples, separated by a learned token.", "Continue pretraining TimesFM so it learns to use them.", "Compare against actually fine-tuning the model on the target domain."],
+    ["Naive concatenation confuses the model: two linear trends glued together \"may appear to the model as an entirely different time-series (e.g., a triangle wave)\".", "With separators, performance rises monotonically with more examples; ICF \"can sometimes be better than per-dataset fine-tuning\".", "Wikipedia series excluded from the mixture: millions of unrelated article series are not useful context for each other. No ablation without separators."],
+    ["The clearest evidence that in TS too, in-context examples act like a fine-tuning step: CoDeC's core premise.", "It documents the gluing problem we met with Chronos-T5, which has no separator and was never trained to read other series."], { size: 13 });
+  msg(s, "In-context examples act like a fine-tuning step, in time series too.", "acc");
+}
+{ const s = slide(); head(s, { t: "Context parroting: copy the matching stretch", who: "Zhang & Gilpin 2025 (ICLR) · Zhang & Gilpin 2026 (ICLR)", venue: "arXiv 2409.15771 · arXiv 2505.11349", id: "" });
+  const v = Array.from({ length: 80 }, (_, i) => Math.sin(i / 2.5) + 0.3 * Math.sin(i / 7) + 1.5); series(s, 100, 160, 700, 110, v, C.ink, 2.5);
+  R(s, 100 + 700 * 10 / 79, 155, 700 * 12 / 79, 120, "rgba(42,120,214,.18)", "none", 4); R(s, 100 + 700 * 62 / 79, 155, 700 * 12 / 79, 120, "rgba(196,71,58,.18)", "none", 4);
+  T(s, 100 + 700 * 16 / 79, 292, "an earlier segment that looks like the recent one", { anchor: "middle", size: 12, fill: C.nm }); T(s, 100 + 700 * 68 / 79, 292, "the recent segment", { anchor: "middle", size: 12, fill: C.m });
+  arrow(s, 100 + 700 * 22 / 79, 140, 100 + 700 * 74 / 79, 140, C.acc, 2.5, "6 4"); T(s, 100 + 700 * 48 / 79, 128, "copy what followed it", { anchor: "middle", size: 13, fill: C.acc, weight: 600 });
+  bullets(s, 840, 150, ["2025: on 135 chaotic systems (10⁸ points), TSFMs are competitive with custom-trained models and keep the attractor's geometry; \"much of Chronos's performance arises from its ability to parrot context sequences\".",
+    "2026: a naive copy-from-context baseline beats leading TSFMs on chaos, turbulence, oscillators and ECGs at a tiny fraction of the compute. When not parroting, TSFMs converge to the mean.",
+    "The TS cousin of induction heads in text LLMs (find an earlier copy of the current token, predict what came next). Won 2026: no parroting under exogenous input."], 380, { size: 14, gap: 6, lh: 18 });
+  thesis(s, "if context mainly supplies copy material, it helps members and non-members alike, which shrinks a context-based membership gap; and it is the mechanism Lau invokes for text (chapter 1).");
+  msg(s, "A simple mechanism that unifies TS and text in-context learning.", "acc");
+}
+{ const s = slide(); head(s, { t: "Taking group attention apart: pooling helps, learned weighting hurts", who: "Fore et al. 2026", venue: "NeurIPS FMTS workshop", id: "arXiv 2610.01831" });
+  trio(s, ["At inference time, edit Chronos-2's group-attention matrix to separate two paths: what summary of the group is passed on (V/O), and how group members are weighted (Q/K).", "Test on 20 sensor-network configurations and on 10 in-context-learning configurations (other series as examples) vs 10 true multivariate ones.", "Try phase-aligning the in-context series so their cycles line up, and forcing uniform attention in the first block."],
+    ["Uniform pooling (no learned weights) helps on 18 of 20 sensor-network configurations.", "Learned weighting is fine for true multivariate groups but degrades 8 of 10 ICL configurations; \"on 4 of the 10 ICL configurations the full mechanism ends up worse than not attending across variates at all\".", "Phase alignment removes most of the harm; uniform attention in the first block helps every ICL setting."],
+    ["Cross-series context does not automatically help, and alignment matters: a reason context can sometimes hurt that has nothing to do with memory (room for a sign flip in our Δ).", "A ready recipe for inference-time ablations of group attention on Chronos-2."]);
+  msg(s, "Other series help as an average, not through learned attention to specific ones.", "warn");
+}
+{ const s = slide(); head(s, { t: "In-context identification is real but attenuated", who: "Won 2026", venue: "arXiv 2610.08118", id: "" });
+  trio(s, ["Take engineering systems with a known input–output law (a forced oscillator). Ask the model \"what if the input had been different?\" through its covariate interface, and compare with the true answer.", "Models: Chronos-2, TimesFM-2.5, TabPFN-TS; baseline: classical system identification (ARX) fitted to the same context.", "Then fine-tune Chronos-2 for 26 minutes on synthetic forced systems and re-test."],
+    ["TimesFM-2.5 and TabPFN-TS are memoryless through their covariate interfaces: the predicted effect is a same-time function of the input change (R² = 1.000).", "Chronos-2's predicted effect is 0.33–0.80 of the true effect; on a one-degree-of-freedom oscillator its error levels off at 0.57 with 8,192 context samples, where ARX reaches 0.02 with 256.", "The fine-tune restores much of the response but costs some univariate skill. No parroting under exogenous input."],
+    ["Chronos-2 does learn dynamics from context, partly: the \"usability\" condition from review 2 is met at 33–80%, not 100%.", "Counterfactual tests expose what average accuracy hides; the same logic as planted-member tests."]);
+  msg(s, "\"Chronos-2 identifies dynamics in context but attenuates them.\"", "grey");
+}
+{ const s = slide(); head(s, { t: "Why long context windows? To identify the process", who: "Butera, De Felice, Cini, Alippi 2026", venue: "arXiv 2606.01999", id: "" });
+  cbox(s, 90, 160, 320, 60, "generative process identification", C.accbg, C.acc, 17); T(s, 250, 240, "which process is this?", { anchor: "middle", size: 14, fill: C.mute });
+  arrow(s, 410, 190, 470, 190); cbox(s, 480, 160, 320, 60, "conditional forecasting", C.okbg, C.ok, 17); T(s, 640, 240, "given that, what comes next?", { anchor: "middle", size: 14, fill: C.mute });
+  wrap(s, 840, 165, "The optimal forecast averages over plausible processes, weighted by how likely each is given the window. Long windows mainly shrink that uncertainty.", 360, { size: 14, lh: 18 });
+  bullets(s, 90, 290, ["Proof: even for a process with memory length P, a window strictly longer than P is needed to reach the minimum error.", "Foundation models need longer windows for identification than models trained on the target domain, because their pretraining distribution is broader.", "Decoupling the two jobs can improve scalability without losing accuracy."], 1100, { size: 16, gap: 6, lh: 21 });
+  R(s, 90, 430, 1100, 90, C.warnbg, "none", 12); wrap(s, 106, 452, "For our system: once the target's own history has identified the process, a foreign series of the same dataset has little left to add. With 512 own steps, the \"room\" condition of review 2 is small by construction (Bialek 2001: predictive information grows only like log T). Our NH design has no own history, so the context must do the identification alone.", 1070, { size: 14, lh: 18 });
+  msg(s, "\"They reduce the uncertainty about which specific process is generating the input time series.\"", "acc");
+}
+
+// ================================================================= ACT 5
+act("Act 5 · 2024–2026 · Benchmarks and leakage");
+{ const s = slide(); title(s, "Act 5 · 2024–2026", "Where \"zero-shot\" is not zero-shot"); timeline(s, 330, TERAS, 4);
+  wrap(s, 90, 500, "Pretraining corpora and benchmarks are built from the same public archives. A test series may have been in training (direct leakage), or a correlated series over the same dates may have been (indirect). Even data published after the models still favours the model whose corpus covered that domain. Member and non-member sets of time series are rarely clean.", 1100, { size: 21, fill: C.mute }); }
+{ const s = slide(); head(s, { t: "GIFT-Eval: the leaderboard, and what leakage does to scores", who: "Aksu et al. 2024", venue: "arXiv 2410.10393", id: "" });
+  trio(s, ["Assemble 23 datasets, 144,000+ series, 177M points, 7 domains, 10 frequencies, short to long horizons; 17 baselines from statistical to foundation models.", "Build a matching pretraining corpus (≈ 230B points) guaranteed not to overlap with the benchmark.", "Leakage experiment: retrain Moirai on the non-leaking corpus and compare with the original Moirai, whose corpus overlapped."],
+    ["\"In most cases, data leakage from training sets can boost performance on the corresponding test sets, with this effect becoming more pronounced as prediction length increases.\" The larger Moirai gains most (the two corpora also differ).", "Foundation models struggle on high-entropy, low-trend data (Transport) and on high-frequency, noisy data.", "\"Bigger is better\" holds only in parts of the benchmark. App. B: lower spectral entropy = easier."],
+    ["Direct evidence that TSFMs benefit from seeing test data: the effect our membership tests look for exists.", "GIFT-Eval datasets are 10 of our 23 non-members; its pretrain corpus overlaps Chronos-2's training."]);
+  msg(s, "Seeing the test set helps, more at long horizons.", "ok");
+}
+{ const s = slide(); head(s, { t: "Rethinking evaluation: known and unknown leakage", who: "Meyer, Kaltenpoth, Zalipski, Müller 2025", venue: "arXiv 2510.13654", id: "" });
+  trio(s, ["Trace the dataset lineage of 22 published TSFMs: which archives each trained on and evaluated on.", "Look for hidden duplicates: the same data under another name or scale.", "Replicate indirect leakage with a small transformer around the COVID crash: train with and without series that overlap the test period in time, 10 seeds."],
+    ["No consensus on training vs evaluation data: \"one model's pre-training corpus is another model's test set\".", "Monash's \"Elecdemand\" is a 1/1000-scaled subset of \"Australian Electricity Demand\": renaming and rescaling hide overlap.", "Indirect leakage is real: the model trained with time-overlapping series beats the clean one in 8 of 10 seeds, by up to ≈ 37%. If a model on < 500 series exploits this, production TSFMs on millions likely can too."],
+    ["\"Same source, same period\" non-members are not clean: our 2026 twins avoid the period but not the source; the prefix-swap design inherits this.", "Member labels from documented sources are proxy labels: absence of evidence is not evidence of absence."]);
+  msg(s, "Two kinds of leakage: the same datasets reused, and correlated series over the same dates.", "warn");
+}
+{ const s = slide(); head(s, { t: "A later test set is not a new domain", who: "Moghadasi & Ghaderi 2026", venue: "arXiv 2609.10357", id: "" });
+  trio(s, ["Build a test set in which every observation postdates the release of all models tested: contamination-free by construction.", "Run 13 forecasters (4 classical, 3 per-dataset, 6 pretrained) on 7 groups from 5 domains.", "Ask what explains where pretrained models win: series features (seasonal strength, spectral entropy) or corpus familiarity (did the model's corpus cover that domain?)."],
+    ["Pretrained models win 5 of 7 groups, lose one to Theta, tie with seasonal naive on daily exchange rates.", "Seasonal strength and spectral entropy do NOT explain where they win (seasonal strength is, if anything, negatively associated).", "Corpus familiarity does: the biggest gain (28% lower MASE than the best classical method) is on weekly Wikipedia pageviews, the bulk of TimesFM's corpus; there TimesFM outranks Chronos by −0.53 ranks vs −0.09 elsewhere (p < 1e-5)."],
+    ["The TS version of the temporal-shift critique in chapter 1: post-cutoff non-members still carry domain familiarity.", "Predictability features alone may not explain our seen/unseen gaps; \"same domain, later period\" is a weaker control than it looks."]);
+  msg(s, "\"A temporal hold-out removes memorisation of a window but not familiarity with a domain.\"", "warn");
+}
+{ const s = slide(); title(s, "Where zero-shot skill runs out", "Datta Gupta 2025 · Toner 2025 · Rahimikia 2025 · fev-bench (Shchur 2025)");
+  const card = (x, t, body, col) => { R(s, x, 150, 270, 280, "#fff", col, 14); T(s, x + 16, 180, t, { size: 18, weight: 700, fill: col }); wrap(s, x + 16, 212, body, 238, { size: 13, lh: 17 }); };
+  card(60, "noisy periodic signals", "Synthetic series with varying noise, period and sampling rate. TSFMs match or beat FFT / AR baselines when a full cycle fits the context, and \"deteriorate with longer periods, higher noise levels, lower sampling rates and more complex shapes\".", C.warn);
+  card(355, "cloud workloads", "Bursty server-resource series: \"many well-known FMs fail to generate meaningful or accurate zero-shot forecasts\" and lose to simple baselines.", C.bad);
+  card(650, "daily stock returns", "Close to unpredictable. Off-the-shelf TSFMs underperform CatBoost / LightGBM ensembles; size and window length help a little.", C.bad);
+  card(945, "fev-bench", "100 tasks, 7 domains, 46 with covariates; bootstrapped confidence intervals, win rates and skill scores. Built by the Chronos team; no overlap with Chronos-2's training: one of the few clean non-member sets.", C.ok);
+  wrap(s, 60, 460, "Skill depends on signal-to-noise and on whether the context holds a full cycle. Where a model has no real skill, context-based membership signals are likely weak too: the inverted-U expectation from review 1 (nothing to memorise in easy series, nothing memorisable in pure noise).", 1160, { size: 15, lh: 20 });
+  msg(s, "Zero-shot skill is uneven across domains; a membership test inherits that unevenness.", "grey");
+}
+
+// ================================================================= ACT 6
+act("Act 6 · 2021–2026 · Privacy and membership");
+{ const s = slide(); title(s, "Act 6 · 2021–2026", "Two strands: small forecasters that leak, and big TSFMs that sit at chance"); timeline(s, 330, TERAS, 5);
+  wrap(s, 90, 500, "The older strand attacks small, task-specific forecasters trained on health or energy data: attacks work, especially at the level of whole users. The newer strand asks whether TSFMs saw benchmark datasets: loss-based tests sit at chance, each exact window was shown rarely, and the measured benefit of membership is small. What does separate contaminated datasets is how fast the model adapts.", 1100, { size: 20, fill: C.mute }); }
+{ const s = slide(); title(s, "The two strands at a glance");
+  R(s, 60, 150, 560, 390, "#fff", C.nm, 14); T(s, 80, 180, "small task-specific forecasters", { size: 20, weight: 700, fill: C.nm }); T(s, 80, 204, "LSTM, N-HiTS, PatchTST … trained on one sensitive dataset", { size: 13, fill: C.mute });
+  const rowsA = [["Tan 2022", "theory: more parameters → more vulnerable; holds for TS regression"], ["Gupta 2021", "MIA on regression (brain age from MRI): 60–80% success"], ["Koren 2024", "trend + seasonality features raise AUC by 3–26%"], ["Johansson 2025", "calibrated LiRA: user-level ≈ perfect; record-level 0.55–0.82"], ["Taleb 2025", "reference-model loss ratio: +40–60% AUROC on imputation models"], ["Fracarolli 2025", "synthetic augmentation cuts loss-MIA without hurting accuracy"], ["Li 2026 (TDSC)", "unread: no abstract or text available"]];
+  rowsA.forEach((r, i) => { const y = 235 + i * 42; T(s, 80, y, r[0], { size: 14, weight: 700 }); wrap(s, 210, y, r[1], 400, { size: 13, lh: 16 }); });
+  R(s, 660, 150, 560, 390, "#fff", C.m, 14); T(s, 680, 180, "big foundation models", { size: 20, weight: 700, fill: C.m }); T(s, 680, 204, "Chronos, TimesFM, Moirai, TiRex, Kairos … pretrained on billions of values", { size: 13, fill: C.mute });
+  const rowsB = [["TSFMAudit 2026", "raw loss MCC 0.044; a fine-tuning probe reaches 0.125"], ["Yang 2026", "4 loss MIAs at 0.48–0.50; membership gap < 5.2% of cross-entropy; a window seen exactly once in 551"], ["TimeCanary 2026", "random secret marks + paired training: attribution works but depends on exposure"], ["(ours)", "CoDeC share score 0.73–0.82; loss, Min-K%, zlib ≈ 0.5; prefix swap ≈ 0.5"]];
+  rowsB.forEach((r, i) => { const y = 235 + i * 62; T(s, 680, y, r[0], { size: 14, weight: 700 }); wrap(s, 820, y, r[1], 380, { size: 13, lh: 16 }); });
+  msg(s, "Leakage is clear where the model is small and the data sensitive; faint where the model is huge and each window rare.", "acc");
+}
+{ const s = slide(); head(s, { t: "Membership in forecasters: trend and seasonality carry it", who: "Koren, Goldsteen, Amit, Farkash 2024", venue: "ACML workshop (PMLR 260)", id: "arXiv 2407.02870" });
+  trio(s, ["Train task-specific forecasters from scratch (LSTM, TCN, DLinear, PatchTST, TimesNet, NFT) on EEG and ECG data.", "For each candidate window, compute attack features from prediction vs truth: MSE, MASE, plus how well the prediction matches the TREND (a degree-4 polynomial fit) and the SEASONALITY (a 2-D Fourier transform) of the true series.", "Train an attack classifier on the features (Shokri's recipe)."],
+    ["Trend and seasonality features raise attack AUC by about 3% to 26% over MSE-only (numbers as extracted).", "The smallest model, DLinear, is the least vulnerable; PatchTST (≈ 3M parameters) the most.", "\"There is a significant likelihood that the model will precisely estimate the series' Seasonality and Trend of its training data.\""],
+    ["Low-frequency structure, not only pointwise error, carries membership: a hint for which parts of a window to score.", "On TSFMAudit's six TSFMs a Min-K% on FFT residuals scored ≤ 0.015 MCC: the small-model result does not transfer directly."]);
+  msg(s, "One of the first MIA papers for TS forecasters.", "grey");
+}
+{ const s = slide(); head(s, { t: "Calibrated attacks on forecasters: users leak, records partly", who: "Johansson, Olsson, Nilsson, Östman, Hoseini 2025", venue: "arXiv 2509.04169 (a SaTML version exists)", id: "" });
+  trio(s, ["Targets: LSTM and N-HiTS on TUH-EEG (brain signals) and ELD (household electricity).", "Two threat models: record-level (was this window used?) and user-level (was any data of this person used?).", "Attacks: multivariate LiRA (several error signals per example modelled as a joint Gaussian across 64 shadow models) and an end-to-end \"Deep Time Series\" attack; online (IN and OUT references) and offline (OUT only)."],
+    ["User-level attacks often reach perfect detection.", "Record-level: LiRA-online AUC 0.55–0.82; multi-signal LiRA-online 0.847; DTS-online 0.884.", "Offline LiRA collapses to 0.44–0.56: TS forecasting MIA \"seems particularly sensitive to distribution shift\".", "Vulnerability grows with longer horizons and smaller training populations; individual-specific signals (EEG) leak more than shared routines (electricity)."],
+    ["A model that generalises well can still leak (Theorem 4 again), if the attack is calibrated against well-matched references.", "Offline references at chance is our situation: we have no IN references for Chronos. The closest matched reference is chronos-2-synth."]);
+  msg(s, "\"Vulnerable, particularly under user-level threat models, despite early stopping and good generalization.\"", "ok");
+}
+{ const s = slide(); title(s, "Defences and references on small models", "Fracarolli 2025 (ML4H) · Taleb 2025/26 · Tan 2022 (NeurIPS) · Gupta 2021 (MIDL)");
+  const card = (x, t, body, col) => { R(s, x, 150, 270, 320, "#fff", col, 14); T(s, x + 16, 180, t, { size: 17, weight: 700, fill: col }); wrap(s, x + 16, 212, body, 238, { size: 13, lh: 17 }); };
+  card(60, "augmentation defends (TS)", "Clinical EHR forecasters retrained with synthetic samples (ZOO, ZOO-PCA, MixUp) that resemble but do not copy the data: the attacker's TPR/FPR ratio falls substantially, ZOO-PCA best, without hurting accuracy. The opposite of the vision finding (chapter 2, Kaya).", C.ok);
+  card(355, "a reference model helps (TS)", "LBRM: compare the target's loss with a reference model's loss on imputation models. AUROC +≈ 40% without fine-tuning, +≈ 60% with. Difficulty calibration carries over when the reference is matched.", C.acc);
+  card(650, "more parameters, more leakage", "Tan: for over-parameterised linear regression with Gaussian data, MIA vulnerability rises with the number of parameters; more ridge regularisation also increases it; extends to TS regression with Fourier features.", C.warn);
+  card(945, "regression leaks", "Gupta: brain-age prediction from MRI, black-box and white-box, centralised and federated: 60% to over 80% success. Continuous outputs are no protection.", C.grey);
+  thesis(s, "Fracarolli supports \"TSMixup weakens per-series memory\"; Taleb supports matched references; Tan is a toy world for Theorem 3.");
+  msg(s, "On small models the chapter-1 toolkit works: calibrate, and augmentation is a real defence in TS.", "grey");
+}
+{ const s = slide(); head(s, { t: "TSFMAudit: audit by how fast the model adapts", who: "Li H., Xie S. et al. 2026", venue: "arXiv 2605.26161", id: "" });
+  trio(s, ["Six TSFMs (Chronos, TiRex, Moirai 1 and 2, TimesFM 2.0, Kairos) × 187 datasets, with proxy labels from each model's documented training sources (a zero means \"no documented evidence\", not proof of absence).", "Instead of looking at loss, briefly fine-tune the model on a dataset and watch: how much the loss drops, and how far the weights move.", "Debias against reference models fine-tuned the same way: a scratch CNN, a scratch Transformer, a statistical \"Stat\" ensemble (ETS and friends), VisionTS. Compare with 10 baselines."],
+    ["Baselines fail: raw loss MCC 0.044; LiRA-style loss ratios ≈ 0 (Stat: −0.001); a TS Min-K% on FFT residuals ≤ 0.015.", "TSFMAudit with all references: MCC 0.125, balanced accuracy 0.603. Modest, clearly above baselines.", "On the fresh TIME benchmark it finds no evidence of leakage, as intended.", "\"A smooth seasonal series may also yield loss far below the normal generalization level even when the model has never seen it before.\""],
+    ["Defines the TSFM contamination-auditing problem; static loss is confounded by smoothness.", "No in-context (CoDeC / ReCaLL) baseline among its 10: our method is new here.", "CoDeC can be read as the cheap in-context version of TSFMAudit's fine-tuning probe (ICL ≈ one training step).", "Its ETS-type reference scored ≈ 0: a warning against a cheap reference for us."]);
+  msg(s, "Contaminated datasets are learned faster with less movement of the weights.", "acc");
+}
+{ const s = slide(); head(s, { t: "How much does contamination help Chronos? Observational route", who: "Yang, Sehgal, Bayati 2026", venue: "arXiv 2611.35071", id: "" });
+  trio(s, ["Take daily rain gauges (NOAA GHCN / USHCN) and verify, value by value, which ones are inside Chronos's training files; compare with neighbouring gauges from the same network and years that are not.", "Score windows with Chronos's token cross-entropy; adjust for intrinsic difficulty; compute the membership gap with an upper confidence limit.", "Run four loss-based MIA scores and an adaptation probe on the same benchmark.", "From the published sampler, count how often each window was actually shown during training."],
+    ["In-corpus windows are HARDER, not easier, across four Chronos checkpoints.", "After adjusting for difficulty, the membership gap is below 5.2% of token cross-entropy (one-sided 97.5% limit); below 5.7% with nearby gauges resampled together.", "Four loss-based MIA scores: AUROC 0.48–0.50; the adaptation probe detects nothing.", "Why: each day appears in about one unmixed training crop (≈ 6 more inside blends); a whole 576-step window is shown exactly only about once in 551."],
+    ["The closest prior work. It explains why per-window loss signals vanish in Chronos: the \"seen once\" regime (Kandpal, chapter 2).", "Replaces \"detected / not\" with an upper bound on the effect: a more honest answer when detectors fail, and a template for our own reporting.", "Our CoDeC signal (0.73–0.82) is at the dataset level, where they did not look."]);
+  msg(s, "\"Across four Chronos checkpoints the in-corpus windows are harder, not easier.\"", "warn");
+}
+{ const s = slide(); head(s, { t: "Yang 2026: interventional route, and why post-release data is no control", who: "Yang, Sehgal, Bayati 2026", venue: "§4.4 and the discussion", id: "" });
+  trio(s, ["Plant windows at known doses, 1 to 32 copies × 10 epochs, and continue training six checkpoints from four model families (Chronos 46M and 709M, TimesFM, Moirai, …).", "Plant three kinds: exact copies, near-duplicates, blends (TSMixup-style).", "Separately, compare post-release data with in-corpus data as candidate non-members, with a model-free check."],
+    ["Exact copies become detectable after 8 to 80 exposures; never in Moirai; the 709M Chronos learns faster than the 46M (80% of its planted cores stand out at 20 exposures vs 40%).", "Only TimesFM shows near-duplicates and blends; Chronos shows a weak blend signal at 320 exposures.", "Post-release data are easier by about twice the effect being measured, and a model-free check can already tell them apart."],
+    ["Exposure, not size alone, drives detectability; our exposure estimate per dataset (0.02 to 580) is the variable to correlate with the share score.", "TSMixup blends barely register in Chronos: the fuzzy-duplicate result of text (Shilov) does not transfer, a modality difference.", "Post-cutoff twins as non-members: run the blind baseline first (Das, chapter 1)."]);
+  msg(s, "Planted copies make memory visible only after tens of exposures; ordinary training shows each window about once.", "warn");
+}
+{ const s = slide(); head(s, { t: "TimeCanary: proactive provenance for time series", who: "Han, Qu, Du, Li, Chen 2026", venue: "arXiv 2612.00890 (not yet indexed by scite)", id: "" });
+  trio(s, ["Before releasing a dataset, secretly and randomly mark the series with canaries: planted patterns whose only route into a model is training on the marked data.", "Use a paired training design so that differences in how hard each mark is cancel out; add diagnostic checks (e.g. base-neutrality: a model that never saw the data must not prefer either mark).", "Controlled continued-pretraining experiments across architectures; afterwards, test whether the model prefers the assigned marks."],
+    ["Attribution works across architectures but depends on exposure, reference matching and forecasting cost.", "Chronos keeps paired support at a 5% share; preference weakens as exposure falls.", "Chronos-Large reaches a win rate of 0.99 vs 0.95 for smaller variants, but fails the base-neutrality check."],
+    ["The TS counterpart of copyright traps and watermarks (chapter 2): a randomised test with a known null, instead of after-the-fact MIA.", "\"For data owners, accurate forecasts alone provide little evidence that a model learned from their released series.\""]);
+  msg(s, "If you own the data, plant the evidence before release.", "ok");
+}
+
+// ================================================================= CLOSE
+act("Close");
+{ const s = slide(); title(s, "What to remember");
+  const items = ["A TSFM is the extreme global forecaster: pretrained once on billions of values, used zero-shot.", "Every TSFM rescales its input by a context statistic, tokenises it (bins or patches) and outputs a likelihood, quantiles, points or samples; few still give exact likelihoods.",
+    "Forecasting from history is already in-context learning, and much of it is copying matching context segments (parroting).", "Extra series as context help only with care: naive gluing creates fake shapes; learned cross-series weighting can hurt unless series are aligned.",
+    "Series differ hugely in predictability, and easy series have low loss whether or not the model saw them.", "Corpora and benchmarks share archives: leakage is common, sometimes hidden by renaming or rescaling, and can be indirect through correlated series.",
+    "A test set from after the model's release removes window memorisation but not domain familiarity.", "Small task-specific forecasters leak clearly, especially at user level, with matched references.",
+    "For big TSFMs loss-based tests sit at chance: each window is seen rarely and blended; the measured benefit of membership is small.", "What separates contaminated datasets is learning dynamics (how fast the model adapts), the idea CoDeC measures with context instead of gradients."];
+  let y = 148; items.forEach((it, i) => { cbox(s, 60, y - 16, 36, 36, String(i + 1), C.accbg, C.acc, 16); y = wrap(s, 112, y, it, 1100, { size: 18, lh: 23 }) + 6; });
+}
+{ const s = slide(); title(s, "Open questions in this area");
+  bullets(s, 60, 160, ["Does a context-perturbation test work on TSFMs, and better through cross-series attention (Chronos-2 groups) than through temporal gluing? No paper has done this.",
+    "How to score context effects for quantile-only models: CRPS differences, densities rebuilt from quantiles, or matched references such as Chronos-2 vs Chronos-2-Synth?",
+    "Does the membership signal depend on predictability, as an inverted U?", "Is TSFM parroting the same mechanism that makes context hurt memorised data in text (induction heads overriding priors)?",
+    "What do small TSFMs trained from scratch with planted members, controlled repetition and augmentation on/off reveal?", "How can benchmarks certify non-membership when corpora are partly private and leakage can be indirect?"], 1160, { size: 20, gap: 10 });
+}
+{ const s = slide(); title(s, "What this means for the thesis", "Chapter 3's lessons against our set-up");
+  const rows = [["loss, Min-K%, zlib ≈ 0.5", "Yang: each window shown ≈ once; TSFMAudit: smooth series have low loss anyway. Expected.", C.ok, "fits"],
+    ["CoDeC share 0.73–0.82", "no in-context baseline in TSFMAudit; dataset-level where Yang did not look; the adaptation-speed idea in context form", C.ok, "new"],
+    ["only S5 scaling separates", "RevIN: a prefix changes the instance statistics; the scale term is bookkeeping, not memory (review 2)", C.warn, "explain"],
+    ["prefix swap ≈ 0.5", "Fore: cross-series weighting can hurt for non-memory reasons; parroting helps members and non-members alike", C.warn, "fits"],
+    ["20 vs 23 datasets, different kinds", "Moghadasi: later data keeps domain familiarity; Meyer: same-source non-members not clean; run the blind baseline", C.bad, "to do"],
+    ["Chronos-2 next", "group attention: context without gluing or rescaling; Synth twin as matched reference; CRPS scoring; fev-bench as clean non-members", C.acc, "lead"],
+    ["TSMixup blends", "Yang: barely register in Chronos; Fracarolli: augmentation defends in TS; a modality difference to explain", C.acc, "lead"],
+    ["Chronos-3 (Dec 2026)", "decontaminated vs fev-bench / TIME, cutoff 2025-01-15, five sizes, text prefix tokens: the cleanest non-members and a size sweep in one model; no paper yet", C.acc, "lead"]];
+  rows.forEach((r, i) => { const y = 150 + i * 62; R(s, 60, y, 1160, 54, i % 2 ? "#fff" : "#faf9f6", C.line, 10); T(s, 80, y + 27, r[0], { size: 16, weight: 700 }); wrap(s, 380, y + 18, r[1], 680, { size: 13, lh: 17, fill: C.mute }); pill(s, 1090, y + 27, r[3], r[2] === C.ok ? C.okbg : r[2] === C.warn ? C.warnbg : r[2] === C.acc ? C.accbg : C.badbg, r[2], 14); });
+}
+
+// ================================================================= EPILOGUE
+act("Epilogue · Does one architecture speak for the modality?");
+{ const s = slide(); title(s, "The worry", "\"LLM results transfer because the architectures are close. TSFMs differ more. By focusing on Chronos-2, do I say anything about text vs time series?\"");
+  R(s, 60, 160, 560, 300, "#fff", C.acc, 14); T(s, 80, 190, "What the text MIA literature actually varied", { size: 20, weight: 700, fill: C.acc });
+  bullets(s, 80, 225, ["Backbone: Pythia, GPT-Neo, OPT, LLaMA, OLMo, Nemotron, and non-transformers: RWKV-4 (an RNN) and Mamba hybrids. CoDeC: \"those models cover transformers, RNNs, and hybrid mamba-transformer architectures\"; RWKV-4 scores 100 / 100 / 99.6%. Min-K%++ is \"agnostic to models … also on Mamba\".", "Held fixed in every paper: subword (BPE) tokens, next-token cross-entropy, a categorical output, plain concatenation as the context mechanism, about one pass over web text."], 520, { size: 15, gap: 6, lh: 19 });
+  R(s, 660, 160, 560, 300, "#fff", C.m, 14); T(s, 680, 190, "So the shared thing was never the attention block", { size: 20, weight: 700, fill: C.m });
+  bullets(s, 680, 225, ["The consistency across LLM families is consistency along ONE axis (backbone), with four other axes held fixed.", "Text results transfer across backbones; nobody tested whether they transfer across objectives, tokenisers or context mechanisms, because text models do not vary them.", "And the transfer has caveats even there: CoDeC falls with size and flags near-IID splits alike (Zarzecki); clean checkpoint splits put every sample-level attack at 0.5 (CheckMIABench)."], 520, { size: 15, gap: 6, lh: 19 });
+  T(s, 60, 492, "Full study and discussion:", { size: 14, fill: C.mute });
+  const lk = (x, y, txt, href) => { const w = txt.length * 14 * 0.52 + 18; const a = E("a", { class: "slide-link", href, target: "_blank", style: "cursor:pointer" }); a.append(E("rect", { x, y: y - 14, width: w, height: 28, rx: 8, fill: C.accbg })); a.append(E("text", { x: x + 9, y, "font-size": 14, fill: C.acc, "font-weight": 700, "dominant-baseline": "middle" }, txt)); a.addEventListener("click", e => e.stopPropagation()); s.append(a); return x + w + 10; };
+  let lx = 60; lx = lk(lx, 530, "architecture-transfer.html (report)", "architecture-transfer.html"); lx = lk(lx, 530, "transfer_llm.md", "litreview/transfer_llm.md"); lx = lk(lx, 530, "transfer_tsfm.md", "litreview/transfer_tsfm.md"); lk(lx, 530, "transfer_ours.md", "litreview/transfer_ours.md");
+  T(s, 60, 565, "7 Dec 2026: three scite passes (68 verified DOIs) and a read of all our outputs; the report holds the formal hypotheses, tables, rule, replication set and the discussion.", { size: 13, fill: C.mute, italic: true });
+  msg(s, "Reframe: the question is not \"is the architecture close\" but \"which axes did the result ever cross?\"", "acc");
+}
+{ const s = slide(); title(s, "What breaks transfer in text: objective, tokeniser, data regime", "The same literature shows where results stop carrying over, and it is never the attention block");
+  const rows = [["axis", "text evidence that it matters", "quote"],
+    ["objective", "T5's masked objective memorises an order of magnitude less than a causal model of the same size (Carlini 2023); causal vs masked differ in dynamics (Tirumala 2022)", "\"T5-XL … 3.5% … GPT-Neo 2.7B … 53.6%\""],
+    ["tokeniser", "BPE vocabulary size changes how much is memorised (Kharitonov 2021), for causal, masked and encoder models alike", "\"a strong and monotonic influence of the BPE vocabulary size on how successful Transformer models are at memorizing\""],
+    ["data regime", "OPT shows the same scaling trends as GPT-Neo but far smaller effects; deduplication and epochs move MIA more than size (Duan, Hayes, Kandpal)", "\"nearly identical scaling trends … the effect size is orders-of-magnitude smaller\""],
+    ["backbone", "RWKV, Mamba hybrids and transformers behave alike under CoDeC and Min-K%++", "no architecture-dependent MIA result found for the attention block itself"]];
+  rows.forEach((r, i) => { const y = 150 + i * 80; if (i) R(s, 60, y - 22, 1160, 72, i % 2 ? "#fff" : "#faf9f6", C.line, 10); T(s, 80, y + 4, r[0], { size: i ? 17 : 14, weight: 700, fill: i ? (i === 4 ? C.ok : C.m) : C.mute }); wrap(s, 230, y - 8, r[1], 560, { size: i ? 14 : 13, lh: 18, fill: i ? C.ink : C.mute }); wrap(s, 820, y - 8, r[2], 390, { size: i ? 13 : 13, lh: 17, fill: C.mute, italic: !!i }); });
+  R(s, 60, 500, 1160, 70, C.warnbg, "none", 12); wrap(s, 76, 522, "TSFMs differ in exactly these: cross-entropy over bins vs quantile loss vs mixture likelihood vs MSE; bins vs patches vs lags; corpora with different exposure, augmentation and synthetic shares. The backbone (encoder-decoder, encoder, decoder, xLSTM) is the axis that matters least, in text and probably in time series.", 1130, { size: 14, lh: 18 });
+  msg(s, "Your worry is right, with a correction: the dangerous diversity is in objective, tokeniser and data, not in the backbone.", "warn");
+}
+{ const s = slide(); title(s, "Across TSFMs: what agrees, what differs, and along which axis", "From docs/litreview/transfer_tsfm.md (45 verified sources; abstract and arXiv-HTML reads)");
+  R(s, 60, 150, 560, 400, "#fff", C.ok, 14); T(s, 80, 180, "Agrees across architectures", { size: 20, weight: 700, fill: C.ok });
+  bullets(s, 80, 215, ["Scaling laws: encoder vs decoder \"nearly identical scalability\" (Yao); \"architectural details … minimal effect\" (Edwards); one law over 21 checkpoints predicts a held-out Toto-2.0 to ≈ 1% (Dai).", "Coarse internals: redundant middle layers \"consistent across several leading TSFMs with diverse architectures\" (Bao, 6 models, 3 backbones); block-structured representations in MOMENT, Chronos, Moirai (Wiliński).", "Where any memorisation trace exists, the same loss-based detectors find it (Yang: AUROC ≥ 0.99 at 320 planted exposures)."], 520, { size: 14, gap: 6, lh: 18 });
+  R(s, 660, 150, 560, 400, "#fff", C.m, 14); T(s, 680, 180, "Differs, and the axis is objective / tokeniser", { size: 20, weight: 700, fill: C.m });
+  bullets(s, 680, 215, ["In-context style: only Chronos (bins + cross-entropy) parrots; \"TimeMoE and TimesFM are trained using mean squared error loss. These models lose diversity and regress to the mean\" (Zhang & Gilpin). Controlled Chronos vs Bolt: CE \"can settle on a mode\", L1/L2 \"regress to the mean or median\"; bins give an \"angular bias\", continuous embeddings a \"norm bias\" (Yu 2025).", "Memorisation trace: planted copies visible in TimesFM at 10 exposures, Chronos-46M at 20–40, \"Moirai small shows nothing at any dose … its mixture likelihood may not expose the trace\"; only TimesFM detects near-duplicates (Yang 2026).", "Covariate use: TimesFM-2.5 and TabPFN-TS \"memoryless\"; Chronos-2 attenuates, blamed on the pretraining prior (Won)."], 520, { size: 14, gap: 6, lh: 18 });
+  msg(s, "Gap: no paper runs one membership probe across TSFMs with per-model numbers that isolate the architecture. Chronos-T5 → Chronos-2 is the closest controlled pair.", "grey");
+}
+{ const s = slide(); title(s, "Our own cross-architecture evidence (set-up A: prefix + own history)", "PM1 (seeds 3–4) and TW6 numbers with each model's own labels; see transfer_ours.md");
+  const hdr = ["finding", "Chronos-T5", "Bolt", "Chronos-2", "TimesFM-2.5", "TiRex", "Moirai-1"];
+  const rows = [["prefix share score > loss", "0.79–0.89 vs 0.54", "0.74–0.78 vs 0.68", "0.75–0.82 vs 0.59–0.64", "0.63–0.77 vs 0.52–0.54", "0.72–0.76 vs 0.68–0.70", "0.44–0.51 vs 0.60"],
+    ["any prefix works as well as same-dataset (help term ≈ 0)", "yes, all sizes", "–", "yes: 0.50 in every form", "yes: noise 0.75, other 0.74", "yes: synthetic 0.76", "n/a"],
+    ["surrogate (IAAFT) removes the seen advantage", "0.86", "–", "0.73", "0.70", "0.71", "0.25"],
+    ["randomised fine-tune raises the score", "+0.20, p 0.001", "–", "+0.12, p 0.012", "–", "–", "–"],
+    ["Con-ReCall fails", "0.53", "–", "0.62", "0.34", "0.43", "0.36"],
+    ["twin (same recipe, other data) separates", "–", "–", "0.77–0.80 vs Synth", "–", "0.76–0.83 vs 1.1", "–"]];
+  const xs = [70, 320, 480, 615, 770, 925, 1080];
+  hdr.forEach((h, j) => T(s, xs[j], 150, h, { size: 13, weight: 700, fill: C.acc }));
+  rows.forEach((r, i) => { const y = 180 + i * 56; R(s, 60, y - 16, 1160, 50, i % 2 ? "#fff" : "#faf9f6", C.line, 8); r.forEach((c, j) => wrap(s, xs[j], y, c, j ? 140 : 240, { size: j ? 12 : 13, lh: 15, weight: j ? 400 : 600, fill: j === 6 ? C.bad : C.ink })); });
+  wrap(s, 60, 525, "Four backbones (enc-dec, encoder, decoder, xLSTM), two tokenisations (bins, patches), two objectives (CE, quantile), two context mechanisms (gluing, group attention): same sign. Moirai-1 (masked encoder, mixture likelihood, LOTSA labels with few clean non-members) is the counterexample that bounds the claim. Caveats: \"loss at chance\" is not universal (TiRex 0.68–0.70, TimesFM-2.0 0.79–0.86); the model-free blind baseline is at chance for Chronos-2 and TimesFM (0.42, 0.17).", 1160, { size: 13, lh: 17 });
+  msg(s, "The detection claim already has more architectural coverage than any text MIA paper. The surrogate result: pre-registered, pooled p < 0.001, four models from three labs.", "ok");
+}
+{ const s = slide(); title(s, "Where the worry bites, and the rule for writing", "Set-up B (CoDeC as on text, no own history) and all mechanism work exist on one model");
+  R(s, 60, 150, 560, 230, C.badbg, "none", 14); T(s, 80, 180, "Chronos-T5 only, today", { size: 20, weight: 700, fill: C.bad });
+  bullets(s, 80, 212, ["NH2 0.73–0.82 without own history; the fact that it appears only under independent scaling (S5) and not S1–S4: a statement about Chronos's bin tokeniser and mean scaling, which a patch model does not have.", "The prefix-swap null, the ReCaLL / Con-ReCall nulls, the target-alone baselines, the n.s. E4 without history.", "Mechanism: sharpness over 4,096 bins (E5), copying (+1.85 nats), the first-value jump, the size trend (two families, one a single step)."], 520, { size: 13, gap: 4, lh: 17 });
+  R(s, 660, 150, 560, 230, C.okbg, "none", 14); T(s, 680, 180, "The rule for a sentence that says \"TSFMs\"", { size: 20, weight: 700, fill: C.ok });
+  wrap(s, 680, 215, "It may say \"time-series foundation models\" only if the row it rests on has at least three backbones and two levels of tokenisation or objective, with the same sign. Otherwise it says \"Chronos-T5\" or \"the Chronos family\".", 520, { size: 15, lh: 20 });
+  wrap(s, 680, 300, "Also: name the factor each claim depends on (data regime · tokenisation · objective · backbone · context mechanism · normalisation · set-up) and the model pair that isolates it.", 520, { size: 14, lh: 18, fill: C.mute });
+  T(s, 60, 410, "Minimum replication set, all already run in set-up A", { size: 18, weight: 700 });
+  const mr = [["Chronos-T5-large", "bins, CE, exact likelihood, enc-dec; mechanism + set-up B", C.ok], ["Chronos-2 + Synth", "patches, quantiles, encoder, group attention; data-regime twin", C.ok], ["TimesFM-2.5", "decoder, first-patch scaling, Google corpus (labels weak)", C.ok], ["TiRex 1.0 + 1.1", "recurrent xLSTM, z-score, NXAI corpus; second twin", C.ok], ["Moirai-1 base", "likelihood without bins, masked encoder; the negative case", C.warn], ["(Chronos-Bolt)", "bins → patches inside the T5 family; Chronos labels only", C.grey]];
+  mr.forEach((m, i) => { const x = 60 + (i % 3) * 390, y = 435 + Math.floor(i / 3) * 62; R(s, x, y, 370, 54, "#fff", m[2], 10); T(s, x + 14, y + 20, m[0], { size: 14, weight: 700, fill: m[2] }); wrap(s, x + 14, y + 40, m[1], 340, { size: 11, lh: 13, fill: C.mute }); });
+  msg(s, "Write detection claims on the five-model set; write NH2, the swap and the mechanism as a Chronos-T5 case study.", "warn");
+}
+{ const s = slide(); title(s, "What would settle it, and the verdict", "All GPU work needs approval; no fine-tuning; no own-history designs");
+  const card = (x, t, body, col) => { R(s, x, 150, 360, 250, "#fff", col, 14); T(s, x + 16, 180, t, { size: 18, weight: 700, fill: col }); wrap(s, x + 16, 212, body, 328, { size: 14, lh: 18 }); };
+  card(60, "Free, from saved outputs", "TiRex-2 -gp vs -zs seen/unseen AUC (outputs/tw5_tirex2); Moirai's failure anatomy on the 36 shared datasets (labels or objective?); interval width before/after fine-tuning on Chronos-2 (Q3) as the quantile analogue of E5's sharpness; quantile loss from Chronos-T5's categorical if the full distributions were saved: one model, two objectives.", C.ok);
+  card(460, "One small job: set-up B elsewhere", "The other-models-plan §7 pilot, design B (one value in front, 63 scored, independent scales) on Chronos-2 + Synth: minutes. Want Chronos-2 > 0.5, Synth ≈ 0.5, foreign control ≈ 0.5. If it holds, the same config on TimesFM-2.5, TiRex and Moirai. Either outcome is a thesis sentence: the faithful-CoDeC result is a modality result, or it is T5-specific.", C.acc);
+  card(860, "Optional", "A second likelihood model that is not a masked encoder (Lag-Llama: Student-t, decoder, 27 documented datasets, 2.4M parameters) to decide whether Moirai fails because of its objective or its backbone and labels. Not proposed: TimesFM-ICF (checkpoint not public), a Toto twin (33 vs 3 datasets), any new fine-tune.", C.grey);
+  R(s, 60, 425, 1160, 150, C.accbg, "none", 14); T(s, 80, 455, "Verdict", { size: 19, weight: 700, fill: C.acc });
+  wrap(s, 80, 486, "Your worry is right about the field and wrong about the axis: TSFMs are diverse in objective, tokeniser and data, which is exactly where text results stop transferring too; backbones matter least in both modalities. For the main detection claim the worry is already answered: four architectures agree, one bounds the claim. It bites on the faithful-CoDeC set-up and the mechanism work, which are Chronos-T5 only. Focusing on Chronos-2 next is fine if it is the second architecture for set-up B, not a replacement for the first.", 1120, { size: 15, lh: 20 });
+  msg(s, "One architecture is a case study; five with a stated boundary is a modality claim.", "acc");
+}
+
+// ---------------------------------------------------------------- present mode
+const SLIDES = [...document.querySelectorAll("section > svg")];
+const stage = document.getElementById("stage"), count = document.getElementById("count");
+let cur = -1;
+function show(k) {
+  cur = Math.max(0, Math.min(SLIDES.length - 1, k));
+  stage.replaceChildren(SLIDES[cur].cloneNode(true)); count.textContent = `${cur + 1} / ${SLIDES.length}`; redraw();
+}
+function present(i) {
+  stage.classList.add("on"); document.body.classList.add("presenting"); show(i);
+  if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+}
+function stop() { closeMenu(); stage.classList.remove("on"); document.body.classList.remove("presenting"); cur = -1; if (document.fullscreenElement) document.exitFullscreen(); }
+SLIDES.forEach((svg, i) => svg.addEventListener("click", () => present(i)));
+// drawing: the mouse draws in red; each slide keeps its drawing while moving (in memory only); Clear empties the current slide
+const ink = document.getElementById("ink"), pen = ink.getContext("2d"), clearBtn = document.getElementById("clear");
+const DRAWN = {}; let stroke = null;
+function line(pts) {
+  pen.strokeStyle = "#e0241b"; pen.lineWidth = 4; pen.lineCap = pen.lineJoin = "round"; pen.beginPath();
+  pts.forEach(([x, y], k) => k ? pen.lineTo(x * innerWidth, y * innerHeight) : pen.moveTo(x * innerWidth, y * innerHeight));
+  if (pts.length === 1) pen.lineTo(pts[0][0] * innerWidth + 0.1, pts[0][1] * innerHeight);
+  pen.stroke();
+}
+function redraw() { pen.clearRect(0, 0, innerWidth, innerHeight); if (cur >= 0) (DRAWN[cur] || []).forEach(line); }
+function sizeInk() { const r = devicePixelRatio || 1; ink.width = innerWidth * r; ink.height = innerHeight * r; pen.setTransform(r, 0, 0, r, 0, 0); redraw(); }
+const menu = document.getElementById("menu"), closeMenu = () => menu.classList.remove("on");
+ink.addEventListener("contextmenu", e => {
+  if (cur < 0) return;
+  if (menu.classList.contains("on")) { closeMenu(); return; }
+  e.preventDefault(); menu.classList.add("on");
+  menu.style.left = Math.min(e.clientX, innerWidth - menu.offsetWidth - 8) + "px"; menu.style.top = Math.min(e.clientY, innerHeight - menu.offsetHeight - 8) + "px";
+});
+menu.addEventListener("contextmenu", closeMenu);
+menu.addEventListener("click", e => { if (e.target.closest("button")) { closeMenu(); clearBtn.click(); } });
+ink.addEventListener("pointerdown", e => {
+  if (menu.classList.contains("on")) { closeMenu(); if (e.button !== 0) return; }
+  if (cur < 0 || e.button !== 0) return;
+  ink.setPointerCapture(e.pointerId);
+  const sv = stage.querySelector("svg");
+  for (const a of sv ? sv.querySelectorAll(".slide-link") : []) {       // a link on the slide: open it instead of drawing
+    const b = a.getBoundingClientRect();
+    if (e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom) { window.open(a.getAttribute("href"), "_blank"); return; }
+  }
+  stroke = [[e.clientX / innerWidth, e.clientY / innerHeight]]; (DRAWN[cur] ||= []).push(stroke); line(stroke);
+});
+ink.addEventListener("pointermove", e => { if (!stroke) return; stroke.push([e.clientX / innerWidth, e.clientY / innerHeight]); line(stroke.slice(-2)); });
+for (const t of ["pointerup", "pointercancel"]) ink.addEventListener(t, () => { stroke = null; });
+clearBtn.addEventListener("click", () => { if (cur >= 0) { DRAWN[cur] = []; redraw(); } });
+addEventListener("resize", sizeInk); sizeInk();
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && cur >= 0) stop(); });
+document.addEventListener("keydown", e => {
+  if (cur < 0) { if (e.key === "p" || e.key === "P") present(0); return; }
+  if (e.key !== "Escape") closeMenu();
+  const next = ["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"], prev = ["ArrowLeft", "ArrowUp", "PageUp"];
+  if (next.includes(e.key)) { show(cur + 1); e.preventDefault(); }
+  else if (prev.includes(e.key)) { show(cur - 1); e.preventDefault(); }
+  else if (e.key === "Home") show(0); else if (e.key === "End") show(SLIDES.length - 1);
+  else if (e.key === "Backspace" || e.key === "Delete") { clearBtn.click(); e.preventDefault(); }
+  else if (e.key === "Escape") stop();
+});
+if (/^#\d+$/.test(location.hash)) present(+location.hash.slice(1) - 1);     // #12 opens slide 12 directly
+</script>
+</body>
+</html>

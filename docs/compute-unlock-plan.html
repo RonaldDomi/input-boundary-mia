@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compute Unlock Plan</title>
+<style>
+:root { --page:#f7f6f2; --surface:#fcfcfb; --card:#ffffff; --text:#0b0b0b; --text2:#52514e; --muted:#7a7972; --line:#e1e0d9;
+  --accent:#2a78d6; --tint:#eef3fa; --tgt:#16703a; --ctx:#2a78d6; --own:#8a8a85; --model:#5b4bb7; --model-bg:#efecfa;
+  --warn:#9a6700; --warn-bg:#fbf3e0; --bad:#c4473a; --ok:#16703a; --ok-bg:#e8f4ec; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme:dark; --page:#141413; --surface:#1a1a19; --card:#1e1e1d;
+  --text:#ffffff; --text2:#c3c2b7; --muted:#9a998f; --line:#2c2c2a; --accent:#5aa0f0; --tint:#1d2836; --tgt:#4bb373; --ctx:#5aa0f0;
+  --own:#9a998f; --model:#8a7be0; --model-bg:#221e36; --warn:#e3b341; --warn-bg:#2b2416; --bad:#e8796b; --ok:#4bb373; --ok-bg:#17301f; } }
+:root[data-theme="dark"] { color-scheme:dark; --page:#141413; --surface:#1a1a19; --card:#1e1e1d; --text:#ffffff; --text2:#c3c2b7;
+  --muted:#9a998f; --line:#2c2c2a; --accent:#5aa0f0; --tint:#1d2836; --tgt:#4bb373; --ctx:#5aa0f0; --own:#9a998f; --model:#8a7be0;
+  --model-bg:#221e36; --warn:#e3b341; --warn-bg:#2b2416; --bad:#e8796b; --ok:#4bb373; --ok-bg:#17301f; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--text); font:15.5px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif; }
+main { max-width:960px; margin:0 auto; padding:28px 16px 80px; }
+h1 { font-size:1.7rem; margin:0 0 4px; } .sub { color:var(--text2); margin:0 0 18px; font-size:0.92rem; }
+h2 { font-size:1.28rem; margin:0 0 8px; } h3 { font-size:1.05rem; margin:18px 0 6px; } p, li { max-width:84ch; }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px 22px; margin:16px 0; }
+.key { border-left:4px solid var(--accent); background:var(--tint); }
+.open { border-left:4px solid var(--warn); background:var(--warn-bg); }
+.num { display:inline-block; width:1.75em; height:1.75em; line-height:1.75em; text-align:center; border-radius:50%; background:var(--accent);
+  color:#fff; font-size:0.85rem; font-weight:700; margin-right:8px; }
+.note { color:var(--text2); font-size:0.88rem; }
+.scroll { overflow-x:auto; }
+table { border-collapse:collapse; font-size:0.9rem; width:100%; margin:8px 0; }
+th, td { padding:7px 9px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+th { color:var(--text2); font-weight:600; font-size:0.82rem; }
+svg { display:block; width:100%; height:auto; margin:8px 0; }
+svg text { font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; fill:var(--text); }
+svg .w { fill:#fff; font-weight:600; } svg .s { font-size:11.5px; fill:var(--text2); } svg .t { font-size:15px; font-weight:700; }
+code { font:0.84rem ui-monospace,Menlo,monospace; color:var(--text2); }
+.yes { color:var(--ok); font-weight:700; } .no { color:var(--bad); font-weight:700; }
+</style>
+</head>
+<body>
+<main>
+<h1>What 2–3 GPUs for 2–3 weeks would unlock</h1>
+<p class="sub">codec-ts · 2026-12-08 · a plan to check for feasibility, nothing decided, nothing run · written after the knowledge-base audit and the twin review</p>
+
+<div class="card key">
+<h2>In short</h2>
+<ul>
+<li>Every membership number we have is <b>observational</b>: we audit models other people trained, so no twin is clean and every seen/unseen split is also a difference in kind (<a href="presentation.html#17">talk, slide 17</a>).</li>
+<li>Dedicated compute removes that constraint: we can <b>train the ground truth ourselves</b>. The one thing worth reopening the "no training" decision for is a <b>counterfactual twin of Chronos-T5</b> (section 1): two identical runs that differ only in which datasets went in.</li>
+<li>Three further uses, in order of value: planted exposure at known doses (2), one-factor ablations of the axes (3), a reference-model attack (4).</li>
+<li>What it does <b>not</b> unlock: clean twins of Chronos-2, TimesFM, TiRex or Moirai-2 (their training data is not public). The clean results would be on Chronos-T5 at mini / small scale.</li>
+<li>The real cost is not GPU time but a week of pipeline work and a written design before the first run. Section 6 lists what has to be verified before saying yes.</li>
+</ul>
+</div>
+
+<div class="card">
+<h2><span class="num">0</span>Why this matters: the ceiling we sit under</h2>
+<p>The field's standard for a membership claim (<a href="presentation.html#21">slide 21</a>) asks for members and non-members from the same pool, a blind baseline, a matched reference, and a stated power. We can meet the second and part of the third. We cannot meet the first, because no released time-series model comes with a held-out half of its own corpus, and our twins (Chronos-2 vs Synth, TiRex 1.0 vs 1.1, Toto before vs after fine-tune) differ in more than the data in question. Compute fixes exactly this: a model we train is a model whose membership we know.</p>
+</div>
+
+<div class="card">
+<h2><span class="num">1</span>A counterfactual twin of Chronos-T5 (the big one)</h2>
+<svg viewBox="0 0 900 230" role="img" aria-label="Twin design: one pool of datasets, split at random into two halves; run A trains on half X plus the shared corpus, run B on half Y plus the shared corpus; same seed and order">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <rect x="300" y="14" width="300" height="46" rx="10" fill="var(--tint)" stroke="var(--line)"/><text x="450" y="42" text-anchor="middle">a pool of 30–40 datasets, coin-flipped into X and Y</text>
+  <line x1="380" y1="60" x2="220" y2="104" stroke="var(--muted)" stroke-width="2" marker-end="url(#ar)"/><line x1="520" y1="60" x2="680" y2="104" stroke="var(--muted)" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="60" y="108" width="330" height="58" rx="10" fill="var(--card)" stroke="var(--line)"/><text x="225" y="132" text-anchor="middle" class="t">run A</text><text x="225" y="154" text-anchor="middle" class="s">shared corpus + half X · seed s · order o</text>
+  <rect x="510" y="108" width="330" height="58" rx="10" fill="var(--card)" stroke="var(--line)"/><text x="675" y="132" text-anchor="middle" class="t">run B</text><text x="675" y="154" text-anchor="middle" class="s">shared corpus + half Y · seed s · order o</text>
+  <text x="450" y="200" text-anchor="middle">for every dataset in the pool: one twin saw it, the other did not, everything else equal</text>
+  <text x="450" y="220" text-anchor="middle" class="s">score each dataset on both; the difference is the membership effect with the kind effect cancelled</text>
+</svg>
+<table>
+<tr><th>what</th><th>detail</th></tr>
+<tr><td>model</td><td>Chronos-T5-mini (20M) or -small (46M), trained from scratch with the public Chronos recipe (<code>scripts/training/train.py</code>, YAML configs in the Chronos repo)</td></tr>
+<tr><td>data</td><td>the released Chronos training corpus on Hugging Face (<code>autogluon/chronos_datasets</code>, the TSMixup / KernelSynth corpus); the pool is drawn from the real datasets in it, the synthetic part is shared by both runs</td></tr>
+<tr><td>design</td><td>Banaei et al. 2026: identical seed and data order; half of the pool in A, the other half in B. Add a third run with another seed to measure seed noise (Banaei: a retrained reference recovers 92% of the exact twin's gain)</td></tr>
+<tr><td>what we get</td><td>for our score, loss, Min-K%, Min-K%++, zlib and ReCaLL: a dataset-level and a window-level AUC with <b>known truth and no kind difference</b>; the placebo problem and the blind-baseline question disappear by construction</td></tr>
+<tr><td>why it is new</td><td>no counterfactual twin exists for any time-series foundation model; Yang 2026 is the closest (continued training with planted windows) and it is a contamination study, not a membership benchmark</td></tr>
+<tr><td>scale caveat</td><td>mini / small memorise less than large models (Hayes 2025, Carlini 2023); Yang 2026 found Chronos-46M memorises planted windows after 20–40 exposures, so the signal should exist at this scale. The cross-architecture claims stay observational</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h2><span class="num">2</span>Planted exposure at known doses</h2>
+<p>Continue-train a Chronos checkpoint with chosen windows inserted 1, 5, 10, 40 and 160 times (Yang 2026's design). Then "how many exposures before a context-perturbation score sees it" is measured on our own score instead of borrowed, and the mechanism claim of <a href="presentation.html#18">slide 18</a> gets a direct test: does context hurt a window more after 40 exposures than after 5? Cost: one continued-training run per dose schedule, hours each at small scale.</p>
+</div>
+
+<div class="card">
+<h2><span class="num">3</span>Testing the axes instead of asserting them</h2>
+<p>Slides 27–30 say the tokeniser and the objective decide what a time-series model memorises. With our own runs we can hold the data fixed and change one thing at a time:</p>
+<table>
+<tr><th>ablation</th><th>axis</th><th>question it answers</th></tr>
+<tr><td>4,096 bins vs 1,024 vs 256</td><td>tokenisation</td><td>does a finer vocabulary memorise more, as Kharitonov 2021 found for BPE?</td></tr>
+<tr><td>bins + cross-entropy vs patches + quantile loss</td><td>objective / output</td><td>is Chronos's memorisation tied to the categorical objective (Zhang &amp; Gilpin's parroting)?</td></tr>
+<tr><td>mean scaling vs scale-free input</td><td>normalisation</td><td>how much of S5's effect is bookkeeping (Theis) and how much is real?</td></tr>
+</table>
+<p class="note">Each ablation is one more mini-scale run on the same twin split, so the membership AUC per design choice comes out of the same pipeline.</p>
+</div>
+
+<div class="card">
+<h2><span class="num">4</span>A reference-model attack</h2>
+<p>With four to eight shadow models (same recipe, different random halves) we can run a LiRA-style attack and ask Hayes's question on time series: is the signal weak, or were our attacks weak? If LiRA on the twin reaches far above our score, the thesis says our scores are weak attacks; if it does not, the "weak signal" story of <a href="presentation.html#20">slide 20</a> holds for time series too. This is the most expensive item and the last to run.</p>
+</div>
+
+<div class="card">
+<h2><span class="num">5</span>Rough budget</h2>
+<table>
+<tr><th>item</th><th>runs</th><th>GPU time (to verify, section 6)</th><th>week</th></tr>
+<tr><td>pipeline: training script, data pinning, RunRecord, checkpoints, scoring hook</td><td>–</td><td>little; mostly engineering</td><td>1</td></tr>
+<tr><td>twin pair at mini scale (A, B)</td><td>2</td><td>1–2 days each on one GPU, in parallel</td><td>1–2</td></tr>
+<tr><td>seed replicate (A with another seed)</td><td>1</td><td>1–2 days</td><td>2</td></tr>
+<tr><td>scoring all twins in set-up B, all baselines</td><td>–</td><td>hours</td><td>2</td></tr>
+<tr><td>one axis ablation or one planted-dose schedule</td><td>1–2</td><td>1–2 days each</td><td>3</td></tr>
+<tr><td>shadow models for LiRA (optional)</td><td>4–8</td><td>only if weeks 1–2 deliver</td><td>later</td></tr>
+</table>
+<p class="note">Two GPUs in parallel cover the twin pair in week 1 and the replicate plus ablation in weeks 2–3. Three GPUs add the shadow models.</p>
+</div>
+
+<div class="card open">
+<h2><span class="num">6</span>What has to be verified before saying yes</h2>
+<ul>
+<li><b>Training time at mini / small scale on one RTX PRO 6000.</b> The Chronos paper reports its runs on 8×A100; the per-step cost at 200k steps, batch 256, context 512 must be measured with a 1,000-step smoke run before any budget is believed.</li>
+<li><b>The corpus is complete and pinnable.</b> Every real dataset in the Chronos training table must be downloadable with a fixed revision; the TSMixup / KernelSynth corpus must match the released recipe (or be regenerated with the released script).</li>
+<li><b>The pool is large enough.</b> 30–40 datasets split in half gives 15–20 per side; with source-cluster bootstrap that is the minimum for a dataset-level AUC with an interval. Fewer than that and the twin is a demonstration, not a benchmark.</li>
+<li><b>Determinism.</b> Same seed and order on the same hardware must reproduce a run to within noise; otherwise the seed replicate is the only comparison that holds.</li>
+<li><b>Jobs on wurm</b>: no arguments, no forwarded environment, offline; data and checkpoints pre-fetched to the workspace; <code>--time</code> set as a kill deadline; resumable from checkpoints (the admins' <code>train-demo</code> template).</li>
+<li><b>Ronald's time.</b> A week of pipeline work before the first number, and a written analysis plan (scores, split, test, stopping rule) before the first run, or this becomes another exploratory test.</li>
+</ul>
+</div>
+
+<div class="card">
+<h2><span class="num">7</span>What it does not change</h2>
+<ul>
+<li>No clean twin for Chronos-2, TimesFM, TiRex, Moirai-2: their data is not public. The TiRex-2 -g vs -gp pair stays the only external candidate (recipe to confirm with NX-AI).</li>
+<li>The audit chapter (slides 12–21) stands as it is; the twin becomes the chapter it motivates.</li>
+<li>The "no own-history designs" decision is untouched: everything here is scored in set-up B.</li>
+</ul>
+</div>
+
+<div class="card key">
+<h2>Decision for Ronald</h2>
+<p>Reopen "no training" for one purpose, the Chronos-T5 twin, with the smoke run of section 6 as the gate: if a mini-scale run takes more than three days on one GPU, or the corpus cannot be pinned, stop and keep the audit-only thesis. If both pass, the three-week plan of section 5 is the thesis's strongest chapter: the first controlled membership benchmark for a time-series foundation model.</p>
+</div>
+</main>
+</body>
+</html>

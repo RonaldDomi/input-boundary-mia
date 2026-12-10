@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Questions</title>
+<style>
+:root { --page:#f7f6f2; --surface:#fcfcfb; --text:#0b0b0b; --text2:#52514e; --line:#e1e0d9; --accent:#2a78d6; --tag:#eef3fa; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme:dark; --page:#141413; --surface:#1a1a19;
+  --text:#ffffff; --text2:#c3c2b7; --line:#2c2c2a; --accent:#5aa0f0; --tag:#1d2836; } }
+:root[data-theme="dark"] { color-scheme:dark; --page:#141413; --surface:#1a1a19; --text:#ffffff; --text2:#c3c2b7; --line:#2c2c2a;
+  --accent:#5aa0f0; --tag:#1d2836; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--text); font:15.5px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif; }
+main { max-width:960px; margin:0 auto; padding:28px 16px 80px; }
+h1 { font-size:1.6rem; margin:0 0 4px; } .sub { color:var(--text2); margin:0 0 18px; font-size:0.9rem; }
+ul { padding-left:22px; } li { margin:0 0 12px; max-width:92ch; }
+a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+.see { display:block; font-size:0.84rem; color:var(--text2); }
+.tag { display:inline-block; font-size:0.72rem; font-weight:700; padding:1px 7px; border-radius:6px; background:var(--tag); color:var(--accent); margin-right:6px; }
+table.sc { border-collapse:collapse; font-size:0.85rem; margin:8px 0 4px; }
+.sc th, .sc td { padding:4px 10px; border-bottom:1px solid var(--line); text-align:left; }
+.sc th { color:var(--text2); font-weight:600; font-size:0.78rem; } .sc .n { text-align:right; font-variant-numeric:tabular-nums; }
+.sc tr.hl td { background:var(--tag); }
+code { font:0.82rem ui-monospace,Menlo,monospace; color:var(--text2); }
+</style>
+</head>
+<body>
+<main>
+<h1>Open questions</h1>
+<p class="sub">Results table (Chronos-T5) and Chronos-2 design · 2026-12-03</p>
+
+<ul>
+<li><span class="tag">S1–S5</span>Only S5 separates. Is the membership signal "a mismatched context disturbs known data more", or partly a side effect of scaling context and target separately? Under S5, 99% of member targets and 87% of non-member targets are hurt. S5 was added after S1–S4 had been seen; it was written down before its own score, with the prediction "no separation".
+  <table class="sc">
+    <tr><th></th><th>Scale (Chronos divides by mean |value|, then bins into tokens)</th><th>Shared by context + target</th><th class="n">Share AUC (small)</th></tr>
+    <tr><td><b>S1</b></td><td>target's own</td><td>yes</td><td class="n">0.55</td></tr>
+    <tr><td><b>S2</b></td><td>dataset median</td><td>yes</td><td class="n">0.55</td></tr>
+    <tr><td><b>S3</b></td><td>context piece's</td><td>yes</td><td class="n">0.56</td></tr>
+    <tr><td><b>S4</b></td><td>10 values before the target (own history, closed)</td><td>yes</td><td class="n">0.54</td></tr>
+    <tr class="hl"><td><b>S5</b></td><td>target by its own, each context by its own</td><td><b>no</b></td><td class="n"><b>0.77</b></td></tr>
+  </table>
+  <span class="see"><a href="nohist-plan.md">nohist-plan.md (S1–S4 table, S5 section)</a> · <a href="../figures/7_codec_as_on_text/nh1_fig3_s1_s5.png">nh1_fig3_s1_s5.png</a> · <a href="../figures/7_codec_as_on_text/nh1_scales_results.png">nh1_scales_results.png</a> · <a href="../outputs/nh1_analysis/report_skip1.txt">report_skip1.txt</a></span></li>
+
+<li><span class="tag">headline</span>Which run is the headline number: NH2 S5 skip-1 (0.73 / 0.76 / 0.79 / 0.82 over sizes) or NH1 S5 skip-1 on small (share 0.77, help 0.64)?
+  <span class="see"><a href="../results.html#auc">results.html → AUC tab</a> · <a href="../figures/7_codec_as_on_text/nh2_fig3_t5_sizes.png">nh2_fig3_t5_sizes.png</a> · <a href="../outputs/nh1_analysis/report_skip1.txt">nh1_analysis/report_skip1.txt</a></span></li>
+
+<li><span class="tag">share score</span>Share score = share of targets whose Δ (averaged over 5 contexts) is below 0, with the first value left out. Is that per target (not per value), and is it the same unit as CoDeC's text score (share of samples)?
+  <span class="see"><a href="../results.html">results.html → Method</a></span></li>
+
+<li><span class="tag">ceiling</span>With S5 nearly every target is hurt (median share: seen 0.99, unseen 0.87), and count-type datasets are at about 100% either way. Does the share score saturate, and should mean Δ be the headline instead?
+  <span class="see"><a href="../results.html#datasets">results.html → Datasets tab</a> · <a href="../results.html#much">→ Per target tab</a></span></li>
+
+<li><span class="tag">AUC unit</span>One point per dataset: 43 datasets = 20 member (14 in-domain + 6 pretraining-only) vs 23 non-member (10 zero-shot + 10 GIFT-Eval + 3 additions). 4 fresh and 3 cousins are left out. Is that the right set and the right exclusion?
+  <span class="see"><a href="../outputs/nh2_analysis/datasets_meta.csv">nh2_analysis/datasets_meta.csv</a></span></li>
+
+<li><span class="tag">blind baseline</span>Members and non-members are <i>different datasets</i> (not one source before/after a cutoff). Can model-free features (frequency, length, spectral entropy, seasonal-naive skill) separate them as well? On Chronos-2, the synthetic twin scored 0.34–0.44, so dataset properties pushed the other way there. Does that carry over to the T5 label set?
+  <span class="see"><a href="../figures/3_codec_on_chronos_t5/e1_auc_after_controls.png">e1_auc_after_controls.png</a> · <a href="q-findings.html">q-findings.html §3</a></span></li>
+
+<li><span class="tag">baselines</span>Are loss / Min-K% / zlib at 0.44–0.53 in every size? Is Min-K%++'s 0.56–0.70 a range over sizes, significant only on base?
+  <span class="see"><a href="../results.html#auc">results.html → AUC tab</a> · <a href="../results.html#models">→ Models tab (Fig. 3 layout)</a></span></li>
+
+<li><span class="tag">noisy nbrs</span>Noisy neighbours: is it chance on mini/small and 0.63–0.67 on base/large, or 0.44 → 0.67 at noise 1× (as the page says)? Was "lowest noise = best" picked after seeing results?
+  <span class="see"><a href="../results.html#models">results.html → Models tab</a> · <code>outputs/alone_analysis/</code></span></li>
+
+<li><span class="tag">size trend</span>The large model's 0.82 has range 0.67–0.95. Can "text CoDeC falls with size, ours rises" be claimed, or is it only a trend?
+  <span class="see"><a href="../figures/3_codec_on_chronos_t5/e2_auc_vs_model_size.png">e2_auc_vs_model_size.png</a> · <a href="literature-review.html">literature-review.html (A2)</a></span></li>
+
+<li><span class="tag">Con-ReCall</span>The placebo (Table F, 0.93–1.00) shows the slotting alone (own vs foreign prefix) explains Con-ReCall. Is Con-ReCall closed as "invalid in this setup"?
+  <span class="see"><a href="prefix-jobs-recap.html#s4">prefix-jobs-recap.html §4, Table F</a></span></li>
+
+<li><span class="tag">prefix swap</span>The prefix swap gives ≈ 0.5 at every size, and NH2's own-dataset context gives 0.76–0.78 while a foreign context gives ≈ 0.52. Does that mean the signal needs the target's own dataset in front, so a prefix carries no membership information of its own?
+  <span class="see"><a href="prefix-jobs-recap.html#s5">prefix-jobs-recap.html §5, Table K</a> · <a href="prefix-jobs-recap.html#s4">§4, Table G</a></span></li>
+
+<li><span class="tag">text vs TS</span>"Text CoDeC is near-perfect": over how many datasets, with what skip (10 tokens vs 1 value), and same AUC unit? Is part of the gap the number of datasets (about 9 on text vs 43 here)?
+  <span class="see"><a href="../figures/1_codec_on_text/fig3_pythia.png">fig3_pythia.png</a> · <a href="../figures/1_codec_on_text/fig9a_pythia-1.4b.png">fig9a_pythia-1.4b.png</a></span></li>
+
+<li><span class="tag">own history</span>The October Chronos-T5 setup (with own history) gave 0.89; without own history it gives 0.73–0.82. Is the drop caused by removing the own history? That is relevant to the modality question, even though the line itself is closed.
+  <span class="see"><a href="t5-findings.html">t5-findings.html</a> · <a href="q-findings.html">q-findings.html §3</a></span></li>
+
+<li><span class="tag">causality</span>Fine-tuning T5-small (E4) did not move the score significantly; fine-tuning Chronos-2 (Q3) did (+0.12). Which one does the thesis lean on?
+  <span class="see"><a href="finetuning-e4.html">finetuning-e4.html</a> · <a href="../figures/3_codec_on_chronos_t5/e4_fine_tuning_dose_response.png">e4_fine_tuning_dose_response.png</a> · <a href="q-findings.html">q-findings.html §5</a></span></li>
+
+<li><span class="tag">Chronos-2</span>Chronos-2 vs Synth twin, prefix vs group rows was already run in October (Q1–Q4: AUC 0.75–0.81, help term 0.50). What is new in the planned Chronos-2 run: the no-own-history setup only?
+  <span class="see"><a href="q-findings.html">q-findings.html §1–4</a> · <a href="other-models-plan.html">other-models-plan.html</a></span></li>
+
+<li><span class="tag">Chronos-2</span>Did Q1 give the target its own history? If so, do its numbers count as a closed line, the way PM1 does?
+  <span class="see"><a href="quantile-plan.md">quantile-plan.md</a> · <a href="../notebooks/q_explore.ipynb">q_explore.ipynb</a></span></li>
+
+<li><span class="tag">Chronos-2</span>Encoder-only + no own history: with an empty or single-value input, the forecast is flat. What exactly gets scored? If the target's first part is the input and the rest is scored, is that "own history"?
+  <span class="see"><a href="../notebooks/chronos2_tirex2_explore.ipynb">chronos2_tirex2_explore.ipynb</a> · <a href="../figures/4_quantile_models/q_explore_chronos2_forecast.png">q_explore_chronos2_forecast.png</a></span></li>
+
+<li><span class="tag">Chronos-2</span>Prefix vs group members: which form is the "context" for the text→TS comparison? A prefix glues series together (the TimesFM-ICF problem); group rows don't.
+  <span class="see"><a href="../figures/4_quantile_models/q_explore_prefix_vs_group.png">q_explore_prefix_vs_group.png</a> · <a href="q-findings.html">q-findings.html §4</a></span></li>
+
+<li><span class="tag">Chronos-2</span>The score becomes quantile loss (CRPS approximation), not a log-prob. Is a cross-score comparison with T5 acceptable, or do we only compare AUCs?
+  <span class="see"><a href="q-findings.html">q-findings.html §1 (score)</a></span></li>
+
+<li><span class="tag">Chronos-2</span>Use the twin as a calibrated score (Δ − Δ<sub>Synth</sub>, AUC 0.77 exploratory in Q) as the primary score, or only as a control?
+  <span class="see"><a href="q-findings.html">q-findings.html §3</a></span></li>
+
+<li><span class="tag">Chronos-2</span>Non-members: reuse Q's labels (16 member / 15 non-member) or new ones from fev-bench / Chronos Benchmark II? Which of those are truly outside Chronos-2's training corpus?
+  <span class="see"><a href="q-findings.html">q-findings.html §1</a> · <a href="literature-review.html">literature-review.html (B3)</a></span></li>
+
+<li><span class="tag">Chronos-2</span>A model organism (small Chronos trained from scratch with planted series): allowed under "no more fine-tuning", or a separate decision?
+  <span class="see"><a href="litreview/A2_A3_B2_memorization.md">litreview/A2_A3_B2_memorization.md</a></span></li>
+</ul>
+</main>
+</body>
+</html>

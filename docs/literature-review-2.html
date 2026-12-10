@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memorisation as Information</title>
+<style>
+:root { --page:#f7f6f2; --surface:#fcfcfb; --card:#ffffff; --text:#0b0b0b; --text2:#52514e; --muted:#7a7972; --line:#e1e0d9;
+  --accent:#2a78d6; --tint:#eef3fa; --ok:#1f7a3f; --ok-bg:#e6f3ea; --mix:#9a6700; --mix-bg:#fdf3dc; --no:#b3261e; --no-bg:#fbeae8;
+  --ts:#5b4bb7; --ts-bg:#efecfa; --tx:#52514e; --tx-bg:#eeede8; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme:dark; --page:#141413; --surface:#1a1a19; --card:#1e1e1d;
+  --text:#ffffff; --text2:#c3c2b7; --muted:#9a998f; --line:#2c2c2a; --accent:#5aa0f0; --tint:#1d2836; --ok:#5cc27f; --ok-bg:#16301f;
+  --mix:#f0b93a; --mix-bg:#2e2510; --no:#ee7d72; --no-bg:#3a1d1a; --ts:#a597f0; --ts-bg:#25203a; --tx:#c3c2b7; --tx-bg:#2a2a28; } }
+:root[data-theme="dark"] { color-scheme:dark; --page:#141413; --surface:#1a1a19; --card:#1e1e1d; --text:#ffffff; --text2:#c3c2b7;
+  --muted:#9a998f; --line:#2c2c2a; --accent:#5aa0f0; --tint:#1d2836; --ok:#5cc27f; --ok-bg:#16301f; --mix:#f0b93a; --mix-bg:#2e2510;
+  --no:#ee7d72; --no-bg:#3a1d1a; --ts:#a597f0; --ts-bg:#25203a; --tx:#c3c2b7; --tx-bg:#2a2a28; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--text); font:15.5px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif; }
+main { max-width:1000px; margin:0 auto; padding:28px 16px 70px; }
+h1 { font-size:1.75rem; margin:0 0 4px; line-height:1.25; } .sub { color:var(--text2); margin:0 0 18px; font-size:0.93rem; }
+h2 { font-size:1.25rem; margin:0 0 8px; } h3 { font-size:1.02rem; margin:14px 0 6px; } p, li { max-width:84ch; }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px 22px; margin:14px 0; }
+.key { border-left:4px solid var(--accent); background:var(--tint); }
+.note { color:var(--text2); font-size:0.86rem; }
+.scroll { overflow-x:auto; }
+table { border-collapse:collapse; font-size:0.88rem; width:100%; }
+th, td { padding:7px 9px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+th { color:var(--text2); font-weight:600; font-size:0.8rem; }
+td.src { font-size:0.82rem; color:var(--text2); }
+.v { display:inline-block; font-size:0.74rem; font-weight:700; padding:1px 8px; border-radius:999px; white-space:nowrap; }
+.v.ok { color:var(--ok); background:var(--ok-bg); } .v.mix { color:var(--mix); background:var(--mix-bg); } .v.no { color:var(--no); background:var(--no-bg); }
+.v.na { color:var(--muted); border:1px solid var(--line); }
+.tg { display:inline-block; font-size:0.7rem; font-weight:700; padding:0 6px; border-radius:4px; margin-right:4px; }
+.tg.ts { color:var(--ts); background:var(--ts-bg); } .tg.tx { color:var(--tx); background:var(--tx-bg); }
+code { font:0.82rem ui-monospace,Menlo,monospace; color:var(--text2); }
+a { color:var(--accent); }
+/* levels diagram */
+.levels { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:8px; }
+.lv { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; position:relative; }
+.lv h3 { margin:0 0 2px; font-size:0.98rem; } .lv .m { font:0.8rem ui-monospace,Menlo,monospace; color:var(--text2); margin-bottom:8px; }
+.lv .row { display:flex; justify-content:space-between; gap:6px; font-size:0.8rem; margin:4px 0; align-items:baseline; }
+.lv .row span:first-child { color:var(--text2); }
+.lv:not(:last-child)::after { content:"→"; position:absolute; right:-10px; top:12px; color:var(--muted); font-weight:700; }
+.lv.hl { border:2px solid var(--accent); }
+/* four conditions */
+.four { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:10px; }
+.cond { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:0.86rem; }
+.cond b { display:block; font-size:0.95rem; margin-bottom:4px; } .cond .src { color:var(--text2); font-size:0.78rem; margin-top:6px; }
+.formula { font:1.02rem ui-monospace,Menlo,monospace; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:10px 14px; display:inline-block; margin:6px 0; }
+.dots { letter-spacing:2px; font-weight:700; }
+.refs { font-size:0.82rem; color:var(--text2); columns:2; column-gap:28px; padding-left:18px; } .refs li { margin:3px 0; break-inside:avoid; }
+@media (max-width:760px) { .levels, .four { grid-template-columns:1fr; } .lv::after { display:none; } .refs { columns:1; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Memorisation as information: where can membership be seen?</h1>
+<p class="sub">Second literature review · 3 Dec 2026 · triggered by
+<a href="https://x.com/ziv_ravid/status/2125701066344071168">Shwartz-Ziv's thread on compression, perplexity and information</a> (13 posts) · searched with scite.ai · first review: <a href="literature-review.html">literature-review.html</a></p>
+
+<!-- 1. Levels -->
+<div class="card key">
+<h2>Four levels, and where a membership test exists</h2>
+<div class="levels">
+  <div class="lv"><h3>Weights</h3><div class="m">I(S;W) · bits / param</div>
+    <div class="row"><span><span class="tg tx">text</span>capacity</span><span class="v ok">≈3.6 bits/param</span></div>
+    <div class="row"><span><span class="tg ts">TS</span></span><span class="v na">nothing</span></div></div>
+  <div class="lv"><h3>Hidden states</h3><div class="m">I(X;Z) · probes</div>
+    <div class="row"><span><span class="tg tx">text</span>probes</span><span class="v ok">beat loss</span></div>
+    <div class="row"><span><span class="tg ts">TS</span></span><span class="v na">nothing</span></div></div>
+  <div class="lv"><h3>Output</h3><div class="m">−log q(y) · bits</div>
+    <div class="row"><span><span class="tg tx">text</span>loss / zlib</span><span class="v mix">weak, confounded</span></div>
+    <div class="row"><span><span class="tg ts">TS</span>loss</span><span class="v no">chance</span></div></div>
+  <div class="lv hl"><h3>Output under context</h3><div class="m">Δ = bits the context saves</div>
+    <div class="row"><span><span class="tg tx">text</span>CoDeC</span><span class="v ok">≈100%</span></div>
+    <div class="row"><span><span class="tg ts">TS</span>CoDeC</span><span class="v mix">0.73–0.82</span></div></div>
+</div>
+<p class="note" style="margin-top:10px">Weight level: Morris 2025, Allen-Zhu 2024 · hidden states: Liu 2024, LUMIA 2025, AttenMIA 2026, Dai 2026 · output: Delétang 2024, first review · context: CoDeC, Ethayarajh 2022, Lu 2023, Elmoznino 2024. Theory: all information is in the weights (Achille 2019); the Bayes-optimal attack needs only the loss under assumptions (Sablayrolles 2019), but on LLMs internal probes beat the loss.</p>
+</div>
+
+<!-- 2. Delta is bits -->
+<div class="card">
+<h2>CoDeC's Δ is a number of bits</h2>
+<div class="formula">Δ = log₂ q(target | context) − log₂ q(target) &nbsp;=&nbsp; pointwise V-usable information</div>
+<p class="note">Ethayarajh 2022 (PVI) · Lu 2023 (in-context PVI) · Xu 2020 (V-information: what <i>this</i> model can use, not Shannon MI) · Elmoznino 2024 (in-context loss = prequential code length) · thread post 7.</p>
+<h3>The member / non-member gap in Δ needs four things</h3>
+<div class="four">
+  <div class="cond"><b>1 · Room</b>a foreign series can tell much about the target<div class="src">TS: past-future information saturates ∝ log T for finite-parameter processes; text has power-law long-range information (Bialek 2001; Lin &amp; Tegmark 2017; Takahashi 2018)</div></div>
+  <div class="cond"><b>2 · Usability</b>the model can extract it in context<div class="src">TS: Chronos-T5 trained on single series; non-member help term ≈ 0 (our E2: −0.007 nats/step) (Xu 2020; Won 2026)</div></div>
+  <div class="cond"><b>3 · Signal vs noise</b>the useful bits are not swamped by bits equal for M and NM<div class="src">TS: bin width 0.0073 → several bits/value of noise; continuous-data likelihoods dominated by local statistics (Schirrmeister 2020; Serrà 2020; Finzi 2026)</div></div>
+  <div class="cond"><b>4 · Bookkeeping</b>tokenisation adds no prefix-dependent bits<div class="src">TS: token prob = density × bin width, width = 0.0073 × scale → Δ shifts by log(s<sub>with</sub>/s<sub>without</sub>) per value if the scale changes (own derivation; Theis 2016; LLMTime)</div></div>
+</div>
+<p class="note" style="margin-top:8px">Tokenising continuous data is not the culprit by itself: token-based image models leak membership far more than diffusion models (Kowalczuk 2025).</p>
+</div>
+
+<!-- 3. Bites -->
+<div class="card">
+<h2>What to bite into</h2>
+<div class="scroll"><table>
+<tr><th>#</th><th>Bite</th><th>Level / condition</th><th>On TS before?</th><th>Cost</th><th>Relevance</th></tr>
+<tr><td>1</td><td><b>Δ in bits, text vs TS</b>: bits per value / per token, and Δ ÷ baseline code length, M vs NM (<code>outputs/fig3</code>, <code>fig9</code>, <code>nh2_*</code>)</td><td>context · 3</td><td><span class="v no">no</span></td><td>free</td><td><span class="v ok">high</span></td></tr>
+<tr><td>2</td><td><b>Structure vs noise per dataset</b>: NLL(mini) − NLL(large) = learnable bits, NLL(large) = noise; does CoDeC fail where the learnable share is small?</td><td>output · 3</td><td><span class="v no">no</span></td><td>free (<code>alone_*</code>)</td><td><span class="v ok">high</span></td></tr>
+<tr><td>3</td><td><b>Quantisation noise floor</b>: irreducible bits/value from bin width vs residual noise; CoDeC AUC vs noise share</td><td>output · 3</td><td><span class="v no">no</span></td><td>CPU</td><td><span class="v ok">high</span></td></tr>
+<tr><td>4</td><td><b>Ceiling on cross-series information</b>: model-free MI between two series of one dataset vs non-member Δ. High ceiling + Δ≈0 → Chronos can't use it; low ceiling → no model can</td><td>context · 1, 2</td><td><span class="v no">no</span></td><td>CPU</td><td><span class="v ok">high</span></td></tr>
+<tr><td>5</td><td><b>Probe Chronos hidden states</b> per layer, whole datasets held out in CV; probe ≫ CoDeC → readout problem</td><td>hidden states</td><td><span class="v no">no</span></td><td>1 job + CPU</td><td><span class="v ok">high</span></td></tr>
+<tr><td>6</td><td><b>Scale bookkeeping correction</b>: subtract n·log(s<sub>with</sub>/s<sub>without</sub>); matters for Chronos's default scaling and the ReCaLL / prefix jobs (not S1–S5: there the target's scale is the same with and without context)</td><td>context · 4</td><td><span class="v no">no</span></td><td>free</td><td><span class="v mix">medium</span></td></tr>
+<tr><td>7</td><td><b>Context-gain curve</b>: NLL vs foreign-prefix length, Chronos vs Pythia; log-saturation vs power law</td><td>context · 1</td><td><span class="v mix">text only</span></td><td>1 job</td><td><span class="v mix">medium–high</span></td></tr>
+<tr><td>8</td><td><b>Capacity budget</b>: bits/param × N vs training bits, Chronos vs Pythia-410M. Expected: both far over capacity → reframe as "how many bits separate one dataset's distribution"</td><td>weights</td><td><span class="v no">no</span></td><td>free</td><td><span class="v mix">low–medium</span></td></tr>
+<tr><td>9</td><td><b>Discrete vs continuous likelihood</b>: Chronos vs Moirai on the same set-up, after bite 6</td><td>output · 4</td><td><span class="v mix">partly (<code>pm1_moirai</code>)</span></td><td>free</td><td><span class="v mix">medium</span></td></tr>
+<tr><td>10</td><td><b>Local vs global bits</b>: Δ only on bits a 16–32-value window can't explain (same model as reference, not ETS)</td><td>output · 3</td><td><span class="v no">no</span></td><td>1 job</td><td><span class="v mix">medium</span></td></tr>
+<tr><td>11</td><td><b>Token-level Δ</b>: where in the target the bits are saved (InfoRMIA, CAMIA view)</td><td>context</td><td><span class="v mix">text: <code>token_position.ipynb</code></span></td><td>free</td><td><span class="v mix">medium</span></td></tr>
+<tr><td>12</td><td><b>Gradient white-box check</b>: per-layer gradient norms M vs NM (upper bound for bite 5)</td><td>weights</td><td><span class="v no">no</span></td><td>1 job</td><td><span class="v mix">medium</span></td></tr>
+<tr style="opacity:.6"><td>–</td><td>Shrink the target's own history (Butera 2026) — <i>closed line (no own-history designs); our set-up already has none</i></td><td>context · 1</td><td></td><td></td><td></td></tr>
+</table></div>
+<p class="note">Bites 1 + 2 + 3 together give one quantitative statement: what share of a TS value's bits is learnable, and how much of that a foreign context saves, next to the same numbers for text.</p>
+</div>
+
+<!-- 4. Papers -->
+<div class="card">
+<h2>Papers</h2>
+<div class="scroll"><table>
+<tr><th>Paper</th><th>Level</th><th>Finding</th><th>ID</th></tr>
+<tr><td>Morris et al. 2025, How much do LMs memorize?</td><td>weights</td><td>memorisation = unintended + generalisation; ≈3.6 bits/param; per-point MIA → chance when data ≫ capacity</td><td class="src">2505.24832</td></tr>
+<tr><td>Allen-Zhu &amp; Li 2024, Knowledge capacity scaling laws</td><td>weights</td><td>≈2 bits of knowledge per parameter</td><td class="src">2404.05405</td></tr>
+<tr><td>Xu &amp; Raginsky 2017; Steinke &amp; Zakynthinou 2020</td><td>weights</td><td>gap bounded by I(S;W); conditional MI = "recognise the training data given the model"</td><td class="src">1705.07809 · 2001.09122</td></tr>
+<tr><td>Lotfi et al. 2024 (two papers)</td><td>weights</td><td>non-vacuous compression bounds for LLMs; bigger models compress better; tokens as data points</td><td class="src">2312.17173 · 10.52202/079017-0293</td></tr>
+<tr><td>Achille, Paolini, Soatto 2019</td><td>weights → states</td><td>all training information is in the weights; links it to information in activations</td><td class="src">1905.12213</td></tr>
+<tr><td>Sablayrolles et al. 2019</td><td>output</td><td>Bayes-optimal MIA needs only the loss (under assumptions)</td><td class="src">1908.11229</td></tr>
+<tr><td>Liu et al. 2024; LUMIA 2025; AttenMIA 2026</td><td>hidden states</td><td>probes / attention features beat perplexity for pretraining-data detection</td><td class="src">10.18653/v1/2024.acl-long.86 · 2411.19876 · 2601.18110</td></tr>
+<tr><td>Dai et al. 2026, Representation to readout</td><td>states vs output</td><td>separates decodable membership information from what the readout exposes</td><td class="src">2610.41445</td></tr>
+<tr><td>Kawaguchi et al. 2023</td><td>hidden states</td><td>bottleneck in hidden layers bounds generalisation (thread post 11)</td><td class="src">2305.18887</td></tr>
+<tr><td>Delétang et al. 2024, LM is compression</td><td>output</td><td>a text LLM compresses images and audio better than PNG / FLAC</td><td class="src">2309.10668</td></tr>
+<tr><td>Xu et al. 2020; Ethayarajh 2022; Lu 2023</td><td>context</td><td>V-information; pointwise PVI; PVI estimated in context</td><td class="src">2002.10689 · 2110.08420 · 2310.12300</td></tr>
+<tr><td>Elmoznino et al. 2024, ICL and Occam's razor</td><td>context</td><td>in-context next-token loss = prequential code length</td><td class="src">2410.14086</td></tr>
+<tr><td>Chang et al. 2025, CAMIA</td><td>context</td><td>MIA from loss dynamics as context grows</td><td class="src">10.18653/v1/2025.emnlp-main.370</td></tr>
+<tr><td>Finzi et al. 2026, Entropy to epiplexity</td><td>observer</td><td>learnable structure vs time-bounded entropy (thread post 12)</td><td class="src">2601.03220</td></tr>
+<tr><td><span class="tg ts">TS</span>Shu et al. 2026</td><td>observer</td><td>only TS use of epiplexity: a predictability baseline, no membership</td><td class="src">2610.33209</td></tr>
+<tr><td>Bialek, Nemenman, Tishby 2001</td><td>room</td><td>predictive information ∝ (k/2)·log T for k-parameter processes</td><td class="src">10.1162/089976601753195969</td></tr>
+<tr><td>Lin &amp; Tegmark 2017; Takahashi &amp; Tanaka-Ishii 2018</td><td>room</td><td>text: power-law mutual information and cross-entropy decay with context</td><td class="src">10.3390/e19070299 · 10.3390/e20110839</td></tr>
+<tr><td><span class="tg ts">TS</span>Butera et al. 2026, Why TS models need long context</td><td>room</td><td>long windows mostly identify <i>which</i> process generates the series</td><td class="src">2606.01999</td></tr>
+<tr><td>Schirrmeister 2020; Serrà 2020; Zhang 2021</td><td>noise</td><td>continuous-data likelihoods dominated by local, shared statistics; complexity correction fixes OOD</td><td class="src">2006.10848 · 1909.11480 · 2109.02639</td></tr>
+<tr><td>Theis 2016; <span class="tg ts">TS</span>Gruver 2023 (LLMTime)</td><td>bookkeeping</td><td>discrete log-likelihood ↔ continuous density via bin width</td><td class="src">1511.01844 · 2310.07820</td></tr>
+<tr><td>Kowalczuk et al. 2025, Image AR models</td><td>output</td><td>token-based image models leak far more than diffusion (TPR@1% 94.6% vs 6.4%)</td><td class="src">2502.02514</td></tr>
+<tr><td>Harutyunyan 2020; Farokhi &amp; Kâafar 2020; Tan 2022</td><td>weights</td><td>memorised label-noise bits; leakage falls with data size and regularisation; parameters vs privacy (incl. TS regression)</td><td class="src">2002.07933 · 2001.10648 · 2202.01243</td></tr>
+</table></div>
+</div>
+
+<!-- 5. Gaps -->
+<div class="card">
+<h2>Gaps (nothing found in scite)</h2>
+<div class="scroll"><table>
+<tr><th>Gap</th><th></th></tr>
+<tr><td>Explaining a cross-modality difference in MIA strength by information content, noise or tokenisation</td><td><span class="v no">open</span></td></tr>
+<tr><td>Membership probes on TSFM hidden states</td><td><span class="v no">open</span></td></tr>
+<tr><td>Memorisation capacity in bits for a TSFM</td><td><span class="v no">open</span></td></tr>
+<tr><td>Compression-based MIA (bits per value, zlib-style) on TS</td><td><span class="v no">open</span></td></tr>
+<tr><td>Epiplexity / V-information used for membership, any modality</td><td><span class="v no">open</span></td></tr>
+</table></div>
+</div>
+
+<!-- 6. Checks -->
+<div class="card">
+<h2>Checked, corrected, caveats</h2>
+<div class="scroll"><table>
+<tr><td><span class="v mix">corrected</span></td><td>Bookkeeping (bite 6) does <b>not</b> explain why only S5 separates: in S1–S3 the target's scale is identical with and without context, so the term is zero there.</td></tr>
+<tr><td><span class="v mix">corrected</span></td><td>"Shrink the own history" dropped: closed line, and the current set-up has no own history.</td></tr>
+<tr><td><span class="v na">caveat</span></td><td>Most quotes are abstract-level (scite has little full text for arXiv); re-read before quoting in the thesis.</td></tr>
+<tr><td><span class="v na">caveat</span></td><td>3.6 / 2 bits per parameter are GPT-style text estimates; for T5 on binned TS they are an assumption.</td></tr>
+<tr><td><span class="v na">caveat</span></td><td>Probes on ~40 datasets can learn dataset identity: hold out whole datasets, add the blind baseline.</td></tr>
+<tr><td><span class="v ok">verified</span></td><td>All kept papers passed scite <code>verify_papers</code>; none retracted.</td></tr>
+</table></div>
+<p class="note">Notes with every query, hit count, quote and exclusion: <a href="litreview/info_levels.md">litreview/info_levels.md</a> · <a href="litreview/info_timeseries.md">litreview/info_timeseries.md</a></p>
+</div>
+
+<div class="card">
+<h2>Key references</h2>
+<ol class="refs">
+<li>Achille, Paolini, Soatto 2019. Where is the Information in a Deep Neural Network? arXiv 1905.12213</li>
+<li>Allen-Zhu &amp; Li 2024. Physics of LMs 3.3: Knowledge Capacity Scaling Laws. arXiv 2404.05405</li>
+<li>Bialek, Nemenman, Tishby 2001. Predictability, Complexity, and Learning. Neural Comput. 10.1162/089976601753195969</li>
+<li>Butera et al. 2026. Why Do Time Series Models Need Long Context Windows? arXiv 2606.01999</li>
+<li>Chang et al. 2025. Context-Aware MIAs against Pre-trained LLMs (CAMIA). EMNLP, 10.18653/v1/2025.emnlp-main.370</li>
+<li>Dai, Hu, Yang, Du 2026. From Representation to Readout. arXiv 2610.41445</li>
+<li>Delétang et al. 2024. Language Modeling Is Compression. ICLR, arXiv 2309.10668</li>
+<li>Elmoznino et al. 2024. In-context learning and Occam's razor. arXiv 2410.14086</li>
+<li>Ethayarajh, Choi, Swayamdipta 2022. Dataset Difficulty with V-Usable Information. ICML, arXiv 2110.08420</li>
+<li>Farokhi &amp; Kâafar 2020. Membership Information Leakage in ML. arXiv 2001.10648</li>
+<li>Finzi et al. 2026. From Entropy to Epiplexity. arXiv 2601.03220</li>
+<li>Gruver, Finzi, Qiu, Wilson 2023. LLMs Are Zero-Shot TS Forecasters (LLMTime). NeurIPS, arXiv 2310.07820</li>
+<li>Harutyunyan et al. 2020. Controlling Label-Noise Information in Weights. ICML, arXiv 2002.07933</li>
+<li>Ibañez-Lissen et al. 2025. LUMIA. ESORICS, arXiv 2411.19876</li>
+<li>Kawaguchi, Deng, Ji, Huang 2023. How Does Information Bottleneck Help Deep Learning? ICML, arXiv 2305.18887</li>
+<li>Kowalczuk et al. 2025. Privacy Attacks on Image AutoRegressive Models. ICML, arXiv 2502.02514</li>
+<li>Lin &amp; Tegmark 2017. Critical Behavior in Physics and Probabilistic Formal Languages. Entropy, 10.3390/e19070299</li>
+<li>Liu et al. 2024. Probing LMs for Pre-training Data Detection. ACL, 10.18653/v1/2024.acl-long.86</li>
+<li>Lotfi et al. 2024. Non-Vacuous Generalization Bounds for LLMs. ICML, arXiv 2312.17173</li>
+<li>Lotfi et al. 2024. Unlocking Tokens as Data Points. NeurIPS, 10.52202/079017-0293</li>
+<li>Lu et al. 2023. Measuring PVI In-Context-ly. Findings EMNLP, arXiv 2310.12300</li>
+<li>Morris et al. 2025. How much do language models memorize? arXiv 2505.24832</li>
+<li>Sablayrolles et al. 2019. White-box vs Black-box: Bayes Optimal MIA. ICML, arXiv 1908.11229</li>
+<li>Schirrmeister et al. 2020. Anomaly Detection with Deep Invertible Networks. NeurIPS, arXiv 2006.10848</li>
+<li>Serrà et al. 2020. Input Complexity and OOD Detection. ICLR, arXiv 1909.11480</li>
+<li>Shu et al. 2026. Model-agnostic predictability quantification of multivariable TS. arXiv 2610.33209</li>
+<li>Steinke &amp; Zakynthinou 2020. Generalization via Conditional Mutual Information. COLT, arXiv 2001.09122</li>
+<li>Takahashi &amp; Tanaka-Ishii 2018. Cross Entropy of Neural LMs at Infinity. Entropy, 10.3390/e20110839</li>
+<li>Tan, Mason, Javadi, Baraniuk 2022. Parameters or Privacy. NeurIPS, arXiv 2202.01243</li>
+<li>Theis, van den Oord, Bethge 2016. A Note on the Evaluation of Generative Models. ICLR, arXiv 1511.01844</li>
+<li>Xu &amp; Raginsky 2017. Information-theoretic Analysis of Generalization. NIPS, arXiv 1705.07809</li>
+<li>Xu, Zhao, Song, Stewart, Ermon 2020. A Theory of Usable Information. ICLR, arXiv 2002.10689</li>
+<li>Zaree et al. 2026. AttenMIA. arXiv 2601.18110</li>
+<li>Zhang, Zhang, McDonagh 2021. OOD Generalization of Probabilistic Image Modelling. NeurIPS, arXiv 2109.02639</li>
+</ol>
+</div>
+</main>
+</body>
+</html>

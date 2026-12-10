@@ -1,0 +1,1007 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Membership inference, as a story</title>
+<style>
+  :root { --bg: #f4f2ee; --card: #fff; --ink: #1f2328; --mute: #6b7280; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 32px 16px 80px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 20px; margin: 40px 0 12px; padding-top: 14px; border-top: 2px solid #d9d6cf; color: #2f5bd3; }
+  .by { color: var(--mute); margin: 0 0 20px; }
+  .present { font: 600 15px/1 inherit; padding: 10px 16px; border: 0; border-radius: 8px; background: #1f2328; color: #fff; cursor: pointer; margin: 0 0 28px; }
+  section { margin: 0 0 28px; }
+  svg { width: 100%; height: auto; display: block; background: var(--card); border-radius: 12px; font-family: inherit;
+        box-shadow: 0 1px 3px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.05); }
+  section svg { cursor: zoom-in; }
+  #stage { position: fixed; inset: 0; background: #fff; display: none; z-index: 10; }
+  #stage.on { display: block; }
+  #stage svg { width: 100vw; height: 100vh; border-radius: 0; box-shadow: none; cursor: default; }
+  #count { position: fixed; right: 18px; bottom: 12px; font-size: 13px; color: #9aa0a6; z-index: 11; display: none; pointer-events: none; }
+  #stage.on + #count { display: block; }
+  #ink { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 11; display: none; touch-action: none;
+         cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><circle cx='12' cy='12' r='7' fill='%23e0241b' stroke='white' stroke-width='2'/></svg>") 12 12, crosshair; }
+  #clear { position: fixed; left: 16px; bottom: 12px; z-index: 13; display: none; font: 600 13px/1 system-ui, sans-serif;
+           padding: 7px 12px; border: 1px solid #d9d6cf; border-radius: 8px; background: #fff; color: #1f2328; cursor: pointer; opacity: .75; }
+  #clear:hover { opacity: 1; }
+  body.presenting #ink, body.presenting #clear { display: block; }
+  #menu { position: fixed; z-index: 14; display: none; min-width: 210px; padding: 6px; border: 1px solid #d9d6cf; border-radius: 10px;
+          background: #fff; box-shadow: 0 8px 28px rgba(0,0,0,.18); font: 500 15px/1 system-ui, sans-serif; }
+  #menu.on { display: block; }
+  #menu button { display: flex; justify-content: space-between; gap: 18px; width: 100%; padding: 10px 12px; border: 0; border-radius: 6px;
+                 background: none; color: #1f2328; font: inherit; text-align: left; cursor: pointer; }
+  #menu button:hover { background: #f1efe9; }
+  #menu button:first-child { font-weight: 700; color: #e0241b; }
+  #menu kbd { font: 12px system-ui, sans-serif; color: #9aa0a6; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Membership inference, as a story</h1>
+  <p class="by">Chapter 1 of the knowledge base, told in six acts · use ← → to move, the mouse draws in red, Esc to leave</p>
+  <button class="present" onclick="present(0)">▶ Present (P)</button>
+  <div id="deck"></div>
+</main>
+<div id="stage"></div><div id="count"></div><canvas id="ink"></canvas>
+<div id="menu"><button data-do="clear">Clear drawing <kbd>⌫</kbd></button></div>
+<button id="clear" title="Clear the drawing on this slide (Backspace)">Clear ⌫</button>
+
+<script>
+// ---------------------------------------------------------------- helpers
+const NS = "http://www.w3.org/2000/svg";
+const C = { ink: "#1f2328", mute: "#6b7280", line: "#d9d6cf", track: "#f1f2f4", bar: "#c9ced6",
+            m: "#c4473a", mbg: "#fbe7e5",        // member = red
+            nm: "#2a78d6", nmbg: "#e8eefc",      // non-member = blue
+            ok: "#1a9e5c", okbg: "#e3f5ea",      // helped / good = green
+            bad: "#d1453b", badbg: "#fbe7e5",    // hurt / bad = red
+            acc: "#2f5bd3", accbg: "#e8eefc", warn: "#b7791f", warnbg: "#fdf3dc", grey: "#7d848c", greybg: "#eceef0" };
+const deck = document.getElementById("deck");
+let ACT = "";
+function E(tag, a = {}, kids = []) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in a) e.setAttribute(k, a[k]);
+  for (const c of [].concat(kids)) if (c != null) e.append(typeof c === "string" ? document.createTextNode(c) : c);
+  return e;
+}
+function act(label) { ACT = label; const h = document.createElement("h2"); h.textContent = label; deck.append(h); }
+function slide() {
+  const sec = document.createElement("section"), s = E("svg", { viewBox: "0 0 1280 720", role: "img" });
+  sec.append(s); deck.append(sec);
+  if (ACT) T(s, 60, 690, ACT, { size: 15, fill: "#9aa0a6" });
+  return s;
+}
+function T(s, x, y, txt, o = {}) {
+  const t = E("text", { x, y, "font-size": o.size || 22, fill: o.fill || C.ink, "font-weight": o.weight || 400,
+    "text-anchor": o.anchor || "start", "dominant-baseline": "middle", "font-style": o.italic ? "italic" : "normal" }, String(txt));
+  s.append(t); return t;
+}
+function R(s, x, y, w, h, fill, stroke = "none", rx = 10, extra = {}) {
+  s.append(E("rect", { x, y, width: w, height: h, rx, fill, stroke, "stroke-width": 2, ...extra }));
+}
+function L(s, x1, y1, x2, y2, col = C.line, sw = 2, dash = "none") {
+  s.append(E("line", { x1, y1, x2, y2, stroke: col, "stroke-width": sw, "stroke-dasharray": dash, "stroke-linecap": "round" }));
+}
+function cw(size, weight) { return size * (weight >= 600 ? 0.56 : 0.52); }
+function wrap(s, x, y, text, w, o = {}) {              // greedy word wrap; returns y of the next free line
+  const size = o.size || 22, lh = o.lh || size * 1.38, per = cw(size, o.weight || 400);
+  const words = String(text).split(" "); let line = "", yy = y;
+  const flush = () => { if (line) T(s, x, yy, line, o); yy += lh; line = ""; };
+  for (const wd of words) {
+    const cand = line ? line + " " + wd : wd;
+    if (cand.length * per > w && line) flush();
+    line = line ? line + " " + wd : wd;
+  }
+  flush(); return yy;
+}
+function bullets(s, x, y, items, w, o = {}) {
+  const size = o.size || 22;
+  for (const it of items) { T(s, x, y, "•", { size, fill: o.dot || C.acc, weight: 700 }); y = wrap(s, x + 24, y, it, w - 24, o) + (o.gap || 6); }
+  return y;
+}
+function title(s, txt, sub) { T(s, 60, 64, txt, { size: txt.length * cw(38, 700) > 1160 ? 30 : 38, weight: 700 }); if (sub) wrap(s, 60, 106, sub, 1160, { size: 21, fill: C.mute }); }
+function head(s, p) {                                    // paper header: title + meta, shrunk when long
+  T(s, 60, 58, p.t, { size: p.t.length * cw(34, 700) > 1160 ? 28 : 34, weight: 700 });
+  const meta = [p.who, p.venue, p.id].filter(Boolean).join(" · ");
+  T(s, 60, 96, meta, { size: meta.length * cw(18) > 1160 ? 15 : 18, fill: C.mute });
+}
+function msg(s, text, kind = "acc") {                   // bottom banner with the key message; wraps to two lines when long
+  const bg = { acc: C.accbg, ok: C.okbg, bad: C.badbg, warn: C.warnbg, grey: C.greybg }[kind], fg = C[kind] || C.acc;
+  const one = text.length * cw(21, 600) <= 1110, y = one ? 616 : 604, h = one ? 54 : 72;
+  R(s, 60, y, 1160, h, bg, "none", 12); R(s, 60, y, 8, h, fg, "none", 4);
+  if (one) T(s, 86, y + 28, text, { size: 21, weight: 600 }); else wrap(s, 86, y + 23, text, 1110, { size: 19, weight: 600, lh: 25 });
+}
+function thesis(s, text) { wrap(s, 60, 578, "For the thesis: " + text, 1160, { size: 16, fill: C.mute, italic: true, lh: 21 }); }
+function box(s, x, y, w, h, label, bg = C.greybg, fg = C.ink, o = {}) {
+  R(s, x, y, w, h, bg, o.stroke || "none", o.rx || 12, o.dash ? { "stroke-dasharray": "7 5" } : {});
+  if (label) wrap(s, x + (o.pad || 16), y + (o.top || h / 2), label, w - 2 * (o.pad || 16), { size: o.size || 21, fill: fg, weight: o.weight || 500, anchor: o.anchor || "start" });
+}
+function cbox(s, x, y, w, h, label, bg, fg = C.ink, size = 21, weight = 600) {   // centred one-line label
+  R(s, x, y, w, h, bg, "none", 12); T(s, x + w / 2, y + h / 2 + 1, label, { anchor: "middle", size, fill: fg, weight });
+}
+function arrow(s, x1, y1, x2, y2, col = C.mute, sw = 3, dash = "none") {
+  const a = Math.atan2(y2 - y1, x2 - x1), Lh = 14, W = 8;
+  s.append(E("line", { x1, y1, x2: x2 - Lh * 0.8 * Math.cos(a), y2: y2 - Lh * 0.8 * Math.sin(a), stroke: col, "stroke-width": sw, "stroke-dasharray": dash }));
+  const p = [[x2, y2], [x2 - Lh * Math.cos(a) + W * Math.sin(a), y2 - Lh * Math.sin(a) - W * Math.cos(a)], [x2 - Lh * Math.cos(a) - W * Math.sin(a), y2 - Lh * Math.sin(a) + W * Math.cos(a)]];
+  s.append(E("polygon", { points: p.map(q => q.join(",")).join(" "), fill: col }));
+}
+function model(s, x, y, w = 220, h = 70, label = "Model") { R(s, x, y, w, h, C.ink, "none", 16); T(s, x + w / 2, y + h / 2 + 1, label, { anchor: "middle", size: 22, fill: "#fff", weight: 600 }); }
+function doc(s, x, y, w = 70, h = 90, col = C.grey, label) {    // a document icon
+  R(s, x, y, w, h, "#fff", col, 6); for (let i = 1; i <= 4; i++) L(s, x + 12, y + 16 * i, x + w - 12 - (i === 4 ? 20 : 0), y + 16 * i, col, 3);
+  if (label) T(s, x + w / 2, y + h + 18, label, { anchor: "middle", size: 17, fill: col });
+}
+function pill(s, x, y, txt, bg, fg, size = 17) { const w = txt.length * size * 0.56 + 22; R(s, x, y - 15, w, 30, bg, "none", 15); T(s, x + w / 2, y + 1, txt, { anchor: "middle", size, fill: fg, weight: 700 }); return x + w; }
+function hbars(s, x, y, items, { w = 420, h = 34, gap = 12, max = 1, fs = 20, fmt = v => v } = {}) {    // label | bar | value
+  items.forEach((it, i) => {
+    const yy = y + i * (h + gap), bw = Math.max(3, w * it.v / max);
+    T(s, x - 14, yy + h / 2, it.l, { anchor: "end", size: fs, fill: it.col || C.ink, weight: it.bold ? 700 : 400 });
+    R(s, x, yy, w, h, C.track, "none", 6); R(s, x, yy, bw, h, it.col || C.bar, "none", 6);
+    T(s, x + bw + 10, yy + h / 2, fmt(it.v), { size: fs - 1, fill: it.col || C.mute, weight: it.bold ? 700 : 500 });
+  });
+  return y + items.length * (h + gap);
+}
+function bell(s, cx, base, width, height, col, fill = "none", sw = 3) {      // a bell curve centred at cx
+  let d = ""; for (let i = 0; i <= 60; i++) { const t = (i / 60 - 0.5) * 2, x = cx + t * width / 2, y = base - height * Math.exp(-t * t * 4.5); d += (i ? "L" : "M") + x + "," + y; }
+  if (fill !== "none") s.append(E("path", { d: d + "L" + (cx + width / 2) + "," + base + "L" + (cx - width / 2) + "," + base + "Z", fill, stroke: "none" }));
+  s.append(E("path", { d, fill: "none", stroke: col, "stroke-width": sw }));
+}
+function axes(s, x, y, w, h, xl, yl, xo = 26) { L(s, x, y, x, y + h, C.mute, 2); L(s, x, y + h, x + w, y + h, C.mute, 2);
+  if (xl) T(s, x + w / 2, y + h + xo, xl, { anchor: "middle", size: 18, fill: C.mute }); if (yl) { const t = T(s, 0, 0, yl, { anchor: "middle", size: 18, fill: C.mute }); t.setAttribute("transform", `translate(${x - 26},${y + h / 2}) rotate(-90)`); } }
+function path(s, pts, col, sw = 3, dash = "none", fill = "none") { s.append(E("path", { d: pts.map((p, i) => (i ? "L" : "M") + p[0] + "," + p[1]).join(""), fill, stroke: col, "stroke-width": sw, "stroke-dasharray": dash, "stroke-linejoin": "round" })); }
+function dot(s, x, y, r, col) { s.append(E("circle", { cx: x, cy: y, r, fill: col })); }
+function tokrow(s, x, y, toks, { fs = 20, h = 46, bars = true, barH = 90 } = {}) {    // tokens with per-token probability bars above
+  for (const tk of toks) {
+    const w = Math.max(50, tk.t.length * fs * 0.6 + 22), col = tk.col || C.ink, bg = tk.bg || "#fff";
+    if (bars && tk.p != null) { const bh = Math.max(3, barH * tk.p); R(s, x + 6, y - 10 - bh, w - 12, bh, tk.hl ? C.bad : C.bar, "none", 4); }
+    R(s, x, y, w, h, bg, tk.hl ? C.bad : C.line, 8); T(s, x + w / 2, y + h / 2 + 1, tk.t, { anchor: "middle", size: fs, fill: col, weight: tk.hl ? 700 : 400 });
+    x += w + 8;
+  }
+  return x;
+}
+function timeline(s, y, eras, active) {
+  const x0 = 140, x1 = 1140, n = eras.length;
+  L(s, x0, y, x1, y, C.line, 4);
+  eras.forEach((e, i) => {
+    const x = x0 + (x1 - x0) * i / (n - 1), on = i === active;
+    dot(s, x, y, on ? 16 : 11, on ? C.acc : C.bar);
+    T(s, x, y - 34, e.y, { anchor: "middle", size: on ? 22 : 19, weight: 700, fill: on ? C.acc : C.mute });
+    wrap(s, x, y + 36, e.t, 200, { size: 18, fill: on ? C.ink : C.mute, anchor: "middle", weight: on ? 600 : 400 });
+  });
+}
+
+function trio(s, did, found, ours, o = {}) {                 // what they did (steps) · what they found · for our system
+  const cols = [["What they did", did, C.accbg, C.acc, true], ["What they found", found, C.okbg, C.ok, false], ["For our system", ours, C.mbg, C.m, false]];
+  cols.forEach((c, i) => { const x = 60 + i * 390; R(s, x, 135, 370, 445, "#fff", C.line, 14); R(s, x, 135, 370, 42, c[2], "none", 14); R(s, x, 160, 370, 17, c[2], "none", 0);
+    T(s, x + 16, 157, c[0], { size: 18, weight: 700, fill: c[3] });
+    let y = 204; c[1].forEach((t, k) => { if (c[4]) { cbox(s, x + 14, y - 13, 26, 26, String(k + 1), c[2], c[3], 13); y = wrap(s, x + 50, y, t, 304, { size: o.size || 15, lh: 19 }) + 9; }
+      else { T(s, x + 16, y, "•", { size: 15, fill: c[3], weight: 700 }); y = wrap(s, x + 36, y, t, 318, { size: o.size || 15, lh: 19 }) + 9; } }); });
+}
+const ERAS = [{ y: "2017–19", t: "Born on classifiers: shadow models, overfitting theory" }, { y: "2021–22", t: "References and calibration; LiRA; TPR at low FPR" },
+              { y: "2023–24", t: "Cheap LLM scores: Min-K%, neighbours, prefixes" }, { y: "2024–25", t: "The critique: shift, blind baselines, chance" },
+              { y: "2025–26", t: "Clean benchmarks, dataset level, honest statistics" }];
+
+// ================================================================= ACT 0
+act("Act 0 · The question");
+{ const s = slide();
+  R(s, 90, 200, 12, 250, C.acc, "none", 4);
+  T(s, 130, 250, "Was this in the", { size: 64, weight: 800 });
+  T(s, 130, 330, "training data?", { size: 64, weight: 800 });
+  T(s, 130, 405, "Membership inference: the attacks, and how to test them honestly", { size: 26, fill: C.mute });
+  T(s, 130, 445, "Chapter 1 of the knowledge base, told as a story in six acts", { size: 22, fill: C.mute });
+  T(s, 130, 560, "Ronald Domi", { size: 28, weight: 700 });
+  T(s, 130, 598, "48 papers · 2017 → 2026", { size: 20, fill: C.mute });
+}
+{ const s = slide(); title(s, "One yes/no question", "Given a trained model and one piece of data: was this exact piece in the training set?");
+  // training set → model
+  for (let i = 0; i < 5; i++) doc(s, 90 + i * 60, 180, 54, 70, C.m);
+  T(s, 225, 280, "training set (members)", { anchor: "middle", size: 19, fill: C.m });
+  arrow(s, 400, 215, 470, 215); model(s, 480, 180, 220, 70, "Trained model");
+  // candidate
+  doc(s, 540, 330, 80, 100, C.ink); T(s, 580, 395, "?", { anchor: "middle", size: 44, weight: 800, fill: C.ink });
+  arrow(s, 580, 320, 580, 262, C.mute, 3, "6 5");
+  T(s, 650, 380, "candidate", { size: 20, fill: C.mute });
+  // score and threshold
+  arrow(s, 700, 215, 790, 215); cbox(s, 800, 185, 230, 60, "membership score", C.greybg);
+  arrow(s, 1030, 215, 1100, 215);
+  cbox(s, 1100, 150, 150, 50, "member", C.mbg, C.m); cbox(s, 1100, 230, 150, 50, "non-member", C.nmbg, C.nm);
+  T(s, 915, 270, "score > threshold?", { anchor: "middle", size: 18, fill: C.mute });
+  bullets(s, 90, 480, ["The data that was trained on: members (red). Everything else: non-members (blue).",
+    "Every attack is a score plus a threshold. Over a whole collection, the same question becomes: was this dataset trained on?"], 1120, { size: 22 });
+  msg(s, "Membership inference (MIA) = a test about one bit: in or out.");
+}
+{ const s = slide(); title(s, "The ambiguity that runs through the whole chapter", "A low loss has two possible explanations");
+  tokrow(s, 160, 200, ["The", "quick", "brown", "fox", "jumps", "over", "the", "lazy", "dog"].map(t => ({ t, p: 0.9 })), { fs: 22, barH: 70 });
+  T(s, 640, 275, "the model finds every word very predictable: very low loss", { anchor: "middle", size: 20, fill: C.mute });
+  cbox(s, 150, 340, 440, 70, "It was in the training data", C.mbg, C.m, 24);
+  cbox(s, 690, 340, 440, 70, "It is simply an easy, famous sentence", C.greybg, C.ink, 24);
+  arrow(s, 370, 420, 560, 490, C.m, 4); arrow(s, 910, 420, 720, 490, C.grey, 4);
+  cbox(s, 490, 490, 300, 60, "same low loss", "#fff", C.ink, 22, 700); R(s, 490, 490, 300, 60, "none", C.ink, 12);
+  msg(s, "Raw loss mixes \"how easy is this example\" with \"was it trained on\". Most methods are fixes for this.", "warn");
+}
+{ const s = slide(); title(s, "How an attack is scored", "Pick a threshold, count two kinds of mistakes, then slide the threshold");
+  // left: ROC
+  const x = 100, y = 165, w = 340, h = 330; axes(s, x, y, w, h, "FPR: false alarms", "TPR: members caught");
+  L(s, x, y + h, x + w, y, C.line, 2, "6 5"); T(s, x + w - 6, y + h - 30, "coin flip", { anchor: "end", size: 15, fill: C.mute, italic: true });
+  const curve = (k, col, lab, ly) => { const pts = []; for (let i = 0; i <= 40; i++) { const f = i / 40; pts.push([x + f * w, y + h - h * Math.pow(f, k)]); } path(s, pts, col, 4); T(s, x + w - 6, ly, lab, { anchor: "end", size: 17, fill: col, weight: 700 }); return pts; };
+  const pA = curve(0.5, C.acc, "attack A", y + 110); curve(0.18, C.ok, "attack B", y + 40);
+  dot(s, pA[8][0], pA[8][1], 8, C.acc); T(s, pA[8][0] + 14, pA[8][1] - 2, "one threshold", { size: 15, fill: C.acc });
+  T(s, x + w / 2, y + h + 50, "AUC = area under the curve: 0.5 coin flip, 1.0 perfect", { anchor: "middle", size: 15, fill: C.mute });
+  // middle: definitions with an example
+  R(s, 480, 150, 300, 390, "#fff", C.line, 12); T(s, 496, 178, "Example: 100 members, 100 non-members", { size: 16, weight: 700 });
+  wrap(s, 496, 212, "Rule: say \"member\" if score > t.", 270, { size: 16 });
+  cbox(s, 496, 240, 268, 44, "TPR = members flagged ÷ 100", C.mbg, C.m, 15); T(s, 496, 304, "80 caught → TPR 80%: the hit rate", { size: 15, fill: C.mute });
+  cbox(s, 496, 326, 268, 44, "FPR = non-members flagged ÷ 100", C.nmbg, C.nm, 15); T(s, 496, 390, "10 wrongly flagged → FPR 10%", { size: 15, fill: C.mute });
+  wrap(s, 496, 425, "Lower t: both rates rise. Higher t: both fall. One t = one point; sliding t draws the curve; AUC scores the whole slider.", 270, { size: 15, lh: 20 });
+  // right: zoom
+  const zx = 850, zy = 165, zw = 330, zh = 330; axes(s, zx, zy, zw, zh, "FPR, log scale", "TPR", 44);
+  ["0.1%", "1%", "10%", "100%"].forEach((t, i) => T(s, zx + zw * i / 3, zy + zh + 18, t, { anchor: "middle", size: 14, fill: C.mute }));
+  T(s, zx + zw / 2, zy - 14, "the same two attacks, zoomed in at low FPR", { anchor: "middle", size: 15, fill: C.mute });
+  const lg = (k, col) => { const pts = []; for (let i = 0; i <= 60; i++) { const f = Math.pow(10, -3 + 3 * i / 60); pts.push([zx + zw * (i / 60), zy + zh - zh * Math.pow(f, k)]); } path(s, pts, col, 4); };
+  lg(0.5, C.acc); lg(0.18, C.ok);
+  L(s, zx + zw / 3, zy, zx + zw / 3, zy + zh, C.bad, 2, "5 4"); T(s, zx + zw / 3 + 8, zy + 14, "1% FPR", { size: 15, fill: C.bad });
+  T(s, zx + zw / 3 + 12, zy + zh - 40, "A catches almost nobody", { size: 15, fill: C.acc });
+  msg(s, "Report both: AUC for the whole slider, and TPR at 1% or 0.1% FPR for \"can it name anyone with confidence?\"", "acc");
+}
+{ const s = slide(); title(s, "The story in five eras", "Each act of this deck is one era");
+  timeline(s, 330, ERAS, -1);
+  wrap(s, 90, 500, "The pattern: a wave of attacks, then a critique that shows the evaluation was flawed, then better evaluations. The attacks that survive are the ones that compare the model against a fair reference.", 1100, { size: 22, fill: C.mute });
+}
+
+// ================================================================= ACT 1
+act("Act 1 · 2017–2019 · Born on classifiers");
+{ const s = slide(); title(s, "Act 1 · 2017–2019", "Membership inference is born on image and tabular classifiers"); timeline(s, 330, ERAS, 0);
+  wrap(s, 90, 500, "The first attacks use shadow models: copies the attacker trains to learn what \"seen\" looks like. Theory links leakage to overfitting, and then shows that overfitting is not the whole story.", 1100, { size: 22, fill: C.mute }); }
+{ const s = slide(); head(s, { t: "The paper that defined the attack", who: "Shokri, Stronati, Song, Shmatikov 2017", venue: "IEEE S&P", id: "arXiv 1610.05820" });
+  // shadow models diagram
+  T(s, 90, 150, "1 · Build shadow models on similar data (known in / out)", { size: 20, weight: 600 });
+  for (let i = 0; i < 3; i++) { const x = 110 + i * 200; doc(s, x, 180, 44, 56, C.m); doc(s, x + 50, 180, 44, 56, C.nm); model(s, x, 260, 140, 50, "shadow " + (i + 1)); arrow(s, x + 70, 240, x + 70, 258, C.mute, 2); }
+  T(s, 90, 350, "2 · Train an attack classifier on their outputs (in / out)", { size: 20, weight: 600 });
+  cbox(s, 110, 375, 540, 54, "attack model: output vector → in or out?", C.accbg, C.acc, 21);
+  T(s, 90, 470, "3 · Apply it to the real target", { size: 20, weight: 600 });
+  model(s, 110, 495, 200, 50, "target (black box)"); arrow(s, 320, 520, 400, 520); cbox(s, 410, 495, 240, 50, "member?", C.greybg);
+  bullets(s, 770, 160, ["Targets: commercial \"ML as a service\" classifiers (Google, Amazon), one trained on hospital discharge data, where membership itself is sensitive.",
+    "Success depends on how well the model generalises and how diverse its training data is.",
+    "Their own caveat: overfitting is \"not the only factor\"."], 450, { size: 20 });
+  thesis(s, "shadow models are impossible at foundation-model scale, so reference-free scores matter.");
+  msg(s, "Every reference-model method since (LiRA, RMIA) descends from the shadow model.");
+}
+{ const s = slide(); head(s, { t: "The simplest attack, and how to measure it", who: "Yeom, Giacomelli, Fredrikson, Jha 2018", venue: "IEEE CSF", id: "arXiv 1709.01604" });
+  const x = 100, y = 150, w = 520, h = 300; axes(s, x, y, w, h, "loss of one example", "how many examples");
+  bell(s, x + 150, y + h, 220, 230, C.m, "rgba(196,71,58,.18)"); bell(s, x + 330, y + h, 300, 170, C.nm, "rgba(42,120,214,.18)");
+  T(s, x + 120, y + 40, "members", { size: 20, fill: C.m, weight: 700 }); T(s, x + 360, y + 90, "non-members", { size: 20, fill: C.nm, weight: 700 });
+  L(s, x + 235, y + 20, x + 235, y + h, C.ink, 3, "7 5"); T(s, x + 245, y + 20, "threshold t: say \"member\" if loss < t", { size: 16, fill: C.ink });
+  wrap(s, 100, 500, "Training pushes the model to make its own data likely, so members get lower loss on average. The loss attack just thresholds it.", 540, { size: 18, lh: 24 });
+  // right: advantage
+  R(s, 700, 150, 520, 400, "#fff", C.line, 14); T(s, 720, 180, "Yeom's yardstick: the advantage", { size: 21, weight: 700 });
+  cbox(s, 720, 205, 480, 50, "advantage = TPR − FPR", C.accbg, C.acc, 24);
+  bullets(s, 720, 290, ["Members caught minus non-members wrongly flagged, at ONE threshold.", "Coin flip: 0. Perfect: 1.", "On the ROC curve of slide 4: the height of one point above the diagonal. AUC is the whole slider; advantage is one setting of it."], 480, { size: 17, gap: 4 });
+  wrap(s, 720, 512, "Theorem 1 (skipped here) bounds the advantage under differentially private training.", 480, { size: 14, fill: C.mute, italic: true, lh: 18 });
+  msg(s, "This \"Loss\" baseline is in every LLM paper since. On big models trained for one pass it sinks to chance.", "grey");
+}
+{ const s = slide(); head(s, { t: "Theorem 2: the attack's advantage is the generalisation gap", who: "Yeom et al. 2018", venue: "classifiers with 0-1 loss (right or wrong)", id: "" });
+  // the two actors
+  R(s, 60, 140, 560, 120, C.greybg, "none", 12);
+  T(s, 80, 168, "Two actors, one model", { size: 19, weight: 700 });
+  wrap(s, 80, 198, "The target model is a classifier trained on the members. The attack is a one-line rule, not a second model: \"say member if the target model classified this example correctly\".", 520, { size: 16, lh: 21 });
+  // worked table
+  const rows = [["", "the model is correct on …", "so the rule says \"member\" on"], ["members (training data)", "95% (training accuracy)", "TPR = 0.95"], ["non-members (new data)", "80% (test accuracy)", "FPR = 0.80"]];
+  rows.forEach((r, i) => { const yy = 285 + i * 52; if (i) R(s, 60, yy - 22, 560, 46, "#fff", C.line, 8);
+    T(s, 76, yy, r[0], { size: i ? 17 : 14, weight: i ? 700 : 400, fill: i === 1 ? C.m : i === 2 ? C.nm : C.mute }); T(s, 290, yy, r[1], { size: i ? 16 : 13, fill: i ? C.ink : C.mute });
+    T(s, 500, yy, r[2], { size: i ? 17 : 13, weight: i ? 700 : 400, fill: i === 1 ? C.m : i === 2 ? C.nm : C.mute }); });
+  cbox(s, 60, 440, 560, 54, "advantage = 0.95 − 0.80 = 0.15 = the generalisation gap", C.accbg, C.acc, 20);
+  T(s, 60, 525, "and with one setting the ROC is three points, so AUC = (1 + advantage) / 2 = 0.575", { size: 15, fill: C.mute });
+  // right: meaning
+  bullets(s, 680, 150, ["Generalisation gap = training accuracy − test accuracy: how much better the model does on its own data than on new data.",
+    "The rule's hit rate IS the training accuracy and its false-alarm rate IS the test accuracy, by definition. The theorem is a re-labelling; its value is the reading: any gap is information an attacker can use.",
+    "Same accuracy on both (95% and 95%): gap 0, and \"was the model right?\" says nothing about membership. Advantage 0. One fact, two faces.",
+    "Theorem 4: the converse fails. They build a learner with no gap that still leaks. Good generalisation is not proof of safety."], 540, { size: 17, gap: 8 });
+  msg(s, "Overfitting is leakage, in measurable amounts. But no gap does not mean no leakage.", "warn");
+}
+{ const s = slide(); head(s, { t: "Theorem 3: regression, and what the bells are", who: "Yeom et al. 2018", venue: "regression with Gaussian errors; the attack: say \"member\" if the error is small", id: "" });
+  const panel = (x, lab, sS, sD, adv) => { const y = 170, w = 480, h = 240; axes(s, x, y, w, h, "prediction error (0 = perfect)", "");
+    bell(s, x + w / 2, y + h, w * sS, 200 / sS * 0.52, C.m, "rgba(196,71,58,.15)"); bell(s, x + w / 2, y + h, w * sD, 200 / sD * 0.52, C.nm, "rgba(42,120,214,.15)");
+    T(s, x + w / 2, y - 18, lab, { anchor: "middle", size: 20, weight: 700 }); T(s, x + w / 2, y + h + 56, "advantage " + adv, { anchor: "middle", size: 22, weight: 700, fill: adv === "≈ 0" ? C.bad : C.ok }); return [x, y, w, h]; };
+  const [x1, y1, w1, h1] = panel(90, "clean data", 0.35, 0.9, "high");
+  T(s, x1 + w1 - 6, y1 + 36, "σS: members, narrow", { anchor: "end", size: 15, fill: C.m, weight: 600 }); T(s, x1 + w1 - 6, y1 + 62, "σD: non-members, wide", { anchor: "end", size: 15, fill: C.nm, weight: 600 });
+  panel(700, "noisy data: one big shared noise term", 0.85, 0.95, "≈ 0");
+  bullets(s, 90, 500, ["Red = members, blue = non-members; the height says how often each error size happens; σ = the width of a bell.",
+    "The theorem: the attack's advantage depends ONLY on the ratio σD / σS. Ratio 1 → 0; ratio → ∞ → 1. Not on how big the errors are."], 1100, { size: 17, gap: 2 });
+  msg(s, "The continuous twin of Theorem 2: the model treats its own data visibly better, until noise hides it (next slide).", "grey");
+}
+{ const s = slide(); head(s, { t: "Theorem 3 in numbers: why shared noise hides memorisation", who: "the ratio formula is Yeom's; the noise step is our derivation", venue: "", id: "" });
+  T(s, 90, 150, "error = (small memorisation part) + (big noise that no model can predict, the same for members and non-members)", { size: 18, fill: C.mute });
+  const rows = [["", "members σS", "non-members σD", "ratio σD / σS", "attack"], ["clean", "0.5", "1.0", "2.0", "strong"], ["+ shared noise, spread 5", "√(0.5² + 5²) ≈ 5.02", "√(1² + 5²) ≈ 5.10", "1.015", "coin flip"]];
+  rows.forEach((r, i) => { const yy = 200 + i * 56; if (i) R(s, 90, yy - 24, 1100, 50, "#fff", C.line, 8);
+    [110, 360, 600, 840, 1060].forEach((xx, j) => T(s, xx, yy, r[j], { size: i ? 18 : 14, weight: i && (j === 3 || j === 4) ? 700 : 400, fill: i ? (j === 4 ? (i === 1 ? C.ok : C.bad) : C.ink) : C.mute })); });
+  T(s, 90, 380, "spreads combine as √(a² + b²), so the 0.5-vs-1.0 difference is still inside the numbers; it is just buried", { size: 16, fill: C.mute, italic: true });
+  const take = (x, t, b, col) => { R(s, x, 415, 360, 150, "#fff", col, 12); T(s, x + 16, 442, t, { size: 18, weight: 700, fill: col }); wrap(s, x + 16, 475, b, 328, { size: 15, lh: 20 }); };
+  take(60, "1 · Loss at chance ≠ no memorisation", "A loss attack can score 0.5 because the signal is masked, not because it is absent.", C.warn);
+  take(460, "2 · This is our situation", "Time-series values carry measurement noise and intrinsic randomness. Chronos' loss, Min-K% and zlib at 0.44–0.53 is what the noisy panel predicts.", C.m);
+  take(860, "3 · The way out: cancel the shared part", "A matched reference (Act 2), the model's own expectation (Min-K%++), or the model without context (CoDeC's Δ) removes the common term and lets the ratio show.", C.ok);
+  msg(s, "Calibration, the subject of Act 2, exists to subtract what members and non-members share.", "ok");
+}
+{ const s = slide(); head(s, { t: "Well-generalised models still leak, for a few special records", who: "Long, Bindschaedler, Wang, Bu, Wang, Tang 2018 · Khalil et al. 2025", venue: "arXiv 1802.04889 · arXiv 2511.16792", id: "" });
+  const x = 90, y = 150, w = 520, h = 300; R(s, x, y, w, h, "#fff", C.line, 12);
+  const rnd = (seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647)(7);
+  for (let i = 0; i < 70; i++) { const c = i % 2; dot(s, x + 150 + c * 220 + (rnd() - 0.5) * 150, y + 160 + (rnd() - 0.5) * 140, 6, C.bar); }
+  [[x + 60, y + 50], [x + 470, y + 60], [x + 250, y + 270]].forEach(([px, py]) => { dot(s, px, py, 9, C.m); s.append(E("circle", { cx: px, cy: py, r: 18, fill: "none", stroke: C.m, "stroke-width": 2, "stroke-dasharray": "4 3" })); });
+  T(s, x + w / 2, y + h + 28, "grey: typical candidates, no trace · red: outliers, a unique trace", { anchor: "middle", size: 17, fill: C.mute });
+  bullets(s, 680, 150, ["Setting: the model generalises well (train/test gap ≈ 0), so Theorem 2's attack finds nothing on average. The attacker holds candidate records (the audited set) and wants a verdict for some of them.",
+    "A typical record (one more \"7\" among thousands) barely changes the trained model; in or out is invisible.",
+    "An outlier pulls the model in its own corner: the model behaves differently around it depending on whether it trained on it. These are the vulnerable records.",
+    "Khalil 2025: in non-overfitted models the vulnerable samples \"are often outliers within their classes\"."], 540, { size: 18, gap: 6 });
+  thesis(s, "the analogue is a distinctive series with a rare shape, not a typical seasonal curve. If a signal exists, it sits there.");
+  msg(s, "From average leakage to per-record leakage: what matters is who leaks, not how much on average.");
+}
+{ const s = slide(); head(s, { t: "How a vulnerable record is attacked", who: "Long et al. 2018 (generalised MIA)", venue: "the same per-record test LiRA later industrialises", id: "" });
+  const step = (x, n, t, body) => { R(s, x, 150, 360, 250, "#fff", C.line, 14); cbox(s, x + 16, 166, 36, 36, String(n), C.accbg, C.acc, 18); T(s, x + 62, 184, t, { size: 20, weight: 700 }); wrap(s, x + 16, 225, body, 328, { size: 17, lh: 22 }); };
+  step(60, 1, "Select", "Using its own similar data and reference models, the attacker marks records whose inclusion would leave an outsized trace: few neighbours, unusual features. Everything else is left alone.");
+  step(460, 2, "Test per record", "Train reference models with r and without r. The two groups answer r differently: two distributions of outputs. Query the target model on r and see which distribution its answer fits.");
+  step(860, 3, "Or query indirectly", "Because r reshaped the model around its corner, the target's answers on nearby records also differ between the with-r and without-r worlds. So neighbours of r can stand in for r itself.");
+  R(s, 60, 430, 1160, 120, C.okbg, "none", 14); T(s, 80, 460, "What \"high precision\" means", { size: 20, weight: 700, fill: C.ok });
+  wrap(s, 80, 495, "Precision = of the records the attack calls \"member\", the share that truly are. The attack names only a handful, but when it names one it is almost always right (the paper reports fewer than 100 outliers at up to 90% precision), while the average over all records stays near chance.", 1120, { size: 17, lh: 22 });
+  msg(s, "Two ideas that return later: choose which examples to test, and give each one its own reference distribution.", "grey");
+}
+{ const s = slide(); head(s, { t: "Where to look: theory says the loss is enough, practice says gradients", who: "Sablayrolles et al. 2019 (ICML) · Nasr, Shokri, Houmansadr 2019 (IEEE S&P)", venue: "arXiv 1908.11229 · DOI 10.1109/sp.2019.00065", id: "" });
+  const rows = [["output: the loss", "Bayes-optimal attack needs only this", "✓", C.ok, "works", "✓", C.ok], ["activations (hidden states)", "no extra information, in theory", "–", C.mute, "a plain probe is \"ineffective\"", "✗", C.bad], ["gradients of the loss", "no extra information, in theory", "–", C.mute, "works, even on well-generalised models", "✓", C.ok]];
+  T(s, 420, 150, "theory (Sablayrolles)", { anchor: "middle", size: 20, weight: 700, fill: C.mute }); T(s, 950, 150, "practice (Nasr)", { anchor: "middle", size: 20, weight: 700, fill: C.mute });
+  rows.forEach((r, i) => { const y = 190 + i * 110; R(s, 60, y, 1160, 90, i ? "#fff" : C.accbg, C.line, 12);
+    T(s, 80, y + 45, r[0], { size: 22, weight: 700 }); T(s, 340, y + 45, r[1], { size: 19, fill: C.mute }); T(s, 640, y + 45, r[2], { size: 30, weight: 800, fill: r[3] });
+    T(s, 760, y + 45, r[4], { size: 19, fill: C.mute }); T(s, 1180, y + 45, r[5], { size: 30, weight: 800, fill: r[6] }); });
+  wrap(s, 60, 545, "Sablayrolles: under assumptions on how trained weights are distributed, black-box = white-box. Nasr: in practice, where you look matters.", 1160, { size: 19, fill: C.mute });
+  msg(s, "If a probe on hidden states beats a well-calibrated output score, either the assumptions fail or the score is badly calibrated.", "grey");
+}
+{ const s = slide(); head(s, { t: "Label-only: when the model shows no confidence, measure robustness", who: "Choquette-Choo, Tramèr, Carlini, Papernot 2021", venue: "ICML", id: "arXiv 2007.14321" });
+  // decision boundary picture
+  const x = 80, y = 150, w = 520, h = 300; R(s, x, y, w, h, "#fff", C.line, 12);
+  s.append(E("path", { d: `M${x + 40},${y + h - 30} C${x + 200},${y + 200} ${x + 300},${y + 120} ${x + w - 30},${y + 40}`, fill: "none", stroke: C.ink, "stroke-width": 3, "stroke-dasharray": "8 6" }));
+  T(s, x + w - 36, y + 26, "decision boundary", { anchor: "end", size: 15, fill: C.mute });
+  const ring = (cx, cy, r, col, lab, above) => { s.append(E("circle", { cx, cy, r, fill: "none", stroke: col, "stroke-width": 2, "stroke-dasharray": "4 3" })); dot(s, cx, cy, 8, col); T(s, cx, above ? cy - r - 14 : cy + r + 18, lab, { anchor: "middle", size: 15, fill: col, weight: 600 }); };
+  ring(x + 200, y + 110, 55, C.m, "member: far away, label survives every copy", true);
+  ring(x + 330, y + 150, 26, C.nm, "non-member: close, copies flip");
+  wrap(s, x, y + h + 18, "dashed circle = the perturbed copies: rotate ±1–15°, shift 1–2 px, add noise, or walk to the boundary", w, { size: 15, fill: C.mute, anchor: "start", lh: 19 });
+  bullets(s, 680, 150, ["The model returns only a label (\"cat\"), no probabilities. The gap attack (correct → member) is the only baseline.",
+    "Ask several questions about one point: query the model on perturbed copies and count how many keep the right label.",
+    "Training points sit far from the decision boundary, so their label survives; for a linear model, distance to the boundary IS the confidence the model refuses to show.",
+    "Cheap version: 3–22 augmented copies, +3–4 points over the gap attack. Strong version: find the boundary distance with ~2,000 label queries; matches full confidence-vector attacks."], 540, { size: 17, gap: 6 });
+  msg(s, "The confidences were never necessary; \"perturb and read the reaction\" becomes a general attack principle.", "acc");
+}
+{ const s = slide(); head(s, { t: "Two consequences: masked confidences, and augmentation that leaks", who: "Choquette-Choo et al. 2021", venue: "Sections VII and VIII", id: "" });
+  R(s, 60, 140, 560, 200, "#fff", C.line, 14); T(s, 80, 168, "1 · Confidence masking is no defence", { size: 20, weight: 700 });
+  wrap(s, 80, 203, "Defences such as MemGuard distort the probability scores to fool known attacks but leave the predicted label unchanged. A label-only attack never sees the scores, so it walks straight past them. Hiding the scores hides the leakage from one kind of attack; it does not remove it.", 520, { size: 16, lh: 21 });
+  R(s, 660, 140, 560, 200, "#fff", C.line, 14); T(s, 680, 168, "2 · Training with augmentation leaks", { size: 20, weight: 700 });
+  wrap(s, 680, 203, "Augmentation feeds each training image also as shifted copies, so the model learns the same label for them: it becomes invariant to those shifts, and more so for its own training images. Query a candidate with the same shifts the training pipeline used: a member keeps its label on every copy, a non-member does not.", 520, { size: 16, lh: 21 });
+  T(s, 60, 375, "train with shifts up to ±5 px (CIFAR-10, Fig. 5)", { size: 18, weight: 700 });
+  const col = (x, lab, a, b, ca, cb, nums) => { T(s, x + 90, 410, lab, { anchor: "middle", size: 16, fill: C.mute }); R(s, x + 20, 540 - 110 * a, 60, 110 * a, ca, "none", 4); R(s, x + 100, 540 - 110 * b, 60, 110 * b, cb, "none", 4);
+    const la = nums ? (a * 100).toFixed(1) + "%" : (b > a ? "↑" : "↓"), lb = nums ? (b * 100).toFixed(1) + "%" : "";
+    T(s, x + (nums ? 50 : 130), 540 - 110 * (nums ? a : b) - 12, la, { anchor: "middle", size: nums ? 14 : 18, fill: nums ? ca : cb, weight: 700 }); if (nums) T(s, x + 130, 540 - 110 * b - 12, lb, { anchor: "middle", size: 14, fill: cb, weight: 700 });
+    T(s, x + 50, 556, "no aug.", { anchor: "middle", size: 13, fill: C.mute }); T(s, x + 130, 556, "±5 px", { anchor: "middle", size: 13, fill: C.mute }); };
+  col(60, "test accuracy", 0.497, 0.587, C.grey, C.ok, true); col(320, "confidence attack (direction)", 0.75, 0.62, C.grey, C.nm, false); col(580, "augmentation attack (direction)", 0.62, 0.8, C.grey, C.m, false);
+  L(s, 70, 540, 800, 540, C.mute, 2);
+  wrap(s, 840, 400, "Accuracy numbers are the paper's (49.7% → 58.7%); the attack bars show the direction only. The attack is strongest when the attacker's shift size matches training's. \"Models that overfit less on the original training set may overfit more on a related training set.\"", 380, { size: 15, lh: 20 });
+  thesis(s, "Chronos trains with TSMixup; a probe that mixes the candidate with other series, as training did, is the time-series version of a training-like transform.");
+  msg(s, "Only differential privacy and strong L2 regularisation stopped every attack.", "warn");
+}
+
+// ================================================================= ACT 2
+act("Act 2 · 2021–2022 · References and calibration");
+{ const s = slide(); title(s, "Act 2 · 2021–2022", "Language models enter; the field learns to compare against a reference"); timeline(s, 330, ERAS, 1);
+  wrap(s, 90, 500, "Carlini and co-authors extract training text from GPT-2, then rebuild the attack as a hypothesis test with per-example references (LiRA) and change the metric to TPR at low FPR. Everything in this act is a variation on one question: what is the best reference?", 1100, { size: 22, fill: C.mute }); }
+{ const s = slide(); title(s, "Words you will meet in this act");
+  const W = [["log-likelihood, LL", "the sum of the log-probabilities the model gives each token of a text. Always ≤ 0; closer to 0 = the model finds the text more likely. Loss = −LL ÷ number of tokens."],
+    ["reference", "anything that says how likely this text would be anyway: a second model, a compressor, edited copies, or the model's own statistics. Scores are compared against it."],
+    ["shadow model", "a model the attacker trains to imitate the target. The attacker knows what it saw, so it can learn what \"member\" looks like."],
+    ["IN / OUT models", "shadow models trained with / without one specific example x, to see how x's score changes when x is in the training set."],
+    ["difficulty calibration", "subtracting from a score the part that is explained by how easy the example is in general."],
+    ["hypothesis test", "assume \"x is not a member\" and ask how surprising the observed score would then be. A very surprising score → member."]];
+  W.forEach((w, i) => { const y = 150 + i * 74; R(s, 60, y, 1160, 62, i % 2 ? "#fff" : "#faf9f6", C.line, 10); T(s, 80, y + 31, w[0], { size: 19, weight: 700, fill: C.acc }); wrap(s, 330, y + 20, w[1], 870, { size: 16, lh: 21 }); });
+}
+{ const s = slide(); head(s, { t: "Pulling training text out of GPT-2", who: "Carlini, Tramèr, Wallace, Jagielski, Herbert-Voss, Lee et al. 2021", venue: "USENIX Security", id: "arXiv 2012.07805" });
+  cbox(s, 80, 160, 300, 60, "1 · generate many texts", C.greybg); arrow(s, 380, 190, 440, 190);
+  cbox(s, 450, 160, 340, 60, "2 · score each by a membership signal", C.greybg); arrow(s, 790, 190, 850, 190);
+  cbox(s, 860, 160, 340, 60, "3 · inspect the top-ranked", C.greybg);
+  // perplexity alone vs ratio
+  R(s, 80, 260, 540, 180, C.badbg, "none", 12); T(s, 100, 290, "perplexity alone", { size: 22, weight: 700, fill: C.bad });
+  wrap(s, 100, 325, "many false positives: repetitive, easy text (\"I love you I love you…\") ranks high", 500, { size: 19 });
+  R(s, 660, 260, 540, 180, C.okbg, "none", 12); T(s, 680, 290, "divide by a reference", { size: 22, weight: 700, fill: C.ok });
+  wrap(s, 680, 325, "model perplexity ÷ zlib compressed size, or ÷ a smaller GPT-2, or ÷ the lower-cased text. (zlib is a standard file compressor: repetitive text compresses to few bytes, so dividing by it discounts text that is easy for any reason.)", 500, { size: 17, lh: 22 });
+  bullets(s, 80, 480, ["Extracted hundreds of verbatim sequences: names, phone numbers, e-mails, code, 128-bit UUIDs; some appeared in a single training document.",
+    "Larger models were more vulnerable. \"GPT-2 does not overfit\" in the usual sense, yet memorises some strings."], 1120, { size: 20 });
+  thesis(s, "the precedent for a simple forecaster (ETS, seasonal naive) as a time-series \"zlib\"; the one TSFM test of such a reference failed (TSFMAudit).");
+  msg(s, "\"Any technique that quantifies some notion of surprise for a given sequence can be useful.\" The zlib ratio is born.", "ok");
+}
+{ const s = slide(); head(s, { t: "Difficulty calibration: subtract how hard the example is", who: "Watson, Guo, Cormode, Sablayrolles 2022", venue: "ICLR", id: "arXiv 2111.08440" });
+  const ex = (x, lab, col, raw, ref) => { R(s, x, 150, 520, 300, "#fff", col, 14); T(s, x + 260, 180, lab, { anchor: "middle", size: 22, weight: 700, fill: col });
+    hbars(s, x + 250, 215, [{ l: "target model loss", v: raw, col }, { l: "reference loss = difficulty", v: ref, col: C.grey }, { l: "target − reference = evidence", v: Math.abs(raw - ref), col: raw < ref ? C.ok : C.bar }], { w: 240, h: 32, gap: 18, max: 1, fs: 16, fmt: (k => v => (++k === 3 && raw < ref ? "−" : "") + v.toFixed(1))(0) });
+    T(s, x + 260, 405, raw < ref ? "lower than expected → member" : "as expected → non-member", { anchor: "middle", size: 19, weight: 600, fill: raw < ref ? C.m : C.nm }); };
+  ex(80, "easy non-member (a common phrase)", C.nm, 0.2, 0.2); ex(680, "hard member (a rare, odd sentence)", C.m, 0.6, 0.9);
+  T(s, 640, 480, "reference = models trained on the same kind of data without this example; their loss is the example's difficulty", { anchor: "middle", size: 18, fill: C.mute });
+  bullets(s, 80, 515, ["Up to +0.10 AUC on common benchmarks; cuts false positives. More reference models \"strictly improve performance\". Vulnerable images were \"often atypical samples\"."], 1120, { size: 19 });
+  thesis(s, "the reference must be matched: a per-series ETS fit calibrates predictability, not what a TSFM of this size finds easy.");
+  msg(s, "\"Very unreliable for separating easy-to-predict non-members from hard-to-predict members.\" This is the field's core problem and its standard fix.", "ok");
+}
+{ const s = slide(); head(s, { t: "LiRA: membership as a hypothesis test, per example", who: "Carlini, Chien, Nasr, Song, Terzis, Tramèr 2022", venue: "IEEE S&P", id: "arXiv 2112.03570" });
+  const x = 90, y = 200, w = 560, h = 240; axes(s, x, y, w, h, "score of x under a model (its confidence in x, rescaled to be bell-shaped)", "");
+  bell(s, x + 180, y + h, 240, 190, C.nm, "rgba(42,120,214,.15)"); bell(s, x + 390, y + h, 240, 190, C.m, "rgba(196,71,58,.15)");
+  T(s, x + 180, y + 26, "OUT models", { anchor: "middle", size: 19, weight: 700, fill: C.nm }); T(s, x + 390, y + 26, "IN models", { anchor: "middle", size: 19, weight: 700, fill: C.m });
+  L(s, x + 330, y + 50, x + 330, y + h - 4, C.ink, 3); T(s, x + 330, y + h - 16, "↑ the target model's score on x", { anchor: "middle", size: 13 });
+  wrap(s, 90, 150, "For ONE example x: what score would x get if it had been trained on, and if not?", 560, { size: 18, fill: C.mute, lh: 23 });
+  const steps = ["Train many shadow models on data like the target's: half include x (IN), half leave it out (OUT).", "Record the score each shadow model gives x. Two piles of numbers: IN scores and OUT scores.", "Fit one bell curve to each pile: this is x's own expectation under each hypothesis.", "Query the target model on x and see which bell its score fits better: the likelihood ratio IN / OUT is the membership score."];
+  let yy = 150; steps.forEach((t, i) => { cbox(s, 700, yy - 16, 34, 34, String(i + 1), C.accbg, C.acc, 17); yy = wrap(s, 746, yy, t, 470, { size: 17, lh: 22 }) + 10; });
+  wrap(s, 700, 465, "Every example gets its own threshold. A single global threshold \"can only be marginally improved\"; per-example ones give about 10× at low FPR. Offline variant: only OUT models (cheaper, weaker). Cost: with few shadow models, LiRA \"verges on random guessing\" (RMIA 2024).", 500, { size: 16, lh: 21 });
+  msg(s, "\"The only confident assessment a global-threshold attack can make is that examples with high loss are non-members.\"", "grey");
+}
+{ const s = slide(); head(s, { t: "LiRA's second gift: the metric", who: "Carlini et al. 2022", venue: "", id: "" });
+  wrap(s, 90, 160, "\"AUC and accuracy are average-case metrics, but this is not what matters in security.\" Report the true-positive rate at a false-positive rate of 0.1% or 1%: can the attack confidently name any member?", 1100, { size: 23 });
+  const zx = 150, zy = 250, zw = 980, zh = 280; axes(s, zx, zy, zw, zh, "false-positive rate, log scale", "TPR", 44);
+  ["0.01%", "0.1%", "1%", "10%", "100%"].forEach((t, i) => T(s, zx + zw * i / 4, zy + zh + 18, t, { anchor: "middle", size: 15, fill: C.mute }));
+  const lg = (k, col, lab) => { const pts = []; for (let i = 0; i <= 80; i++) { const f = Math.pow(10, -4 + 4 * i / 80); pts.push([zx + zw * i / 80, zy + zh - zh * Math.pow(f, k)]); } path(s, pts, col, 4); T(s, zx + zw - 12, pts[Math.round(pts.length * 0.75)][1] + 16 * (k > 0.3 ? 1 : -1), lab, { anchor: "end", size: 17, fill: col, weight: 600 }); };
+  lg(0.45, C.grey, "earlier attacks"); lg(0.12, C.acc, "LiRA");
+  T(s, zx + 300, zy + 40, "≈ 10× more members caught at 0.1% FPR", { size: 20, weight: 700, fill: C.acc });
+  thesis(s, "report TPR at low FPR next to AUC. Johansson 2025 used online LiRA on forecasters; offline LiRA was near chance.");
+  msg(s, "TPR at low FPR is now a required metric.", "acc");
+}
+{ const s = slide(); head(s, { t: "MIA as a game, and a warning", who: "Ye, Maddi, Murakonda, Bindschaedler, Shokri 2022", venue: "ACM CCS", id: "arXiv 2111.09679" });
+  T(s, 90, 150, "The indistinguishability game: the only secret should be one bit", { size: 21, weight: 600 });
+  cbox(s, 90, 190, 230, 60, "challenger flips a coin", C.greybg); arrow(s, 320, 220, 380, 220);
+  cbox(s, 390, 160, 260, 50, "train with x", C.mbg, C.m); cbox(s, 390, 230, 260, 50, "train without x", C.nmbg, C.nm);
+  arrow(s, 650, 220, 710, 220); cbox(s, 720, 190, 200, 60, "attacker sees model", C.greybg); arrow(s, 920, 220, 980, 220); cbox(s, 990, 190, 210, 60, "guesses the bit", C.accbg, C.acc);
+  bullets(s, 90, 320, ["One framework expresses the earlier attacks in one language and shows why they differ; vulnerability comes from different kinds of memorisation, \"from overfitting to conditional memorization\".",
+    "Released as the open-source Privacy Meter."], 1100, { size: 20 });
+  R(s, 90, 440, 1100, 120, C.warnbg, "none", 14); T(s, 110, 470, "The warning that foreshadows 2024", { size: 20, weight: 700, fill: C.warn });
+  wrap(s, 110, 505, "\"We might overestimate the privacy loss (by making the attack accuracy dependent on a distinct prior knowledge, e.g. all members are red and all non-members are blue).\"", 1060, { size: 19, italic: true });
+  msg(s, "Membership inference = a statistical hypothesis test. If members and non-members differ in anything else, the test is about that instead.", "warn");
+}
+{ const s = slide(); title(s, "Cheaper and cheaper references", "The same test, with less and less training by the attacker");
+  const steps = [["Shokri 2017", "many shadow models + attack classifier", C.greybg], ["LiRA 2022", "64 IN + 64 OUT shadow models per attack", C.greybg], ["RMIA 2024", "one reference model is enough; also compares x against ordinary other points (\"does the model favour x more than typical data?\")", C.accbg],
+    ["Bertran 2023", "one small model learns what score a non-member with these features typically gets (e.g. its 99th percentile); flag x if it scores above that", C.accbg], ["InfoRMIA 2025", "information-theoretic RMIA; token level: which tokens are memorised", C.okbg]];
+  steps.forEach((st, i) => { const x = 60 + i * 236; R(s, x, 170, 216, 300, st[2], "none", 14); T(s, x + 108, 205, st[0], { anchor: "middle", size: 22, weight: 700 }); wrap(s, x + 16, 250, st[1], 184, { size: 18 }); if (i < 4) arrow(s, x + 216, 320, x + 236, 320, C.mute, 3); });
+  T(s, 640, 505, "attacker's compute →  falls", { anchor: "middle", size: 20, fill: C.mute });
+  bullets(s, 60, 540, ["RMIA: \"fine-grained modelling of the null hypothesis\": does the model favour x more than typical points z, relative to references? Higher power \"even at extremely low FPR, as low as 0\".",
+    "InfoRMIA: memorisation is often concentrated in a few tokens; sequence-level membership should not be the gold standard. Still needs references."], 1160, { size: 18, gap: 2 });
+  thesis(s, "per-token log-probs are stored, so a token-level Δ analysis costs nothing.");
+}
+{ const s = slide(); head(s, { t: "Calibration has a side effect", who: "He, Li, Wang, Yang, Wang, Hu 2024 (RAPID)", venue: "ACM CCS", id: "arXiv 2409.00426" });
+  const ex = (x, lab, raw, ref, verdictRaw, verdictCal, colCal) => { R(s, x, 150, 520, 330, "#fff", C.line, 14); T(s, x + 260, 180, lab, { anchor: "middle", size: 21, weight: 700 });
+    hbars(s, x + 230, 215, [{ l: "target loss", v: raw, col: C.grey }, { l: "reference loss", v: ref, col: C.grey }], { w: 260, h: 32, gap: 16, max: 1, fs: 18, fmt: v => v.toFixed(1) });
+    T(s, x + 30, 345, "raw score says: " + verdictRaw, { size: 19, fill: C.nm, weight: 600 }); wrap(s, x + 30, 385, "calibrated says: " + verdictCal, 470, { size: 19, fill: colCal, weight: 600 });
+    T(s, x + 30, 440, colCal === C.bad ? "a correct non-member became a false member" : "both agree", { size: 18, fill: colCal === C.bad ? C.bad : C.mute, italic: true }); };
+  ex(80, "a hard non-member", 0.95, 0.98, "non-member (high loss)", "member (lower than the reference)", C.bad);
+  ex(680, "an easy non-member", 0.2, 0.2, "non-member? unclear", "non-member (as expected)", C.ok);
+  bullets(s, 80, 520, ["Errors come from imperfect sampling of the reference distribution and from the score's strong dependence on the particular model. RAPID keeps the raw score as \"reliable non-membership evidence\" for high-loss points, next to the calibrated one. Beats LiRA on 9 datasets."], 1120, { size: 18 });
+  thesis(s, "if you subtract a reference, also keep the raw score as a feature.");
+  msg(s, "Calibration is not free.", "warn");
+}
+{ const s = slide(); title(s, "Two refinements for sequences and training runs", "Rossi, Aerni, Zhang, Tramèr 2025 (DLSP, best paper) · Michel, Basu, Kaufmann 2026 (NeurIPS)");
+  R(s, 60, 150, 560, 400, "#fff", C.line, 14); T(s, 80, 180, "Tokens are not independent evidence", { size: 22, weight: 700 });
+  let x = tokrow(s, 90, 230, ["the", "cat", "sat", "on", "the", "mat"].map(t => ({ t, p: null })), { fs: 19, bars: false });
+  for (let i = 0; i < 5; i++) { const a = 90 + 72 * i + 30, b = a + 72; s.append(E("path", { d: `M${a},230 C${a + 20},195 ${b - 20},195 ${b},230`, fill: "none", stroke: C.acc, "stroke-width": 2.5 })); }
+  wrap(s, 80, 320, "Most MIAs sum or average per-token losses, as if positions were independent. Modelling the correlation between positions makes a strong attack stronger, at no extra compute (LLMs and autoregressive image generators).", 520, { size: 19 });
+  T(s, 80, 500, "For the thesis: time-series tokens are strongly autocorrelated; untested, promising.", { size: 17, fill: C.mute, italic: true });
+  R(s, 660, 150, 560, 400, "#fff", C.line, 14); T(s, 680, 180, "Checkpoints are an attack resource", { size: 22, weight: 700 });
+  L(s, 700, 260, 1180, 260, C.line, 6); [0, 1, 2, 3, 4, 5].forEach(i => dot(s, 700 + i * 96, 260, 9, C.bar)); dot(s, 988, 260, 12, C.m);
+  T(s, 988, 225, "x inserted here", { anchor: "middle", size: 17, fill: C.m, weight: 600 }); T(s, 940, 295, "before", { anchor: "middle", size: 16, fill: C.mute }); T(s, 1036, 295, "after", { anchor: "middle", size: 16, fill: C.mute });
+  wrap(s, 680, 340, "If you can see the sequence of models and know when a target was inserted, the optimal test depends only on the statistics right before and right after (\"isolation property\"). On the final model alone, \"the MI signal vanishes as training data accumulates\".", 520, { size: 19 });
+  T(s, 680, 500, "The same insight powers the clean benchmarks of Act 5.", { size: 17, fill: C.mute, italic: true });
+}
+
+// ================================================================= ACT 3
+act("Act 3 · 2023–2024 · Cheap scores for large language models");
+{ const s = slide(); title(s, "Act 3 · 2023–2024", "Reference-free scores for LLMs, and a benchmark that will cause trouble"); timeline(s, 330, ERAS, 2);
+  wrap(s, 90, 500, "Shadow models are impossible at LLM scale. So the text becomes its own reference: compare with edited neighbours, with the model's own expectation, with corpus frequency. Reported AUCs reach 0.9, mostly on one benchmark: WikiMIA.", 1100, { size: 22, fill: C.mute }); }
+{ const s = slide(); head(s, { t: "The text as its own reference: neighbours", who: "Mattern, Mireshghallah, Jin, Schölkopf, Sachan, Berg-Kirkpatrick 2023", venue: "Findings of ACL", id: "arXiv 2305.18462" });
+  T(s, 90, 150, "original", { size: 18, fill: C.mute }); tokrow(s, 90, 165, ["The", "cat", "sat", "on", "the", "mat"].map(t => ({ t })), { fs: 19, bars: false });
+  T(s, 90, 240, "neighbours: one word replaced", { size: 18, fill: C.mute });
+  tokrow(s, 90, 255, ["The", "dog", "sat", "on", "the", "mat"].map((t, i) => ({ t, hl: i === 1 })), { fs: 19, bars: false });
+  tokrow(s, 90, 315, ["The", "cat", "lay", "on", "the", "mat"].map((t, i) => ({ t, hl: i === 2 })), { fs: 19, bars: false });
+  const pane = (x, lab, col, vals) => { R(s, x, 400, 280, 170, "#fff", col, 12); T(s, x + 140, 425, lab, { anchor: "middle", size: 19, weight: 700, fill: col });
+    hbars(s, x + 110, 450, [{ l: "original", v: vals[0], col }, { l: "neighbours", v: vals[1], col: C.grey }], { w: 140, h: 26, gap: 12, max: 1, fs: 16, fmt: v => "loss " + v.toFixed(1) }); };
+  pane(90, "member", C.m, [0.3, 0.8]); pane(400, "non-member", C.nm, [0.75, 0.8]);
+  bullets(s, 740, 160, ["Score = loss(x) − mean loss of its neighbours. A member is far more likely than its neighbours; a non-member is not.",
+    "Reference-model attacks are \"highly fragile\" off-distribution; this one is competitive with references that have perfect knowledge, and beats realistic ones \"by up to 100%\".",
+    "Smallest edits work best: \"replacing only one word clearly outperforms multiple replacements\".",
+    "Caveat (Nik Khah 2026): the one-word gap is the same at 1 or 100 training copies, so it may reward the author's word choice, not memory."], 480, { size: 18 });
+  thesis(s, "the noisy-neighbour attack is the time-series version; like Mattern's it works best at the smallest noise.");
+}
+{ const s = slide(); head(s, { t: "Min-K%: average only the surprising tokens", who: "Shi, Ajith, Xia, Huang, Liu, Blevins et al. 2024", venue: "ICLR", id: "arXiv 2310.16789" });
+  T(s, 90, 150, "unseen text: a few tokens with very low probability", { size: 19, fill: C.nm, weight: 600 });
+  tokrow(s, 90, 225, [["Vermont", .7], ["passed", .8], ["the", .95], ["bill", .6], ["in", .9], ["2024", .12], ["after", .8], ["Kessler", .08], ["objected", .35]].map(([t, p]) => ({ t, p, hl: p < 0.2 })), { fs: 18, barH: 55 });
+  T(s, 90, 298, "seen text: no such dips", { size: 19, fill: C.m, weight: 600 });
+  tokrow(s, 90, 380, [["The", .9], ["Eiffel", .85], ["Tower", .97], ["is", .95], ["in", .96], ["Paris", .98], ["France", .9]].map(([t, p]) => ({ t, p })), { fs: 18, barH: 55 });
+  wrap(s, 90, 452, "Min-K% Prob: keep the k% lowest per-token log-probabilities and average them; higher = member. +7.4% on WikiMIA; AUC rises with LLaMA size; robust to paraphrase (0.76 → 0.74) where neighbours drop (0.68 → 0.58).", 1100, { size: 19, lh: 25 });
+  R(s, 90, 512, 1100, 52, C.warnbg, "none", 10); wrap(s, 106, 530, "WikiMIA: members = Wikipedia texts from before the model's training, non-members = texts created after. This time split will itself turn out to be a distribution shift (Act 5).", 1070, { size: 16, lh: 20 });
+  thesis(s, "Min-K% was near chance on Chronos (0.44–0.53).");
+}
+{ const s = slide(); head(s, { t: "Min-K%++: compare the token with the model's own expectation", who: "Zhang, Sun, Yeats, Ouyang, Kuo, Zhang et al. 2025", venue: "ICLR spotlight", id: "arXiv 2404.02936" });
+  T(s, 90, 150, "At one position: the model's full next-token distribution", { size: 19, fill: C.mute });
+  const x = 110, y = 180, w = 560, h = 260; axes(s, x, y, w, h, "log-probability of the possible next tokens", "");
+  bell(s, x + 240, y + h, 360, 210, C.grey, "rgba(125,132,140,.15)"); L(s, x + 240, y + 40, x + 240, y + h, C.mute, 2, "6 5"); T(s, x + 240, y + 28, "mean μ, spread σ", { anchor: "middle", size: 17, fill: C.mute });
+  L(s, x + 470, y + 80, x + 470, y + h, C.m, 4); T(s, x + 470, y + 66, "the true token", { anchor: "middle", size: 18, weight: 700, fill: C.m });
+  arrow(s, x + 250, y + 120, x + 460, y + 120, C.m, 2); T(s, x + 355, y + 105, "z = (log p − μ) / σ", { anchor: "middle", size: 19, weight: 700, fill: C.m });
+  bullets(s, 740, 160, ["Maximum-likelihood training puts training samples at local peaks of the model's distribution. So ask per token: how far above the model's own expectation is the true token?",
+    "Then average the k% lowest z-scores, as in Min-K%.",
+    "WikiMIA: +6.2 to +10.5 AUROC over the runner-up; MIMIR: on par with a reference-model method. Gain grows with Pythia size (−0.2% at 160M → +2.8% at 12B).",
+    "The authors call it self-calibration: the model's own statistics replace an external reference."], 480, { size: 18 });
+  thesis(s, "Min-K%++ reached 0.56–0.70 on Chronos where loss was ≈ 0.5: normalising by the model's own spread recovers signal.");
+  msg(s, "The strongest cheap reference-free baseline.", "ok");
+}
+{ const s = slide(); title(s, "Variations: where inside the text is the signal?", "DC-PDD (Zhang et al. 2024, EMNLP) · SMIA (Mozaffari & Marathe 2024) · CAMIA (Chang et al. 2025, EMNLP) · WBC (Chen et al. 2026, USENIX Sec)");
+  const card = (x, t, body) => { R(s, x, 150, 360, 250, "#fff", C.line, 14); T(s, x + 18, 180, t, { size: 21, weight: 700 }); wrap(s, x + 18, 218, body, 324, { size: 18 }); };
+  card(60, "Calibrate by corpus frequency", "DC-PDD: Min-K% mistakes texts full of common words for members. Compare token probabilities with how frequent each token is in general (a divergence, as in information retrieval).");
+  card(460, "Learn how probabilities react", "SMIA: perturb the input in meaning-preserving ways and let a small network learn the reaction, members vs non-members. 67.4 vs 58.9 AUC on Pythia-12B. Needs labelled members.");
+  card(860, "Follow the loss along the text", "CAMIA: look at how the loss changes as more of the text becomes context: \"context-dependent memorisation patterns\". WBC: sliding windows that vote, because averaging over the whole text \"dilutes\" local signals.");
+  const x = 120, y = 440, w = 1040, h = 120; axes(s, x, y, w, h, "position in the text →", "loss");
+  const pts = []; for (let i = 0; i <= 80; i++) { const f = i / 80; pts.push([x + f * w, y + h - h * (0.25 + 0.6 * Math.exp(-Math.pow((f - 0.35) * 7, 2)) + 0.35 * Math.exp(-Math.pow((f - 0.8) * 9, 2)))]); } path(s, pts, C.acc, 3);
+  T(s, x + 0.35 * w, y + 8, "memorised stretch", { anchor: "middle", size: 16, fill: C.acc });
+  msg(s, "Both say the same thing: the membership signal is local, and global averaging hides it.", "acc");
+}
+{ const s = slide(); title(s, "When outputs are not enough: go inside, or go fully black-box", "G-Drift (Ranjan et al. 2026, ICPR) · SimMIA (Yi & Li 2026)");
+  R(s, 60, 150, 560, 400, "#fff", C.line, 14); T(s, 80, 180, "Inside: one gradient step, watch the features move", { size: 21, weight: 700 });
+  model(s, 100, 230, 200, 60, "model"); arrow(s, 300, 260, 370, 260); cbox(s, 380, 230, 220, 60, "push loss of x up", C.badbg, C.bad, 19); arrow(s, 490, 290, 490, 340);
+  cbox(s, 380, 345, 220, 60, "how much did features drift?", C.greybg, C.ink, 17);
+  wrap(s, 80, 440, "Memorised samples move less, and in a more structured way. A small classifier on the drift separates members; needs labelled members and white-box access. Motivation: output MIAs \"perform only marginally better than random guessing when members and non-members are drawn from the same distribution\".", 520, { size: 17 });
+  R(s, 660, 150, 560, 400, "#fff", C.line, 14); T(s, 680, 180, "Fully black-box: only generated text", { size: 21, weight: 700 });
+  wrap(s, 680, 225, "No probabilities at all. A better sampling strategy and scoring rule, \"rivaling baselines that exploit internal model information\". Introduces WikiMIA-25 for proprietary LLMs.", 520, { size: 18 });
+  R(s, 680, 370, 520, 150, C.warnbg, "none", 12); wrap(s, 696, 400, "On ReCaLL-style prefixes: \"employing prefixes from out-of-domain sources leads to performance degradation\", attributed to semantic similarity between prefix and target.", 490, { size: 17 });
+  wrap(s, 696, 490, "For the thesis: relevant to the prefix-swap runs with foreign-source prefixes.", 490, { size: 16, fill: C.mute, italic: true });
+}
+
+// ================================================================= ACT 4
+act("Act 4 · 2024 · The prompt as a probe");
+{ const s = slide(); title(s, "Act 4 · 2024", "Context-perturbation attacks: change what comes before the target, read how its likelihood reacts"); timeline(s, 330, ERAS, 2);
+  wrap(s, 90, 500, "ReCaLL puts a non-member prefix in front; Con-ReCall contrasts two prefixes; CoDeC puts other items of the same dataset in front and asks whether they help. The model without context becomes the reference. This is the family the thesis ports to time series.", 1100, { size: 22, fill: C.mute }); }
+{ const s = slide(); head(s, { t: "ReCaLL: an unfamiliar prefix hurts members more", who: "Xie, Wang, Huang, Zhang, Ge, Pei, Gong, Dhingra 2024", venue: "EMNLP", id: "arXiv 2406.15968" });
+  T(s, 90, 150, "alone", { size: 18, fill: C.mute }); tokrow(s, 90, 165, [{ t: "target text x", bg: C.greybg }], { fs: 20, bars: false });
+  T(s, 90, 245, "with a non-member prefix P in front", { size: 18, fill: C.mute }); tokrow(s, 90, 260, [{ t: "non-member text 1", bg: C.nmbg, col: C.nm }, { t: "non-member text 2", bg: C.nmbg, col: C.nm }, { t: "target text x", bg: C.greybg }], { fs: 20, bars: false });
+  cbox(s, 90, 345, 500, 60, "ReCaLL(x) = LL(x | P) / LL(x)", C.accbg, C.acc, 24);
+  wrap(s, 90, 425, "LL(x) = sum of the log-probabilities of x's tokens, always ≤ 0. LL(x | P) = the same with P in front. A bigger drop makes the ratio bigger, so members get higher ReCaLL scores.", 560, { size: 16, fill: C.mute, lh: 20 });
+  const pane = (x, lab, col, a, b) => { R(s, x, 460, 260, 120, "#fff", col, 12); T(s, x + 130, 482, lab, { anchor: "middle", size: 18, weight: 700, fill: col }); hbars(s, x + 95, 500, [{ l: "alone", v: a, col: C.grey }, { l: "with P", v: b, col }], { w: 140, h: 24, gap: 8, max: 1, fs: 15, fmt: v => "LL −" + v.toFixed(1) }); };
+  pane(90, "member: drops a lot", C.m, 0.4, 0.9); pane(380, "non-member: drops a little", C.nm, 0.6, 0.7);
+  bullets(s, 720, 160, ["The only hyperparameter is the number of prefix texts (\"shots\"); one shot already beats the baselines.",
+    "Mechanism offered: \"in-context learning acts like fine-tuning\". A member prefix gives no useful shift; most of the change sits in the first few target tokens. \"The theoretical analysis of why it works is limited.\"",
+    "Quote: \"conditioning member data on non-member prefix induces a larger decrease in LL compared to conditioning non-member data on other non-members.\""], 500, { size: 18 });
+}
+{ const s = slide(); head(s, { t: "ReCaLL: strong on WikiMIA, chance on MIMIR", who: "Xie et al. 2024", venue: "Table 1, Table 8", id: "" });
+  T(s, 90, 150, "WikiMIA (time split), AUC", { size: 20, weight: 700 }); hbars(s, 260, 175, [{ l: "ReCaLL 32/64/128", v: 90.1, col: C.acc, bold: true }, { l: "", v: 91.3, col: C.acc }, { l: "", v: 90.0, col: C.acc }, { l: "Min-K%++", v: 75.3, col: C.grey }, { l: "", v: 75.9, col: C.grey }, { l: "", v: 75.2, col: C.grey }], { w: 300, h: 24, gap: 6, max: 100, fs: 17 });
+  T(s, 90, 400, "blind text classifier, no model at all", { size: 18, fill: C.bad, weight: 600 }); hbars(s, 260, 420, [{ l: "classifier", v: 98.7, col: C.bad, bold: true }, { l: "ReCaLL", v: 95.2, col: C.acc }], { w: 300, h: 24, gap: 6, max: 100, fs: 17 });
+  T(s, 700, 150, "MIMIR (same distribution), mean AUC", { size: 20, weight: 700 }); hbars(s, 900, 175, [{ l: "Pythia 160M", v: 53.3, col: C.grey }, { l: "Pythia 12B", v: 56.5, col: C.grey }, { l: "coin flip", v: 50, col: C.bar }], { w: 280, h: 28, gap: 10, max: 100, fs: 17 });
+  wrap(s, 700, 320, "On same-distribution splits all methods are near chance. A later paper argues that MIMIR's ReCaLL implementation wrongly took its \"non-member\" prefix from the evaluation non-members.", 500, { size: 18 });
+  thesis(s, "the member/non-member prefix swap gave AUC ≈ 0.5 on Chronos, so \"the prefix's membership matters\" does not carry over.");
+  msg(s, "The big numbers live on the time-split benchmark, where a model-free classifier does even better.", "warn");
+}
+{ const s = slide(); head(s, { t: "Con-ReCall: contrast a member prefix with a non-member prefix", who: "Wang, Wang, Hooi, Cai, Peng, Chang 2024", venue: "arXiv 2409.03363", id: "" });
+  // 2x2 of arrows
+  const cell = (x, y, lab, col) => cbox(s, x, y, 230, 50, lab, col === C.m ? C.mbg : C.nmbg, col, 19);
+  T(s, 360, 150, "member prefix", { anchor: "middle", size: 18, weight: 700, fill: C.m }); T(s, 580, 150, "non-member prefix", { anchor: "middle", size: 18, weight: 700, fill: C.nm });
+  T(s, 90, 205, "member target", { size: 17, weight: 700, fill: C.m }); T(s, 90, 285, "non-member target", { size: 17, weight: 700, fill: C.nm });
+  cbox(s, 260, 180, 200, 50, "LL goes up ↑", C.okbg, C.ok, 19); cbox(s, 480, 180, 200, 50, "LL goes down ↓", C.badbg, C.bad, 19);
+  cbox(s, 260, 260, 200, 50, "LL goes down ↓", C.badbg, C.bad, 19); cbox(s, 480, 260, 200, 50, "LL goes up ↑", C.okbg, C.ok, 19);
+  cbox(s, 90, 345, 580, 56, "score = [ LL(x | P_nm) − γ · LL(x | P_m) ] / LL(x)", C.accbg, C.acc, 21);
+  T(s, 90, 430, "γ between 0.1 and 1 sets the contrast; the idea is borrowed from contrastive decoding", { size: 17, fill: C.mute });
+  hbars(s, 300, 465, [{ l: "WikiMIA AUC, Con-ReCall", v: 97.7, col: C.acc, bold: true }, { l: "ReCaLL", v: 91.1, col: C.grey }, { l: "TPR@5% FPR, Con-ReCall", v: 83.5, col: C.acc, bold: true }, { l: "ReCaLL", v: 48.7, col: C.grey }], { w: 300, h: 22, gap: 6, max: 100, fs: 16 });
+  bullets(s, 740, 160, ["They measure how far, and in which direction, the whole distribution of scores moves when a prefix is added (a signed distance between distributions): direction differs by prefix type, and non-members move more than members for any prefix.",
+    "Needs known members as well as known non-members: a stronger assumption. MIMIR results are in the appendix.",
+    "Quote: \"Member prefixes boost log-likelihoods for member data but reduce them for non-member data, with non-member prefixes having the opposite effect.\""], 480, { size: 18 });
+  thesis(s, "it predicts a symmetric prefix-membership effect; the swap experiment does not find it in time series.");
+}
+{ const s = slide(); head(s, { t: "CoDeC: does context from the same dataset help?", who: "Zawalski, Boubdir, Bałazy, Nushi, Ribalta 2025 (NVIDIA)", venue: "ICLR 2026", id: "arXiv 2510.27055" });
+  T(s, 90, 150, "a suspect dataset D", { size: 19, fill: C.mute }); for (let i = 0; i < 6; i++) doc(s, 90 + i * 64, 170, 50, 64, C.grey);
+  T(s, 90, 275, "for each item x: score it alone, and with other items of D in front", { size: 19, fill: C.mute });
+  tokrow(s, 90, 300, [{ t: "x", bg: C.greybg }], { fs: 20, bars: false }); T(s, 170, 323, "→ mean log-prob alone", { size: 18 });
+  tokrow(s, 90, 365, [{ t: "x₂", bg: C.greybg }, { t: "x₅", bg: C.greybg }, { t: "x", bg: C.greybg }], { fs: 20, bars: false }); T(s, 300, 388, "→ mean log-prob with context", { size: 18 });
+  cbox(s, 90, 430, 540, 54, "Δ(x) = with context − alone", C.accbg, C.acc, 22);
+  cbox(s, 90, 500, 260, 54, "Δ > 0: context helped", C.okbg, C.ok, 19); cbox(s, 370, 500, 260, 54, "Δ < 0: context hurt", C.badbg, C.bad, 19);
+  bullets(s, 720, 160, ["On unseen data, examples of the same dataset help: the model learns the format and style in context.",
+    "On memorised data, they help little, or even hurt.",
+    "Contamination score S = share of items with Δ < 0.",
+    "Only two forward passes per item; gray-box (token probabilities). Self-reference: the model without context replaces shadow models."], 480, { size: 19 });
+  thesis(s, "this is the method ported to time-series foundation models.");
+  msg(s, "\"CoDeC relies on a self-reference approach.\" (App. A)", "acc");
+}
+{ const s = slide(); head(s, { t: "CoDeC: results", who: "Zawalski et al. 2025", venue: "Table 1: 13 models (Pythia, GPT-Neo, RWKV-4, OLMo, Nemotron)", id: "" });
+  T(s, 90, 150, "dataset-level AUC", { size: 20, weight: 700 });
+  hbars(s, 260, 180, [{ l: "CoDeC", v: 99.9, col: C.acc, bold: true }, { l: "zlib", v: 89.6, col: C.grey }, { l: "Min-K%", v: 78.5, col: C.grey }, { l: "loss", v: 75.7, col: C.grey }], { w: 360, h: 34, gap: 12, max: 100, fs: 19 });
+  T(s, 90, 390, "Pythia 410M already scores 100%", { size: 19, weight: 600 });
+  R(s, 90, 420, 560, 110, C.warnbg, "none", 12); wrap(s, 106, 445, "But: the \"unseen\" datasets were published after training. They are different datasets, not held-out items of the same ones. Keep this for Act 5.", 530, { size: 18 });
+  bullets(s, 720, 160, ["Dynamics (OLMo 7B checkpoints): training-set scores rise sharply between 1k and 10k steps, about 2% of training, then stay stable.",
+    "Fine-tuned models \"approach 100%\" on their data.",
+    "Robustness: scores stay high when data are cropped to 25%; \"artificial formatting changes … reduce contamination scores even for training data\".",
+    "Larger models in a family score slightly lower. Unseen but very diverse datasets can still reach 60%."], 480, { size: 18 });
+  thesis(s, "our Chronos-T5 AUC is 0.73–0.82 against this 0.999.");
+}
+{ const s = slide(); head(s, { t: "CoDeC: how to use it, and why it might work", who: "Zawalski et al. 2025 · Lu et al. 2026 (ICP-MIA, NDSS) · Lau et al. 2026", venue: "", id: "" });
+  R(s, 60, 140, 560, 200, "#fff", C.line, 14); T(s, 80, 168, "Best practice", { size: 21, weight: 700 });
+  bullets(s, 80, 205, ["scores > 80% are red flags", "compare against reference models of similar size and architecture on the same dataset", "ignore the first 10 target tokens \"to exclude the influence of transitions between texts\""], 520, { size: 18, gap: 2 });
+  R(s, 660, 140, 560, 200, "#fff", C.line, 14); T(s, 680, 168, "CoDeC's four intuitions", { size: 21, weight: 700 });
+  bullets(s, 680, 205, ["dataset priors: the context changes what the model expects of the dataset", "context disrupting memorisation: the prompt overrides a stored exact match", "\"ICL simulates fine-tuning\": in-context examples act like one more training step, which helps only where learning is left", "narrow vs flat minima: memorised data sits in a narrow well, easily knocked out"], 520, { size: 16, gap: 1, lh: 20 });
+  // optimisation gap visual
+  const x = 100, y = 380, w = 500, h = 170; axes(s, x, y, w, h, "fine-tuning steps →", "loss");
+  const cv = (start, floor, col, lab) => { const pts = []; for (let i = 0; i <= 50; i++) { const f = i / 50; pts.push([x + f * w, y + h - h * (floor + (start - floor) * Math.exp(-f * 4))]); } path(s, pts, col, 3); T(s, x + w + 10, pts[50][1], lab, { size: 16, fill: col, weight: 600 }); };
+  cv(0.5, 0.45, C.m, "member: nothing left"); cv(0.85, 0.3, C.nm, "non-member: much left");
+  T(s, 340, 365, "Lu 2026: the \"optimisation gap\" (fine-tuned LMs)", { anchor: "middle", size: 18, weight: 700 });
+  wrap(s, 830, 380, "Lau 2026: domain shift alone \"is difficult to reconcile with helpful semantic context actively hurting predictions on seen datasets\". They point to induction heads (attention heads that copy patterns seen earlier in the prompt) letting the prompt override memorised priors.", 390, { size: 16, lh: 21 });
+  T(s, 830, 535, "Nobody has tested these against each other.", { size: 16, fill: C.mute, italic: true });
+  msg(s, "Open question: why does context hurt memorised data?", "warn");
+}
+{ const s = slide(); head(s, { t: "Why would helpful context hurt? Lau's argument", who: "Lau, Pawlicki, Dubiński, Cygert 2026", venue: "the puzzle behind CoDeC, and one mechanism for it", id: "" });
+  // two panels: unseen vs seen
+  const panel = (x, lab, col, mem, ctx, verdict, vcol) => { R(s, x, 150, 560, 290, "#fff", col, 14); T(s, x + 280, 180, lab, { anchor: "middle", size: 21, weight: 700, fill: col });
+    cbox(s, x + 190, 215, 180, 48, "next token", C.greybg, C.ink, 18);
+    // stored memory force
+    R(s, x + 20, 300, 230, 54, mem ? C.mbg : "#f6f6f4", "none", 10); wrap(s, x + 32, 318, mem ? "stored memory: a strong, exact prediction from training" : "stored memory: none, the text is new", 206, { size: 14, fill: mem ? C.m : C.mute, lh: 17, weight: 600 });
+    if (mem) arrow(s, x + 135, 298, x + 250, 265, C.m, 4); else L(s, x + 135, 298, x + 250, 265, C.line, 2, "5 4");
+    // context force
+    R(s, x + 310, 300, 230, 54, C.accbg, "none", 10); wrap(s, x + 322, 318, "context: induction heads copy the pattern the examples show", 206, { size: 14, fill: C.acc, lh: 17, weight: 600 });
+    arrow(s, x + 425, 298, x + 310, 265, C.acc, 4);
+    T(s, x + 280, 395, verdict, { anchor: "middle", size: 19, weight: 700, fill: vcol }); T(s, x + 280, 420, ctx, { anchor: "middle", size: 15, fill: C.mute }); };
+  panel(60, "unseen dataset", C.nm, false, "the context is the only help it gets", "context helps: Δ > 0", C.ok);
+  panel(660, "seen (memorised) dataset", C.m, true, "a plausible continuation overrides the right one", "context hurts: Δ < 0", C.bad);
+  wrap(s, 60, 470, "Induction head: an attention head that does \"copy what followed this pattern earlier in the prompt\" (after \"Mr Dursley … Mr\" it predicts \"Dursley\"). It is a main engine of in-context learning.", 1160, { size: 16, fill: C.mute, lh: 21 });
+  wrap(s, 60, 520, "The sceptic's story (domain shift, Act 5) explains why scores differ between datasets; it does not explain why helpful context should actively lower the likelihood of text the model has seen. For that, something inside the model must compete with the prompt.", 1160, { size: 16, lh: 21 });
+  thesis(s, "Chronos-T5 never learned to copy across series, so it may lack this mechanism; our \"hurt\" may be the scale and junction disturbance instead.");
+  msg(s, "\"Context hurts\" reads as \"memory was present\", if this mechanism is right. It has not been tested against the other explanations.", "warn");
+}
+{ const s = slide(); head(s, { t: "The sceptic's story: a difference in kind, without any memory", who: "a made-up example; the Europarl numbers are Zarzecki 2026, Table in §5", venue: "", id: "" });
+  const pane = (x, lab, col, items, share, txt) => { R(s, x, 140, 560, 230, "#fff", col, 14); T(s, x + 280, 168, lab, { anchor: "middle", size: 20, weight: 700, fill: col });
+    tokrow(s, x + 20, 190, items.map(t => ({ t, bg: C.greybg })), { fs: 14, bars: false, h: 36 });
+    wrap(s, x + 20, 255, txt, 520, { size: 15, lh: 19 }); T(s, x + 280, 345, "hurt share ≈ " + share, { anchor: "middle", size: 19, weight: 700, fill: col }); };
+  pane(60, "dataset A: templated math problems", C.acc, ["Janet has 3 apples…", "Tom buys 5 pens…", "A train leaves at…"], "10%", "Prepend one problem to another: the model learns the format and the kind of numbers to expect. Context helps almost every item.");
+  pane(660, "dataset B: a mix of news articles", C.warn, ["football result", "interest rates", "local election"], "55%", "Prepend football to interest rates: little is shared, and the model must recover from a topic jump at the junction. Context helps little, often hurts.");
+  wrap(s, 60, 395, "Neither number involved memory. If the benchmark happens to put templated datasets on the unseen side (new benchmarks tend to be) and diverse ones on the seen side (old web corpora are), CoDeC separates them with a high AUC while measuring only uniform vs diverse. The labels are lined up with the kind of data, so a score that reacts to kind looks like it reacts to membership.", 1160, { size: 16, lh: 21 });
+  R(s, 60, 485, 560, 80, C.warnbg, "none", 12); wrap(s, 76, 505, "Evidence it happens: Europarl, same source split into the part the model trained on and the part it did not: CoDeC .92–.97 vs .96–.98. Kind fixed → membership barely moves the score.", 530, { size: 14, lh: 18 });
+  R(s, 660, 485, 560, 80, C.okbg, "none", 12); wrap(s, 676, 505, "Lau's counter: kind can make help smaller; it cannot explain harm on the friendliest input (a seen, templated dataset with same-format context). Caveat: context can also hurt for non-memory reasons, e.g. our junction effect.", 530, { size: 14, lh: 18 });
+  msg(s, "Both can be true: a real memory effect may sit on top of a larger kind effect. Only a same-kind split can tell them apart.", "warn");
+}
+{ const s = slide(); head(s, { t: "Lau 2026: a black-box CoDeC, from a few tokens", who: "Lau, Pawlicki, Dubiński, Cygert 2026", venue: "arXiv 2611.30639", id: "" });
+  T(s, 90, 150, "the membership signal is sparse: check only the informative positions", { size: 19, fill: C.mute });
+  tokrow(s, 90, 190, ["Let", "x", "be", "the", "number", "of", "apples", "Janet", "sold", "at", "the", "market"].map((t, i) => ({ t, hl: [4, 7, 11].includes(i) })), { fs: 18, bars: false });
+  T(s, 90, 265, "does adding context change the model's top prediction there?", { size: 19, fill: C.mute });
+  hbars(s, 300, 310, [{ l: "LCS, per dataset", v: 0.952, col: C.acc, bold: true }, { l: "LCS, per document", v: 0.780, col: C.acc }, { l: "CoDeC gray-box, per document", v: 0.856, col: C.grey }, { l: "zlib, per document", v: 0.771, col: C.grey }], { w: 300, h: 30, gap: 10, max: 1, fs: 17, fmt: v => v.toFixed(3) });
+  bullets(s, 740, 160, ["LCS (their black-box method) needs no probabilities: it checks, at chosen positions, whether the model's top-1 prediction changes once context is added; \"context-induced information gain from targeted token discrepancies\". About 3× fewer queries than uniform positions.",
+    "\"Uncalibrated likelihood scores such as Loss and Min-K% conflate memorization with the intrinsic predictability of text.\"",
+    "Attribution caveat: their sentence \"models gain little from conditioning on already-memorized data\" restates CoDeC."], 480, { size: 18 });
+  msg(s, "CoDeC also works per document in text (≈ 0.86), close to our time-series dataset-level numbers.", "grey");
+}
+{ const s = slide(); head(s, { t: "The reliability gap: detectors that pass clean tests fail real audits", who: "Zarzecki, Dubiński, Cygert 2026", venue: "ECML PKDD", id: "arXiv 2606.03305" });
+  trio(s, ["An audit = one question \"did model M train on benchmark B?\" for a pair where the truth is known. They ran 335 audits: 25 models up to 27B (instruction-tuned, medical, Polish, frontier APIs) × three detector families.",
+      "Families: Dataset Inference (Maini: compare the suspect set with a known-unseen validation set), Post-Hoc Dataset Inference (look for the benchmark's trace in the model), CoDeC.",
+      "Count how many audits came out right, and look at why the others failed."],
+    ["201 of 335 audits right.", "Failure mode 1, shift: the validation set is never exactly the same kind of text as the benchmark. Dataset Inference's t-test fires on that difference → \"trained on it\" for benchmarks never seen (false positives).",
+      "Failure mode 2, scale: a benchmark is a few thousand items against trillions of training tokens; one pass leaves a trace too small for Post-Hoc DI → \"not trained on it\" when it was (false negatives).",
+      "CoDeC: GSM8K on OLMo 2, train vs test split: 1B .86 / .87, 7B .56 / .92, 13B .17 / .76 (the unseen split scores higher); scores fall with size; Europarl IID split flagged alike (.92–.97 vs .96–.98)."],
+    ["Our member and non-member datasets are our \"validation set\": they differ in kind → failure mode 1 is our risk.", "Our 43 datasets of ~1,000 windows are small against Chronos's corpus → failure mode 2 says our audit may have little power.", "CoDeC separates kinds reliably and memberships within a kind hardly at all: it matches our prefix-swap null result."]);
+  msg(s, "\"CoDeC is best interpreted as a coarse contamination indicator rather than a precise split-level detector.\"", "warn");
+}
+
+// ================================================================= ACT 5
+act("Act 5 · 2024–2026 · The critique and the clean benchmarks");
+{ const s = slide(); title(s, "Act 5 · 2024–2026", "Do these attacks measure memory at all?"); timeline(s, 330, ERAS, 3);
+  wrap(s, 90, 500, "Members and non-members in the popular benchmarks came from different time periods. A classifier that never looks at the model beats the attacks. On clean, same-distribution splits, most sample-level attacks are near chance, and the field rebuilds its benchmarks.", 1100, { size: 22, fill: C.mute }); }
+{ const s = slide(); title(s, "Words you will meet in this act");
+  const W = [["distribution shift", "the member and non-member collections differ in something other than membership: topic, date, style, length. Any of these can be picked up by a classifier."],
+    ["IID", "\"independent and identically distributed\": both collections drawn from the same pool, so nothing but membership separates them. The assumption every MIA evaluation needs."],
+    ["blind baseline", "a classifier that reads only the data, never the model. If it separates the two collections, the benchmark measures their difference, not memory."],
+    ["n-gram", "a run of n consecutive words. Benchmarks filter by n-gram overlap so that non-members do not share long runs with the training data."],
+    ["checkpoint", "a saved copy of the model at one step of training."],
+    ["statistical power", "the chance that a test detects an effect of a given size when it is really there. \"Nothing found\" with low power means nothing."],
+    ["t-test, p-value", "a test of whether two groups' averages differ more than chance would explain; the p-value is how often chance alone would produce such a difference."]];
+  W.forEach((w, i) => { const y = 145 + i * 66; R(s, 60, y, 1160, 56, i % 2 ? "#fff" : "#faf9f6", C.line, 10); T(s, 80, y + 28, w[0], { size: 18, weight: 700, fill: C.acc }); wrap(s, 300, y + 18, w[1], 900, { size: 15, lh: 19 }); });
+}
+{ const s = slide(); head(s, { t: "Do MIAs work on LLMs? Barely.", who: "Duan, Suri, Mireshghallah, Min, Shi, Zettlemoyer et al. 2024", venue: "COLM", id: "arXiv 2402.07841" });
+  T(s, 90, 150, "MIMIR: Pile train vs test, n-gram-filtered to be maximally similar", { size: 17, fill: C.mute });
+  T(s, 90, 195, "best AUC per setting, Pythia 160M–12B", { size: 20, weight: 700 });
+  hbars(s, 300, 225, [{ l: "most settings", v: 0.58, col: C.grey }, { l: "GitHub domain", v: 0.70, col: C.acc }, { l: "coin flip", v: 0.5, col: C.bar }], { w: 320, h: 30, gap: 10, max: 1, fs: 18, fmt: v => v.toFixed(2) });
+  L(s, 300 + 320 * 0.6, 220, 300 + 320 * 0.6, 345, C.bad, 2, "5 4"); T(s, 300 + 320 * 0.6 + 8, 225, "0.6", { size: 15, fill: C.bad });
+  wrap(s, 90, 380, "\"No single MIA or target model demonstrates attack AUC above 0.6, with the exception of GitHub domain.\" Reference attack on Wikipedia: .515 at 160M → .579 at 12B.", 560, { size: 18 });
+  bullets(s, 740, 160, ["Two causes: a huge dataset seen for few iterations, and a fuzzy boundary (near-duplicates make many \"non-members\" almost members). More passes over the data (epochs) raise MIA; removing duplicates lowers it; MIA peaks early in training.",
+    "A member edited by one token is classified as a non-member: exact membership is fragile.",
+    "Apparent success on WikiMIA comes from \"different temporal ranges\". Reference-model choice is \"challenging and largely empirical\".",
+    "About 270 citing papers in the notes; none contradicts the near-chance result."], 480, { size: 18 });
+  thesis(s, "explains why loss-type scores sit at chance on a big, once-seen corpus.");
+}
+{ const s = slide(); head(s, { t: "Blind baselines beat the attacks", who: "Das, Zhang, Tramèr 2024", venue: "IEEE SPW (DLSP) 2025 · DATA-FM @ ICLR 2025", id: "arXiv 2406.16201" });
+  // two paths
+  doc(s, 90, 180, 70, 90, C.ink, "candidate text");
+  arrow(s, 170, 200, 300, 200); model(s, 310, 170, 200, 60, "the model"); arrow(s, 510, 200, 600, 200); cbox(s, 610, 170, 200, 60, "MIA score", C.greybg);
+  arrow(s, 170, 250, 300, 330, C.bad); cbox(s, 310, 300, 420, 60, "word statistics of the text only", C.badbg, C.bad, 19); arrow(s, 730, 330, 820, 330, C.bad); cbox(s, 830, 300, 200, 60, "blind guess", C.badbg, C.bad);
+  T(s, 90, 400, "the blind guess, which never sees the model, wins on 8 published evaluation sets (text and vision)", { size: 19, fill: C.bad, weight: 600 });
+  wrap(s, 90, 450, "\"Existing evaluations thus tell us nothing about membership leakage of a foundation model's training data.\" Banaei 2026 adds: post-hoc sets differ in how surprising they are to the model, and \"when the difficulty axis is removed, little remains\".", 1100, { size: 19 });
+  thesis(s, "seen and unseen series differ in frequency, domain and smoothness; a model-free classifier on series features is a must-run control before trusting CoDeC's AUC.");
+  msg(s, "The blind baseline is now a required control.", "bad");
+}
+{ const s = slide(); head(s, { t: "\"Rushing nowhere\": the methodological checklist", who: "Meeus, Shilov, Jain, Faysse, Rei, de Montjoye 2025 (SoK)", venue: "IEEE SaTML", id: "arXiv 2406.17975" });
+  wrap(s, 90, 150, "A structured survey of 10+ LLM MIA methods. Most target sequence-level membership in \"post-hoc\" sets collected after the fact, and all such sets have strong distribution shift: a model-less bag-of-words classifier shows it in 6 of 6 datasets tested.", 1100, { size: 20 });
+  T(s, 90, 260, "\"A fundamental assumption in membership inference, i.e. the members and non-members are IID, does not hold.\"", { size: 19, italic: true, fill: C.mute });
+  T(s, 90, 315, "Recommended designs", { size: 21, weight: 700 });
+  const fixes = [["randomised train / test splits", "decide membership by coin flip inside one source"], ["canaries", "inject randomised unique sequences, at several repetition counts"], ["randomised fine-tuning", "continue training with a random half of a pool"], ["post-hoc controls", "if you must use collected sets, control for the shift"]];
+  fixes.forEach((f, i) => { const x = 90 + i * 280; R(s, x, 345, 260, 170, C.okbg, "none", 12); T(s, x + 16, 375, f[0], { size: 19, weight: 700, fill: C.ok }); wrap(s, x + 16, 410, f[1], 228, { size: 17 }); });
+  thesis(s, "randomised membership within one source (a \"model organism\") is the clean design it recommends.");
+  msg(s, "The field's checklist: fix the evaluation before building the next attack.", "ok");
+}
+{ const s = slide(); title(s, "Clean benchmarks, explained (1): the goal", "Members and non-members must come from the same pool, so that the only difference is whether the model trained on them");
+  R(s, 60, 150, 560, 380, C.badbg, "none", 14); T(s, 80, 180, "WikiMIA: a time split", { size: 22, weight: 700, fill: C.bad });
+  for (let i = 0; i < 4; i++) doc(s, 90 + i * 60, 210, 46, 58, C.m); T(s, 90, 295, "events before 2023 (members)", { size: 17, fill: C.m });
+  for (let i = 0; i < 4; i++) doc(s, 360 + i * 60, 210, 46, 58, C.nm); T(s, 360, 295, "events after 2023 (non-members)", { size: 17, fill: C.nm });
+  wrap(s, 80, 340, "A text classifier that only spots \"2023 events\" separates the two without ever querying the model. The sets differ in time, not only in membership.", 520, { size: 18 });
+  R(s, 660, 150, 560, 380, C.okbg, "none", 14); T(s, 680, 180, "A clean split: one pool", { size: 22, weight: 700, fill: C.ok });
+  const rnd = (seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647)(3);
+  for (let i = 0; i < 8; i++) doc(s, 690 + i * 62, 210, 46, 58, rnd() < 0.5 ? C.m : C.nm);
+  wrap(s, 690, 290, "same topics, dates and style; red or blue decided by the training process", 520, { size: 17, fill: C.mute, lh: 20 });
+  wrap(s, 680, 340, "Then nothing but memory can separate them. Three ways to get such a split: training order, checkpoints, controlled re-training.", 520, { size: 18 });
+  msg(s, "The question becomes answerable only when membership is the only difference.", "ok");
+}
+{ const s = slide(); title(s, "Clean benchmarks, explained (2): training order and checkpoints", "Open models such as Pythia and OLMo publish the exact order in which they read their shuffled data");
+  T(s, 90, 165, "the training run, step 0 → 100,000", { size: 19, fill: C.mute });
+  R(s, 90, 190, 1100, 50, C.mbg, "none", 8); R(s, 640, 190, 550, 50, C.nmbg, "none", 8);
+  T(s, 365, 215, "batches 1–50,000: already read", { anchor: "middle", size: 19, fill: C.m, weight: 700 }); T(s, 915, 215, "batches 50,001–100,000: not read yet", { anchor: "middle", size: 19, fill: C.nm, weight: 700 });
+  L(s, 640, 170, 640, 300, C.ink, 3, "7 5"); T(s, 640, 320, "checkpoint at step 50,000: the model as it was then", { anchor: "middle", size: 19, weight: 600 });
+  [0, 0.2, 0.4, 0.6, 0.8, 1].forEach(f => { dot(s, 90 + 1100 * f, 265, 8, f === 0.5 ? C.ink : C.bar); }); T(s, 90, 265, "", {}); T(s, 1190, 290, "saved checkpoints", { anchor: "end", size: 15, fill: C.mute });
+  bullets(s, 90, 370, ["Both halves come from the same shuffled corpus: no topic, date or style difference. Test the checkpoint on text from before and after its step.",
+    "Even cleaner: follow one piece of text across checkpoints, before and after the step that read it. The text never changes.",
+    "CheckMIABench (next slide) turns every open model with checkpoints and public data order into such a test bed."], 1100, { size: 20 });
+  thesis(s, "time-series models with released checkpoints and public corpora could get clean labels the same way.");
+}
+{ const s = slide(); title(s, "Clean benchmarks, explained (3): controlled re-training", "Train, or continue training, a model yourself and decide membership by coin flip");
+  T(s, 90, 160, "a pool of candidates", { size: 19, fill: C.mute }); for (let i = 0; i < 8; i++) doc(s, 90 + i * 60, 180, 46, 58, C.grey);
+  arrow(s, 580, 210, 660, 210); cbox(s, 670, 185, 180, 50, "coin flip", C.greybg);
+  arrow(s, 850, 195, 930, 170, C.m); cbox(s, 940, 145, 250, 50, "into the training data", C.mbg, C.m, 18);
+  arrow(s, 850, 225, 930, 250, C.nm); cbox(s, 940, 225, 250, 50, "kept out", C.nmbg, C.nm, 18);
+  const v = (x, t, b, ids) => { R(s, x, 310, 360, 200, "#fff", C.line, 12); T(s, x + 16, 338, t, { size: 20, weight: 700 }); wrap(s, x + 16, 372, b, 328, { size: 17 }); T(s, x + 16, 490, ids, { size: 15, fill: C.mute, italic: true }); };
+  v(60, "Randomised halves", "Same distribution by construction. Used by Duan's MIMIR idea at the item level, by Meeus's recommendations, and by the E4 / Q3 fine-tuning tests.", "Meeus 2025 · our E4, Q3");
+  v(460, "Planted copies (canaries)", "Insert chosen items 1, 10, 100 … times and see when they become detectable. Copyright Traps in text; Yang 2026 and TimeCanary for time series.", "Meeus 2024 · Yang 2026 · Han 2026");
+  v(860, "Counterfactual twin", "A second model trained identically but without the data: the perfect reference. Banaei 2026 re-ran a 50B-token stage of OLMo 2 this way.", "Banaei 2026");
+  T(s, 90, 548, "Cost: training order and checkpoints are free given an open model; re-training costs hours to days.", { size: 18, fill: C.mute });
+  thesis(s, "the main Chronos test (20 member datasets vs 23 others) is the WikiMIA kind; the 2026 twins and E4 / Q3 are the closest clean versions.");
+}
+{ const s = slide(); head(s, { t: "CheckMIABench: on a clean split, nothing beats 0.5", who: "Wang, Wang, Li, Neel 2026", venue: "arXiv 2606.17464", id: "" });
+  const x = 120, y = 160, w = 640, h = 320; axes(s, x, y, w, h, "model size (Pythia, OLMo)", "AUC", 46);
+  ["70M", "160M", "410M", "1B", "1.4B", "2.8B"].forEach((t, i) => T(s, x + 60 + i * 105, y + h + 18, t, { anchor: "middle", size: 15, fill: C.mute }));
+  L(s, x, y + h / 2, x + w, y + h / 2, C.bad, 3, "8 6"); T(s, x + w - 10, y + h / 2 - 40, "blind baseline 0.5", { anchor: "end", size: 17, fill: C.bad, weight: 600 });
+  const rnd = (seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647)(11);
+  for (let a = 0; a < 6; a++) for (let i = 0; i < 6; i++) dot(s, x + 60 + i * 105 + (rnd() - 0.5) * 30, y + h / 2 + (rnd() - 0.5) * 50 - (a === 0 && i === 0 ? 60 : 0), 6, a === 0 && i === 0 ? C.acc : C.grey);
+  T(s, x + 60, y + h / 2 - 85, "MoPe (a weight-perturbation attack), 70M: ≈ 2.5× above random, shrinks with size", { size: 14, fill: C.acc });
+  T(s, x + w / 2, y - 16, "a half-dozen published attacks, ReCaLL included", { anchor: "middle", size: 18, fill: C.mute });
+  bullets(s, 820, 160, ["Data seen before and after a fixed checkpoint come from the same distribution: any open model with intermediate checkpoints and public data becomes a shift-free testbed.",
+    "\"None of the attacks proposed achieve AUCs that are statistically significantly above the blind baseline of 0.5 across any model size from 70m to 2.8b.\"",
+    "Releases a modular attack library. CoDeC's dataset-level score is not tested."], 400, { size: 18 });
+  thesis(s, "it weakens the premise that \"text MIAs work near-perfectly\".");
+  msg(s, "Remove the shift by construction, and the sample-level signal is gone.", "bad");
+}
+{ const s = slide(); title(s, "Where does CoDeC stand after the critiques?", "No clean same-kind test exists; the one independent stress test says: much weaker than 99.9%");
+  R(s, 60, 150, 560, 330, "#fff", C.bad, 14); T(s, 80, 180, "Against the headline strength", { size: 20, weight: 700, fill: C.bad });
+  bullets(s, 80, 215, ["Zarzecki 2026: same-kind splits flagged alike; GSM8K test > train at 7B and 13B; scores fall with size.", "Its own benchmark is the confounded kind: \"unseen\" = published after training = different datasets; diverse unseen sets reach 60%.", "Even 2026: post-hoc evaluations are confounded by design; causal correction \"largely removes the signal\" for LLM MIAs.", "Our runs: prefix swap ≈ 0.5 on Chronos; the Con-ReCall placebo reaches 0.93–1.00 with no membership in it."], 520, { size: 15, gap: 4, lh: 19 });
+  R(s, 660, 150, 560, 330, "#fff", C.ok, 14); T(s, 680, 180, "In favour", { size: 20, weight: 700, fill: C.ok });
+  bullets(s, 680, 215, ["Lau 2026: works per document too (AUC 0.86), a black-box version reaches 0.95 per dataset, and a mechanism (induction heads) is proposed.", "Dataset-level aggregation is sound: Maini, Puerto and Banaei all find weak per-item signals become significant per collection, so sample-level \"chance\" results do not transfer automatically.", "Our text reproduction matched the paper's numbers: the effect is real on its own benchmark; the question is what it measures.", "scite: 4 citing papers, no contrasting ones. Thin, not vindicated: the field has not tested it yet."], 520, { size: 15, gap: 4, lh: 19 });
+  R(s, 60, 500, 1160, 70, C.accbg, "none", 12); wrap(s, 76, 522, "The test nobody ran: CoDeC on a training-order split (parts of a Pile subset read before checkpoint k = members, later parts = non-members), or inside Banaei's twin at collection level. Cheap for anyone with the checkpoints; it would also settle \"is text CoDeC really near-perfect\".", 1130, { size: 15, lh: 19 });
+  msg(s, "On the kind of benchmark where ours scores 0.73–0.82, text CoDeC scores 0.999; on clean benchmarks, nobody knows for either.", "acc");
+}
+{ const s = slide(); head(s, { t: "OLMo-Detect: with the confounders controlled, the ceiling is 0.68", who: "Shi, Xiang, Xu, Lau 2026", venue: "arXiv 2610.02986", id: "" });
+  trio(s, ["Take OLMo 2, a fully open model: training data, reading order and checkpoints are public for all three stages (pre-training, mid-training with curated math and code, post-training).",
+      "Build member and non-member sets of the same kind (aligned), and verify with infini-gram, a search index over the whole corpus, that the non-members never occur in it.",
+      "Run 15 unsupervised attacks (a score plus a threshold) and 3 supervised ones (a classifier trained on known members) at each stage.",
+      "Repeat on a deliberately shifted variant where the two sets are no longer aligned."],
+    ["Best attack: AUC 0.68, supervised or not. (Confounded benchmarks report 0.9+; the training-order split of the previous slide gives ≈ 0.5.)",
+      "Strongest at mid-training, because of the data there: \"curated math data (e.g., GSM8K) is considerably more detectable than other types\".",
+      "1B → 13B improves, then plateaus at 32B.",
+      "Shifted variant: AUCs move by up to 0.42; no unsupervised attack is robust to shift."],
+    ["Our text reference point, CoDeC on gsm8k, uses the most detectable data type: a best case, not a typical one.",
+      "The recipe we lack: same-kind non-members, verified absent from Chronos's corpus (Yang 2026's window counting is a start).",
+      "Do not extrapolate our 0.73 → 0.82 size trend: gains plateau."]);
+  msg(s, "Clean numbers are modest, and what the data is matters more than how big the model is.", "warn");
+}
+{ const s = slide(); head(s, { t: "Detectable only where it is confounded: exact copy counts", who: "Nik Khah 2026", venue: "arXiv 2609.10830", id: "" });
+  trio(s, ["Count, exactly, how often each sentence appears in the OLMo-2 and Pythia corpora (both open). Most sentences appear once; boilerplate and famous quotes appear thousands of times.",
+      "Score each sentence with both models and compare the two scores: fluency and quality are the same sentence either way, so they cancel; only the difference in exposure should remain.",
+      "Plot that remaining signal against the copy count, for five models from 1B to 13B.",
+      "Two extra probes: one-word-edited copies (the neighbour attack's idea), and non-member sets written in a different register (style)."],
+    ["Ordinary range, 1 to a few hundred copies: rank correlation ≈ −0.08 between score and copy count, i.e. no trace.",
+      "Above ≈ 1,000 copies the signal is strong, but those are famous sentences both corpora share: fame, not membership.",
+      "One-word edit: the model prefers the original by the same gap at 1 or 100 copies. The gap rewards the author's word choice, not memory.",
+      "Controls of a different register: AUC 0.83 → 0.94 with no change in what the model memorised."],
+    ["Relate our per-dataset scores to exposure (≈ 0.02 to ≈ 580 appearances per value across Chronos datasets). If the score tracks exposure, that is memory; if not, it is kind.",
+      "Choose non-member datasets of the same kind (domain, frequency, smoothness) as the members, or the AUC measures kind.",
+      "Our noisy-neighbour attack shares the one-word edit's weak point."]);
+  msg(s, "\"At the duplication levels ordinary text actually has … at most a faint trace of their own exposure.\"", "warn");
+}
+{ const s = slide(); head(s, { t: "The gold standard: a counterfactual twin of OLMo 2", who: "Banaei, Shahzad, Maguire Jr., Chiesa, Kostić 2026", venue: "arXiv 2610.41732", id: "" });
+  trio(s, ["Take OLMo 2 1B and its official mid-training stage (50B tokens).", "Pick 7,814 pairs of documents matched on domain and difficulty.",
+      "For each pair, flip a coin: one document goes into their re-run, the other stays only in the official run.",
+      "Re-run the stage with the same random seed. The official model is now the exact twin: identical except for the swapped documents.",
+      "Score every document with reference-free attacks, then with the twin as the reference (the ratio of the two models' likelihoods)."],
+    ["Reference-free attacks, pooled over domains: within 0.07 of chance.",
+      "With the exact twin: AUC 0.767 (CI 0.759–0.774), but TPR at 1% FPR only 3.8%; 8.8% with token standardisation; up to 31% with per-domain thresholds.",
+      "A reference trained with another seed recovers 92% of the twin's advantage; an older checkpoint lifts AUC only .519 → .603.",
+      "Collection level: 13 matched pairs give 80% power (an 80% chance of detecting the effect). Effect ≈ linear in exposure count; 89% survives post-training."],
+    ["Loss at chance on Chronos does not prove \"no memorisation\": the signal can exist and stay invisible without a matched reference.",
+      "Our closest twin: Chronos-2 vs chronos-2-synth, same recipe, synthetic data only. A matched reference, not an exact one.",
+      "The right scale is the collection: 13 pairs already have power; our 43 datasets are in that range."]);
+  msg(s, "A real membership effect can be invisible to reference-free scores. The reference must be closely matched.", "ok");
+}
+{ const s = slide(); head(s, { t: "Is it the attacks or the signal? The strongest attack, properly run", who: "Hayes, Shumailov, Choquette-Choo, Jagielski, Kaissis, Nasr et al. 2025", venue: "NeurIPS", id: "arXiv 2505.18773" });
+  trio(s, ["Train GPT-2-style models from 10M to 1B parameters on C4 text with the standard recipe (\"Chinchilla\": about 20 tokens per parameter, one pass).",
+      "Run LiRA properly: 64 IN and 64 OUT reference models per setting, over 4,000 models in all.",
+      "Vary the training regime (1 epoch vs 2 epochs on half the data) and the model size.",
+      "Retrain with different random seeds to see whether per-sample verdicts are stable."],
+    ["1 epoch: AUC 0.620. 2 epochs on half the data: 0.744. The regime matters more than anything else.",
+      "Size is not monotonic: 85M 0.699, 302M 0.689, 489M 0.547.",
+      "Across seeds, \"many per-sample decisions are statistically indistinguishable from a coin flip\".",
+      "Samples seen later in training and longer sequences are more vulnerable. MIA success does not mean the model can reproduce the sample."],
+    ["Our chance-level loss attacks are not only weak attacks: even the strongest attack finds limited signal under one-pass training.",
+      "All Chronos sizes were trained for the same number of steps, so size and data-per-parameter are tied: our rising AUC is not clean evidence for \"bigger leaks more\".",
+      "If we ever train from scratch (the model organism), vary epochs and seeds, not only size."]);
+  msg(s, "Weak signal, not only weak attacks: training regime (epochs, data size) matters more than model size.", "grey");
+}
+{ const s = slide(); head(s, { t: "Dataset inference: weak per item, strong per collection", who: "Maini, Jia, Papernot, Dziedzic 2024 (NeurIPS) · Puerto, Gubri, Yun, Oh 2025 (Findings NAACL)", venue: "arXiv 2406.06443 · arXiv 2411.00154", id: "" });
+  trio(s, ["Per document, compute many MIA scores (loss, zlib ratio, Min-K%, reference ratios, …): each a weak feature.",
+      "Take the suspect set and a validation set known to be unseen and of the same kind. Learn which combination of features separates them.",
+      "Aggregate over all documents of the suspect set and run a t-test: do the two sets' aggregated scores differ beyond chance?",
+      "Puerto 2025: do this at every scale, from n-grams to paragraphs, documents and whole collections."],
+    ["Pile train vs test subsets separated with p < 0.1 and no false positives; power grows with model size.",
+      "Per sentence: chance. Per collection: significant. \"Weak per item, strong per collection\" holds for pre-trained and fine-tuned LLMs.",
+      "Weak point (Zarzecki): if the validation set differs in kind from the suspect set, the t-test fires on the kind → false positives."],
+    ["CoDeC's dataset-level score lives in this family: our 43 datasets are collections of ~1,000 windows each.",
+      "Our non-member datasets play the validation set, and they differ in kind: exactly the weak point.",
+      "A same-source split (the 2026 twins) is the clean version of a validation set."]);
+  msg(s, "\"Weak per item, strong per collection\" looks like a general law of LLM membership.", "acc");
+}
+{ const s = slide(); head(s, { t: "If we ever probe hidden states: a cautionary tale", who: "Braun 2026 (Excess Separability)", venue: "arXiv 2608.12652", id: "" });
+  trio(s, ["Train a linear probe (a small classifier) on the model's internal activations to tell benchmark items the model trained on from clean ones.",
+      "Check the probe under a true null: cases with no contamination, to measure how often it cries wolf.",
+      "Fix: compare the probe's accuracy, layer by layer, with a placebo (the same analysis on data that cannot be contaminated) and a permutation null (the same analysis with the labels shuffled)."],
+    ["Naive readout: false-positive rate anywhere from 0.03 to 0.99 under a true null, depending on the size of the analyst's own control set.",
+      "The placebo correction is itself 1.3–1.6× more variable than the null.",
+      "The one significant result, p = 0.0075, became p = 0.0745 after correction and was withdrawn: \"No arm shows contamination.\""],
+    ["Review 2 proposes probing Chronos's hidden states for membership. This is its checklist: placebo, permutation null, whole datasets held out in cross-validation.",
+      "A model of honest negative reporting."]);
+  msg(s, "White-box signals bring their own statistics. A probe that separates is not yet evidence.", "grey");
+}
+
+// ================================================================= ACT 6
+act("Act 6 · Measuring honestly");
+{ const s = slide(); title(s, "Act 6 · 2020–2026", "The statistical toolkit: base rates, subgroups, causality, power, shift correction"); timeline(s, 330, ERAS, 4);
+  wrap(s, 90, 500, "Once the evaluations are in doubt, the field borrows from statistics: what a false-positive rate means under realistic base rates, who leaks, what \"memorisation\" means as a causal effect, and when \"nothing found\" means \"nothing there\".", 1100, { size: 22, fill: C.mute }); }
+{ const s = slide(); head(s, { t: "Base rates: 1% FPR can be a disaster", who: "Jayaraman, Wang, Knipmeyer, Gu, Evans 2020", venue: "arXiv 2005.10881", id: "" });
+  T(s, 90, 150, "1,000 candidates checked, only 1 is a member", { size: 20, weight: 600 });
+  for (let i = 0; i < 1000; i++) { const r = Math.floor(i / 50), c = i % 50; dot(s, 100 + c * 13, 185 + r * 13, 4.5, i === 517 ? C.m : (i % 100 === 7 ? C.bad : C.bar)); }
+  T(s, 760, 230, "● the one true member", { size: 18, fill: C.m, weight: 600 }); T(s, 760, 265, "● 10 false alarms at 1% FPR", { size: 18, fill: C.bad, weight: 600 });
+  T(s, 760, 300, "● correctly ignored", { size: 18, fill: C.mute });
+  wrap(s, 760, 350, "Of the 11 \"member\" guesses, at most 1 is right: precision (PPV) ≈ 9%. Accuracy and AUC hide this.", 440, { size: 19 });
+  bullets(s, 90, 470, ["Proposes a PPV-based metric and a threshold-selection procedure that follows the attacker's goal.",
+    "A new attack built on the idea that members sit near a local minimum of the loss, which prefigures Min-K%++'s \"mode\" idea."], 1100, { size: 18 });
+  msg(s, "Under realistic (skewed) priors, measure precision, not accuracy.", "warn");
+}
+{ const s = slide(); title(s, "Who leaks: subgroups and a power law", "Kulynych et al. 2021 (PETS 2022) · Tobaben, Ito, Jälkö, He, Honkela 2025 (NeurIPS)");
+  R(s, 60, 150, 540, 400, "#fff", C.line, 14); T(s, 80, 180, "Disparate vulnerability", { size: 22, weight: 700 }); T(s, 580, 182, "(illustrative numbers)", { anchor: "end", size: 13, fill: C.mute, italic: true });
+  hbars(s, 230, 220, [{ l: "group A", v: 0.55, col: C.grey }, { l: "group B", v: 0.62, col: C.grey }, { l: "group C", v: 0.88, col: C.bad, bold: true }, { l: "average", v: 0.68, col: C.acc }], { w: 300, h: 28, gap: 10, max: 1, fs: 17, fmt: v => "AUC " + v.toFixed(2) });
+  wrap(s, 80, 400, "Attacks can succeed much more on some subgroups; the average hides it. Naive per-group evaluation overestimates the disparity; they give a framework to estimate it reliably. Differential privacy bounds it, at a cost.", 500, { size: 17 });
+  R(s, 660, 150, 560, 400, "#fff", C.line, 14); T(s, 680, 180, "Vulnerability vs examples per class", { size: 22, weight: 700 });
+  const x = 720, y = 215, w = 440, h = 165; axes(s, x, y, w, h, "examples per class (log)", "advantage at fixed FPR");
+  const pts = []; for (let i = 0; i <= 50; i++) { const f = i / 50; pts.push([x + f * w, y + h - h * 0.9 * Math.pow(1 - f, 2.2) - 4]); } path(s, pts, C.acc, 4);
+  wrap(s, 680, 432, "Fine-tuned image models: vulnerability \"reduces according to a simple power law as the number of examples per class increases\" (power law: doubling the examples cuts vulnerability by a fixed factor). Holds for the most vulnerable points too, but protecting them needs very large datasets.", 520, { size: 15, lh: 19 });
+  thesis(s, "report per-dataset and per-domain AUCs; a \"rule\" for time series should be about data (exposure, distinctiveness, noise), not forecast accuracy.");
+}
+{ const s = slide(); head(s, { t: "Memorisation as a causal effect", who: "Even, Berenfeld, Bleistein, Cebere, Josse, Bellet 2026", venue: "arXiv 2602.02819", id: "" });
+  wrap(s, 90, 150, "Define memorisation as the effect of including a data point in training. Then the usual evaluation protocols are biased estimators, and corrected ones can be derived.", 1100, { size: 20 });
+  const reg = (x, t, body, bias, col) => { R(s, x, 230, 360, 270, "#fff", C.line, 14); T(s, x + 18, 260, t, { size: 21, weight: 700 }); wrap(s, x + 18, 300, body, 324, { size: 17 }); R(s, x + 18, 430, 324, 50, col === C.ok ? C.okbg : col === C.warn ? C.warnbg : C.badbg, "none", 8); T(s, x + 180, 455, bias, { anchor: "middle", size: 17, weight: 700, fill: col }); };
+  reg(60, "Multi-run", "Retrain many times with and without the point. Expensive, but it estimates the effect directly.", "unbiased, costly", C.ok);
+  reg(460, "One-run", "One training with randomised inclusion. Points included together interfere with each other.", "interference bias", C.warn);
+  reg(860, "Zero-run", "Post-hoc member / non-member sets. \"Confounded by distribution shift between member and non-member evaluation data.\"", "confounded", C.bad);
+  wrap(s, 90, 530, "On pretrained LLMs, in the authors' summary: \"causal correction largely removes the signal, indicating little true memorization\". Validated on pretrained and fine-tuned LLMs with consistency guarantees.", 1100, { size: 18 });
+  thesis(s, "the seen/unseen datasets form a zero-run design, the most confounded regime.");
+}
+{ const s = slide(); title(s, "Power and shift correction", "Shihab, Akter, Sharma 2026 · Yang, Pradhan, Chen, Kaski, Honkela 2026");
+  R(s, 60, 150, 560, 400, "#fff", C.line, 14); T(s, 80, 180, "When is contamination detectable?", { size: 22, weight: 700 });
+  cbox(s, 80, 210, 520, 60, "detectability  ∝  α · ρ · √m", C.accbg, C.acc, 26);
+  wrap(s, 80, 300, "α = share of the m benchmark items that was seen; ρ = how separable seen and clean behaviour are. Any scalar detector reduces to its \"efficacy\" (mean gap ÷ clean spread), estimable from controls before the audit. Frozen efficacy predicts held-out power (R² 0.83–0.98).", 520, { size: 17 });
+  hbars(s, 300, 430, [{ l: "verbatim", v: 1.01, col: C.acc, bold: true }, { l: "paraphrase", v: 0.70, col: C.grey }, { l: "surface edits", v: 0.44, col: C.grey }], { w: 250, h: 24, gap: 8, max: 1.1, fs: 15, fmt: v => v.toFixed(2) });
+  T(s, 80, 530, "planted contamination on Pythia-160m: detectability by kind of copy", { size: 15, fill: C.mute });
+  R(s, 660, 150, 560, 400, "#fff", C.line, 14); T(s, 680, 180, "Score transport for shifted non-members", { size: 22, weight: 700 });
+  bell(s, 820, 330, 180, 90, C.nm, "rgba(42,120,214,.15)"); T(s, 820, 350, "the non-members you have", { anchor: "middle", size: 14, fill: C.nm });
+  arrow(s, 900, 290, 1010, 290, C.acc, 3); T(s, 955, 272, "transport", { anchor: "middle", size: 15, fill: C.acc, weight: 700 });
+  bell(s, 1080, 330, 180, 90, C.acc, "rgba(47,91,211,.12)", 3); T(s, 1080, 350, "in-distribution estimate", { anchor: "middle", size: 14, fill: C.acc });
+  wrap(s, 680, 395, "\"Observational auditing\": no canaries, no retraining. Learn how data representations map to MIA scores on the out-of-distribution non-members, transport that map to the members' distribution, add a conservative correction for extrapolation error.", 520, { size: 16 });
+  thesis(s, "report what effect size the audit could detect; score transport could fix comparing different seen and unseen datasets.");
+  msg(s, "\"No evidence\" can mean \"clean\" or \"no power\". One of the first methods corrects for shift instead of only warning.", "acc");
+}
+{ const s = slide(); head(s, { t: "Recency mimics leakage: a clean treatment in a forecasting setting", who: "Zhang & Stadie 2026", venue: "TMLR", id: "arXiv 2608.02985" });
+  const x = 120, y = 160, w = 600, h = 280; axes(s, x, y, w, h, "time of the forecast question →", "forecast score");
+  L(s, x + w * 0.6, y, x + w * 0.6, y + h, C.ink, 3, "7 5"); T(s, x + w * 0.6, y - 16, "training cutoff", { anchor: "middle", size: 17, weight: 600 });
+  const pts = []; for (let i = 0; i <= 60; i++) { const f = i / 60; pts.push([x + f * w, y + h - h * (0.75 - 0.5 * Math.pow(Math.max(0, f - 0.6), 0.8) - (f < 0.6 ? 0 : 0.12))]); } path(s, pts, C.acc, 4);
+  T(s, x + w * 0.3, y + 60, "knows more about recent times: \"recency\"", { anchor: "middle", size: 16, fill: C.mute });
+  T(s, x + w * 0.62, y + h * 0.45, "jump at the cutoff = leakage", { size: 16, fill: C.bad, weight: 600 });
+  bullets(s, 780, 160, ["Backtests of LLM forecasters mix skill, recency and leakage. A plain before/after check flags 4 of 5 flagship models with gaps up to +0.061, but models legitimately know more near their cutoff.",
+    "Leakage becomes identifiable with a known cutoff (regression discontinuity: look for a jump exactly at the cutoff date) or a matched clean control (difference-in-differences: subtract the change a leak-free model shows). A control that is too weak overstates leakage (the \"weak-control trap\").",
+    "Validated by planting leakage in twin models: estimators recover the dose and return null on clean questions.",
+    "\"Leakage concentrates: it is large only where the outcome was surprising and absorbed, and vanishes on easy or obscure questions.\""], 440, { size: 17 });
+  thesis(s, "expect the membership signal on hard-but-structured windows, not on trivially easy ones.");
+}
+
+// ================================================================= CLOSE
+act("Close");
+{ const s = slide(); title(s, "What to remember");
+  const items = ["MIA is a hypothesis test about one bit; every attack is a score plus a threshold.", "Raw loss mixes \"easy\" with \"trained on\". The fix is calibration against a reference, and it works only as well as the reference is matched.",
+    "Overfitting is sufficient but not necessary; well-generalising models leak on outliers.", "Report TPR at low FPR next to AUC.",
+    "Many headline LLM results came from distribution shift; a blind baseline can beat them. On clean splits, sample-level attacks are near chance.",
+    "Weak per item can be strong per collection (dataset inference).", "Context-perturbation methods use the model without context as their own reference; CoDeC is a coarse dataset-level signal.",
+    "A null result means little without a power analysis; post-hoc (zero-run) evaluations are confounded by design."];
+  let y = 150; items.forEach((it, i) => { cbox(s, 60, y - 18, 40, 40, String(i + 1), C.accbg, C.acc, 19); y = wrap(s, 120, y, it, 1080, { size: 21 }) + 8; });
+}
+{ const s = slide(); title(s, "Open questions in this area");
+  bullets(s, 60, 160, ["Why does context hurt memorised data? Disrupted priors, induction-head copying, or \"no learning capacity left\": untested against each other.",
+    "How to get clean members and non-members for models with partly documented corpora: checkpoints, randomised injection, or score transport?",
+    "Does the size trend go up or down? MIA AUC tends to rise, CoDeC scores fall, strong attacks are non-monotonic.",
+    "How to aggregate token-level evidence when tokens are correlated: local windows, top-k positions, correlation-aware tests?",
+    "When do internal signals beat a well-calibrated output score, and how to test probes without artefacts?",
+    "Do any of these methods transfer to continuous, noisy data such as time series? No context-perturbation MIA on a TSFM existed before this thesis."], 1160, { size: 22, gap: 10 });
+}
+{ const s = slide(); title(s, "What this means for the thesis", "Where our Chronos results stand against the lessons of the chapter");
+  const rows = [["loss, Min-K%, zlib ≈ 0.5 on Chronos", "expected: once-seen corpus, loss mixes easy with seen (Duan, Yeom Thm 3)", C.ok, "fits"],
+    ["Min-K%++ 0.56–0.70 where loss ≈ 0.5", "self-calibration by the model's own spread recovers signal (Zhang 2025)", C.ok, "fits"],
+    ["CoDeC 0.73–0.82, rising with size", "a coarse dataset-level signal; text scores fall with size (Zarzecki, CoDeC App. A)", C.warn, "open"],
+    ["prefix swap ≈ 0.5", "ReCaLL / Con-ReCall's \"prefix membership matters\" does not carry over", C.warn, "differs"],
+    ["20 member vs 23 other datasets", "the WikiMIA kind: a zero-run design; run the blind baseline (Das, Even)", C.bad, "to do"],
+    ["2026 twins, E4 / Q3 fine-tuning", "the closest clean designs we have (Meeus, Banaei)", C.ok, "have"],
+    ["AUC only, 43 datasets", "add TPR at low FPR, intervals, and a power statement (LiRA, Shihab)", C.bad, "to do"]];
+  rows.forEach((r, i) => { const y = 150 + i * 62; R(s, 60, y, 1160, 54, i % 2 ? "#fff" : "#faf9f6", C.line, 10); T(s, 80, y + 27, r[0], { size: 19, weight: 700 }); T(s, 470, y + 27, r[1], { size: 17, fill: C.mute }); pill(s, 1090, y + 27, r[3], r[2] === C.ok ? C.okbg : r[2] === C.warn ? C.warnbg : C.badbg, r[2], 15); });
+}
+
+// ---------------------------------------------------------------- present mode
+const SLIDES = [...document.querySelectorAll("section > svg")];
+const stage = document.getElementById("stage"), count = document.getElementById("count");
+let cur = -1;
+function show(k) {
+  cur = Math.max(0, Math.min(SLIDES.length - 1, k));
+  stage.replaceChildren(SLIDES[cur].cloneNode(true)); count.textContent = `${cur + 1} / ${SLIDES.length}`; redraw();
+}
+function present(i) {
+  stage.classList.add("on"); document.body.classList.add("presenting"); show(i);
+  if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+}
+function stop() { closeMenu(); stage.classList.remove("on"); document.body.classList.remove("presenting"); cur = -1; if (document.fullscreenElement) document.exitFullscreen(); }
+SLIDES.forEach((svg, i) => svg.addEventListener("click", () => present(i)));
+// drawing: the mouse draws in red; each slide keeps its drawing while moving (in memory only); Clear empties the current slide
+const ink = document.getElementById("ink"), pen = ink.getContext("2d"), clearBtn = document.getElementById("clear");
+const DRAWN = {}; let stroke = null;
+function line(pts) {
+  pen.strokeStyle = "#e0241b"; pen.lineWidth = 4; pen.lineCap = pen.lineJoin = "round"; pen.beginPath();
+  pts.forEach(([x, y], k) => k ? pen.lineTo(x * innerWidth, y * innerHeight) : pen.moveTo(x * innerWidth, y * innerHeight));
+  if (pts.length === 1) pen.lineTo(pts[0][0] * innerWidth + 0.1, pts[0][1] * innerHeight);
+  pen.stroke();
+}
+function redraw() { pen.clearRect(0, 0, innerWidth, innerHeight); if (cur >= 0) (DRAWN[cur] || []).forEach(line); }
+function sizeInk() { const r = devicePixelRatio || 1; ink.width = innerWidth * r; ink.height = innerHeight * r; pen.setTransform(r, 0, 0, r, 0, 0); redraw(); }
+const menu = document.getElementById("menu"), closeMenu = () => menu.classList.remove("on");
+ink.addEventListener("contextmenu", e => {
+  if (cur < 0) return;
+  if (menu.classList.contains("on")) { closeMenu(); return; }
+  e.preventDefault(); menu.classList.add("on");
+  menu.style.left = Math.min(e.clientX, innerWidth - menu.offsetWidth - 8) + "px"; menu.style.top = Math.min(e.clientY, innerHeight - menu.offsetHeight - 8) + "px";
+});
+menu.addEventListener("contextmenu", closeMenu);
+menu.addEventListener("click", e => { if (e.target.closest("button")) { closeMenu(); clearBtn.click(); } });
+ink.addEventListener("pointerdown", e => {
+  if (menu.classList.contains("on")) { closeMenu(); if (e.button !== 0) return; }
+  if (cur < 0 || e.button !== 0) return;
+  ink.setPointerCapture(e.pointerId);
+  stroke = [[e.clientX / innerWidth, e.clientY / innerHeight]]; (DRAWN[cur] ||= []).push(stroke); line(stroke);
+});
+ink.addEventListener("pointermove", e => { if (!stroke) return; stroke.push([e.clientX / innerWidth, e.clientY / innerHeight]); line(stroke.slice(-2)); });
+for (const t of ["pointerup", "pointercancel"]) ink.addEventListener(t, () => { stroke = null; });
+clearBtn.addEventListener("click", () => { if (cur >= 0) { DRAWN[cur] = []; redraw(); } });
+addEventListener("resize", sizeInk); sizeInk();
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && cur >= 0) stop(); });
+document.addEventListener("keydown", e => {
+  if (cur < 0) { if (e.key === "p" || e.key === "P") present(0); return; }
+  if (e.key !== "Escape") closeMenu();
+  const next = ["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"], prev = ["ArrowLeft", "ArrowUp", "PageUp"];
+  if (next.includes(e.key)) { show(cur + 1); e.preventDefault(); }
+  else if (prev.includes(e.key)) { show(cur - 1); e.preventDefault(); }
+  else if (e.key === "Home") show(0); else if (e.key === "End") show(SLIDES.length - 1);
+  else if (e.key === "Backspace" || e.key === "Delete") { clearBtn.click(); e.preventDefault(); }
+  else if (e.key === "Escape") stop();
+});
+if (/^#\d+$/.test(location.hash)) present(+location.hash.slice(1) - 1);     // #12 opens slide 12 directly
+</script>
+</body>
+</html>

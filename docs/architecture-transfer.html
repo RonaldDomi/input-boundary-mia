@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture Transfer Study</title>
+<style>
+:root { --page:#f7f6f2; --surface:#fcfcfb; --card:#ffffff; --text:#0b0b0b; --text2:#52514e; --muted:#7a7972; --line:#e1e0d9;
+  --accent:#2a78d6; --tint:#eef3fa; --ok:#1f7a3f; --ok-bg:#e6f3ea; --mix:#9a6700; --mix-bg:#fdf3dc; --no:#b3261e; --no-bg:#fbeae8; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme:dark; --page:#141413; --surface:#1a1a19; --card:#1e1e1d;
+  --text:#ffffff; --text2:#c3c2b7; --muted:#9a998f; --line:#2c2c2a; --accent:#5aa0f0; --tint:#1d2836; --ok:#5cc27f; --ok-bg:#16301f;
+  --mix:#f0b93a; --mix-bg:#2e2510; --no:#ee7d72; --no-bg:#3a1d1a; } }
+:root[data-theme="dark"] { color-scheme:dark; --page:#141413; --surface:#1a1a19; --card:#1e1e1d; --text:#ffffff; --text2:#c3c2b7;
+  --muted:#9a998f; --line:#2c2c2a; --accent:#5aa0f0; --tint:#1d2836; --ok:#5cc27f; --ok-bg:#16301f; --mix:#f0b93a; --mix-bg:#2e2510; --no:#ee7d72; --no-bg:#3a1d1a; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--text); font:15.5px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif; }
+main { max-width:1000px; margin:0 auto; padding:28px 16px 70px; }
+h1 { font-size:1.7rem; margin:0 0 4px; line-height:1.25; } .sub { color:var(--text2); margin:0 0 18px; font-size:0.93rem; }
+h2 { font-size:1.25rem; margin:0 0 8px; } h3 { font-size:1.02rem; margin:14px 0 6px; } p, li { max-width:88ch; }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px 22px; margin:14px 0; }
+.key { border-left:4px solid var(--accent); background:var(--tint); }
+.note { color:var(--text2); font-size:0.88rem; }
+.scroll { overflow-x:auto; }
+table { border-collapse:collapse; font-size:0.86rem; width:100%; }
+th, td { padding:6px 9px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+th { color:var(--text2); font-weight:600; font-size:0.78rem; }
+td.q { color:var(--text2); font-style:italic; }
+.v { display:inline-block; font-size:0.74rem; font-weight:700; padding:1px 8px; border-radius:999px; white-space:nowrap; }
+.v.ok { color:var(--ok); background:var(--ok-bg); } .v.mix { color:var(--mix); background:var(--mix-bg); } .v.no { color:var(--no); background:var(--no-bg); } .v.na { color:var(--muted); border:1px solid var(--line); }
+.h { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.h .card { margin:0; }
+code { font:0.82rem ui-monospace,Menlo,monospace; color:var(--text2); }
+a { color:var(--accent); }
+ol.steps li { margin:4px 0; }
+.links li { margin:3px 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>Does one architecture speak for the modality? A study of transfer across LLMs and TSFMs</h1>
+<p class="sub">7 December 2026 · three evidence passes (two scite literature passes, one read of all our outputs) · for the thesis on membership inference in time-series foundation models</p>
+
+<div class="card key">
+<h2>Question and hypotheses</h2>
+<p><b>Ronald's question.</b> "A lot of work is done on LLMs, but I suspect their architectures were close enough that the research can transfer. Can this also be the case for TSFMs? I think they have more different architectures, and by focusing on Chronos-2 I think I'm not saying much when it comes to the analysis of text vs TS."</p>
+<p>Formalised as two hypotheses:</p>
+<ul>
+<li><b>H1.</b> Membership-inference and memorisation findings on LLMs transfer across LLM families <i>because the architectures are close</i>.</li>
+<li><b>H2.</b> TSFM architectures are more diverse, so a result on one TSFM (Chronos-T5 or Chronos-2) says little about the modality (text vs time series).</li>
+</ul>
+<p><b>Verdict in one line.</b> H1 holds for the transfer, not for the reason: text results transfer across <i>backbones</i> while every other axis was held fixed, and they break exactly on the objective, the tokeniser and the data regime. H2 is right about the field and wrong about the axis: TSFMs are diverse in objective, tokeniser and data (the axes that break transfer), not mainly in backbone; for our main detection claim the worry is already answered by four agreeing architectures and one counterexample; it bites on the faithful-CoDeC set-up and the mechanism work, which are Chronos-T5 only.</p>
+</div>
+
+<div class="card">
+<h2>Method</h2>
+<ol class="steps">
+<li><b>Pass 1, text side</b> (scite): every multi-family MIA / memorisation paper we could find, plus every paper where architecture, objective, tokeniser, sparsity or data regime changed the result. 23 DOIs verified, none retracted. Notes: <a href="litreview/transfer_llm.md">litreview/transfer_llm.md</a>.</li>
+<li><b>Pass 2, time-series side</b> (scite): a 20-model architecture-axes table, 25 cross-model behaviour comparisons, and which axes the evidence says matter. 45 DOIs verified. Notes: <a href="litreview/transfer_tsfm.md">litreview/transfer_tsfm.md</a>.</li>
+<li><b>Pass 3, our own outputs</b>: every per-model number in the repo (PM1, TW1–6, Q1–Q4, NH1–2, prefix and swap jobs), sorted by set-up, with the case for and against the worry. Notes: <a href="litreview/transfer_ours.md">litreview/transfer_ours.md</a>.</li>
+<li>Synthesis in a chat discussion with Ronald (reproduced in §8) and six slides at the end of the chapter 3 deck: <a href="timeseries-story.html#48">timeseries-story.html, slides 48–53</a>.</li>
+</ol>
+<p class="note">Caveats on sources: most quotes in passes 1 and 2 come from abstracts or arXiv HTML, marked [abs] / [HTML-WF] in the notes; re-read the PDF before quoting in the thesis. Our own numbers come from several label sets and dataset lists; the notes say which.</p>
+</div>
+
+<div class="card">
+<h2>1 · Definitions: the axes a result can cross</h2>
+<div class="scroll"><table>
+<tr><th>axis</th><th>levels in text LLMs studied for MIA</th><th>levels in TSFMs</th></tr>
+<tr><td><b>backbone</b> (sequence mixer)</td><td>softmax attention (Pythia, GPT-Neo, LLaMA, OLMo), linear-attention RNN (RWKV-4), selective SSM (Mamba), hybrid (Nemotron-H), MoE</td><td>T5 encoder-decoder (Chronos-T5, Bolt), encoder-only (Chronos-2/3), decoder-only (TimesFM, Toto, Moirai 2.0, Sundial), masked encoder (Moirai 1), xLSTM (TiRex), MoE (Time-MoE, Moirai-MoE)</td></tr>
+<tr><td><b>tokenisation</b></td><td>subword BPE / SentencePiece, 32k–50k vocabulary, in every paper</td><td>one value = one of 4,096 bins (Chronos-T5); patches of 16 / 32 / multi-size (Bolt, Chronos-2, TimesFM, Moirai, TiRex); dynamic patches (Kairos); lags (Lag-Llama); digits (LLMTime)</td></tr>
+<tr><td><b>objective / output</b></td><td>next-token cross-entropy over a categorical, in every paper (T5's span corruption is the one exception, and the one break)</td><td>cross-entropy over bins (Chronos-T5); quantile / pinball loss (Bolt, Chronos-2/3, TiRex, Moirai 2.0, Toto 2.0); NLL of a mixture (Moirai 1, Toto 1.0); Student-t NLL (Lag-Llama); MSE (TimesFM); flow matching (Sundial)</td></tr>
+<tr><td><b>normalisation</b></td><td>none (discrete tokens)</td><td>whole-context mean |value| (Chronos-T5), first patch (TimesFM), per-series mean/std + arcsinh (Chronos-2), first 30% (Moirai 2.0), z-score (TiRex, Moirai 1), median/IQR (Lag-Llama)</td></tr>
+<tr><td><b>context mechanism</b></td><td>plain concatenation, in every paper</td><td>gluing (Chronos-T5, Bolt, TimesFM, TiRex), learned separator (TimesFM-ICF), group attention (Chronos-2/3), variate mixer (TiRex-2), any-variate attention (Moirai)</td></tr>
+<tr><td><b>data regime</b></td><td>web-scale corpus, about one pass, often deduplicated (Pile, C4, Dolma)</td><td>public archives with uneven exposure (Chronos: ≈ 0.02 to ≈ 580 appearances per value), TSMixup / KernelSynth / multivariatizer synthetic shares, private telemetry (Toto), random time offsets (Toto)</td></tr>
+<tr><td><b>set-up</b> (ours)</td><td>context then target, no own history (CoDeC)</td><td>A: prefix + 128 values of own history; B: no own history (CoDeC as on text)</td></tr>
+</table></div>
+</div>
+
+<div class="card">
+<h2>2 · Text: transfer across backbones (H1, the transfer)</h2>
+<div class="scroll"><table>
+<tr><th>finding</th><th>families</th><th>consistent?</th><th>source · quote</th></tr>
+<tr><td>Reference-free MIAs barely beat chance on Pile-trained models; same trend with size and domain</td><td>Pythia, Pythia-dedup, GPT-Neo, OLMo, Datablations, SILO</td><td><span class="v ok">yes</span></td><td class="q">Duan 2024 (2402.07841): "MIAs barely outperform random guessing for most settings across varying LLM sizes and domains."</td></tr>
+<tr><td>Min-K% beats loss / zlib / neighbours on every model</td><td>LLaMA 7–65B, GPT-NeoX, OPT, Pythia, GPT-Neo</td><td><span class="v ok">yes</span></td><td class="q">Shi 2024 (2310.16789): "consistently outperforms all baseline methods across diverse target language models"</td></tr>
+<tr><td>Min-K%++ ranking holds on a state-space model</td><td>Pythia, LLaMA, OPT, GPT-NeoX, <b>Mamba-1.4B</b></td><td><span class="v ok">yes, non-transformer</span></td><td class="q">Zhang 2025 (2404.02936): "agnostic to models … also decently outperforms others on the new state space-based architecture, Mamba"</td></tr>
+<tr><td>CoDeC ≈ 100% on all 13 models incl. an RNN and a Mamba hybrid</td><td>Pythia, GPT-Neo, <b>RWKV-4</b>, OLMo, Nemotron, <b>Nemotron-H</b></td><td><span class="v ok">yes</span></td><td class="q">Zawalski 2025 (2510.27055): "Those models cover transformers, RNNs, and hybrid mamba-transformer architectures."; RWKV-4 100.0 / 100.0 / 99.6%</td></tr>
+<tr><td>On a clean checkpoint split no attack beats 0.5, on either family</td><td>Pythia 70M–2.8B, OLMo 7B</td><td><span class="v ok">yes (both at chance)</span></td><td class="q">CheckMIABench (2606.17464): "None of the attacks … statistically significantly above the blind baseline of 0.5"</td></tr>
+<tr><td>Log-linear memorisation vs size holds in every family; the amount does not</td><td>GPT-Neo, T5, OPT</td><td><span class="v mix">trends yes, magnitudes no</span></td><td class="q">Carlini 2023 (2202.07646): "nearly identical scaling trends … the effect size is orders-of-magnitude smaller" (OPT)</td></tr>
+</table></div>
+<p class="note">Reading: the qualitative picture is the same for every family, including RWKV-4, Mamba and Nemotron-H. The backbone is not what makes text results portable.</p>
+</div>
+
+<div class="card">
+<h2>3 · Text: where transfer breaks (H1, the reason)</h2>
+<div class="scroll"><table>
+<tr><th>axis</th><th>effect</th><th>source · quote</th></tr>
+<tr><td><b>objective</b> (masked vs causal)</td><td>≈ 10× less extractable memorisation at matched size; different training dynamics</td><td class="q">Carlini 2023 §5.1: "an order of magnitude less data in masked models … T5-XL … 3.5% … GPT-Neo 2.7B … 53.6%"; Tirumala 2022 (2205.10770): no phase transition for masked LMs</td></tr>
+<tr><td><b>objective</b> (needs a different attack)</td><td>score-only MIA looked weak on masked LMs; a likelihood-ratio attack with a reference MLM gives AUC 0.90: the "more private" conclusion was an attack artefact</td><td class="q">Mireshghallah 2022 (2203.03929): "improves the AUC of prior membership inference attacks from 0.66 to an alarmingly high 0.90"</td></tr>
+<tr><td><b>tokeniser</b> (BPE vocabulary size)</td><td>more merges → more memorisation, higher MIA AUC, for causal, masked and encoder models</td><td class="q">Kharitonov 2021 (2110.02782): "a strong and monotonic influence of the BPE vocabulary size on how successful Transformer models are at memorizing training data"</td></tr>
+<tr><td><b>data regime</b> (dedup, epochs)</td><td>dedup lowers MIA; more effective epochs raise it</td><td class="q">Duan 2024: "Increasing the number of effective epochs corresponds to an increase in attack performance."</td></tr>
+<tr><td><b>sparsity</b> (MoE)</td><td>more experts at fixed active parameters → more memorisation; routing side channels with no dense analogue</td><td class="q">Jelassi 2024 (2410.19034); Hayes 2024 (2410.22884, abstract)</td></tr>
+<tr><td><b>backbone</b> (attention vs SSM)</td><td>SSMs copy from context much worse, yet CoDeC and Min-K%++ still work on them: the membership signal survives weaker copying</td><td class="q">Jelassi 2024 (2402.01032): "transformer models dramatically outperform state space models at copying and retrieving information from context"</td></tr>
+<tr><td><b>positional encoding</b></td><td>no paper found</td><td><span class="v na">open gap</span></td></tr>
+</table></div>
+<p><b>What every studied text family shared:</b> next-token cross-entropy over a discrete vocabulary (so the per-token log-prob is defined identically everywhere, which is why loss, Min-K%, zlib and CoDeC run unchanged); subword BPE in the 32k–50k range; a web-scale corpus seen about once; causal left-to-right conditioning. Duan attributes the near-chance result to the data regime; Carlini attributes the one big difference to the objective. Nobody attributes anything to the attention block.</p>
+</div>
+
+<div class="card">
+<h2>4 · Time series: what agrees and what differs across TSFMs (H2, the field)</h2>
+<div class="h">
+<div class="card"><h3><span class="v ok">agrees across backbones</span></h3>
+<ul>
+<li>Scaling laws: encoder vs decoder "nearly identical scalability" (Yao 2410.12360); "architectural details … minimal effect" (Edwards 2405.13867); one law over 21 checkpoints predicts a held-out Toto-2.0 to ≈ 1% (Dai 2610.05269).</li>
+<li>Coarse internals: redundant middle layers "consistent across several leading TSFMs with diverse architectures" (Bao 2602.01605, 6 models, 3 backbones); block-structured representations in MOMENT, Chronos, Moirai (Wiliński 2409.12915).</li>
+<li>Where a memorisation trace exists at all, the same loss-based detectors find it (Yang 2611.35071: AUROC ≥ 0.99 at 320 planted exposures).</li>
+</ul></div>
+<div class="card"><h3><span class="v no">differs, along objective / tokeniser</span></h3>
+<ul>
+<li>In-context style: only Chronos (bins + CE) parrots; "TimeMoE and TimesFM are trained using mean squared error loss. These models lose diversity and regress to the mean" (Zhang &amp; Gilpin 2505.11349). Controlled Chronos vs Bolt: CE "can settle on a mode", L1/L2 "regress to the mean or median"; bins give an "angular bias", continuous embeddings a "norm bias" (Yu 2510.19236).</li>
+<li>Memorisation trace: planted copies visible in TimesFM at 10 exposures, Chronos-46M at 20–40, "Moirai small shows nothing at any dose … its mixture likelihood may not expose the trace"; only TimesFM detects near-duplicates, "point-forecast loss may be why" (Yang 2026).</li>
+<li>Covariate use: TimesFM-2.5 and TabPFN-TS "memoryless"; Chronos-2 attenuates (0.33–0.80 of the true effect), "mainly a deficit of the pretraining prior" (Won 2610.08118).</li>
+</ul></div>
+</div>
+<p><b>Gaps the pass found:</b> no paper runs one membership or contamination probe across TSFMs with per-model numbers that isolate the architecture (TSFMAudit pools six models; Yang's families differ in data and schedule too); normalisation × memorisation: nothing; recurrent TSFMs never probed mechanistically; quantile-trained models have no likelihood, so every score must be redefined and the quantile-space analogue is untested; Chronos-3 has no paper. The closest natural controlled pair is Chronos-T5 → Chronos-2.</p>
+</div>
+
+<div class="card">
+<h2>5 · Our own evidence (H2, the thesis)</h2>
+<p>Everything we have falls into two set-ups. <b>Set-up A</b>: prefix (384) + the target's own history (128) → 64 future values; share of targets hurt by the prefix; run on 7 families, ≈ 18 checkpoints (PM1, TW1–6, Q1–4, E2–6). <b>Set-up B</b>: CoDeC as on text, no own history; run on Chronos-T5 only (NH1–2, swap, ReCaLL / Con-ReCall, target-alone baselines).</p>
+<div class="scroll"><table>
+<tr><th>finding (set-up A)</th><th>Chronos-T5<br><span class="note">bins · CE · enc-dec</span></th><th>Chronos-Bolt<br><span class="note">patches · quantile · enc-dec</span></th><th>Chronos-2<br><span class="note">patches · quantile · encoder + group attn</span></th><th>TimesFM-2.5<br><span class="note">patches · quantile · decoder</span></th><th>TiRex<br><span class="note">patches · quantile · xLSTM</span></th><th>Moirai-1<br><span class="note">patches · NLL mixture · masked encoder</span></th></tr>
+<tr><td>prefix share score &gt; loss</td><td>0.79–0.89 vs 0.54</td><td>0.74–0.78 vs 0.68</td><td>0.75–0.82 vs 0.59–0.64</td><td>0.63–0.77 vs 0.52–0.54</td><td>0.72–0.76 vs 0.68–0.70</td><td><span class="v no">no</span> 0.44–0.51 vs 0.60</td></tr>
+<tr><td>any prefix works as well as same-dataset (help term ≈ 0)</td><td>yes, all sizes</td><td>–</td><td>yes: 0.50 in every form</td><td>yes: noise 0.75, other 0.74</td><td>yes: synthetic 0.76</td><td>n/a</td></tr>
+<tr><td>IAAFT surrogate removes the seen advantage</td><td>0.86</td><td>–</td><td>0.73</td><td>0.70</td><td>0.71</td><td>0.25</td></tr>
+<tr><td>randomised fine-tune raises the score</td><td>+0.20, p 0.001</td><td>–</td><td>+0.12, p 0.012</td><td>–</td><td>–</td><td>–</td></tr>
+<tr><td>Con-ReCall fails</td><td>0.53</td><td>–</td><td>0.62</td><td>0.34</td><td>0.43</td><td>0.36</td></tr>
+<tr><td>twin (same recipe, other data) separates</td><td>–</td><td>–</td><td>0.77–0.80 vs Synth</td><td>–</td><td>0.76–0.83 vs 1.1</td><td>–</td></tr>
+<tr><td>fresh 2026 sources false-alarm</td><td>2/3</td><td>3/3</td><td>2/3</td><td>0/3</td><td>3/3</td><td>3/3</td></tr>
+</table></div>
+<p class="note">Numbers from PM1 (seeds 3–4) and TW6 with each model's own labels; the 10-model figure uses Chronos labels for 9 models and is superseded. Caveats: "loss at chance" is not universal (TiRex 0.68–0.70, TimesFM-2.0 0.79–0.86); the model-free blind baseline on dataset features is at chance for Chronos-2 and TimesFM (0.42, 0.17 leave-one-out); on TSFMAudit's name-labelled pool our score is at chance for Bolt, TiRex and TimesFM-2.0.</p>
+<p><b>Reading.</b> The core detection claim and its three controls hold on four architectures spanning bins/patches, CE/quantile, enc-dec/encoder/decoder/recurrent, gluing/group attention, and fail on one. The surrogate result is pre-registered, pooled p &lt; 0.001, four models from three labs. That is more architectural coverage than any text MIA paper has.</p>
+</div>
+
+<div class="card">
+<h2>6 · Where the worry bites: what is Chronos-T5-only today</h2>
+<ul>
+<li><b>Everything in set-up B.</b> NH2 0.73–0.82 without own history; the fact that the separation appears only under independent scaling (S5 0.68 vs S1–S4 ≈ 0.5): S1–S5 are five ways of handling Chronos's mean-abs scaling and bin tokeniser, which a patch model does not have. Also the prefix-swap null, the faithful-ReCaLL null, the Con-ReCall placebo, the n.s. E4 without history, the target-alone baselines.</li>
+<li><b>The bookkeeping term.</b> "Token prob = density × bin width, width = 0.0073 × scale" is a statement about Chronos's tokeniser; quantile models have a different bookkeeping problem (native scaling makes mean Δ explode; only the share survives). The existence of a bookkeeping problem is modality; its size and cure are architecture.</li>
+<li><b>Mechanism.</b> Sharpness over 4,096 bins (E5), copying (+1.85 nats), the first-value jump, the size trend (two families, one of them a single step). Zhang &amp; Gilpin: Chronos parrots most; MSE- and quantile-trained models regress to the mean, so the "misled by look-alike context" story may not hold on Bolt, TiRex, TimesFM.</li>
+</ul>
+<h3>Review explanations re-classified</h3>
+<div class="scroll"><table>
+<tr><th>condition (review 2)</th><th>stated as</th><th>actually depends on</th><th>status across our models</th></tr>
+<tr><td>1 · room</td><td>modality (log T saturation vs power law)</td><td>also the set-up (own history identifies the process) and the context mechanism</td><td>untested without own history except on T5</td></tr>
+<tr><td>2 · usability</td><td>modality-ish ("trained on single series")</td><td>training recipe / architecture</td><td>tested: help term 0.50 on Chronos-2 too; this one did <i>not</i> turn out to be architecture</td></tr>
+<tr><td>3 · signal vs noise</td><td>modality</td><td>noise floor is modality; the bin-width part is the Chronos tokeniser</td><td>not separated anywhere yet</td></tr>
+<tr><td>4 · bookkeeping</td><td>modality ("time series are rescaled")</td><td>architecture: whole-context mean / first patch / per series / first 30%</td><td>handled per model by a different convention</td></tr>
+</table></div>
+<p class="note">Of review 1's ideas, A2 (size) and A3 (tokens per parameter, repetition, augmentation) are recipe variables; A4 (gluing, rescaling) is architecture by its own description; only A1's first half (noise swamps raw likelihood), B1 and C are clean modality statements.</p>
+</div>
+
+<div class="card key">
+<h2>7 · Decision: rule, factor table, replication set, next steps</h2>
+<p><b>Writing rule.</b> A sentence may say "time-series foundation models" only if the evidence it rests on spans at least three backbones and two levels of tokenisation or objective with the same sign. Otherwise it says "Chronos-T5" or "the Chronos family". Every claim names the factor it depends on and the model pair that isolates it.</p>
+<div class="scroll"><table>
+<tr><th>factor</th><th>pair that isolates it</th><th>exists?</th></tr>
+<tr><td>data regime (exposure, repetition, augmentation, real vs synthetic)</td><td>Chronos-2 vs Chronos-2-Synth; TiRex 1.0 vs 1.1; TiRex-2 -zs vs -gp; E4 / Q3 randomised exposure; size ladders</td><td><span class="v ok">yes (A)</span>; TiRex-2 twin AUC not yet computed</td></tr>
+<tr><td>tokenisation (bins vs patches)</td><td>Chronos-T5 vs Chronos-Bolt (same T5 backbone and lab; objective changes too)</td><td><span class="v mix">yes, Chronos labels only</span></td></tr>
+<tr><td>objective / output (CE over bins vs quantile vs NLL)</td><td>one model, two scores: Chronos-T5's categorical gives both a log-prob and a quantile loss; Moirai already has both (both fail)</td><td><span class="v mix">partly</span>; needs the full categorical</td></tr>
+<tr><td>backbone</td><td>Chronos-2 vs TimesFM-2.5 vs TiRex: all patches + quantiles</td><td><span class="v ok">yes (A)</span></td></tr>
+<tr><td>context mechanism (gluing / separator / group attention)</td><td>within Chronos-2: prefix vs group rows vs covariates</td><td><span class="v ok">yes (A)</span></td></tr>
+<tr><td>normalisation / bookkeeping</td><td>within model: S1–S5 (T5); shared / matched / native (quantile models)</td><td><span class="v ok">yes</span></td></tr>
+<tr><td>set-up (own history or not)</td><td>T5 only: 0.79–0.89 (A) vs 0.73–0.82 (B, S5) vs ≈ 0.5 (B, S1–S4)</td><td><span class="v no">B exists only for T5</span></td></tr>
+</table></div>
+<h3>Minimum replication set (all already run in set-up A)</h3>
+<ul>
+<li><b>Chronos-T5-large</b>: bins, CE, exact likelihood, enc-dec, whole-context scaling; the mechanism work and set-up B.</li>
+<li><b>Chronos-2 + Synth twin</b>: patches, quantiles, encoder-only, per-series scaling, group attention; the data-regime control.</li>
+<li><b>TimesFM-2.5</b>: decoder-only, first-patch scaling, Google corpus (independent lab; labels weak).</li>
+<li><b>TiRex 1.0 + 1.1 twin</b>: recurrent xLSTM, z-score, NXAI corpus; second twin.</li>
+<li><b>Moirai-1.0 base</b>: exact likelihood without bins, masked encoder, LOTSA; the negative case that bounds the claim (labels? objective? backbone? open).</li>
+<li>(Chronos-Bolt base: isolates bins → patches inside the T5 family; Chronos labels only.)</li>
+</ul>
+<h3>Next steps, in order of cost (GPU jobs need approval; no fine-tuning; no own-history designs)</h3>
+<ol class="steps">
+<li><b>Free, from saved outputs:</b> TiRex-2 -gp vs -zs seen/unseen AUC (<code>outputs/tw5_tirex2</code>); Moirai's failure anatomy on the 36 shared datasets; interval width before/after fine-tuning on Chronos-2 (Q3) as the quantile analogue of E5's sharpness; quantile loss from Chronos-T5's categorical if the full distributions were saved (one model, two objectives).</li>
+<li><b>One small job (minutes):</b> the <a href="other-models-plan.html">other-models-plan</a> §7 pilot, design B (one value in front, 63 scored, independent scales) on Chronos-2 + Synth. Want Chronos-2 &gt; 0.5, Synth ≈ 0.5, foreign control ≈ 0.5. If it holds, the same config on TimesFM-2.5, TiRex and Moirai. Either outcome is a thesis sentence: the faithful-CoDeC result is a modality result, or it is T5-specific.</li>
+<li><b>Optional:</b> a second likelihood model that is not a masked encoder (Lag-Llama: Student-t, decoder, 27 documented datasets, 2.4M parameters) to decide whether Moirai fails because of its objective or its backbone and labels. Not proposed: TimesFM-ICF (checkpoint not public), a Toto twin (33 vs 3 datasets), any new fine-tune.</li>
+</ol>
+<h3>How to phrase the claims</h3>
+<ul>
+<li>"On TSFMs, a prefix in front of a target lowers its score more on datasets the model trained on; this holds on four architectures spanning bins/patches, CE/quantile, encoder-decoder/encoder/decoder/recurrent and glued/group-attention context, and fails on Moirai-1." → modality claim with a stated boundary.</li>
+<li>"The separation is not the same-dataset help CoDeC describes (help term ≈ 0.5 on four models), not linear regularity (surrogate test, four models), not exact values (2026 sources)." → modality claim.</li>
+<li>"Loss-based scores are at chance on Chronos-T5, Chronos-2 and TimesFM-2.5 but not on TiRex or TimesFM-2.0." → honest, model-dependent.</li>
+<li>"Without the target's own history, the separation on Chronos-T5 survives only under independent scaling; prefix membership carries no signal; ReCaLL / Con-ReCall are at chance." → Chronos-T5 claim, until the design-B pilot runs.</li>
+<li>"Mechanism: sharpness, copying, attention" → Chronos-T5 (and Chronos-2 for attention) claims.</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>8 · The discussion (7 Dec 2026)</h2>
+<p><b>Your premise, tested.</b> LLM results transfer across <i>backbones</i>, and that includes non-transformers: CoDeC reports ≈ 100% on RWKV-4 (an RNN) and a Mamba hybrid; Min-K%++ is "agnostic to models … also on Mamba". So the attention block is not what makes text results portable. What every text MIA paper held fixed is more telling: BPE tokens, next-token cross-entropy, a categorical output, concatenation as the context mechanism, about one pass over web text. The consistency across LLMs is consistency along one axis with four others never varied, because text models don't vary them. Even that transfer has caveats: CoDeC's scores fall with size and flag near-IID splits alike; clean checkpoint splits put every sample-level attack at 0.5.</p>
+<p><b>Where transfer breaks in text</b> is never the attention block: the objective (T5's masked objective memorises an order of magnitude less: 3.5% vs 53.6%), the tokeniser (BPE vocabulary size has "a strong and monotonic influence"), the data regime (OPT: same trends, effects "orders of magnitude smaller"; dedup and epochs move MIA more than size).</p>
+<p><b>TSFMs are diverse exactly there.</b> They vary objective, tokeniser, normalisation and corpus, and the behaviours that differ across TSFMs follow that axis: only Chronos (bins + CE) parrots while MSE-trained models regress to the mean; planted copies become visible in TimesFM at 10 exposures, Chronos at 20–40, never in Moirai. What agrees across TSFMs is tied to the backbone: scaling laws and coarse internals. So the correction to the worry: the dangerous diversity is in objective, tokeniser and data, not in the backbone, in both modalities.</p>
+<p><b>What we already have</b> is more than it looks: in set-up A, four architectures agree on the detection claim, the absent help term, the surrogate result and the Con-ReCall failure; Moirai-1 bounds the claim. No text MIA paper has that coverage. <b>Where the worry bites:</b> everything without own history and all mechanism work exist on Chronos-T5 only, and "the signal appears only under one of five scaling conventions" is itself an architecture fact.</p>
+<p><b>Rule and next step.</b> Detection claims go on the five-model set; NH2, the swap and the mechanism are a Chronos-T5 case study. The one small job that decides whether the case study generalises is set-up B on Chronos-2 + Synth, then the same config on TimesFM-2.5, TiRex and Moirai. Focusing on Chronos-2 is fine if it is the second architecture for set-up B, not a replacement for the first. <b>One architecture is a case study; five with a stated boundary is a modality claim, and for the detection claim you already have the five.</b></p>
+</div>
+
+<div class="card">
+<h2>Links</h2>
+<ul class="links">
+<li>Pass 1, text side: <a href="litreview/transfer_llm.md">litreview/transfer_llm.md</a> (tables a–d, 23 verified DOIs)</li>
+<li>Pass 2, time-series side: <a href="litreview/transfer_tsfm.md">litreview/transfer_tsfm.md</a> (architecture axes table of 20 models, 25 behaviour comparisons, 45 verified DOIs)</li>
+<li>Pass 3, our outputs: <a href="litreview/transfer_ours.md">litreview/transfer_ours.md</a> (every per-model number with its source file; for / against; proposal)</li>
+<li>Slides: <a href="timeseries-story.html#48">timeseries-story.html, Epilogue (slides 48–53)</a></li>
+<li>Context: <a href="literature-review.html">literature review 1</a>, <a href="literature-review-2.html">literature review 2</a>, <a href="knowledge-base.html#ch-T3">knowledge base, chapter 3</a>, <a href="q-findings.html">q-findings</a>, <a href="other-models-plan.html">other-models-plan</a>, <a href="open-questions.html">open questions</a></li>
+</ul>
+</div>
+</main>
+</body>
+</html>

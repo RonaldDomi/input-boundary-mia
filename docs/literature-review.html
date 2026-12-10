@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why CoDeC Is Weaker on Time Series</title>
+<style>
+:root { --page:#f7f6f2; --surface:#fcfcfb; --card:#ffffff; --text:#0b0b0b; --text2:#52514e; --muted:#7a7972; --line:#e1e0d9;
+  --accent:#2a78d6; --tint:#eef3fa; --ok:#1f7a3f; --ok-bg:#e6f3ea; --mix:#9a6700; --mix-bg:#fdf3dc; --no:#b3261e; --no-bg:#fbeae8;
+  --ts:#5b4bb7; --ts-bg:#efecfa; --tx:#52514e; --tx-bg:#eeede8; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme:dark; --page:#141413; --surface:#1a1a19; --card:#1e1e1d;
+  --text:#ffffff; --text2:#c3c2b7; --muted:#9a998f; --line:#2c2c2a; --accent:#5aa0f0; --tint:#1d2836; --ok:#5cc27f; --ok-bg:#16301f;
+  --mix:#f0b93a; --mix-bg:#2e2510; --no:#ee7d72; --no-bg:#3a1d1a; --ts:#a597f0; --ts-bg:#25203a; --tx:#c3c2b7; --tx-bg:#2a2a28; } }
+:root[data-theme="dark"] { color-scheme:dark; --page:#141413; --surface:#1a1a19; --card:#1e1e1d; --text:#ffffff; --text2:#c3c2b7;
+  --muted:#9a998f; --line:#2c2c2a; --accent:#5aa0f0; --tint:#1d2836; --ok:#5cc27f; --ok-bg:#16301f; --mix:#f0b93a; --mix-bg:#2e2510;
+  --no:#ee7d72; --no-bg:#3a1d1a; --ts:#a597f0; --ts-bg:#25203a; --tx:#c3c2b7; --tx-bg:#2a2a28; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--text); font:15.5px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif; }
+main { max-width:1000px; margin:0 auto; padding:28px 16px 70px; }
+h1 { font-size:1.75rem; margin:0 0 4px; line-height:1.25; } .sub { color:var(--text2); margin:0 0 18px; font-size:0.93rem; }
+h2 { font-size:1.25rem; margin:0 0 8px; } h3 { font-size:1.02rem; margin:14px 0 6px; } p, li { max-width:84ch; }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px 22px; margin:14px 0; }
+.key { border-left:4px solid var(--accent); background:var(--tint); }
+.note { color:var(--text2); font-size:0.88rem; }
+.scroll { overflow-x:auto; }
+table { border-collapse:collapse; font-size:0.88rem; width:100%; }
+th, td { padding:7px 9px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+th { color:var(--text2); font-weight:600; font-size:0.8rem; }
+td.q { color:var(--text2); font-style:italic; }
+td.src { font-size:0.82rem; color:var(--text2); min-width:170px; }
+.v { display:inline-block; font-size:0.76rem; font-weight:700; padding:2px 9px; border-radius:999px; white-space:nowrap; }
+.v.ok { color:var(--ok); background:var(--ok-bg); } .v.mix { color:var(--mix); background:var(--mix-bg); } .v.no { color:var(--no); background:var(--no-bg); }
+.tg { display:inline-block; font-size:0.7rem; font-weight:700; padding:0 6px; border-radius:4px; margin-right:4px; }
+.tg.ts { color:var(--ts); background:var(--ts-bg); } .tg.tx { color:var(--tx); background:var(--tx-bg); }
+.idea { display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; }
+.idea h2 { margin:0; }
+.said { color:var(--text2); font-style:italic; margin:4px 0 8px; }
+.bl { font-size:1.02rem; margin:8px 0 4px; }
+details { margin-top:10px; } summary { cursor:pointer; color:var(--accent); font-weight:600; font-size:0.9rem; }
+.side { font-size:0.8rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; margin:12px 0 2px; }
+.side.pro { color:var(--ok); } .side.con { color:var(--no); }
+.six { counter-reset:s; list-style:none; padding:0; margin:6px 0 0; }
+.six li { counter-increment:s; position:relative; padding-left:40px; margin:12px 0; }
+.six li::before { content:counter(s); position:absolute; left:0; top:1px; width:1.7em; height:1.7em; line-height:1.7em; text-align:center;
+  border-radius:50%; background:var(--accent); color:#fff; font-size:0.85rem; font-weight:700; }
+.plan { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:10px; }
+.step { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+.step h3 { margin:0 0 6px; } .step ol { margin:0; padding-left:18px; } .step li { margin:6px 0; font-size:0.92rem; }
+.cost { font-size:0.75rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+.refs { font-size:0.82rem; color:var(--text2); columns:2; column-gap:28px; padding-left:18px; } .refs li { margin:3px 0; break-inside:avoid; }
+.sc { display:inline-block; font-size:0.68rem; font-weight:700; font-style:normal; padding:0 6px; border-radius:999px; margin-left:3px; white-space:nowrap; border:1px solid transparent; }
+.sc[title] { cursor:help; }
+.sc.ok { color:var(--ok); background:var(--ok-bg); } .sc.hs { color:var(--ok); border-color:var(--ok); opacity:.75; }
+.sc.wk { color:var(--mix); background:var(--mix-bg); } .sc.na { color:var(--muted); border-color:var(--line); }
+.sc.nw { color:var(--accent); background:var(--tint); } .sc.op { color:var(--no); background:var(--no-bg); }
+@media (max-width:760px) { .plan { grid-template-columns:1fr; } .refs { columns:1; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Why CoDeC is weaker on time series: what the literature says</h1>
+<p class="sub">Literature review of the ideas from 2 Dec 2026 · text and time-series sources, read in full text · arguments for and against each idea</p>
+<p class="note">scite marks on evidence rows (3 Dec): <span class="sc ok">scite ✓</span> holds · <span class="sc hs">scite ✓*</span> paper in scite, text did not reach the sentence · <span class="sc wk">scite ~</span> weakened (hover for why) · <span class="sc na">–</span> no evidence / not checked · <span class="sc nw">scite new</span> row added from scite</p>
+
+<div class="card">
+<h2>At a glance</h2>
+<div class="scroll"><table>
+<tr><th>Idea</th><th>What the literature says</th><th>Verdict</th></tr>
+<tr><td><b>A1</b> TS forecasting is hard; the models are the bottleneck</td><td>Noise drowning the signal in raw likelihood: well supported. "Loss AUC ≈ chance, so no gap": wrong. Better models give more signal: only partly.</td><td><span class="v mix">mixed</span></td></tr>
+<tr><td><b>A2</b> It's the size of the models</td><td>Explains why our AUC rises with size. Does not explain the gap to text: CoDeC is already perfect on a 410M text model.</td><td><span class="v mix">mixed</span></td></tr>
+<tr><td><b>A3</b> TS models need more tokens per parameter</td><td>Backwards as stated: more data per parameter means <i>less</i> memorisation. The restated version (lots of data, little exact repetition, augmentation) is strongly supported for single windows. For whole datasets it is still open.</td><td><span class="v no">as stated: no</span> <span class="v mix">restated: mixed</span></td></tr>
+<tr><td><b>A4</b> The text set-up doesn't carry over (gluing a prefix in front, rescaling)</td><td>Both problems are documented, and Google needed a learned separator plus retraining to fix the gluing. But text CoDeC already drops the first tokens, and context does not always help in TS.</td><td><span class="v mix">partly</span></td></tr>
+<tr><td><b>B1</b> Smooth the data before CoDeC</td><td>Smoothing the target most likely <i>shrinks</i> the gap. Smoothing only the context, or using a smoothed copy as a comparison, is untested.</td><td><span class="v no">mostly against</span></td></tr>
+<tr><td><b>B2</b> Smaller models that memorise</td><td>Smaller models memorise <i>less</i>. Training our own controlled models with planted members is standard in text, and nobody has done it from scratch for TS.</td><td><span class="v no">literal: no</span> <span class="v ok">our own models: yes</span></td></tr>
+<tr><td><b>B3</b> Newer, longer-context models</td><td>Worth it, but most new models give only quantiles (no likelihood), and the training corpora overlap. Chronos-2 is the standout.</td><td><span class="v mix">yes, with limits</span></td></tr>
+<tr><td><b>C</b> A rule linking accuracy to learning from the prefix</td><td>No accuracy threshold exists anywhere. A rule of "gap relative to noise" has theory behind it and has never been tested on TS.</td><td><span class="v mix">reframe it</span></td></tr>
+<tr><td><b>Fix</b> Subtract a simple forecaster (ETS) as a reference</td><td>The one TSFM test of an ETS-type reference found nothing (TSFMAudit). Closely matched reference models work very well.</td><td><span class="v no">weak</span></td></tr>
+</table></div>
+</div>
+
+<div class="card key">
+<h2>Six findings that change the plan</h2>
+<ol class="six">
+<li><b>Very close prior work exists (posted 25 Nov 2026).</b> Yang, Sehgal &amp; Bayati, <i>How much does pretraining contamination help TSFMs?</i>, studied Chronos:
+<ul><li>loss-based detectors are at chance (AUROC 0.48–0.50);</li>
+<li>a given 576-step window is shown unmixed about once in 551 times;</li>
+<li>planted exact copies become detectable after 8–80 exposures;</li>
+<li>the 709M model memorises faster than the 46M one.</li></ul>
+We must cite it. It also helps us: our CoDeC 0.73–0.82 is a signal where they found none.</li>
+<li><b>Size and tokens per parameter cannot explain the gap to text.</b> CoDeC scores 100% AUC on Pythia-410M, a model that saw about 740 tokens per parameter. Chronos-Large is bigger and saw only about 42 (our estimate).</li>
+<li><b>The size trends point in opposite directions.</b> In text, CoDeC <i>scores</i> fall as models get bigger (CoDeC App. A; Reliability Gap 2026). Our AUC rises. A possible reading: in text CoDeC picks up dataset "style", while in TS it picks up memorised windows, and that grows with capacity.</li>
+<li><b>Our "gluing" problem is a known one.</b> Google's in-context version of TimesFM found that series glued together look like a different series ("a triangle wave"). It needed a learned separator and retraining. Chronos-2's group attention avoids both the gluing and the rescaling. No one has used it for membership inference, and a synthetic-only twin (<code>chronos-2-synth</code>) is released. <span class="sc wk" title="Won 2026: Chronos-2 identifies in-context dynamics but attenuates them (0.33–0.80 of the true effect)">scite ~ attenuated ICL</span></li>
+<li><b>My ETS-reference idea has a direct negative result.</b> In TSFMAudit, a loss ratio against an ETS-type statistical reference scores MCC ≈ 0 on 6 TSFMs. A reference only works when it is closely matched: one retrained with another seed recovers 92% of the signal (Banaei 2026).</li>
+<li><b>Seen and unseen are different datasets, so we need a "blind" control.</b> In text, classifiers that never look at the model beat published MIAs (Das 2024). CoDeC flags both splits when their distributions are similar (Reliability Gap). We should check whether dataset features alone already separate our seen from unseen datasets. <span class="sc nw">scite new</span> audio: blind features alone reach AUC ≈ 1.0 (Dong 2026); TS: a clean temporal hold-out still carries domain familiarity (Moghadasi 2026).</li>
+</ol>
+</div>
+
+<div class="card">
+<h2>New from scite (3 Dec)</h2>
+<div class="scroll"><table>
+<tr><th>Paper</th><th>What it found</th><th>Quote</th><th>Bears on</th><th>±</th></tr>
+<tr><td><span class="tg tx">text</span><b>CheckMIABench</b> (Wang et al. 2026) · 2606.17464</td><td>clean split by training order (Pythia 70M–2.8B, OLMo 7B): no MIA, incl. ReCaLL, significantly above chance</td><td class="q">"None of the attacks proposed achieve AUCs that are statistically significantly above the blind baseline of 0.5 across any model size from 70m to 2.8b."</td><td>A4 premise, A2, F6</td><td><span class="v no">against "text works"</span> <span class="v no">against A2</span></td></tr>
+<tr><td><span class="tg tx">text</span><b>Detectable Only Where It Is Confounded</b> (Nik Khah 2026) · 2609.10830</td><td>Pythia / OLMo-2, 1B–13B, exact duplicate counts: faint trace below ~1,000 copies; one-word gap same at 1 or 100 copies; register shift moves AUC 0.83 → 0.94</td><td class="q">"five models from 1B to 13B parameters carry at most a faint trace of their own exposure"</td><td>A3, B1, F6</td><td><span class="v ok">for A3</span> <span class="v ok">for F6</span></td></tr>
+<tr><td><span class="tg tx">text</span><b>OLMo-Detect</b> (Shi et al. 2026) · 2610.02986</td><td>members / non-members aligned: best MIA AUC 0.68; curated math most detectable; scale gains plateau at 32B</td><td class="q">"curated math data (e.g., GSM8K (Cobbe et al., 2021)) is considerably more detectable than other types"</td><td>A2, C</td><td><span class="v no">against A2</span> <span class="v mix">our text baseline is gsm8k</span></td></tr>
+<tr><td><span class="tg tx">tabular</span><b>Dataset inference in tabular FMs</b> (Wahdany et al. 2026) · 2610.24278</td><td>in-context tabular FMs: input manipulations combined → ROC-AUC up to 0.99; single signals weak; real pretraining data, not size, drives leakage</td><td class="q">"real and real-derived synthetic datasets leave strong dataset-level traces, while model size alone has little effect"</td><td>NEW, A2, B3, gaps 1–2</td><td><span class="v ok">closest analogue</span> <span class="v no">against A2</span></td></tr>
+<tr><td><span class="tg tx">audio</span><b>MIAs on audio LMs</b> (Dong et al. 2026) · 2603.28378</td><td>blind acoustic features separate train / test sets; MIA scores correlate with them (r &gt; 0.7)</td><td class="q">"common speech datasets exhibit near-perfect train/test separability (AUC ≈ 1.0) even without model inference"</td><td>F6, Fix, gap 4</td><td><span class="v ok">for F6</span></td></tr>
+<tr><td><span class="tg ts">TS</span><b>A Later Test Set Is Not a New Domain</b> (Moghadasi &amp; Ghaderi 2026) · 2609.10357</td><td>post-release hold-out, 13 TSFMs: advantage follows corpus familiarity, not seasonal strength or spectral entropy</td><td class="q">"a temporal hold-out removes memorisation of a window but not familiarity with a domain"</td><td>F6, C, B1</td><td><span class="v ok">for F6</span> <span class="v mix">predictability ≠ explanation</span></td></tr>
+<tr><td><span class="tg ts">TS</span><b>Attenuated in-context identification</b> (Won 2026) · 2610.08118</td><td>Chronos-2 picks up in-context dynamics at 0.33–0.80 of the true effect; no parroting under exogenous input</td><td class="q">"Chronos-2 identifies dynamics in context but attenuates them"</td><td>A4, B3, F4</td><td><span class="v mix">weakens "parroting"</span> <span class="v mix">tempers Chronos-2</span></td></tr>
+<tr><td><span class="tg tx">text</span><b>Near-Duplicate Families</b> (Liu et al. 2026) · 2609.33909</td><td>near-duplicates in training: classification objectives erase exact-record signal, AR text LMs keep a residual</td><td class="q">"faithful classification families completely erase exact-record separation, whereas autoregressive text models preserve a detectable exact-sequence residual."</td><td>A3, NEW</td><td><span class="v ok">for A3 (restated)</span></td></tr>
+<tr><td><span class="tg ts">TS</span><b>Augmentation vs MIA in clinical TS forecasting</b> (Fracarolli et al. 2025) · 2511.05289</td><td>synthetic augmentation (ZOO-PCA, MixUp) cuts loss-MIA without hurting accuracy</td><td class="q">"retraining with synthetic data can substantially reduce the effectiveness of loss-based MIAs"</td><td>A3</td><td><span class="v ok">for A3</span> <span class="v mix">weakens Kaya for TS</span></td></tr>
+<tr><td><span class="tg tx">audio</span><b>MIA and dataset inference on audio generative models</b> (Proboszcz et al. 2025) · 2512.09654</td><td>per-sample MIA weak; aggregated over a dataset it works</td><td class="q">"when aggregated via dataset inference, the weak per-sample signals accumulate to provide statistically significant evidence of training set inclusion"</td><td>NEW, A3</td><td><span class="v ok">for dataset-level framing</span></td></tr>
+<tr><td><span class="tg ts">TS</span><b>MIA Against Time-Series Prediction Models</b> (Li, Han, Wu et al. 2026, IEEE TDSC) · 10.1109/tdsc.2025.3637371</td><td>journal TS-MIA paper; scite has no text</td><td class="q">—</td><td>gap 1</td><td><span class="v no">not read: read before citing</span></td></tr>
+</table></div>
+<p class="note"><b>CheckMIABench caveat:</b> it tests sample-level attacks (incl. ReCaLL) on a clean same-distribution split and finds none above chance; CoDeC's dataset-level score is not tested there → text CoDeC's near-perfect numbers also compare different datasets, like ours.</p>
+</div>
+
+<!-- ============ A1 ============ -->
+<div class="card">
+<div class="idea"><h2>A1 · "Forecasting is hard; the models are the bottleneck"</h2><span class="v mix">mixed</span></div>
+<p class="bl">This splits into three claims:</p>
+<ul>
+<li><b>Noise swamps the signal in raw likelihood: supported.</b></li>
+<li><b>"Loss at chance means no gap": wrong.</b> A real gap can hide behind an uncalibrated score.</li>
+<li><b>Better models give more signal: partly.</b> How the model was trained matters more than how good it is.</li>
+</ul>
+<details><summary>Evidence: 7 for, 7 against</summary>
+<div class="side pro">For</div>
+<div class="scroll"><table>
+<tr><th>Claim</th><th>Source · where</th><th>Quote</th></tr>
+<tr><td><span class="tg tx">text</span>How easy a sample is matters more than overfitting</td><td class="src">Mattern et al. 2023, Findings ACL · §1 <span class="sc hs" title="paper in scite; scite text did not reach this sentence">scite ✓*</span></td><td class="q">"largely outweighs the influence of a model's tendency to overfit its training samples"</td></tr>
+<tr><td><span class="tg tx">general</span>Easy non-members and hard members get the same score</td><td class="src">Watson et al. 2022, ICLR · §3 <span class="sc ok">scite ✓</span></td><td class="q">"very unreliable for separating easy-to-predict non-members from hard-to-predict members"</td></tr>
+<tr><td><span class="tg ts">TS</span>Smooth seasonal series have low loss even when unseen; raw loss MCC 0.044 on 6 TSFMs</td><td class="src">TSFMAudit (Li et al. 2026) · §1, Table 2 <span class="sc ok" title="independent citer restates TSFMAudit: low loss reflects smoothness, not memorisation">scite ✓</span></td><td class="q">"a smooth seasonal series may also yield loss far below the normal generalization level even when the model has never seen it"</td></tr>
+<tr><td><span class="tg ts">TS</span>On Chronos, loss-based detectors are at chance, like ours (0.44–0.53)</td><td class="src">Yang et al. 2026 · §4.1 <span class="sc hs" title="paper in scite; scite text did not reach this sentence">scite ✓*</span></td><td class="q">"four loss-based membership scores … detect nothing on this benchmark"</td></tr>
+<tr><td><span class="tg tx">general</span>Theory: with Gaussian errors, the attacker's advantage depends only on the train/test error-spread ratio. More shared noise pushes it toward 0 (that last step is our derivation)</td><td class="src">Yeom et al. 2018, CSF · Thm 3 <span class="sc hs" title="paper in scite; scite text did not reach this sentence">scite ✓*</span></td><td class="q">"this advantage is 0 when σ_S=σ_D"</td></tr>
+<tr><td><span class="tg ts">TS</span>TSFMs struggle on high-entropy, low-predictability data</td><td class="src">GIFT-Eval (Aksu 2024) · §4 <span class="sc na" title="no on-target evidence in scite / not checked">–</span></td><td class="q">"foundation models may struggle with time series possessing such characteristics"</td></tr>
+<tr><td><span class="tg tx">text</span>MIA rises with model size</td><td class="src">Duan et al. 2024, COLM · §3.1 <span class="sc hs" title="paper in scite; scite text did not reach this sentence">scite ✓*</span></td><td class="q">"MIA performance tends to increase with the target model size"</td></tr>
+</table></div>
+<div class="side con">Against</div>
+<div class="scroll"><table>
+<tr><th>Claim</th><th>Source · where</th><th>Quote</th></tr>
+<tr><td><span class="tg tx">text</span>A real effect gives reference-free AUC near chance, but 0.767 once the exact counterfactual reference is subtracted</td><td class="src">Banaei et al. 2026 (OLMo 2) · §1 <span class="sc ok">scite ✓</span></td><td class="q">"pooled reference-free … AUC stays within 0.07 of chance … the reference ratio achieves an AUC of 0.767"</td></tr>
+<tr><td><span class="tg ts">TS</span>Forecasters leak although they generalise well (record-level LiRA-online AUC 0.55–0.82)</td><td class="src">Johansson et al. 2025 · §VIII, Table IV <span class="sc hs" title="paper in scite; scite text did not reach this sentence">scite ✓*</span></td><td class="q">"vulnerable … despite early stopping and good generalization"</td></tr>
+<tr><td><span class="tg ts">TS</span>Moirai's scores rise on leaked test sets, so TSFMs do memorise</td><td class="src">GIFT-Eval · App. F.2 <span class="sc hs" title="paper in scite; scite text did not reach this sentence">scite ✓*</span></td><td class="q">"data leakage from training sets can boost performance on the corresponding test sets"</td></tr>
+<tr><td><span class="tg tx">text</span>CoDeC scores fall with size; bigger models rely less on memorisation</td><td class="src">CoDeC (Zawalski 2025) · App. A, C.7 <span class="sc ok">scite ✓</span></td><td class="q">"larger models within families show slightly lower CoDeC scores"</td></tr>
+<tr><td><span class="tg tx">text</span>Under compute-optimal training, size and MIA are not monotonic</td><td class="src">Hayes et al. 2025, NeurIPS · §1 <span class="sc hs" title="paper in scite; scite text did not reach this sentence">scite ✓*</span></td><td class="q">"non-monotonic relationship between model size and MIA vulnerability"</td></tr>
+<tr><td><span class="tg tx">text</span>Epochs and data size drive MIA, not model quality</td><td class="src">Duan 2024 · abstract; Hayes 2025 <span class="sc hs" title="paper in scite; scite text did not reach this sentence">scite ✓*</span></td><td class="q">"the combination of a large dataset and few training iterations"</td></tr>
+<tr><td><span class="tg ts">TS</span>Bigger TSFMs are not reliably better forecasters</td><td class="src">GIFT-Eval; Moirai §results; Chronos-2 §5.4 <span class="sc na" title="no on-target evidence in scite / not checked">–</span></td><td class="q">"The relationship between performance and model size is tenuous"</td></tr>
+</table></div>
+</details>
+</div>
+
+<!-- ============ A2 ============ -->
+<div class="card">
+<div class="idea"><h2>A2 · "It's the size of the models"</h2><span class="v mix">mixed</span></div>
+<p class="bl">Size explains why our AUC climbs from mini to large. It cannot explain why text CoDeC is near-perfect at smaller sizes. In Chronos, size and tokens per parameter change together (same training run length), so the two cannot be separated with the released models.</p>
+<details><summary>Evidence: 6 for, 7 against</summary>
+<div class="side pro">For</div>
+<div class="scroll"><table>
+<tr><th>Claim</th><th>Source · where</th><th>Quote</th></tr>
+<tr><td><span class="tg tx">text</span>Memorisation grows log-linearly with size: 10× params, +19 points</td><td class="src">Carlini et al. 2023, ICLR · §4.1 <span class="sc ok">scite ✓</span></td><td class="q">"a ten fold increase in model size corresponds to an increase in memorization of 19 percentage points"</td></tr>
+<tr><td><span class="tg tx">text</span>Larger models memorise faster, before overfitting</td><td class="src">Tirumala et al. 2022, NeurIPS · abstract <span class="sc hs" title="paper in scite; scite text did not reach this sentence">scite ✓*</span></td><td class="q">"larger language models memorize training data faster across all settings"</td></tr>
+<tr><td><span class="tg ts">TS</span>Chronos 709M memorises planted windows faster than 46M</td><td class="src">Yang et al. 2026 · §4.4 <span class="sc na" title="no on-target evidence in scite / not checked">–</span></td><td class="q">"The 709M checkpoint is faster, with 80% of its cores standing out at 20 exposures" (46M: 40%)</td></tr>
+<tr><td><span class="tg ts">TS</span>Chronos training loss improves with size</td><td class="src">Chronos (Ansari 2024) · §5.6 <span class="sc na" title="no on-target evidence in scite / not checked">–</span></td><td class="q">"the training loss improves with the model capacity"</td></tr>
+<tr><td><span class="tg tx">text</span>Dataset inference improves with size</td><td class="src">Maini et al. 2024, NeurIPS · §5.4 <span class="sc hs" title="paper in scite; scite text did not reach this sentence">scite ✓*</span></td><td class="q">"positively correlated with the number of parameters"</td></tr>
+<tr><td><span class="tg tx">tabular</span>Privacy leakage grows with size in LLM / TabPFN tabular generation</td><td class="src">Ward et al. 2025, When Tables Leak <span class="sc nw">scite new</span></td><td class="q">"Privacy leakage scales with model size"</td></tr>
+</table></div>
+<div class="side con">Against</div>
+<div class="scroll"><table>
+<tr><th>Claim</th><th>Source · where</th><th>Quote</th></tr>
+<tr><td><span class="tg tx">text</span>CoDeC is already 100% at 410M–1B</td><td class="src">CoDeC · Table 1 <span class="sc na" title="no on-target evidence in scite / not checked">–</span></td><td class="q">"Pythia 410M 100.0% … RWKV-4 430M 100.0% … OLMo 1B 100.0%"</td></tr>
+<tr><td><span class="tg tx">text</span>Independent replication: scores fall with size; on OLMo 2 GSM8K the unseen test split scores <i>higher</i> than the seen train split at 7B and 13B (train 0.86/0.56/0.17, test 0.87/0.92/0.76)</td><td class="src">Zarzecki et al. 2026 (Reliability Gap) · §5.2, Table 10 <span class="sc ok">scite ✓</span></td><td class="q">"Instead, the scores decrease with model size"</td></tr>
+<tr><td><span class="tg tx">text</span>Masked-objective T5 memorises about 10× less than causal LMs of similar size (Chronos uses T5 with a next-token loss: transfer unknown)</td><td class="src">Carlini et al. 2023 · §5.1 <span class="sc wk" title="Carlini compares the masked span-corruption objective; Chronos trains its T5 with next-token loss">scite ~</span></td><td class="q">"absolute memorization in masked models is an order of magnitude lower"</td></tr>
+<tr><td><span class="tg tx">text</span>Small model on huge data: existing MIAs at 0.51–0.52</td><td class="src">Meeus et al. 2024, Copyright Traps · §5.1 <span class="sc hs" title="paper in scite; scite text did not reach this sentence">scite ✓*</span></td><td class="q">—</td></tr>
+<tr><td><span class="tg tx">text</span>Clean same-distribution split: no MIA (incl. ReCaLL) significantly above 0.5 at any Pythia size 70M–2.8B</td><td class="src">CheckMIABench (Wang et al. 2026) <span class="sc nw">scite new</span></td><td class="q">"None of the attacks proposed achieve AUCs that are statistically significantly above the blind baseline of 0.5 across any model size from 70m to 2.8b."</td></tr>
+<tr><td><span class="tg tx">text</span>Aligned members / non-members: best MIA 0.68; scale gains plateau at 32B</td><td class="src">OLMo-Detect (Shi et al. 2026) <span class="sc nw">scite new</span></td><td class="q">"scale alone may not continue to make detection easier"</td></tr>
+<tr><td><span class="tg tx">tabular</span>In-context tabular FMs: leakage follows real pretraining data, not size</td><td class="src">Wahdany et al. 2026 <span class="sc nw">scite new</span></td><td class="q">"membership leakage is driven less by model capacity, and more by the use of real data in pre-training corpora"</td></tr>
+</table></div>
+</details>
+</div>
+
+<!-- ============ A3 ============ -->
+<div class="card">
+<div class="idea"><h2>A3 · "TS models need more tokens per parameter"</h2><span class="v no">as stated: no</span><span class="v mix">restated: mixed</span></div>
+<p class="bl">More data per parameter <b>reduces</b> memorisation; repetition is what creates it. The restated version, "TSFMs see lots of data with little exact repetition and heavy augmentation", is strongly supported for single windows (Yang 2026).</p>
+<p class="bl">It is weaker for <i>dataset-level</i> CoDeC, for three reasons:</p>
+<ul>
+<li>Chronos-Large saw fewer tokens per parameter than Pythia-410M, where CoDeC is perfect.</li>
+<li>CoDeC says its text signal survives augmentation.</li>
+<li>Chronos samples <i>datasets</i> uniformly, so small datasets are seen hundreds of times per value.</li>
+</ul>
+<details><summary>Evidence: 10 for, 6 against · plus our exposure estimate</summary>
+<div class="side pro">For (restated version)</div>
+<div class="scroll"><table>
+<tr><th>Claim</th><th>Source · where</th><th>Quote</th></tr>
+<tr><td><span class="tg tx">text</span>Contamination is forgotten past about 5× Chinchilla, even when repeated 144×</td><td class="src">Bordt et al. 2025, ICML <span class="sc hs" title="paper in scite; scite text did not reach this sentence">scite ✓*</span></td><td class="q">"Even 144 times of contamination can be forgotten if the training data is scaled beyond five times Chinchilla"</td></tr>
+<tr><td><span class="tg tx">text</span>More epochs, stronger MIA (2 epochs: 0.744 vs 1 epoch: 0.620)</td><td class="src">Hayes et al. 2025; Duan 2024 §3.2.1 <span class="sc hs" title="paper in scite; scite text did not reach this sentence">scite ✓*</span></td><td class="q">"Increasing the number of effective epochs corresponds to an increase in attack performance"</td></tr>
+<tr><td><span class="tg tx">text</span>Sequences seen once give MIA near chance (extraction-style MIA on generated samples); duplication is super-linear</td><td class="src">Kandpal et al. 2022, ICML · §3.1 <span class="sc wk" title="Kandpal's 'chance' is for extraction-style MIA scored on generated samples">scite ~</span></td><td class="q">"close to chance" for sequences found once</td></tr>
+<tr><td><span class="tg ts">TS</span>A Chronos window is shown exactly about once in 551</td><td class="src">Yang et al. 2026 · App. K <span class="sc na" title="no on-target evidence in scite / not checked">–</span></td><td class="q">"presented exactly … only about 0.0018 times, or once in 551"</td></tr>
+<tr><td><span class="tg ts">TS</span>In Chronos, near-duplicates and blends do not register (TimesFM differs)</td><td class="src">Yang et al. 2026 · §4.2–4.4 <span class="sc na" title="no on-target evidence in scite / not checked">–</span></td><td class="q">—</td></tr>
+<tr><td><span class="tg ts">TS</span>Chronos is under-trained, not overfitted</td><td class="src">Chronos · §5.6 <span class="sc na" title="no on-target evidence in scite / not checked">–</span></td><td class="q">"can potentially be improved by training them for longer"</td></tr>
+<tr><td><span class="tg ts">TS</span>Chronos adopts Mixup, which was designed against memorisation (a motivation for TSMixup cited from image work, not a Chronos measurement)</td><td class="src">Chronos · §4.1 (citing Zhang et al. 2017) <span class="sc ok" title="holds for image classifiers / label noise only, as the row says">scite ✓</span></td><td class="q">"alleviates issues such as memorization and overfitting"</td></tr>
+<tr><td><span class="tg tx">text</span>Exposure leaves only a faint trace below ~1,000 copies (Pythia / OLMo-2, 1B–13B)</td><td class="src">Nik Khah 2026, Detectable Only Where It Is Confounded <span class="sc nw">scite new</span></td><td class="q">"five models from 1B to 13B parameters carry at most a faint trace of their own exposure"</td></tr>
+<tr><td><span class="tg ts">TS</span>Synthetic augmentation incl. MixUp cuts loss-MIA on clinical TS forecasters</td><td class="src">Fracarolli et al. 2025 <span class="sc nw">scite new</span></td><td class="q">"retraining with synthetic data can substantially reduce the effectiveness of loss-based MIAs"</td></tr>
+<tr><td><span class="tg tx">text</span>With near-duplicate families, membership evidence may only show family-level exposure</td><td class="src">Liu et al. 2026, Near-Duplicate Families <span class="sc nw">scite new</span></td><td class="q">"positive model-only membership evidence may establish family-level exposure without establishing exact-record provenance"</td></tr>
+</table></div>
+<div class="side con">Against</div>
+<div class="scroll"><table>
+<tr><th>Claim</th><th>Source · where</th><th>Quote</th></tr>
+<tr><td><span class="tg tx">text</span>CoDeC is perfect on Pythia-410M (about 740 tokens per parameter) vs about 42 for Chronos-Large</td><td class="src">CoDeC Table 1; Pythia §2; our estimate <span class="sc na" title="no on-target evidence in scite / not checked">–</span></td><td class="q">—</td></tr>
+<tr><td><span class="tg tx">text</span>CoDeC's signal settles after about 2% of training, so it needs few repeats</td><td class="src">CoDeC · §3.2, App. C.4 <span class="sc na" title="no on-target evidence in scite / not checked">–</span></td><td class="q">"The key shift occurs between 1k and 10k steps"</td></tr>
+<tr><td><span class="tg tx">text</span>CoDeC picks up dataset-level priors, not only exact strings</td><td class="src">CoDeC · App. A.4 <span class="sc na" title="no on-target evidence in scite / not checked">–</span></td><td class="q">"not limited to exact string memorization but cover … stylistic patterns"</td></tr>
+<tr><td><span class="tg tx">text</span>CoDeC cannot be fooled by simple augmentation (fine-tuning setting)</td><td class="src">CoDeC · §3.3 <span class="sc na" title="no on-target evidence in scite / not checked">–</span></td><td class="q">"CoDeC cannot be cheated by simple data augmentations"</td></tr>
+<tr><td><span class="tg tx">vision</span>Augmentation that keeps accuracy does not protect against MIA (in TS it does cut loss-MIA: Fracarolli 2025)</td><td class="src">Kaya &amp; Dumitras 2021, ICML <span class="sc wk" title="Kaya not in scite; in TS, synthetic augmentation incl. MixUp does reduce loss-based MIA (Fracarolli 2025)">scite ~</span></td><td class="q">"applying augmentation to increase the model's utility does not mitigate the risk"</td></tr>
+<tr><td><span class="tg ts">TS</span>Chronos samples the dataset index uniformly, so exposure is very uneven</td><td class="src">Chronos · App. A, Alg. 1 <span class="sc na" title="no on-target evidence in scite / not checked">–</span></td><td class="q">"n ∼ 𝒰{1,N_d} ⊳ sample a dataset index"</td></tr>
+</table></div>
+<h3>Our estimate: how often Chronos saw each value (back-of-envelope, to verify)</h3>
+<div class="scroll"><table>
+<tr><th>Dataset</th><th>Weatherbench</th><th>Wiki daily</th><th>USHCN</th><th>Electricity 15min</th><th>M4 monthly</th><th>Electricity hourly</th><th>Taxi 30min</th><th>KDD Cup</th></tr>
+<tr><td>Exposures per value</td><td>≈0.02</td><td>≈6</td><td>≈7</td><td>≈40</td><td>≈150</td><td>≈200</td><td>≈470</td><td>≈580</td></tr>
+</table></div>
+<p class="note">Calibrated on Yang et al.'s USHCN figure (≈7.2 appearances per value), using Chronos's uniform sampling of datasets. These are mostly blended or rescaled appearances, not exact repeats. If repetition drives our signal, CoDeC should grow along this row, and we can check that on existing outputs.</p>
+</details>
+</div>
+
+<!-- ============ A4 ============ -->
+<div class="card">
+<div class="idea"><h2>A4 · "The text set-up doesn't carry over"</h2><span class="v mix">partly</span></div>
+<p class="bl">Both of our TS problems are documented:</p>
+<ul>
+<li>gluing series together creates a fake series;</li>
+<li>almost every univariate TSFM takes its scale from the whole context.</li>
+</ul>
+<p class="bl">Our swap result (≈ 0.5) rules out ReCaLL's "the prefix's membership matters", but not CoDeC's own reading, "how much is left to learn". Context does not always help in TS, so there is room for a member/non-member difference.</p>
+<details><summary>Evidence: 6 for, 6 against · plus how each model normalises</summary>
+<div class="side pro">For</div>
+<div class="scroll"><table>
+<tr><th>Claim</th><th>Source · where</th><th>Quote</th></tr>
+<tr><td><span class="tg ts">TS</span>Naively glued series confuse a TSFM</td><td class="src">Faw, Sen, Zhou, Das 2025, ICML (TimesFM-ICF) · §4.1 <span class="sc hs" title="paper in scite; scite text did not reach this sentence">scite ✓*</span></td><td class="q">"may appear to the model as an entirely different time-series (e.g., a triangle wave"</td></tr>
+<tr><td><span class="tg ts">TS</span>Their fix needed a learned separator plus continued pretraining</td><td class="src">same · §4.1–4.3 <span class="sc hs" title="paper in scite; scite text did not reach this sentence">scite ✓*</span></td><td class="q">"we choose to insert a common learnable separator token after each in-context example"</td></tr>
+<tr><td><span class="tg ts">TS</span>Chronos scales by the whole context (our problem 1); TimesFM by the first patch, Moirai-2 by the first 30%, which is even worse</td><td class="src">Chronos §3.1; TimesFM; Moirai 2.0 §3 <span class="sc hs" title="paper in scite; scite text did not reach this sentence">scite ✓*</span></td><td class="q">"normalizes … by the mean of the absolute values in the historical context"</td></tr>
+<tr><td><span class="tg ts">TS</span>Forecasting is ICL; Chronos largely "parrots" its context (shown on chaotic / autonomous systems; none under exogenous input: Won 2026)</td><td class="src">Zhang &amp; Gilpin 2025, 2026 (ICLR) <span class="sc wk" title="parroting is shown on chaotic / autonomous systems; Won 2026: no parroting under exogenous input">scite ~</span></td><td class="q">"foundation models often forecast through a simple parroting strategy"</td></tr>
+<tr><td><span class="tg ts">TS</span>Longer context helps every series (up to 1024)</td><td class="src">Chronos · §5.6 <span class="sc hs" title="paper in scite; scite text did not reach this sentence">scite ✓*</span></td><td class="q">"improvements on both in-domain and zero-shot metrics as context length increases up to 1024"</td></tr>
+<tr><td><span class="tg tx">text</span>ReCaLL and Con-ReCall predict that prefix membership matters; our swap says it does not</td><td class="src">ReCaLL §1, §5.3; Con-ReCall §3.2 <span class="sc hs" title="paper in scite; scite text did not reach this sentence">scite ✓*</span></td><td class="q">"Member prefixes boost log-likelihoods for member data but reduce them for non-member data"</td></tr>
+</table></div>
+<div class="side con">Against</div>
+<div class="scroll"><table>
+<tr><th>Claim</th><th>Source · where</th><th>Quote</th></tr>
+<tr><td><span class="tg tx">text</span>Text CoDeC already skips the first 10 tokens because of the transition, and ReCaLL sees the same effect</td><td class="src">CoDeC App. (p. 21); ReCaLL §5.3 <span class="sc na" title="no on-target evidence in scite / not checked">–</span></td><td class="q">"we ignore the first 10 tokens of the target sequence to exclude the influence of transitions"</td></tr>
+<tr><td><span class="tg ts">TS</span>Cross-series context made Chronos-2 worse in 4 of 10 ICL set-ups</td><td class="src">Fore et al. 2026, NeurIPS workshop · §3.1 <span class="sc na" title="no on-target evidence in scite / not checked">–</span></td><td class="q">"On 4 of the 10 ICL configurations the full mechanism ends up worse than not attending across variates at all"</td></tr>
+<tr><td><span class="tg ts">TS</span>ICL behaves like fine-tuning in TS, CoDeC's core premise</td><td class="src">TimesFM-ICF · §6.3 <span class="sc ok">scite ✓</span></td><td class="q">"in-context fine-tuning can sometimes be better than per-dataset fine-tuning"</td></tr>
+<tr><td><span class="tg ts">TS</span>Contaminated TS datasets adapt faster under fine-tuning (the slow version of CoDeC's probe)</td><td class="src">TSFMAudit · abstract <span class="sc na" title="no on-target evidence in scite / not checked">–</span></td><td class="q">"contaminated datasets tend to exhibit faster loss reduction with smaller backbone movement"</td></tr>
+<tr><td><span class="tg ts">TS</span>Chronos-2 shares context across series without gluing, and scales each series separately (but attenuated: Won 2026)</td><td class="src">Chronos-2 · §1, §3.1 <span class="sc wk" title="Won 2026: Chronos-2 identifies in-context dynamics but attenuates them (0.33–0.80 of the true effect)">scite ~</span></td><td class="q">"the group attention layer shares information within groups across the batch axis"</td></tr>
+<tr><td><span class="tg ts">TS</span>Chronos-2 picks up in-context dynamics only partly (0.33–0.80 of the true effect); no parroting under exogenous input</td><td class="src">Won 2026 <span class="sc nw">scite new</span></td><td class="q">"Chronos-2 identifies dynamics in context but attenuates them"</td></tr>
+</table></div>
+</details>
+</div>
+
+<!-- ============ B1 ============ -->
+<div class="card">
+<div class="idea"><h2>B1 · "Smooth the data before CoDeC"</h2><span class="v no">mostly against</span></div>
+<p class="bl">Membership signals depend on exact values. Any edit to a member makes it look like a non-member, and the smallest perturbations work best. Smoothing the target therefore most likely <b>shrinks</b> the gap.</p>
+<p class="bl">Three variants keep the target exact, in order of preference:</p>
+<ol>
+<li>smooth only the context;</li>
+<li>use a lightly smoothed copy as a <i>neighbour</i> to compare against;</li>
+<li>keep the data raw and filter the <i>score</i>.</li>
+</ol>
+<details><summary>Evidence: 4 for, 7 against</summary>
+<div class="side pro">For</div>
+<div class="scroll"><table>
+<tr><th>Claim</th><th>Source · where</th><th>Quote</th></tr>
+<tr><td><span class="tg tx">vision</span>Filtering high frequencies <i>inside the error computation</i> raises MIA AUC on diffusion models</td><td class="src">Lian et al. 2025, ICML · §4.3 <span class="sc hs" title="paper in scite; scite text did not reach this sentence">scite ✓*</span></td><td class="q">"high-frequency components reduce the algorithm's attack capability"</td></tr>
+<tr><td><span class="tg ts">TS</span>Trend and seasonality features of prediction vs truth beat MSE-only attacks (+3% to +26% AUC)</td><td class="src">Koren et al. 2024, ACML <span class="sc hs" title="paper in scite; scite text did not reach this sentence">scite ✓*</span></td><td class="q">"these new features enhance the effectiveness of MIAs"</td></tr>
+<tr><td><span class="tg ts">TS</span>TSFMs do worse on noisy, high-frequency data</td><td class="src">GIFT-Eval; Datta Gupta 2025 <span class="sc na" title="no on-target evidence in scite / not checked">–</span></td><td class="q">"deteriorate with … higher noise levels"</td></tr>
+<tr><td><span class="tg tx">text</span>CoDeC survives cropping down to 25% of the content (but crops keep exact values)</td><td class="src">CoDeC · §3.3 <span class="sc na" title="no on-target evidence in scite / not checked">–</span></td><td class="q">"Contamination scores remain high even when we randomly crop the evaluation data down to as little as 25%"</td></tr>
+</table></div>
+<div class="side con">Against</div>
+<div class="scroll"><table>
+<tr><th>Claim</th><th>Source · where</th><th>Quote</th></tr>
+<tr><td><span class="tg tx">text</span>Editing a single token makes a member look like a non-member (but the gap is the same at 1 or 100 copies: word choice, not memory, Nik Khah 2026)</td><td class="src">Duan et al. 2024 · §5 <span class="sc wk" title="Nik Khah 2026: the one-word gap is the same at 1 or 100 copies, so it rewards word choice, not memory">scite ~</span></td><td class="q">"would be classified as non-members by the MIA"</td></tr>
+<tr><td><span class="tg tx">text</span>Replacing one word works best for neighbour attacks (our noisy neighbours were also best at the lowest noise)</td><td class="src">Mattern et al. 2023 · §4.3 <span class="sc wk" title="same caveat as the row above (Nik Khah 2026)">scite ~</span></td><td class="q">"replacing only one word clearly outperforms multiple replacements"</td></tr>
+<tr><td><span class="tg tx">text</span>Formatting changes lower CoDeC even on training data</td><td class="src">CoDeC · App. A.3.2 <span class="sc na" title="no on-target evidence in scite / not checked">–</span></td><td class="q">"reduce contamination scores even for training data"</td></tr>
+<tr><td><span class="tg tx">text</span>Memorisation is mostly about surface form</td><td class="src">Shilov, Meeus, de Montjoye 2024 (Mosaic Memory), Nat. Commun. <span class="sc hs" title="paper in scite; scite text did not reach this sentence">scite ✓*</span></td><td class="q">"predominantly syntactic rather than semantic"</td></tr>
+<tr><td><span class="tg tx">vision</span>Low-pass filtering the input lowers separability from the first step</td><td class="src">Zare &amp; Shmamsinejadbabaki 2026 · abstract <span class="sc hs" title="paper in scite; scite text did not reach this sentence">scite ✓*</span></td><td class="q">"discriminability falls from the first step onward"</td></tr>
+<tr><td><span class="tg ts">TS</span>A frequency-based (FFT) score failed on TSFMs</td><td class="src">TSFMAudit · §5.2 <span class="sc na" title="no on-target evidence in scite / not checked">–</span></td><td class="q">"The frequency baseline also fails to provide a stable signal"</td></tr>
+<tr><td><span class="tg ts">TS</span>Chronos already handles pure noise well: its 80% interval matches the truth</td><td class="src">Chronos · §5.7 <span class="sc na" title="no on-target evidence in scite / not checked">–</span></td><td class="q">"the predicted 80% interval coincides with the ground truth 80% interval"</td></tr>
+</table></div>
+</details>
+</div>
+
+<!-- ============ B2 ============ -->
+<div class="card">
+<div class="idea"><h2>B2 · "Smaller models that memorise"</h2><span class="v no">literal: no</span><span class="v ok">our own models: yes</span></div>
+<p class="bl">Smaller models memorise <i>less</i> per exposure. They only memorise when given little data and many epochs, and then it is the data doing the work, not the size.</p>
+<p class="bl">The useful version is a <b>model organism</b>: train small Chronos-like models ourselves, plant chosen series at controlled repetition counts, and switch augmentation on or off. This is the standard method in text. In TS it has only been done by continuing to train released models (Yang 2026, TimeCanary 2026), never from scratch, and never with a context-perturbation MIA.</p>
+<details><summary>Evidence: designs to copy, and the risks</summary>
+<div class="scroll"><table>
+<tr><th>Precedent</th><th>Design</th><th>Result</th></tr>
+<tr><td><span class="tg tx">text</span>Meeus et al. 2024, Copyright Traps</td><td>trap sequences repeated 1 / 10 / 100 / 1,000× in a 1.3B model</td><td>100 tokens × 1,000 repeats: AUC 0.748</td></tr>
+<tr><td><span class="tg tx">text</span>Bordt et al. 2025</td><td>4 / 12 / 32 / 144× contamination; 124M–1.6B models; 1–15× Chinchilla</td><td>forgotten past about 5× Chinchilla</td></tr>
+<tr><td><span class="tg tx">text</span>Hayes et al. 2025</td><td>&gt;4,000 GPT-2-like models, 10M–11B, epoch sweep</td><td>size effect not monotonic; epochs matter</td></tr>
+<tr><td><span class="tg ts">TS</span>Yang et al. 2026</td><td>continued training; 1–32 copies × 10 epochs; exact, near-duplicate and blended copies</td><td>exact copies detectable after 8–80 exposures; none in Moirai</td></tr>
+<tr><td><span class="tg ts">TS</span>TimeCanary (Han et al. 2026)</td><td>random secret marks, paired training, continued pretraining</td><td>attribution depends on exposure and on matching the reference</td></tr>
+<tr><td><span class="tg ts">TS</span>Nagpal et al. 2026 <span class="sc nw">scite new</span></td><td>Chronos-T5-Mini and Moirai-Small trained from scratch on 11 synthetic generator families</td><td>corpus composition changes error up to 2×; no planted members</td></tr>
+<tr><td><span class="tg tx">tabular</span>Capano &amp; Böhler 2026 <span class="sc nw">scite new</span></td><td>planted members (fine-tuning) in tabular ICL; base model as difficulty reference</td><td>AUC up to 0.67, mostly vanishes under realistic training</td></tr>
+</table></div>
+<div class="side con">Risks</div>
+<ul class="note">
+<li>Small-model memorisation predicts large-model behaviour poorly (Biderman et al. 2023, NeurIPS).</li>
+<li>Too many repeats gives a trivial AUC of 1 (CoDeC: fine-tuned models "approach 100%").</li>
+<li>Thresholds measured with continued training are optimistic compared with pretraining (Yang 2026, limitations).</li>
+<li>Cost: days of GPU training. It also sits close to our "no more fine-tuning" rule; that is your call.</li>
+</ul>
+</details>
+</div>
+
+<!-- ============ B3 ============ -->
+<div class="card">
+<div class="idea"><h2>B3 · "Newer models with longer context"</h2><span class="v mix">yes, with limits</span></div>
+<p class="bl">Choose by three constraints, in this order:</p>
+<ol>
+<li>a documented training corpus, so we have member labels;</li>
+<li>a likelihood, or a score that stands in for one;</li>
+<li>context length.</li>
+</ol>
+<p class="bl"><b>Chronos-2</b> is the standout: group attention, per-series scaling, and a released synthetic-only twin to use as a matched reference.</p>
+<details open><summary>Model table</summary>
+<div class="scroll"><table>
+<tr><th>Model</th><th>Output</th><th>Context</th><th>Why interesting</th><th>Catch</th></tr>
+<tr><td><b>Chronos-2</b> (120M, 28M)</td><td>21 quantiles</td><td>8192</td><td>group attention = context without gluing; scale per series; <code>chronos-2-synth</code> twin</td><td>no likelihood; corpus overlaps GIFT-Eval training data; ICL attenuated (Won 2026)</td></tr>
+<tr><td>Moirai 1.x (14–311M)</td><td>mixture likelihood</td><td>up to ~5000</td><td>exact likelihood; LOTSA documented; a non-leaking Moirai exists (release unverified)</td><td>masked encoder</td></tr>
+<tr><td>Toto 1.0 (151M)</td><td>Student-T mixture likelihood</td><td>2048–4096</td><td>decoder-only, closest to an LLM</td><td>mostly private Datadog data</td></tr>
+<tr><td>Chronos-Bolt (9–205M)</td><td>quantiles</td><td>2048</td><td>same family as our T5 runs, patched</td><td>exact corpus list not published</td></tr>
+<tr><td>TiRex / TiRex-2</td><td>9 quantiles</td><td>2048+</td><td>separate per-benchmark leak-free checkpoints were trained (release unverified)</td><td>no likelihood</td></tr>
+<tr><td>TimesFM 2.5 (200M)</td><td>point + quantiles</td><td>16k</td><td>stated data cut-offs (Wiki Nov 2023, Trends 2022), so later data are natural non-members</td><td>scales by early context; no likelihood</td></tr>
+<tr><td>Lag-Llama</td><td>Student-t likelihood</td><td>32 + lags</td><td>small, exact likelihood</td><td>very short context</td></tr>
+</table></div>
+<p class="note"><b>Scoring without a likelihood:</b> the change in quantile loss (≈ CRPS, a proper score) with vs without context. It must be scaled by the <i>target's own</i> scale in both runs, otherwise problem 1 returns. Further options: a density built from the quantiles, or subtracting the reference model's change. Nobody has published an MIA scored this way.</p>
+<p class="note"><b>Labels:</b> one model's training corpus is another model's test set (Meyer et al. 2025). Clean non-members are mostly fev-bench, Chronos Benchmark II, BOOM and data after stated cut-offs.</p>
+</details>
+</div>
+
+<!-- ============ C ============ -->
+<div class="card">
+<div class="idea"><h2>C · "A rule: a model with some accuracy can show learning from the prefix"</h2><span class="v mix">reframe it</span></div>
+<p class="bl">No paper finds an accuracy threshold for MIA. The rules that exist are about the <b>gap relative to noise</b> (Yeom: train vs test error spread) and about <b>data properties</b> (Tobaben 2025: a power law in examples per class). For TS, more distinctive series leak more (Johansson 2025).</p>
+<p class="bl">Expect an <b>inverted U</b>:</p>
+<ul>
+<li>very predictable series: nothing to memorise;</li>
+<li>pure noise: not memorised under Chronos's training;</li>
+<li>the strongest signal in between.</li>
+</ul>
+<p class="bl">Nobody has stratified MIA by predictability for any TS model.</p>
+<details><summary>Evidence</summary>
+<div class="scroll"><table>
+<tr><th>Claim</th><th>Source · where</th><th>Quote</th></tr>
+<tr><td><span class="tg tx">general</span>The gap only predicts leakage within one model type</td><td class="src">Shokri et al. 2017 · §VI-G <span class="sc ok">scite ✓</span></td><td class="q">"overfitting is not the only factor"</td></tr>
+<tr><td><span class="tg tx">general</span>Vulnerability follows a power law in data per class</td><td class="src">Tobaben et al. 2025, NeurIPS · §1 <span class="sc hs" title="paper in scite; scite text did not reach this sentence">scite ✓*</span></td><td class="q">"reduces according to a simple power law as the number of examples per class increases"</td></tr>
+<tr><td><span class="tg ts">TS</span>Distinctive series leak more (EEG vs electricity)</td><td class="src">Johansson et al. 2025 · §VII-B <span class="sc ok" title="adjacent evidence: ECG encoders leak most in small, institution-specific cohorts (Wang 2026)">scite ✓</span></td><td class="q">"EEG signals are highly individual-specific"</td></tr>
+<tr><td><span class="tg tx">text</span>Leakage is large only where outcomes were surprising</td><td class="src">Zhang &amp; Stadie 2026, TMLR · §4 <span class="sc na" title="no on-target evidence in scite / not checked">–</span></td><td class="q">"vanishes on easy or obscure questions"</td></tr>
+<tr><td><span class="tg tx">text</span>CoDeC: on diverse datasets context acts like noise, so unseen scores can reach 60%</td><td class="src">CoDeC · App. A.3.2 <span class="sc na" title="no on-target evidence in scite / not checked">–</span></td><td class="q">"potentially yielding CoDeC scores up to 60%"</td></tr>
+<tr><td><span class="tg ts">TS</span>Some TSFM corpora oversample predictable datasets (Kairos), so predictability and exposure get mixed up</td><td class="src">Feng et al. 2025 (Kairos) · App. <span class="sc na" title="no on-target evidence in scite / not checked">–</span></td><td class="q">"a higher likelihood of selection to datasets with greater predictability"</td></tr>
+<tr><td><span class="tg ts">TS</span>Ready-made predictability measures: spectral entropy, Goerg's Ω, permutation entropy</td><td class="src">Hyndman &amp; Athanasopoulos FPP3 Ch. 4; Goerg 2013; GIFT-Eval App. B <span class="sc na" title="no on-target evidence in scite / not checked">–</span></td><td class="q">"A series which has strong trend and seasonality … will have entropy close to 0"</td></tr>
+<tr><td><span class="tg ts">TS</span>On a post-release hold-out, the TSFM advantage follows domain familiarity, not seasonal strength or spectral entropy</td><td class="src">Moghadasi &amp; Ghaderi 2026 <span class="sc nw">scite new</span></td><td class="q">"neither seasonal strength nor spectral entropy accounts for where the advantage appears"</td></tr>
+<tr><td><span class="tg tx">general</span>Vulnerable samples in non-overfitted models are outliers</td><td class="src">Khalil 2025 (via citing statement) <span class="sc nw">scite new</span></td><td class="q">"even non-overfitted ML models can leak … these samples are often outliers"</td></tr>
+</table></div>
+</details>
+</div>
+
+<!-- ============ Fix ============ -->
+<div class="card">
+<div class="idea"><h2>Fix · "Subtract a simple forecaster (difficulty calibration)"</h2><span class="v no">ETS: weak</span><span class="v ok">matched reference: strong</span></div>
+<p class="bl">Calibration works when the reference is <b>matched</b>, meaning same recipe, same kind of data. With a cheap or mismatched reference it fails, and that includes the one TSFM test of an ETS-type reference.</p>
+<p class="bl">CoDeC already compares the model against itself, which plausibly explains why it works where loss fails. The better options are:</p>
+<ul>
+<li>self-calibration of the CoDeC change, Min-K%++-style;</li>
+<li>comparing the context gain against a matched model (Chronos-2 vs Chronos-2-synth).</li>
+</ul>
+<details><summary>Evidence: 4 for, 4 against</summary>
+<div class="scroll"><table>
+<tr><th></th><th>Claim</th><th>Source · where</th><th>Quote</th></tr>
+<tr><td class="side pro">for</td><td><span class="tg tx">general</span>Calibration adds up to +0.10 AUC</td><td class="src">Watson et al. 2022 · §1 <span class="sc ok">scite ✓</span></td><td class="q">"by up to 0.10 AUC on common ML benchmarks"</td></tr>
+<tr><td class="side pro">for</td><td><span class="tg tx">text</span>A reference retrained with another seed recovers 92%</td><td class="src">Banaei et al. 2026 · §1 <span class="sc ok">scite ✓</span></td><td class="q">"recovers 92% of the counterfactual's AUC advantage over chance"</td></tr>
+<tr><td class="side pro">for</td><td><span class="tg tx">text</span>Any "surprise" measure can be the reference, which is the precedent for zlib</td><td class="src">Carlini et al. 2021 · §5.2 <span class="sc na" title="no on-target evidence in scite / not checked">–</span></td><td class="q">"It is not necessary that we compare to another neural LM"</td></tr>
+<tr><td class="side pro">for</td><td><span class="tg tx">text</span>Min-K%++ is self-calibration using the model's own statistics (ours: 0.56–0.70 vs loss ≈ 0.5)</td><td class="src">Zhang et al. 2025, ICLR · §4 <span class="sc hs" title="paper in scite; scite text did not reach this sentence">scite ✓*</span></td><td class="q">"we leverage the statistics that can be readily computed with the target model only"</td></tr>
+<tr><td class="side con">against</td><td><span class="tg ts">TS</span>An ETS-type "Stat" loss ratio gives MCC −0.001 on 6 TSFMs</td><td class="src">TSFMAudit · Table 2, §5.2 <span class="sc na" title="no on-target evidence in scite / not checked">–</span></td><td class="q">"nor from a simple reference loss ratio"</td></tr>
+<tr><td class="side con">against</td><td><span class="tg ts">TS</span>Offline LiRA (non-member references only) is at chance for forecasters (0.44–0.56)</td><td class="src">Johansson et al. 2025 · Table IV <span class="sc hs" title="paper in scite; scite text did not reach this sentence">scite ✓*</span></td><td class="q">"particularly sensitive to distributional shifts"</td></tr>
+<tr><td class="side con">against</td><td><span class="tg tx">text</span>Reference choice is fragile and found by trial and error</td><td class="src">Duan 2024 §3.1; Mattern 2023 <span class="sc na" title="no on-target evidence in scite / not checked">–</span></td><td class="q">"challenging and largely empirical"</td></tr>
+<tr><td class="side con">against</td><td><span class="tg tx">general</span>Calibration can push correct non-members into errors: keep the raw score too</td><td class="src">He et al. 2024 (RAPID), CCS · §1 <span class="sc hs" title="paper in scite; scite text did not reach this sentence">scite ✓*</span></td><td class="q">"inadvertently misclassified after difficulty calibration"</td></tr>
+</table></div>
+</details>
+</div>
+
+<!-- ============ Plan ============ -->
+<div class="card key">
+<h2>What I would do now</h2>
+<div class="plan">
+<div class="step"><span class="cost">Free · existing outputs</span><h3>1. Is it the data or the model?</h3><ol>
+<li><b>Blind baseline.</b> Classify seen vs unseen datasets from features alone (spectral entropy, frequency, length, seasonal-naive skill). If that reaches about 0.8, part of CoDeC's AUC is "what kind of dataset".</li>
+<li><b>Predictability groups.</b> CoDeC AUC within predictability tertiles. Expect an inverted U.</li>
+<li><b>Exposure as a free experiment.</b> Correlate per-dataset CoDeC with the exposure row above. A positive slope means repetition drives the signal.</li>
+</ol></div>
+<div class="step"><span class="cost">Cheap · Mac / one GPU job</span><h3>2. Better scores, same model</h3><ol>
+<li>Self-calibrate the CoDeC change (Min-K%++-style per value) rather than subtracting ETS.</li>
+<li>Report the CoDeC score as well as the AUC per size, to set against the opposite trend in text.</li>
+<li>Add TPR at low FPR, with bootstrap intervals over datasets.</li>
+</ol></div>
+<div class="step"><span class="cost">New model</span><h3>3. Chronos-2, the TS way</h3><ol>
+<li>Give the prefix series as <b>group members</b>, not glued in front.</li>
+<li>Score with the change in quantile loss, on the target's own scale.</li>
+<li>Compare against <code>chronos-2-synth</code>, which never saw real data.</li>
+<li>Non-members: fev-bench / Benchmark II.</li>
+</ol></div>
+</div>
+<p class="note" style="margin-top:12px"><b>Later, only if steps 1–3 point to repetition:</b> the from-scratch model organism (small Chronos, planted series at 1 / 4 / 16 / 64 / 256 repeats, TSMixup on/off). <b>Smoothing:</b> only as context-only or as a neighbour, never on the target.</p>
+<p class="note"><b>A branch to keep open:</b> Yang 2026 shows loss-based methods fail on Chronos. We show context perturbation partly works. The thesis can be "why membership is hard to see in TSFMs, and which signal survives". That is a stronger position than "CoDeC ported to TS".</p>
+</div>
+
+<div class="card">
+<h2>Thesis gaps found (nobody has done these)</h2>
+<p class="note">Re-checked with scite on 3 Dec: all seven still open. <span class="sc nw">partial</span> = nearest precedent.</p>
+<ol>
+<li>Context-perturbation MIA on any TSFM. TSFMAudit's 10 baselines include none; no paper citing ReCaLL, CoDeC or Chronos-2 is about TS membership. <span class="sc op">still open</span> <span class="sc nw">partial</span> Wahdany 2026 (input manipulation, tabular FMs); Lu 2026 ICP-MIA (in-context probing, text)</li>
+<li>MIA through cross-series / group attention. <span class="sc op">still open</span> <span class="sc nw">partial</span> Wahdany 2026 (other rows as context, tabular)</li>
+<li>MIA split by series predictability, for any TS model. <span class="sc op">still open</span> <span class="sc nw">partial</span> Moghadasi 2026 splits the forecasting advantage (not membership): predictability does not explain it</li>
+<li>A blind baseline for TS contamination benchmarks. <span class="sc op">still open</span> <span class="sc nw">partial</span> Dong 2026, audio (AUC ≈ 1.0 without the model)</li>
+<li>Training TSFMs from scratch with planted members plus a context-perturbation MIA. <span class="sc op">still open</span> <span class="sc nw">partial</span> Nagpal 2026 trains Chronos-T5-Mini / Moirai-Small from scratch; Capano 2026 plants members (tabular ICL)</li>
+<li>MIA scored with quantile loss / CRPS, or with a density built from quantiles. <span class="sc op">still open</span> · nothing found</li>
+<li>Explaining why the size trend goes the opposite way in TS and in text. <span class="sc op">still open</span> <span class="sc nw">partial</span> size is a weak lever outside text: Wahdany 2026, Wang 2026 (ECG), OLMo-Detect</li>
+</ol>
+</div>
+
+<div class="card">
+<h2>How this was checked</h2>
+<ul class="note">
+<li>Four research agents read full texts (arXiv HTML, local PDFs in <code>~/Downloads/Papers</code>), not only abstracts.</li>
+<li>Citation contexts: first the Semantic Scholar API (CoDeC, ReCaLL, Duan, Watson, Yeom, Carlini, Chronos(-2)), then <b>scite.ai on 3 Dec</b>:
+<ul>
+<li><b>references:</b> 44 of 47 verified, none retracted or flagged; not verifiable: TimeCanary (DOI registered, not indexed yet), Goerg 2013 as ICML (arXiv version found), Kaya &amp; Dumitras 2021 (check PMLR v139) · <a href="litreview/scite_references.md">scite_references.md</a></li>
+<li><b>claims:</b> 57 checked, 0 contradicted, 6 weakened (<span class="sc wk">scite ~</span> above), 2 no evidence · <a href="litreview/scite_claims.md">scite_claims.md</a></li>
+<li><b>new papers:</b> 19 kept + 1 flagged unread (Li et al. TDSC), plus new citers from the two passes above · <a href="litreview/scite_new.md">scite_new.md</a></li>
+</ul></li>
+<li>A separate pass re-opened the 16 most important sources: all exist, and the quotes are exact or near-exact. Corrections applied here:
+<ul>
+<li>Johansson's online LiRA range is 0.55–0.82;</li>
+<li>the Chronos "alleviates memorization" sentence is about image mixup, not a Chronos result;</li>
+<li>the "gain little from conditioning on memorized data" sentence is Lau et al. restating CoDeC;</li>
+<li>TimesFM-ICF author order follows PMLR.</li>
+</ul></li>
+<li>Some quotes from less central papers came through a summarising fetch tool. Check them against the PDF before using them in the thesis. The exposure numbers and tokens per parameter are our own estimates.</li>
+<li>Full notes, with every table, quote location and caveat: <code>docs/litreview/*.md</code> (four topic files, <code>verification.md</code> and the three <code>scite_*.md</code> files).</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>Key references</h2>
+<ol class="refs">
+<li>Aksu et al. 2024. GIFT-Eval. arXiv 2410.10393</li>
+<li>Ansari et al. 2024. Chronos. TMLR, arXiv 2403.07815</li>
+<li>Ansari et al. 2025. Chronos-2. arXiv 2510.15821</li>
+<li>Banaei et al. 2026. From Training Exposure to Membership Evidence (OLMo 2). arXiv 2610.41732</li>
+<li>Biderman et al. 2023. Emergent and Predictable Memorization. NeurIPS, arXiv 2304.11158</li>
+<li>Bordt et al. 2025. How Much Can We Forget about Data Contamination? ICML, arXiv 2410.03249</li>
+<li>Capano &amp; Böhler 2026. Probing Memorization of Tabular In-Context Learning. arXiv 2606.31208</li>
+<li>Carlini et al. 2021. Extracting Training Data from LLMs. USENIX Sec, arXiv 2012.07805</li>
+<li>Carlini et al. 2022. MIA from First Principles (LiRA). S&amp;P, arXiv 2112.03570</li>
+<li>Carlini et al. 2023. Quantifying Memorization. ICLR, arXiv 2202.07646</li>
+<li>Cohen et al. 2025. This Time is Different: An Observability Perspective on Time Series Foundation Models (Toto / BOOM). arXiv 2505.14766</li>
+<li>Das, Zhang, Tramèr 2024. Blind Baselines Beat MIAs. IEEE SPW 2025, DOI 10.1109/spw67851.2025.00016; arXiv 2406.16201</li>
+<li>Dong et al. 2026. Membership Inference Attacks against Large Audio Language Models. arXiv 2603.28378</li>
+<li>Duan et al. 2024. Do MIAs Work on LLMs? COLM, arXiv 2402.07841</li>
+<li>Faw, Sen, Zhou, Das 2025. In-Context Fine-Tuning for TSFMs. ICML, arXiv 2410.24087</li>
+<li>Feng et al. 2025. Kairos. arXiv 2509.25826</li>
+<li>Fore et al. 2026. Pooling Helps, Learned Weighting Hurts In-Context. arXiv 2610.01831</li>
+<li>Fracarolli, Staniek, Riezler 2025. Embedding-Space Data Augmentation to Prevent MIAs in Clinical TS Forecasting. arXiv 2511.05289</li>
+<li>Goerg 2013. Forecastable Component Analysis. ICML; arXiv 1205.4591</li>
+<li>Han et al. 2026. TimeCanary. arXiv 2612.00890 (not yet indexed in scite)</li>
+<li>Hayes et al. 2025. Limits of Strong MIAs on LLMs. NeurIPS, arXiv 2505.18773</li>
+<li>He et al. 2024. Is Difficulty Calibration All We Need? (RAPID). CCS, arXiv 2409.00426</li>
+<li>Johansson et al. 2025. Privacy Risks in TS Forecasting. arXiv 2509.04169</li>
+<li>Kandpal, Wallace, Raffel 2022. Deduplicating Training Data. ICML, arXiv 2202.06539</li>
+<li>Kaya &amp; Dumitras 2021. Data Augmentation and MIA. ICML (PMLR v139; not in scite)</li>
+<li>Khalil 2025. MIA Beyond Overfitting. arXiv 2511.16792</li>
+<li>Koren et al. 2024. MIAs Against Time-Series Models. ACML, arXiv 2407.02870</li>
+<li>Lau et al. 2026. Uncovering the Tells. arXiv 2611.30639</li>
+<li>Li, Han, Wu et al. 2026. Membership Inference Attack Against Time-Series Prediction Models. IEEE TDSC 23(2), DOI 10.1109/tdsc.2025.3637371 (not read)</li>
+<li>Li, Xie et al. 2026. TSFMAudit. arXiv 2605.26161</li>
+<li>Lian et al. 2025. Frequency-Domain MIA on Diffusion Models. ICML, arXiv 2505.20955</li>
+<li>Liu et al. 2026. Near-Duplicate Families Break Exact-Record Membership Inference. arXiv 2609.33909</li>
+<li>Lu et al. 2026. In-Context Probing for Membership Inference in Fine-Tuned Language Models. NDSS, DOI 10.14722/ndss.2026.240892</li>
+<li>Maini et al. 2024. LLM Dataset Inference. NeurIPS, arXiv 2406.06443</li>
+<li>Mattern et al. 2023. Neighbourhood Comparison MIA. Findings ACL, DOI 10.18653/v1/2023.findings-acl.719; arXiv 2305.18462</li>
+<li>Meeus et al. 2024. Copyright Traps. ICML, arXiv 2402.09363</li>
+<li>Meeus et al. 2025. SoK: MIAs on LLMs are Rushing Nowhere. SaTML, arXiv 2406.17975</li>
+<li>Meyer et al. 2025. Rethinking Evaluation in the Era of Time Series Foundation Models: (Un)known Information Leakage Challenges. arXiv 2510.13654</li>
+<li>Moghadasi &amp; Ghaderi 2026. A Later Test Set Is Not a New Domain. arXiv 2609.10357</li>
+<li>Nagpal, Sanyal, Mandal 2026. Mix, Don't Pick (synthetic corpus composition for TSFM pretraining). arXiv 2606.09912</li>
+<li>Nik Khah 2026. Detectable Only Where It Is Confounded. arXiv 2609.10830</li>
+<li>Proboszcz et al. 2025. Membership and Dataset Inference Attacks on Large Audio Generative Models. arXiv 2512.09654</li>
+<li>Shi et al. 2026. OLMo-Detect. arXiv 2610.02986</li>
+<li>Shilov, Meeus, de Montjoye 2024. The Mosaic Memory of LLMs. Nat. Commun., DOI 10.1038/s41467-026-68603-0; arXiv 2405.15523</li>
+<li>Shokri et al. 2017. MIA against ML Models. S&amp;P, arXiv 1610.05820</li>
+<li>Tirumala et al. 2022. Memorization Without Overfitting. NeurIPS, arXiv 2205.10770</li>
+<li>Tobaben et al. 2025. Dataset Properties and MI Vulnerability. NeurIPS, arXiv 2402.06674</li>
+<li>Wahdany et al. 2026. Dataset Inference for Data Provenance and Privacy Auditing in Tabular Foundation Models. arXiv 2610.24278</li>
+<li>Wang et al. 2024. Con-ReCall. arXiv 2409.03363</li>
+<li>Wang, J. et al. 2026. CheckMIABench: Firm Foundations for MIAs on Language Models. arXiv 2606.17464</li>
+<li>Wang, Z. et al. 2026. MIAs Expose Participation Privacy in ECG Foundation Encoders. arXiv 2604.10424</li>
+<li>Ward et al. 2025. When Tables Leak. arXiv 2512.08875</li>
+<li>Watson et al. 2022. Difficulty Calibration in MIAs. ICLR, arXiv 2111.08440</li>
+<li>Won 2026. Attenuated In-Context Identification in TSFMs. arXiv 2610.08118</li>
+<li>Woo et al. 2024. Moirai. ICML, arXiv 2402.02592</li>
+<li>Xie et al. 2024. ReCaLL. EMNLP, DOI 10.18653/v1/2024.emnlp-main.493; arXiv 2406.15968</li>
+<li>Yang, Sehgal, Bayati 2026. How much does pretraining contamination help TSFMs? arXiv 2611.35071</li>
+<li>Yeom et al. 2018. Privacy Risk and Overfitting. CSF, DOI 10.1109/csf.2018.00027; arXiv 1709.01604</li>
+<li>Zare &amp; Shmamsinejadbabaki 2026. Frequency-Domain MI Does Not Beat Confidence Thresholding. arXiv 2610.24643</li>
+<li>Zarzecki, Dubiński, Cygert 2026. The Reliability Gap in Benchmark Auditing. arXiv 2606.03305</li>
+<li>Zawalski et al. 2025. CoDeC. arXiv 2510.27055</li>
+<li>Zhang &amp; Gilpin 2026. Context Parroting. ICLR, arXiv 2505.11349</li>
+<li>Zhang et al. 2025. Min-K%++. ICLR, arXiv 2404.02936</li>
+<li>Zhang &amp; Stadie 2026. Temporal Leakage in LLM Backtesting. arXiv 2608.02985</li>
+</ol>
+</div>
+</main>
+</body>
+</html>
