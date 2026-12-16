@@ -6,6 +6,7 @@ __pycache__/
 # job outputs: keep the small files (config.json, targets/, run-*.json) in git;
 # the raw per-token log-probs are hundreds of MB and stay on the workspace and the Mac
 outputs/**/logprobs/
+outputs/**/recovery/
 outputs/**/neighbours/
 
 # fine-tuned model checkpoints (E4): hundreds of MB each, they live on the workspace and the Mac only

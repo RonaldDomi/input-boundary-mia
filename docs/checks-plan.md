@@ -109,6 +109,18 @@ Members caught at zero and at one non-member false positive, with the 35 non-mem
 
 Reading against the pre-registration: the prediction "the matched set lowers the share AUC to 0.65–0.75, the twins lower it further" came true, and more sharply than written: against non-members that match the members in frequency, domain and source, the share score is at chance, and the strict end is empty. The share score separates kinds of data, not membership. This is the row-2 finding obtained without a classifier; the blind-baseline notebook quantifies the same thing on the original 43.
 
+**The blind baseline ran** (`notebooks/blind_baseline.ipynb`, 43 datasets, 39 series features per dataset, leave-one-dataset-out):
+
+| classifier | AUC | permutation p | caught at FPR 0/23 |
+|---|---|---|---|
+| share score (the attack) | 0.763 | 0.0015 | 7 of 20 |
+| blind, series features only (primary, domain out) | 0.559 (bootstrap 0.39–0.72) | 0.22 | 0 |
+| blind, features plus the domain label | 0.724 | 0.012 (Holm 0.038) | |
+| blind, per-window classifier, leave-one-family-out | 0.483 | 0.46 | |
+| residual of logit(share) after the features | 0.515 | 0.43 | |
+
+Reading against the pre-registered bands: the primary falls in the lowest band (≤ 0.60, p > 0.05), "the model contributes beyond the features". The domain label alone, in the secondary, nearly reproduces the share AUC, and the residual after the features is at chance, which the band table did not foresee: the series statistics do not separate the sets, the domain does, and the share score follows the domain. With 43 rows and 39 features the residual regression is the weakest of the three and is not read on its own. Read together with the matched run above, the finding is one sentence: what the model adds beyond series statistics is familiarity with kinds of data, which the 2026 twins reproduce, not memory of series. PCA figure: `figures/blind_pca_datasets.png` (members and non-members interleave; PC1 is autocorrelation structure, PC2 seasonal against trend strength).
+
 **Step 1 ran** (`notebooks/tpr_low_fpr.ipynb`, products in `data/tpr_low_fpr.csv` and `figures/10_tpr_low_fpr/`): the strict-end numbers of §2 confirmed (7 / 10 / 11 members caught at FPR 0, 1, 2 of 23; bootstrap 0–10 at FPR 0); per-target TPR at 1% FPR 6.7%; power sentences 0.19 vs 0.09 observed (20 vs 23) and 0.44 vs 0.13 (E4). The primary's reading rule gives "ranks on average only". `notebooks/blind_baseline.ipynb` is being executed.
 
 ## 6c. IR1: instance recovery (pre-registered 2026-12-16, before any number exists)
@@ -137,6 +149,30 @@ The eight pairs: uber_tlc_hourly, uber_tlc_daily, taxi_30min, pedestrian_counts,
 **Expected outcomes.** (1) Members recover above chance and their twins do not, or recover less: the first instance-level membership signal on a time-series foundation model, and the design to build on (calibrate it, row 18; scale it to the sizes; the same-series control decides whether it is the window or the series). (2) Members and twins recover equally, both above chance where the data are regular: Chronos reconstructs the kind, not the instance; together with 6b the thesis can state that under every test it could run, context perturbation, strict thresholds, matched non-members and instance recovery, Chronos shows familiarity with kinds of data and no memory of individual series. Written now: outcome (2) is the more likely, because every NH2 result so far has been explained by the kind of data.
 
 **Nothing is dropped after the run.** Datasets with fewer than 30 targets or fewer than 10 other-series distractors are listed and excluded before any number is read. Analysis in `notebooks/instance_recovery.ipynb`, written before the run.
+
+## 6d. IR1 results (2026-12-16, job 2771, `outputs/ir1_small`, 62 datasets, 73 GPU-minutes; analysis `notebooks/instance_recovery.ipynb`, products in `data/ir1_*.csv` and `figures/11_instance_recovery/`)
+
+Chance is 1/11 = 0.091. Excluded before any comparison, as pre-registered: none by the target rule; four datasets have no other-series distractors at c = 128 (covid_deaths and the single-series ett1, ett2, saugeenday) and uber_tlc_daily has no datapoint long enough, so they are absent from the tables. Seven primary pairs remain.
+
+**P, the twin pairs at c = 128, recovery@1 (member / twin):**
+
+| pair | member | twin | difference |
+|---|---|---|---|
+| ushcn_daily | 0.48 | 0.13 | +0.35 |
+| taxi_30min | 0.56 | 0.43 | +0.13 |
+| pedestrian_counts | 0.93 | 0.84 | +0.09 |
+| wind_farms_hourly | 0.52 | 0.49 | +0.03 |
+| temperature_rain | 0.12 | 0.13 | 0.00 |
+| kdd_cup_2018 | 0.25 | 0.28 | −0.02 |
+| uber_tlc_hourly | 0.46 | 0.76 | −0.31 |
+
+Mean paired difference +0.037, bootstrap over targets 0.007 to 0.064; members above chance in 6 of 7 pairs, twins in 7 of 7; sign test 4 of 7, p = 0.50. **The letter of the primary rule is met** (positive mean with an interval excluding zero, members above chance in at least half the pairs). **The pre-registered secondaries say the opposite.** S3: the mean paired difference is −0.029 at c = 256 (2 of 5 pairs) and −0.007 at c = 64 (4 of 7); the rule said a memory signal is one that survives at c = 64, and this one does not. S2: with same-series distractors the pairs look the same (uber hourly: member 0.57, twin 0.72; pedestrian 0.87 vs 0.71; wind 0.48 vs 0.43). S1: members vs non-members AUC 0.64, p = 0.07, with 19 of 19 non-members above chance and the top of the ranking shared by members (pedestrian_counts 0.93, m4_hourly 0.88) and non-members (m_dense 0.89, traffic 0.85): recovery tracks how regular a dataset is.
+
+**Reading.** The positive mean is carried by one pair, ushcn_daily (+0.35), against one pair of the same size in the other direction, uber_tlc_hourly (−0.31), and a bootstrap over targets within datasets cannot see that: it was the wrong interval for seven pairs, and the sign test reported beside it is the honest one. The ushcn pair has a plausible confound that is not memory: the 2026 twin holds one datapoint per station, all covering the same months of 2026, so its distractors (other stations over the same dates) share the seasonal shape with the truth and the ranking is near chance by construction (0.13 at every c), while the member's datapoints are cut at many points over decades and include seasons where stations differ. Verdict, by the pre-registration's own secondaries: **no instance memory detectable**. Chronos reconstructs the kind of series, not the series: a twin it never saw is recovered as well as its member source, and non-members of regular data are recovered as well as the most regular members.
+
+**What it means.** With 6b (matched non-members score like members under context perturbation) and the blind baseline (series statistics do not separate the sets, the domain label does), the thesis can now state, from its own runs: under every test it could run on Chronos-T5, context perturbation, the strict end, matched non-members, a blind classifier and instance recovery, the model shows familiarity with kinds of data and no memory of individual series. The expected outcome (2) of §6c, written before the run, is the one that occurred.
+
+**Open, cheap:** the ushcn pair deserves one check, recovery of the member restricted to datapoints covering the twin's months; if it drops to the twin's level the confound is confirmed. The `rec1_full` and MSE variants of the distance give the same picture (`data/ir1_target_scores.parquet`).
 
 ## 7. Branches
 

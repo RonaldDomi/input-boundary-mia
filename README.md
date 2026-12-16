@@ -21,6 +21,7 @@ The project began as an adaptation of CoDeC (Zawalski et al. 2025, arXiv 2510.27
 | page | what |
 |---|---|
 | `results.html`, `examples.html` (repo root) | all scores per target and the worked member example |
+| `docs/checks-plan.md` §6b–6d, `notebooks/tpr_low_fpr.ipynb`, `blind_baseline.ipynb`, `instance_recovery.ipynb` | the checks on NH2 (2026-12-16): strict end, matched non-members (`outputs/nh3_twelve_s5`), blind baseline, instance recovery IR1 (`outputs/ir1_small`); products in `data/` and `figures/` |
 | `docs/nh2-results.html`, `docs/nh2-sizes.html`, `docs/nohist-plan.md` | NH2: Chronos-T5 without own history, S1–S5 scaling, AUC 0.73–0.82 across sizes; pre-registration |
 | `docs/pm1-results.html`, `docs/prefix-mia-plan.md` | PM1: share score vs ReCaLL on 9 models, surrogate test, false alarms on new sources |
 | `docs/prefix-jobs-recap.html` | ReCaLL / Con-ReCall prefixes, placebo, prefix swap (jobs 1282–1289) |

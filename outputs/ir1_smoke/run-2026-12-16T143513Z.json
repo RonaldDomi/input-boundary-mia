@@ -1,0 +1,97 @@
+{
+  "status": "completed",
+  "started_at": "2026-12-16T14:35:13+00:00",
+  "ended_at": "2026-12-16T14:35:23+00:00",
+  "duration_s": 10.8,
+  "script": "src/measure_recovery.py",
+  "working_dir": "/home/coder/codec-ts",
+  "config": {
+    "out": "outputs/ir1_smoke",
+    "models": [
+      "amazon/chronos-t5-small"
+    ],
+    "target_seeds": [
+      2
+    ],
+    "n_targets": 4,
+    "contexts": [
+      256,
+      128
+    ],
+    "num_samples": 4,
+    "distractors": 10,
+    "quantiles": [
+      0.5,
+      0.1,
+      0.9
+    ],
+    "batch_size": 32,
+    "datasets": [
+      "m4_weekly",
+      "ett1",
+      "uber_tlc_hourly_2026"
+    ]
+  },
+  "code": {
+    "commit": "5fc7b894ffe7f8f2741fdfdbefae3a37ac39ba64",
+    "branch": "master",
+    "uncommitted_changes": false,
+    "changed_files": []
+  },
+  "software": {
+    "python": "3.12.14",
+    "packages": {
+      "torch": "2.14.0",
+      "transformers": "5.17.0",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6",
+      "pyarrow": "25.0.1",
+      "huggingface-hub": "1.33.0"
+    },
+    "uv_lock_sha256": "b679c1c49ec53d0b6b956e5252c83506eacedd7a21bec83b57be544622783ff8"
+  },
+  "hardware": {
+    "hostname": "03dcb1ee145e",
+    "user": "coder",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.41",
+    "device": "cuda",
+    "gpus": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "cuda": "13.0",
+    "driver": "595.112.07"
+  },
+  "job_environment": {
+    "CUDA_VISIBLE_DEVICES": "0"
+  },
+  "data": {
+    "m4_weekly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/m4_weekly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "ett1": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/ett1/H/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 488968
+    },
+    "uber_tlc_hourly_2026": {
+      "path": "/home/coder/codec-ts/data/extra/uber_tlc_hourly_2026.parquet",
+      "revision": null,
+      "bytes": 2084924
+    },
+    "model:chronos-t5-small": {
+      "path": "amazon/chronos-t5-small",
+      "revision": null,
+      "bytes": null
+    }
+  },
+  "notes": {
+    "peak_gpu_memory_gib:chronos-t5-small": 0.4,
+    "files_written": 3,
+    "files_skipped": 0,
+    "fill_ins": 20,
+    "fill_ins_per_s": 1.97
+  },
+  "error": null
+}
