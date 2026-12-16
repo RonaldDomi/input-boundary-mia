@@ -1,0 +1,128 @@
+{
+  "status": "completed",
+  "started_at": "2026-12-16T12:53:34+00:00",
+  "ended_at": "2026-12-16T12:53:36+00:00",
+  "duration_s": 1.9,
+  "script": "src/measure_nohist.py",
+  "working_dir": "/home/coder/codec-ts",
+  "config": {
+    "out": "outputs/nh3_twelve_smoke",
+    "models": [
+      "amazon/chronos-t5-small"
+    ],
+    "target_seeds": [
+      2
+    ],
+    "n_targets": 4,
+    "runs": 5,
+    "batch_size": 256,
+    "scale": "independent",
+    "own": 0,
+    "ctx_len": 512,
+    "conditions": [
+      "same",
+      "other"
+    ],
+    "min_part_contexts": 5,
+    "datasets": [
+      "uber_tlc_hourly_2026",
+      "uber_tlc_daily_2026",
+      "energinet_2026",
+      "usgs_discharge_2026"
+    ],
+    "parts": {},
+    "other_of": {
+      "uber_tlc_hourly_2026": "wind_farms_hourly_2026",
+      "uber_tlc_daily_2026": "sg_carpark",
+      "energinet_2026": "kdd_cup_london_2026",
+      "usgs_discharge_2026": "taxi_30min_2026"
+    }
+  },
+  "code": {
+    "commit": "ba0d2f8dd8f8664c7e991aaec37d08227cdc597f",
+    "branch": "master",
+    "uncommitted_changes": false,
+    "changed_files": []
+  },
+  "software": {
+    "python": "3.12.14",
+    "packages": {
+      "torch": "2.14.0",
+      "transformers": "5.17.0",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6",
+      "pyarrow": "25.0.1",
+      "huggingface-hub": "1.33.0"
+    },
+    "uv_lock_sha256": "b679c1c49ec53d0b6b956e5252c83506eacedd7a21bec83b57be544622783ff8"
+  },
+  "hardware": {
+    "hostname": "a6fb74bbd89e",
+    "user": "coder",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.41",
+    "device": "cuda",
+    "gpus": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "cuda": "13.0",
+    "driver": "595.112.07"
+  },
+  "job_environment": {
+    "CUDA_VISIBLE_DEVICES": "0"
+  },
+  "data": {
+    "uber_tlc_hourly_2026": {
+      "path": "/home/coder/codec-ts/data/extra/uber_tlc_hourly_2026.parquet",
+      "revision": null,
+      "bytes": 2084924
+    },
+    "uber_tlc_daily_2026": {
+      "path": "/home/coder/codec-ts/data/extra/uber_tlc_daily_2026.parquet",
+      "revision": null,
+      "bytes": 146735
+    },
+    "energinet_2026": {
+      "path": "/home/coder/codec-ts/data/extra/energinet_2026.parquet",
+      "revision": null,
+      "bytes": 1241621
+    },
+    "usgs_discharge_2026": {
+      "path": "/home/coder/codec-ts/data/extra/usgs_discharge_2026.parquet",
+      "revision": null,
+      "bytes": 98378
+    },
+    "wind_farms_hourly_2026": {
+      "path": "/home/coder/codec-ts/data/extra/wind_farms_hourly_2026.parquet",
+      "revision": null,
+      "bytes": 8347453
+    },
+    "sg_carpark": {
+      "path": "/home/coder/codec-ts/data/extra/sg_carpark.parquet",
+      "revision": null,
+      "bytes": 2162109
+    },
+    "kdd_cup_london_2026": {
+      "path": "/home/coder/codec-ts/data/extra/kdd_cup_london_2026.parquet",
+      "revision": null,
+      "bytes": 113917
+    },
+    "taxi_30min_2026": {
+      "path": "/home/coder/codec-ts/data/extra/taxi_30min_2026.parquet",
+      "revision": null,
+      "bytes": 1173009
+    },
+    "model:chronos-t5-small": {
+      "path": "amazon/chronos-t5-small",
+      "revision": null,
+      "bytes": null
+    }
+  },
+  "notes": {
+    "peak_gpu_memory_gib:chronos-t5-small": 1.6,
+    "files_written": 4,
+    "files_skipped": 0,
+    "windows": 176,
+    "windows_per_s": 205.4
+  },
+  "error": null
+}
