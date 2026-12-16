@@ -14,7 +14,6 @@
   "ctx_len": 512,
   "conditions": [
     "same",
-    "same_part",
     "other",
     "noise",
     "shuffled"

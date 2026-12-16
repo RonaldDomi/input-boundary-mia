@@ -45,7 +45,9 @@ def partners(datasets, seed):
 
 def main():
     assert all(d in ALL_DATASETS for d in TWELVE), [d for d in TWELVE if d not in ALL_DATASETS]
-    main_cfg = dict(out="outputs/nh3_twelve_s5", models=["amazon/chronos-t5-small"], **COMMON, datasets=TWELVE,
+    # none of the twelve has a part column, so the same_part condition is dropped (it needs a parts map)
+    common = dict(COMMON, conditions=[c for c in COMMON["conditions"] if c != "same_part"])
+    main_cfg = dict(out="outputs/nh3_twelve_s5", models=["amazon/chronos-t5-small"], **common, datasets=TWELVE,
                     parts={}, other_of=partners(TWELVE, 2026_12_16))
     smoke = dict(main_cfg, out="outputs/nh3_twelve_smoke", n_targets=4, datasets=TWELVE[:2] + TWELVE[-2:],
                  conditions=["same", "other"])
