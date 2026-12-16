@@ -23,7 +23,8 @@ Where things are: `docs/presentation.html` (the talk, current state of the argum
 - **Minimal setup that grows naturally.** No tooling "just in case"; propose the small version first.
 - Notebooks are also learning material: small cells, one step each, markdown explaining why, exploration cells (`shape`, `head`, a printed example). Write and compile-check them; Ronald runs them.
 - Don't start long runs (local or GPU) without asking. Say how long something will take.
-- Reports are standalone HTML in `docs/`, mostly visuals, little text (see `docs/STYLE.md`). Commit at a stopping point, not per tweak. Numbers for the thesis come only from `outputs/`.
+- Reports are standalone HTML in `docs/`, mostly visuals, little text (see `docs/STYLE.md`).
+- **Missing counterparts:** whenever a result exists on one side and not the other (text vs time series, the CoDeC paper vs our runs, a benchmark's check vs ours), add a row to `docs/missing-counterparts.md` with what the counterpart would take. Ronald decides which to implement. **Read that file first whenever experiments or next steps are discussed**, and name the rows that apply. Commit only when Ronald says so (never after a talk edit on his behalf); he decides when a stopping point is reached. Numbers for the thesis come only from `outputs/`.
 
 ## Environment
 

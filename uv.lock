@@ -393,6 +393,7 @@ dependencies = [
     { name = "numpy" },
     { name = "pandas" },
     { name = "pyarrow" },
+    { name = "pycatch22" },
     { name = "timesfm", extra = ["torch"] },
     { name = "tirex-2" },
     { name = "tirex-ts" },
@@ -415,6 +416,7 @@ requires-dist = [
     { name = "numpy", specifier = ">=2.5.3" },
     { name = "pandas", specifier = ">=3.0.6" },
     { name = "pyarrow", specifier = ">=25.0.1" },
+    { name = "pycatch22", specifier = ">=1.0.2" },
     { name = "timesfm", extras = ["torch"], specifier = ">=3.0.2" },
     { name = "tirex-2", specifier = ">=0.4.0" },
     { name = "tirex-ts", specifier = ">=1.4.2" },
@@ -2225,6 +2227,46 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/72/13/66e1402dcc860e1dc2760b1e0292c9a569b62b3bccab69def1b3e907d006/pyarrow-25.0.1-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:169d3429d5be7c752125890620f75a60776d38b0035eddae939651640822332e", size = 50040226, upload-time = "2026-08-10T12:40:35.186Z" },
     { url = "https://files.pythonhosted.org/packages/78/10/3f1a5497a7ef732ab0f03ecca3e66d89d9c0f57fdc61b4794c456b781f01/pyarrow-25.0.1-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:119297a6dc197e45d9c6d4415f7814a67ffa36c180d26f68c154c58067ae782d", size = 53149035, upload-time = "2026-08-10T12:40:41.454Z" },
     { url = "https://files.pythonhosted.org/packages/93/c0/37d4a7e8e2f7a6076283673d5298018ca26478b934c6ee369e10505ab32c/pyarrow-25.0.1-cp314-cp314t-win_amd64.whl", hash = "sha256:4288f27577352d608ca08553b0865e4a9b3aa14820c5d95b53337218d609835b", size = 28753071, upload-time = "2026-08-10T12:40:46.623Z" },
+]
+
+[[package]]
+name = "pycatch22"
+version = "1.0.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/5b/26/4f1ec7ff52783779a3a7de956d91acb96a468603efda0dd7da0eec720810/pycatch22-1.0.2.tar.gz", hash = "sha256:64be1478c43a2be32911b167279944008c7a05bc93b4ca8d0eb67c2711ab380d", size = 147793, upload-time = "2026-10-20T05:42:12.307Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ee/92/1825f5ded058a1a76187f2561ef0e74a1c3c339a13cfd7e3988f50bd3b9d/pycatch22-1.0.2-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:5ab0303d5879fde0078722216ebe8c5496f577ff22901a972b9fc0c37a18b835", size = 68687, upload-time = "2026-10-20T05:41:18.248Z" },
+    { url = "https://files.pythonhosted.org/packages/76/e2/f8e4ea173326eeb5622bf5060d7acb1d3752b5e8e5af45ce514f10284911/pycatch22-1.0.2-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:36e1476737e840d45d8ae6d938759119b9385188b89c104186df661bd1495931", size = 69237, upload-time = "2026-10-20T05:41:19.519Z" },
+    { url = "https://files.pythonhosted.org/packages/9e/1b/1b6488e40851984685a843eebba928c0016d240c0f6a7b39a9ba005ca149/pycatch22-1.0.2-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:a15d2f6cf582a65a1a1237c3d78565a785704e6d7214f3e8d21a5bccf4317d57", size = 163954, upload-time = "2026-10-20T05:41:20.857Z" },
+    { url = "https://files.pythonhosted.org/packages/b8/c6/649ea8131d212735109d51e3ec6538887fa4ab2d52e0c89cdea895390900/pycatch22-1.0.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:d6f34b7ae72290598471d018f30c60bd2b1db3e16d1ca43d79db9f578c1229b0", size = 167933, upload-time = "2026-10-20T05:41:22.236Z" },
+    { url = "https://files.pythonhosted.org/packages/ed/d8/0525858e30dff4de44befd70fedbb1a6d3f832df05958df1429a43130c62/pycatch22-1.0.2-cp312-cp312-musllinux_1_2_aarch64.whl", hash = "sha256:db06a6c8098530715b1731f3d4f95a01ff9ed1f6e8371aaeb3adecdac6808882", size = 161539, upload-time = "2026-10-20T05:41:23.635Z" },
+    { url = "https://files.pythonhosted.org/packages/97/4f/300bfd8b0db3e8c1506a0e86b03dbf545efb7d993ffc0578dd5addac06d0/pycatch22-1.0.2-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:cefc947959df5871591f252e3a50a6a39dce2bafa885149b9006b0d2d5b2e16a", size = 167667, upload-time = "2026-10-20T05:41:24.994Z" },
+    { url = "https://files.pythonhosted.org/packages/0a/1f/b61c49d68d298a330a96b9f186fb9fa0045744aa3da0386781dd427624f5/pycatch22-1.0.2-cp312-cp312-win32.whl", hash = "sha256:da20ac703e9c6a7828672fbc9be918ace9f614df560bcc9fadfaf198b344b4f6", size = 46593, upload-time = "2026-10-20T05:41:26.604Z" },
+    { url = "https://files.pythonhosted.org/packages/6e/42/9e22fd164d745dd1d962752d79c331808e8e51cd15e6eb47d953428193de/pycatch22-1.0.2-cp312-cp312-win_amd64.whl", hash = "sha256:55d533c24d51d44f5643a9d4edac736d2c45295ae2fc08025b7671ff0a7c27cf", size = 54462, upload-time = "2026-10-20T05:41:27.756Z" },
+    { url = "https://files.pythonhosted.org/packages/8b/67/b6de87c1d335e6deb245a67190aa3d6615c6360c0ec92ba1653e4eb97273/pycatch22-1.0.2-cp313-cp313-macosx_10_13_x86_64.whl", hash = "sha256:dac35a73296b7ff407f08b16ca0f0cab8aec908ac6301b6363c8251e2670036f", size = 68692, upload-time = "2026-10-20T05:41:28.976Z" },
+    { url = "https://files.pythonhosted.org/packages/dd/f0/b6a0ac659e131eec07e8258b40fb5da38d5ac5718284cee62e04952f82ef/pycatch22-1.0.2-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:849e192d690a0be5f7b2306e22e0ddd80a5d806b2c73e67e7e5963186d0fe75e", size = 69248, upload-time = "2026-10-20T05:41:30.167Z" },
+    { url = "https://files.pythonhosted.org/packages/bf/c6/9a10439fef3e5284688b7dc8f7628603b7acefed207b554b231f8ee83684/pycatch22-1.0.2-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:ab97881f2bb24d66c7ac3c73bb45199293a1c324181be16c3494e052cd397aa3", size = 164015, upload-time = "2026-10-20T05:41:31.471Z" },
+    { url = "https://files.pythonhosted.org/packages/44/2e/9e0cd67104f407bff65cff097637aa3a633e241ddce0106abf086c55e819/pycatch22-1.0.2-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:4ad1008597cadfb5d1fb4d0a16141e090c77f512e76f78854af3b809d2b86923", size = 167955, upload-time = "2026-10-20T05:41:32.817Z" },
+    { url = "https://files.pythonhosted.org/packages/b9/b1/beafd61628eb89f6ce4a52aae5738dca5b27ee434e549bfaef307eee8a64/pycatch22-1.0.2-cp313-cp313-musllinux_1_2_aarch64.whl", hash = "sha256:67f89437b4edb0b3ea238ce7de8abdfed2fa3d4197df6c505912c5777d1e28d8", size = 161578, upload-time = "2026-10-20T05:41:34.325Z" },
+    { url = "https://files.pythonhosted.org/packages/af/96/d1af2b680c47a80b1ad1197c8c40e944244c62bf85958d62b1fe09602584/pycatch22-1.0.2-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:d37dd766c27ab3c0a73d26cd9abc28cefb209ead5562db19456fab17f88135fb", size = 167728, upload-time = "2026-10-20T05:41:35.638Z" },
+    { url = "https://files.pythonhosted.org/packages/ac/e6/11092c6b49acc30ae8d0449b364c1b3219c808c4e38a30cf5c1b3ef0221c/pycatch22-1.0.2-cp313-cp313-win32.whl", hash = "sha256:828bf1dfb52711e77f295254852e5c9eaa3b46f6ca3d8063b50f3a31ddbf35c1", size = 46588, upload-time = "2026-10-20T05:41:36.974Z" },
+    { url = "https://files.pythonhosted.org/packages/c7/1a/0a3c39fc883b815f7f44d94ee9f4d9d8c41b358b40a254a68decc122a495/pycatch22-1.0.2-cp313-cp313-win_amd64.whl", hash = "sha256:d97e328adc60c582df34107a6c5d9fcb9a3bde5a0fcb99651f7d172f1885d104", size = 54460, upload-time = "2026-10-20T05:41:38.221Z" },
+    { url = "https://files.pythonhosted.org/packages/3b/04/50c7c7d64041c1c062418754bbfbf00f2276a9fd2f15abbb25c2c559b894/pycatch22-1.0.2-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:1ec397279d6ea239022759c3253c90ef86e3965efe916b1bd85acd934d9c3502", size = 68770, upload-time = "2026-10-20T05:41:39.454Z" },
+    { url = "https://files.pythonhosted.org/packages/bc/61/4da7379b77a8e6d3894f0c30c09559ce696d556fb2a289a316f9b6a60bc2/pycatch22-1.0.2-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:5ac6edbdee4f11c56889b420e4439b00cf194300cb6422826e203b52aae47a45", size = 69254, upload-time = "2026-10-20T05:41:40.708Z" },
+    { url = "https://files.pythonhosted.org/packages/6d/bd/cb8f1af559c473b6afe624a5630154ecbead20998bd468d2ee87f92fe683/pycatch22-1.0.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:b7de70c74c3029e7ddc61cfe3c3898a7bb1045a0e5a3b45016bb0dc80334f4a5", size = 164217, upload-time = "2026-10-20T05:41:41.944Z" },
+    { url = "https://files.pythonhosted.org/packages/38/4e/da2c9fb374acd400dfd4456d6e048ceea25cd67a33e33a9763292b2dee03/pycatch22-1.0.2-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:889e3b3ece4d0dab7ae32bd6530560c164279eb65aec48082785c118e3992f62", size = 168095, upload-time = "2026-10-20T05:41:43.282Z" },
+    { url = "https://files.pythonhosted.org/packages/a3/af/982af930b85ba68c4ad719aa3631f067f53f2c1406eef54ecb7f0651eaf1/pycatch22-1.0.2-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:c67620d47e3c2f25bfe9e95dcbd3563c3a50724858f7f57fe7c2cda7aa90a581", size = 161785, upload-time = "2026-10-20T05:41:44.658Z" },
+    { url = "https://files.pythonhosted.org/packages/ea/29/6fd8edd7ca7fcfd960951b18f31af4b9fd8ac85a9b30a7decc9b7dc6d627/pycatch22-1.0.2-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:625221ecb0d027a4e0cbb9e9efbbe962d4288e59af9ed6eb041aceae29624274", size = 167892, upload-time = "2026-10-20T05:41:46.076Z" },
+    { url = "https://files.pythonhosted.org/packages/68/f3/e454ce2430cfc2d3934e9d5c87529f7772aace78e15d3123853dcc21dd82/pycatch22-1.0.2-cp314-cp314-win32.whl", hash = "sha256:fceaf6f08fccfc950373ab71ade21f0b11f1f8da9e31d45ef007fbf894aa134d", size = 47441, upload-time = "2026-10-20T05:41:47.397Z" },
+    { url = "https://files.pythonhosted.org/packages/4e/e0/e362226846e538bb6e0ae9686d88e470f8283841f8d0ba3f8e4f067c8096/pycatch22-1.0.2-cp314-cp314-win_amd64.whl", hash = "sha256:4d0c0deb659f0ce4986e6846a81a25e1c9f0a4dbc6d712958c10b9ce8e004547", size = 55839, upload-time = "2026-10-20T05:41:48.645Z" },
+    { url = "https://files.pythonhosted.org/packages/58/8a/e8f93b05e67f4dec1cfb56b143ae568866134b28b55e68735e1dd4fdd391/pycatch22-1.0.2-cp315-cp315-macosx_10_15_x86_64.whl", hash = "sha256:86b28c6bb0e649b60625bf1b3598a3e8752d303b8cdf785b68cb060318a01a7c", size = 68769, upload-time = "2026-10-20T05:41:49.895Z" },
+    { url = "https://files.pythonhosted.org/packages/e1/3e/061f907f8062b060d1c673edaca3110e6fd99aeb1a255f8259a25b6be71f/pycatch22-1.0.2-cp315-cp315-macosx_11_0_arm64.whl", hash = "sha256:84209ffb8717acebe170ad936b07d3bcc3b3b2f5c354ccff37a0b4217478816a", size = 69265, upload-time = "2026-10-20T05:41:51.08Z" },
+    { url = "https://files.pythonhosted.org/packages/f5/19/15e77454cc03fd17b9c8522ddcac3e06421ccb7da41732be5a2d732afedf/pycatch22-1.0.2-cp315-cp315-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:ca1002ccbee0bbfe0f19b12927b47e575096544b459598180ee6366b1225e6c2", size = 165186, upload-time = "2026-10-20T05:41:52.311Z" },
+    { url = "https://files.pythonhosted.org/packages/45/11/a628bd702cb6e0a4b6d7b61dacb399eb2934d8b631da00fc79d92a01de29/pycatch22-1.0.2-cp315-cp315-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:e932c875aeffdf45e881347900a88752d9c46f64189c7cf092a5b31c25b46c8c", size = 168598, upload-time = "2026-10-20T05:41:53.957Z" },
+    { url = "https://files.pythonhosted.org/packages/ee/7f/51ca45eaaca922b48150e74f947800b4e7a374f610bbb5e22a5b333ed5d9/pycatch22-1.0.2-cp315-cp315-musllinux_1_2_aarch64.whl", hash = "sha256:b4bccd1574f177998ce8c01953020c894162354288a3f25e7ea716c96c27dd85", size = 162519, upload-time = "2026-10-20T05:41:55.395Z" },
+    { url = "https://files.pythonhosted.org/packages/62/e1/b97357e56e47a4358fb0fc0faac0247e47770cfcb3e0c1f18fc59d9e679c/pycatch22-1.0.2-cp315-cp315-musllinux_1_2_x86_64.whl", hash = "sha256:77dd5b492a44a7cc7bcfa09de3e2cf79d0ecd8c77ba053651c5ebcccc3df60df", size = 168344, upload-time = "2026-10-20T05:41:56.938Z" },
+    { url = "https://files.pythonhosted.org/packages/3b/38/c3a13ebf101ae6fd8ff7344ad16571b67cd7de826a96806cf101a69bfe42/pycatch22-1.0.2-cp315-cp315-win32.whl", hash = "sha256:c5f2ecf0eb9354694f892389bf94154a9851e978445d3f62202117daaed50007", size = 47445, upload-time = "2026-10-20T05:41:58.319Z" },
+    { url = "https://files.pythonhosted.org/packages/4d/62/e00128da26c7ed2980c48b02a48bf2baf3fac050c58fe1e6d81a2da2b4b1/pycatch22-1.0.2-cp315-cp315-win_amd64.whl", hash = "sha256:8b15986ec0e049a7cc8686b86ea8597d2cc4a5c150dc0081fdf5d0193408d5a6", size = 55837, upload-time = "2026-10-20T05:41:59.54Z" },
 ]
 
 [[package]]

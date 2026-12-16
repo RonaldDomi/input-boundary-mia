@@ -30,7 +30,27 @@ section.chapter > h2 { font-size:1.55rem; margin:0 0 12px; padding-top:8px; bord
 h3.sub { font-size:1.12rem; margin:28px 0 10px; color:var(--accent); }
 .intro { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px 22px; }
 .intro p { margin:0.6em 0; }
-.paper { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 18px; margin:12px 0; }
+.paper { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 18px; margin:12px 0; position:relative; }
+.notes { margin:10px 0 2px; }
+.notes > summary { position:absolute; top:-13px; right:16px; list-style:none; cursor:pointer; padding:6px 14px; border-radius:8px; font:800 0.82rem/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif; letter-spacing:.05em; text-transform:uppercase; color:#1f2328; background:#ffd84d; border:2px solid #1f2328; box-shadow:0 3px 10px rgba(0,0,0,.18); transform:rotate(-2deg); }
+.notes > summary::-webkit-details-marker { display:none; }
+.notes > summary:hover { background:#ffe88a; }
+.notes[open] > summary { background:#1f2328; color:#ffd84d; }
+.notes .nb { border-left:3px solid var(--accent); background:var(--tint); border-radius:0 8px 8px 0; padding:10px 16px 6px; margin-top:8px; }
+.notes .nb h5 { margin:6px 0 4px; font-size:0.92rem; }
+.notes .nb p { margin:6px 0 10px; font-size:0.95rem; line-height:1.5; }
+.ph { padding-right:84px; }
+.setting { margin:6px 0 2px; font:0.82rem/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif; color:#5f666e; }
+.setting b { color:#1f2328; }
+.sticker { position:absolute; top:-13px; right:16px; max-width:300px; padding:6px 14px; border-radius:8px; font:800 0.82rem/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif; letter-spacing:.05em; text-transform:uppercase; text-align:center; color:#1f2328; background:#ffd84d; border:2px solid #1f2328; box-shadow:0 3px 10px rgba(0,0,0,.18); transform:rotate(-2deg); }
+.paper:has(> .ph .sticker) .ph { padding-right:340px; }
+.paper:has(> .ph .sticker):has(> .notes) .ph { padding-right:340px; }
+.paper:has(> .notes) .ph .sticker { right:112px; }
+.paper:has(> .notes) .ph { padding-right:120px; }
+.paper:has(> .notes):has(> .ph .sticker) .ph { padding-right:430px; }
+nav.toc .notes-toc { margin:0 0 14px; }
+nav.toc .notes-toc a { display:inline-block; margin:0 6px 8px 0; padding:5px 11px; border-radius:8px; font:800 0.72rem/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif; letter-spacing:.04em; text-transform:uppercase; color:#1f2328; background:#ffd84d; border:2px solid #1f2328; text-decoration:none; }
+nav.toc .notes-toc a:hover { background:#ffe88a; }
 .paper:target { border-color:var(--accent); box-shadow:0 0 0 3px var(--tint); }
 .ph { font:0.92rem/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif; }
 .ph i { font-style:normal; font-weight:600; }
@@ -63,7 +83,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 </head>
 <body>
 <div class="wrap">
-<nav class="toc"><b>Contents</b>
+<nav class="toc"><div class="notes-toc" id="notes-toc"></div><b>Contents</b>
 <ol>
 <li><a href="#ch-T0">The big picture</a></li>
 <li><a href="#ch-T1">Membership inference: methods and how to evaluate them</a><ul><li><a href="#ch-T1-s1">1. Foundations: what membership inference is and why it works</a></li><li><a href="#ch-T1-s2">2. Making the score fair: reference models and difficulty calibration</a></li><li><a href="#ch-T1-s3">3. Reference-free scores for large language models</a></li><li><a href="#ch-T1-s4">4. Context-perturbation attacks: using the prompt as a probe</a></li><li><a href="#ch-T1-s5">5. Do MIAs work on LLMs? Distribution shift, blind baselines and clean benchmarks</a></li><li><a href="#ch-T1-s6">6. Measuring honestly: metrics, causality, power and shift correction</a></li></ul></li>
@@ -80,6 +100,42 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 <p class="sub">Everything learned from the literature reviews of Nov–Dec 2026, rewritten for reading: the ideas each paper brings, not verdicts. 167 papers in 6 chapters · built 3 Dec 2026 from <a href="literature-review.html">review 1</a>, <a href="literature-review-2.html">review 2</a> and <a href="litreview/">litreview/*.md</a> · quotes marked "(abstract)" were checked only against the abstract.</p>
 
 <section class="chapter" id="ch-T0">
+<div class="paper" id="p-to-read" style="border-color:#ffd84d;background:#fffbe6">
+  <div class="ph"><b>Additional papers to read</b> · <i>found while checking the sample-level vs dataset-level story (2026-12-15); not yet read, each listed with the chapter it belongs to</i></div>
+  <ul class="pts">
+    <li><b>Zhang, Das, Kamath, Tramèr 2024</b> · <i>Membership inference attacks cannot prove that a model was trained on your data</i> (arXiv 2409.19798) → chapter 1, section 5: training-data proofs need a sampleable null; canaries or extraction instead.</li>
+    <li><b>Maini, Yaghini, Papernot 2021</b> · <i>Dataset inference: ownership resolution in machine learning</i> (ICLR 2021, arXiv 2104.10706) → chapter 1, section 5: the origin of dataset inference, with the theorem that single-point membership tends to a coin flip as the training set grows.</li>
+    <li><b>Meeus, Jain, Rei, de Montjoye 2023</b> · <i>Did the neurons read your book? Document-level membership inference for LLMs</i> (arXiv 2310.15007) → chapter 1, section 5: document-level aggregation of token signals.</li>
+    <li><b>Jagielski, Ullman, Oprea 2020</b> · <i>Auditing differentially private machine learning</i> (NeurIPS 2020) → chapter 1, section 6: group privacy, k examples can leak up to kε.</li>
+    <li><b>Steinke, Nasr, Jagielski 2023</b> · <i>Privacy auditing with one training run</i> (NeurIPS 2023) → chapter 1, section 6: power grows with the number of independently planted canaries.</li>
+    <li><b>Jayaraman &amp; Evans 2019</b> · <i>Evaluating differentially private machine learning in practice</i> (USENIX Security 2019) → chapter 1, section 6: at usable ε the DP bound is vacuous and attacks still work.</li>
+    <li><b>Proboszcz et al. 2025</b> · <i>Membership and dataset inference on large audio generative models</i> (arXiv 2512.09654) → chapter 5, audio: per-sample weak, dataset inference works.</li>
+    <li><b>Rossi et al. 2026</b> · <i>Natural identifiers</i> (arXiv 2606.24408) → chapter 1, section 5: dataset inference needs an IID private held-out set; natural identifiers as substitute canaries.</li>
+    <li><b>Johansson et al. 2026</b> · membership inference on small task-specific forecasters (LSTM, N-HiTS; arXiv 2509.04169) → chapter 3, privacy: user-level attacks often perfect; vulnerability grows with horizon and shrinks with population size.</li>
+    <li><b>Taleb et al. 2026</b> · membership inference on time-series imputation models (arXiv 2603.24213) → chapter 3, privacy.</li>
+    <li><b>TimeCanary 2026</b> (arXiv 2612.00890) → chapter 3, benchmarks and leakage: planted marks for attribution, not membership.</li>
+    <li><b>Tonekaboni et al. 2025</b> · memorisation tests for healthcare foundation models (arXiv 2510.12950) → chapter 5, health.</li>
+    <li><b>n-gram coverage MIA 2025</b> (arXiv 2508.09603) → chapter 1, section 3: a surface-overlap attack.</li>
+    <li><b>Temporal membership in continually updated models 2026</b> (arXiv 2611.05781) → chapter 1, section 2, next to Michel 2026.</li>
+    <li><b>TSFM benchmarking leakage via memorised global patterns 2025</b> (arXiv 2510.13654) → chapter 3, benchmarks and leakage.</li>
+    <li><b>LBRM 2025</b> · a reference-model attack for generative and predictive models (arXiv 2505.03490) → chapter 1, section 2.</li>
+    <li><b>Nasr et al. 2023</b> · <i>Tight auditing of differentially private machine learning</i> → chapter 1, section 6.</li>
+    <li style="list-style:none;margin-top:10px"><b>Added 2026-12-15, from the deduplication-vs-augmentation check:</b></li>
+    <li><b>Hernandez et al. 2022</b> · <i>Scaling laws and interpretability of learning from repeated data</i> (arXiv 2205.10487) → chapter 2, section 2: repeating 0.1% of the data 100 times degrades an 800M model to a 400M one.</li>
+    <li><b>Biderman et al. 2023</b> · <i>Emergent and predictable memorization in large language models</i> (arXiv 2304.11158) → chapter 2, section 2: Pythia; deduplication reduces memorisation only slightly in their 1.5-epoch set-up.</li>
+    <li><b>Abbas et al. 2023</b> · <i>SemDeDup: data-efficient learning at web-scale through semantic deduplication</i> (arXiv 2303.09540) → chapter 2, section 4: removes semantically similar, not identical, documents.</li>
+    <li><b>Xiong et al. 2025</b> · <i>survey on memorisation in LLMs</i> (arXiv 2507.05578) → chapter 2, section 1: memorisation persists after syntactic deduplication, driven by near-duplicates.</li>
+    <li><b>Wei et al. 2025 (Hubble)</b> · <i>Hubble</i> (arXiv 2510.19811) → chapter 2, section 4: training on paraphrases builds semantic rather than verbatim memory.</li>
+    <li><b>Tiwari et al. 2026</b> · <i>Prior-aware memorization</i> (arXiv 2602.18733) → chapter 2, section 1: separating memorisation from generalisation likelihood.</li>
+    <li><b>Kazdan et al. 2026</b> · <i>Scale-dependent data duplication</i> (arXiv 2603.06603) → chapter 2, section 4: semantic duplicates act like exact duplicates once models are capable enough.</li>
+    <li><b>Chen et al. 2026</b> · <i>augmentation as a regulariser for many-epoch training</i> (arXiv 2606.16246) → chapter 2, section 4: where the four-epoch rule breaks, augmentation becomes necessary.</li>
+    <li><b>Li, Li, Ribeiro 2021</b> · <i>membership inference and the generalisation gap; mixup as a defence</i> (CODASPY 2021, arXiv 2002.12062) → chapter 2, section 4: mixup training plus an MMD regulariser as defence.</li>
+    <li><b>Nourbakhsh et al. 2026 (GEM)</b> · <i>a contamination taxonomy: exact, syntactic, semantic, task-level</i> → chapter 1, section 5: four levels of benchmark contamination.</li>
+    <li><b>De et al. 2022</b> · <i>augmentation multiplicity in DP-SGD</i> → chapter 1, section 6: several augmented copies per example inside differentially private training.</li>
+  </ul>
+  <p class="why"><b>Bookkeeping:</b> the Meeus SoK is arXiv 2406.17975 (not 2502.00620). "Butera et al. 2026", cited in our pages for process identification, could not be located by search and must be checked before it is cited again.</p>
+</div>
+
 <h2>The big picture</h2>
 <div class="intro">
 <p>All of these papers circle one question: <b>what does a trained model keep from its training data, and can someone outside tell?</b> "Keeping" is called <i>memorisation</i>. "Telling from outside" is called <i>membership inference</i>: given a model and a piece of data, decide whether that data was in the training set (a <i>member</i>) or not (a <i>non-member</i>). Run over a whole collection, the same question becomes <i>dataset inference</i> or <i>contamination detection</i>: was this benchmark, this book, this time series used to train the model?</p>
@@ -143,6 +199,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-shokri-2017">
     <div class="ph"><b>Shokri, Stronati, Song, Shmatikov 2017</b> · <i>Membership Inference Attacks against Machine Learning Models</i> <span class="venue">IEEE S&amp;P 2017</span> <span class="pid">arXiv 1610.05820</span></div>
+    <div class="setting"><b>studied on:</b> image and tabular classifiers (CIFAR, MNIST, Purchase, Texas), incl. commercial ML-as-a-service models · <b>access:</b> black box, full confidence scores</div>
     <p class="idea">The paper that defined the attack. Given only black-box access to a classifier, you can learn to tell its training records from other records by training your own "attack model" on how the classifier responds.</p>
     <ul class="pts">
       <li><b>Method: shadow models.</b> The attacker trains several imitation models ("shadow models") on data similar to the target's. Because the attacker built them, it knows which records each shadow model saw. It then trains an attack classifier on the shadow models' output vectors, labelled "in" or "out", and applies it to the real target.</li>
@@ -156,6 +213,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-yeom-2018">
     <div class="ph"><b>Yeom, Giacomelli, Fredrikson, Jha 2018</b> · <i>Privacy Risk in Machine Learning: Analyzing the Connection to Overfitting</i> <span class="venue">IEEE CSF 2018</span> <span class="pid">arXiv 1709.01604</span></div>
+    <div class="setting"><b>studied on:</b> classifiers and regression models (CIFAR, Purchase, Texas); the theorems are general · <b>access:</b> black box, the loss</div>
     <p class="idea">A formal link between overfitting and membership leakage, plus the simplest attack of all: guess "member" when the example's loss is low.</p>
     <ul class="pts">
       <li><b>The loss-threshold attack.</b> If the loss is below a threshold (for example, the average training loss), guess "member". This is the "Loss" baseline in every LLM paper since.</li>
@@ -165,10 +223,23 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
     </ul>
     <p class="why"><b>Why it matters:</b> it is the theoretical floor of the field and the source of the warning "loss at chance does not mean no leakage". For your thesis: Theorem 3 is the closest existing formula for why noisy time series hide membership.</p>
     <blockquote>"we use the ratio σ_D/σ_S to measure generalization error ... this advantage is 0 when σ_S=σ_D and approaches 1 as σ_D/σ_S→∞." <cite>— Section 3.2, Theorem 3</cite></blockquote>
+    <details class="notes"><summary>notes</summary>
+      <div class="nb">
+        <h5>Theorems 2 and 4, in plain words</h5>
+        <p><b>Theorem 2 (the easy direction): overfitting is sufficient for leakage.</b> If there is a gap, the loss attack already works: members have lower loss on average than non-members, so "say member when the loss is low" beats the coin flip. More gap, more leakage. This is the intuition everyone has: an overfitted model leaks.</p>
+        <p><b>Theorem 4 (the surprising direction): overfitting is not necessary.</b> A model can have zero gap on average and still leak. How can both be true at once? Because "no gap" is a statement about averages over the whole dataset, and leakage can come from a handful of individual points.</p>
+        <p><b>A picture of it.</b> Imagine a model that treats 999 of every 1,000 training examples exactly like fresh data: same loss, no trace. But for one example in a thousand, a strange outlier, it stored the example verbatim and gives it a tiny loss. The average loss on training data is almost identical to the average on fresh data, so the gap is practically zero. Yet an attacker who looks at that one outlier can say "member" with certainty. The model leaks for those points. That is the Long et al. 2018 result from the same era: well-generalised models still leak membership for records with a "unique influence".</p>
+        <h5>Theorem 3, in plain words</h5>
+        <p>Theorem 3 is about regression, models that predict a number, which is what a forecaster does. Assume the prediction errors are Gaussian. On training data the errors have some spread, call it σ_S (S for seen); on fresh data a wider spread, σ_D. The theorem says the loss attack's advantage depends only on the ratio σ_D / σ_S. Ratio 1 means the errors look the same on seen and unseen data, so the attack has zero advantage. The bigger the ratio, the closer to a perfect attack.</p>
+        <p>Now the step the knowledge base adds, marked as our derivation and not the paper's claim. Suppose every prediction error has two parts: a small memorisation part, which is smaller on members because the model partly remembers them, and a big noise part that no model can predict, the same size for members and non-members. A noisy sensor trace is like this: most of what the model gets wrong is noise that was never learnable. Then both spreads are dominated by the same noise term. σ_S and σ_D both come out close to the noise, their ratio comes out close to 1, and the advantage comes out close to zero, even though the memorisation part is really there.</p>
+        <p><b>In one line:</b> Theorem 3 turns "noise drowns the membership signal" from a feeling into a formula. The signal is the difference between the two spreads; the noise adds the same amount to both; the ratio, which is all the attack can use, goes to 1.</p>
+      </div>
+    </details>
   </div>
 
   <div class="paper" id="p-long-2018">
-    <div class="ph"><b>Long, Bindschaedler, Wang, Bu, Wang, Tang 2018</b> · <i>Understanding Membership Inferences on Well-Generalized Learning Models</i> <span class="venue">arXiv (venue not verified)</span> <span class="pid">arXiv 1802.04889</span></div>
+    <div class="ph"><b>Long, Bindschaedler, Wang, Bu, Wang, Tang 2018</b> · <i>Understanding Membership Inferences on Well-Generalized Learning Models</i> <span class="venue">arXiv (venue not verified)</span> <span class="pid">arXiv 1802.04889</span> <span class="sticker">neighbourhood of vulnerable records</span></div>
+    <div class="setting"><b>studied on:</b> image and tabular classifiers · <b>access:</b> black box, confidence scores, plus reference models trained with and without the record</div>
     <p class="idea">Even a model that generalises well leaks membership for a few special records: those with a unique influence on the model.</p>
     <ul class="pts">
       <li>Introduces a "generalized MIA" (GMIA). It first <i>selects</i> vulnerable records, then detects their subtle influence on the model's outputs.</li>
@@ -178,10 +249,26 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
     </ul>
     <p class="why"><b>Why it matters:</b> it moved the field from average leakage to per-record leakage. Outliers are the most exposed. For your thesis: atypical, distinctive series are the ones to watch, not the average window.</p>
     <blockquote>"even a well-generalized model still cannot prevent MIA, whenever some of its training instances have unique impacts on the learning model." <cite>— Section 1</cite></blockquote>
-  </div>
+      <details class="notes"><summary>notes</summary>
+      <div class="nb">
+        <h5>What the attack is, and what the paper is really for</h5>
+        <p>The attack itself is expensive: to find which records are "vulnerable" it trains reference models with and without the record and looks for a unique influence, the shadow-model cost at its worst. As an attack nobody uses it; LiRA superseded it.</p>
+        <p>The paper's value is not the attack, it is the claim it was the first to show empirically: a model with no overfitting still leaks, and the leakage is concentrated in a few atypical records. That is Yeom's Theorem 4 made concrete, one year later, and it is the seed of the line the field then followed:</p>
+        <p><b>Feldman 2020</b> ("Does learning require memorization? A short tale about a long tail") proves that for data with a long tail of rare examples, a model must memorise the rare ones to be accurate. Memorisation of outliers is not a bug, it is required; so outliers are where membership information has to sit.</p>
+        <p><b>Carlini et al. 2022 (LiRA)</b> turn this into the evaluation rule: average-case metrics hide what matters, so report how many members an attack names at a very low false-positive rate. Their per-example test is exactly "does this record have a unique influence", done cheaply enough to run.</p>
+        <p><b>Carlini et al. 2022, "The privacy onion effect":</b> remove the most vulnerable outliers and retrain, and the next layer of records becomes vulnerable. Vulnerability is relative, and it always lives at the edge of the data.</p>
+        <p><b>Tramèr et al. 2022, "Truth serum":</b> an attacker can poison the data to make chosen records into outliers, which makes them identifiable. Outlier status causes leakage, not just correlates with it.</p>
+        <p><b>Kulynych 2021 and Khalil 2025:</b> the vulnerable records are outliers within their classes, and whole subgroups can be far more exposed than the average says.</p>
+        <p>So "looking at outliers is where the privacy-relevant signal is" is the field's settled position. Carlini 2022 says it in so many words: privacy is a worst-case property, and the worst case is a few records. Long 2018 is the paper that first pointed there. The other valid direction is the opposite one: give up on single records and sum weak evidence over many (Maini 2024, Puerto 2025, our dataset-level score). Both accept the same fact: the average record carries almost nothing.</p>
+        <h5>For the thesis</h5>
+        <p>Our per-window attack is at chance (E3), which the outlier line predicts: the typical window of a typical series has no unique influence. The outlier line says the time-series records worth testing are the atypical ones, distinctive series or datasets, and the privacy onion says that if we found none, the next step is to check whether we looked at the right layer. That is a different experiment from the ones we have run.</p>
+      </div>
+    </details>
+</div>
 
   <div class="paper" id="p-sablayrolles-2019">
-    <div class="ph"><b>Sablayrolles, Douze, Ollivier, Schmid, Jégou 2019</b> · <i>White-box vs Black-box: Bayes Optimal Strategies for Membership Inference</i> <span class="venue">ICML 2019</span> <span class="pid">arXiv 1908.11229</span></div>
+    <div class="ph"><b>Sablayrolles, Douze, Ollivier, Schmid, Jégou 2019</b> · <i>White-box vs Black-box: Bayes Optimal Strategies for Membership Inference</i> <span class="venue">ICML 2019</span> <span class="pid">arXiv 1908.11229</span> <span class="sticker">uninteresting</span></div>
+    <div class="setting"><b>studied on:</b> image classifiers up to ResNet-101 on ImageNet; the theory is general · <b>access:</b> theory compares white box (weights) with black box (loss)</div>
     <p class="idea">Under a few assumptions about how trained weights are distributed, the best possible attack needs only the example's loss. So, in theory, seeing the weights does not help.</p>
     <ul class="pts">
       <li>Derives the <i>Bayes-optimal</i> attack: the best attack any attacker could make, given the assumptions.</li>
@@ -194,7 +281,8 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
   </div>
 
   <div class="paper" id="p-nasr-2019">
-    <div class="ph"><b>Nasr, Shokri, Houmansadr 2019</b> · <i>Comprehensive Privacy Analysis of Deep Learning: White-box Inference Attacks</i> <span class="venue">IEEE S&amp;P 2019</span> <span class="pid">DOI 10.1109/sp.2019.00065</span></div>
+    <div class="ph"><b>Nasr, Shokri, Houmansadr 2019</b> · <i>Comprehensive Privacy Analysis of Deep Learning: White-box Inference Attacks</i> <span class="venue">IEEE S&amp;P 2019</span> <span class="pid">DOI 10.1109/sp.2019.00065</span> <span class="sticker">classifier on gradients · basis of gradient leakage, inversion attacks, hidden-state probes</span></div>
+    <div class="setting"><b>studied on:</b> image and tabular classifiers (CIFAR-100, Purchase, Texas), standalone and in federated learning · <b>access:</b> white box: weights and gradients</div>
     <p class="idea">A white-box attack that uses the model's gradients works even against well-generalised models. Simply looking at activations does not.</p>
     <ul class="pts">
       <li>A direct extension of black-box attacks to activations is "ineffective" (abstract).</li>
@@ -207,7 +295,8 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
   </div>
 
   <div class="paper" id="p-choquettechoo-2021">
-    <div class="ph"><b>Choquette-Choo, Tramèr, Carlini, Papernot 2021</b> · <i>Label-Only Membership Inference Attacks</i> <span class="venue">ICML 2021</span> <span class="pid">arXiv 2007.14321</span></div>
+    <div class="ph"><b>Choquette-Choo, Tramèr, Carlini, Papernot 2021</b> · <i>Label-Only Membership Inference Attacks</i> <span class="venue">ICML 2021</span> <span class="pid">arXiv 2007.14321</span> <span class="sticker">black box, label-only · perturbation as a probe · augmentation leaks</span></div>
+    <div class="setting"><b>studied on:</b> image classifiers (CIFAR-10, CIFAR-100, MNIST) · <b>access:</b> black box, label only: no confidence scores</div>
     <p class="idea">You do not even need confidence scores. If a model's predicted label stays stable when you perturb an input, that stability itself reveals membership.</p>
     <ul class="pts">
       <li><b>Method:</b> query the model with perturbed copies of the input (data augmentations, adversarial noise) and measure how robust the predicted label is. Training points sit in more robust regions.</li>
@@ -218,13 +307,37 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
     </ul>
     <p class="why"><b>Why it matters:</b> perturbation as a probe is now a general principle (the neighbourhood attack, CoDeC's context). For your thesis: Chronos was trained with TSMixup, so mixup-like probes may carry more signal than smoothing.</p>
     <blockquote>"When the augmentations are too small or too large, the attack performs poorly because the augmentations have a similar effect on both train and test samples" <cite>— Section 5</cite></blockquote>
-  </div>
+      <details class="notes"><summary>notes</summary>
+      <div class="nb">
+        <h5>The words</h5>
+        <p>A classifier takes an input (an image) and returns a <b>label</b> ("cat"). Internally it first computes a <b>confidence score</b> for every possible label (cat 0.91, dog 0.06, …) and then returns the biggest one. Earlier membership attacks read those scores. This paper asks what an attacker can do who only sees the label, never the scores: <b>label-only</b> access, the weakest access there is. A <b>perturbation</b> is a small change to the input (shift, flip, a little noise). <b>Data augmentation</b> is the training trick of feeding the model such perturbed copies of its training images, so it learns to give the same label regardless. The <b>decision boundary</b> is where the label flips from one class to another: an input far from it can be perturbed a lot before the label changes; an input near it flips easily.</p>
+        <h5>The idea in one sentence</h5>
+        <p>Training does not only make the model right on its training points, it makes the model stable around them: you can shake a training point quite a lot and the label stays. Fresh points are less stable. So stability under perturbation is a membership signal, and you can measure stability with labels alone.</p>
+        <h5>The three attacks, weakest to strongest</h5>
+        <p><b>1 · Gap attack.</b> Say "member" if the label is right. A baseline, not the contribution.</p>
+        <p><b>2 · Augmentation attack.</b> Make several perturbed copies of the input, ask for the label of each, count how many stay right. Members keep the right label more often.</p>
+        <p><b>3 · Boundary-distance attack.</b> Change the input until the label flips, using only label answers, and record how big a change it took. Members need a bigger change: they sit farther from the boundary. Thousands of queries per example, but it reaches the accuracy of attacks that see the full scores.</p>
+        <h5>The four findings</h5>
+        <p><b>1 · Label-only attacks are as good as score-based attacks.</b> Hiding the scores protects nobody.</p>
+        <p><b>2 · Confidence masking is no defence.</b> Published defences that hid or distorted the scores (MemGuard, adversarial regularisation) are walked through, because the attack never reads the scores. Only differential privacy and strong regularisation stopped every attack.</p>
+        <p><b>3 · The sweet spot.</b> Perturbations that are too small change nothing for anyone; too large, and members and non-members break alike. Only a middle range separates the two. Every perturbation attack has to find that range.</p>
+        <p><b>4 · Augmentation leaks.</b> A model trained with augmentation is invariant to exactly those transforms on its training points, so probing with the same kind of transform adds signal. A trick meant to generalise created a membership channel.</p>
+        <h5>What happened to it afterwards</h5>
+        <p>The attacks were overtaken by calibrated score attacks (LiRA 2022), cheaper when scores are available. The findings held. The principle "perturb the input and read the change" became the neighbour attack and the context attacks on text; the label-only setting came back for language models as "generated text only" attacks (SimMIA 2026).</p>
+        <h5>For the thesis, in three steps</h5>
+        <p><b>1 ·</b> CoDeC and ReCaLL are perturbation attacks: the perturbation is a prefix in front of the target. The sweet-spot rule applies word for word: too little context shows nothing; too much, or the wrong kind (the junction, a changed scale), hurts members and non-members alike. The amount of context and skipping the first value are sweet-spot choices.</p>
+        <p><b>2 ·</b> Chronos was trained with TSMixup, which mixes several series into one training example. By finding 4, Chronos should be unusually stable under mixing on its training data. A probe that mixes the target with another series, instead of gluing one in front, mimics the training-time augmentation and may carry more membership signal than our prefix. Nobody has tried it; it is a cheap experiment (missing-counterparts list, row 14).</p>
+        <p><b>3 ·</b> The quantile models (Chronos-2, TiRex, Bolt) return no likelihood, which looks like confidence masking. Finding 2 says that hides nothing: a probe that measures how the forecast changes under perturbation does not need the likelihood.</p>
+      </div>
+    </details>
+</div>
 
   <!-- ===================================================== -->
   <h3 class="sub" id="ch-T1-s2">2. Making the score fair: reference models and difficulty calibration</h3>
 
   <div class="paper" id="p-carlini-2021">
-    <div class="ph"><b>Carlini, Tramèr, Wallace, Jagielski, Herbert-Voss, Lee, et al. 2021</b> · <i>Extracting Training Data from Large Language Models</i> <span class="venue">USENIX Security 2021</span> <span class="pid">arXiv 2012.07805</span></div>
+    <div class="ph"><b>Carlini, Tramèr, Wallace, Jagielski, Herbert-Voss, Lee, et al. 2021</b> · <i>Extracting Training Data from Large Language Models</i> <span class="venue">USENIX Security 2021</span> <span class="pid">arXiv 2012.07805</span> <span class="sticker">text extraction methods</span></div>
+    <div class="setting"><b>studied on:</b> a language model, GPT-2 · <b>access:</b> black box, generated text and its log-probabilities</div>
     <p class="idea">You can pull verbatim training text out of GPT-2: generate many samples, then rank them by how much more likely the model finds them than a simple "surprise" reference (zlib compression or a smaller model) does.</p>
     <ul class="pts">
       <li><b>Method:</b> (1) generate a large number of texts from the model; (2) score each with a membership signal; (3) inspect the top-ranked ones. The plain perplexity ranking gave many false positives, so they divided by a reference: zlib compressed length, a smaller GPT-2, or the lowercased text.</li>
@@ -235,10 +348,25 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
     </ul>
     <p class="why"><b>Why it matters:</b> it started LLM privacy research and introduced the idea that any measure of "surprise" can act as the reference. For your thesis: this is the precedent for using a simple forecaster (ETS, seasonal naive) as a time-series "zlib". The notes also record that the one TSFM test of such a reference failed (<a href="#p-li-2026b">TSFMAudit</a>).</p>
     <blockquote>"It is not necessary that we compare to another neural LM; any technique that quantifies some notion of 'surprise' for a given sequence can be useful." <cite>— Section 5.2</cite></blockquote>
-  </div>
+      <details class="notes"><summary>notes</summary>
+      <div class="nb">
+        <h5>Extraction, not inference</h5>
+        <p>Membership inference asks "was this given text in training?". Extraction asks the model to hand over training text with no candidate given: generate a very large number of samples, rank them by a membership signal, verify the top ones against the training data. 604 of the top 1,800 samples were verbatim training text, some from only a handful of documents. It is the stronger task, and Zhang, Das, Kamath, Tramèr 2024 (to-read list) argue it is the one that can prove training, where a membership score cannot.</p>
+        <h5>Not overfit, yet memorising: Yeom's Theorem 4 in a language model</h5>
+        <p>Perplexity is the model's average surprise per token as a number: perplexity 20 means the model was, on average, as unsure as when choosing among 20 equally likely words. Measure it on the training text and on fresh text. An overfitted model would be much less surprised by its training text, and the two numbers would be far apart. GPT-2's two numbers are close, so on average it treats its own training text like any other text: no generalisation gap, which is the ordinary definition of "not overfit". Yeom's Theorem 2 says that with no gap the loss attack has nothing to work with; yet the paper pulls verbatim training strings out of the same model. That is Yeom's Theorem 4: no gap on average, leakage in a few records. The average hides the tail.</p>
+        <h5>A measure of surprise as the reference</h5>
+        <p>Low surprise on a text does not mean memory: some text is likely for every model (repetition, lists, boilerplate). Ranked by perplexity alone, the top of the list fills with exactly such generic text, because the model is confident on it for reasons unrelated to training; the memorised strings (a phone number, a random identifier) are not low-perplexity in absolute terms, only low-perplexity for this model compared with any other judge. So ask a second judge how surprising the same text is and keep only the confidence the second judge does not share. The second judge is the reference, and anything that produces a surprise number can be one: a smaller model, the same model on a lowercased copy, or zlib. A compressor is a surprise measure too: it spends few bytes on repetitive text and many on unusual text. Dividing the model's perplexity by the zlib length is the zlib score every LLM membership paper carries as a baseline, the same move as Serrà 2020 on images and as every reference-model attack.</p>
+        <h5>Memorisation grows log-linearly</h5>
+        <p>Larger models gave up more text here; Carlini 2023 measured it: the fraction of training strings a model can reproduce grows in a straight line against the logarithm of model size, of how many times the string was repeated in training, and of how long the prompt is. Each doubling adds about the same amount. Kandpal 2022 (memorisation chapter): deduplicating the training data removes most of the extractable memorisation; a sequence seen ten times is produced about a thousand times more often than one seen once, and attacks on once-seen text are near chance.</p>
+        <h5>For the thesis</h5>
+        <p>Two things. The zlib idea is the precedent for a cheap time-series reference (exponential smoothing, seasonal naive) as the "surprise" judge; the one time it was tried on a time-series foundation model (TSFMAudit) it failed, likely because on series the cheap forecaster explains the same local bits as the big model, leaving nothing to compare. And extraction has no time-series counterpart: generate many short series from Chronos with an empty or minimal context, rank them against a cheap reference forecaster, match the top candidates against the training archive. It needs no non-member set, so it sidesteps the blind-baseline problem entirely, and a verbatim match is a proof of training in Zhang 2024's sense. Untried (missing-counterparts list, row 15).</p>
+      </div>
+    </details>
+</div>
 
   <div class="paper" id="p-watson-2022">
-    <div class="ph"><b>Watson, Guo, Cormode, Sablayrolles 2022</b> · <i>On the Importance of Difficulty Calibration in Membership Inference Attacks</i> <span class="venue">ICLR 2022</span> <span class="pid">arXiv 2111.08440</span></div>
+    <div class="ph"><b>Watson, Guo, Cormode, Sablayrolles 2022</b> · <i>On the Importance of Difficulty Calibration in Membership Inference Attacks</i> <span class="venue">ICLR 2022</span> <span class="pid">arXiv 2111.08440</span> <span class="sticker">subtract a reference model</span></div>
+    <div class="setting"><b>studied on:</b> image classifiers (CIFAR-10, CIFAR-100) · <b>access:</b> black box, scores, plus reference models</div>
     <p class="idea">Adjust each example's score by how hard that example is in general. This one step removes many false positives.</p>
     <ul class="pts">
       <li><b>Method:</b> train reference models on data from the same distribution that do not contain the target. The calibrated score is the target model's score minus the reference models' average score for the same example.</li>
@@ -252,7 +380,8 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
   </div>
 
   <div class="paper" id="p-carlini-2022">
-    <div class="ph"><b>Carlini, Chien, Nasr, Song, Terzis, Tramèr 2022</b> · <i>Membership Inference Attacks From First Principles (LiRA)</i> <span class="venue">IEEE S&amp;P 2022</span> <span class="pid">arXiv 2112.03570</span></div>
+    <div class="ph"><b>Carlini, Chien, Nasr, Song, Terzis, Tramèr 2022</b> · <i>Membership Inference Attacks From First Principles (LiRA)</i> <span class="venue">IEEE S&amp;P 2022</span> <span class="pid">arXiv 2112.03570</span> <span class="sticker">TPR at low FPR · reference based on shadow models</span></div>
+    <div class="setting"><b>studied on:</b> image classifiers (CIFAR-10, CIFAR-100, ImageNet) and a WikiText language model · <b>access:</b> black box, confidence scores, with many shadow models</div>
     <p class="idea">Treat membership as a hypothesis test with per-example expectations (the Likelihood Ratio Attack, LiRA), and judge attacks by how many members they catch at a very low false-positive rate.</p>
     <ul class="pts">
       <li><b>Method:</b> train many shadow models, some "IN" (with the target example) and some "OUT" (without). For each example, fit one Gaussian to the IN scores and one to the OUT scores. The membership score is the likelihood ratio of the target model's observed score under the two Gaussians. The <i>offline</i> variant uses only OUT models.</li>
@@ -263,10 +392,17 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
     </ul>
     <p class="why"><b>Why it matters:</b> LiRA is the gold-standard strong attack, and TPR at low FPR is now a required metric. For your thesis: report TPR at low FPR next to AUC. In time series, <a href="#p-johansson-2025">Johansson 2025</a> used online LiRA on forecasters; offline LiRA was near chance.</p>
     <blockquote>"a global threshold on the observed loss cannot distinguish between the different scenarios in Figure 3. The only confident assessment that such an attack can make is that examples with high loss are non-members." <cite>— Section IV-B</cite></blockquote>
+    <details class="notes"><summary>notes</summary>
+      <div class="nb">
+        <h5>What this paper changes</h5>
+        <p>The paper gives the field its way of thinking about what a membership attack is. The question becomes: this model came from one of two worlds, trained with the example or without it, and the attack is a test of which world. Every later attack is readable through that frame. Reference models exist only to show what the "without" world looks like for this example. The 2026 neighbours paper, Min-K%, and your own context perturbation are all attempts to see the "without" world without training anything. The frame is the thing to remember, the attack is just its first implementation.</p>
+      </div>
+    </details>
   </div>
 
   <div class="paper" id="p-ye-2022">
-    <div class="ph"><b>Ye, Maddi, Murakonda, Bindschaedler, Shokri 2022</b> · <i>Enhanced Membership Inference Attacks against Machine Learning Models</i> <span class="venue">ACM CCS 2022</span> <span class="pid">arXiv 2111.09679</span></div>
+    <div class="ph"><b>Ye, Maddi, Murakonda, Bindschaedler, Shokri 2022</b> · <i>Enhanced Membership Inference Attacks against Machine Learning Models</i> <span class="venue">ACM CCS 2022</span> <span class="pid">arXiv 2111.09679</span> <span class="sticker">points out different levels of MIA attacks</span></div>
+    <div class="setting"><b>studied on:</b> image and tabular classifiers (CIFAR, Purchase, Texas) · <b>access:</b> black box, scores, with reference models</div>
     <p class="idea">A single hypothesis-testing framework that expresses earlier attacks in one language, explains why they differ, and yields stronger attacks with reference models.</p>
     <ul class="pts">
       <li>Writes MIA as an "indistinguishability game": the only secret should be one bit, whether the point was in training.</li>
@@ -276,10 +412,24 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
     </ul>
     <p class="why"><b>Why it matters:</b> it made "MIA = statistical hypothesis test" the standard view. Its red/blue warning foreshadows the 2024 blind-baseline critique.</p>
     <blockquote>"we might overestimate the privacy loss (by making the attack accuracy dependent on a distinct prior knowledge, e.g. all members are red and all non-members are blue)" <cite>— framework section</cite></blockquote>
+    <details class="notes"><summary>notes</summary>
+      <div class="nb">
+        <h5>The levels of simulation</h5>
+        <p>Every membership attack answers one question: is this example's score low because the model trained on it? To answer, you need to know what the score would look like if the model had <i>not</i> trained on it. Nobody can observe that directly, because the model exists only once, trained once. So the attacker has to simulate it. Ye's contribution is to notice that there are several ways to simulate it, that they differ in how much of the real situation they keep, and that the choice decides what the attack measures.</p>
+        <p>Take a concrete case. The real situation has two pieces: the released model, call it M, and the example in question, a particular photo of a dog. M gives the photo a loss of 0.3. The question is whether 0.3 is suspiciously low. "Keeping a piece fixed" means the simulation uses that real piece; "letting it vary" means the simulation uses stand-ins for it.</p>
+        <p><b>Stand-ins for both.</b> Train a few fresh models on data like M's training data, and look at the losses they give to many random photos. You get a cloud of innocent losses, and if 0.3 is below the lowest percent of that cloud, you call the photo a member. Neither M nor the dog photo appears in the cloud. That is the shadow-model attack of 2017.</p>
+        <p><b>Keep M, stand-ins for the photo.</b> Feed M random photos it never trained on and collect its losses. Now the cloud describes what M does with innocents. No training needed. The catch is that the cloud says what M thinks of a typical innocent photo, not what M would think of this dog photo without having trained on it. A photo that every model finds easy gets a low loss either way, and this simulation cannot tell. This is the paper's new "population" attack, and the level at which any experiment on a single released foundation model lives.</p>
+        <p><b>Keep the photo, stand-ins for M.</b> Train fresh models that never saw this photo and record the loss each gives to it. Now you know what this specific photo's loss looks like without training, and if M's 0.3 sits far below, you call it a member. That is Watson's subtraction and LiRA's offline test.</p>
+        <p><b>Keep both, as far as possible.</b> Train models that imitate M as closely as the attacker can manage, using M's own outputs on innocent data, and look at their loss on the photo. The ideal at the end of this ladder would be to retrain M on exactly its data minus the photo, which an outsider can never do.</p>
+        <p>The ladder has one rule: the more of the real situation the simulation keeps, the tighter the innocent cloud, the more confidently the test can speak. And one consequence, which is the sentence to remember: an attack's result is a property of its simulation as much as of the model. A photo that passes the cheap simulation may fail the expensive one, and two papers that disagree on why models leak were usually running different simulations. For an experiment on a released model, the only way up the ladder is to obtain models that did not see the example (missing-counterparts rows 6 and 16).</p>
+        <p>What survived: the map, fused into RMIA (Zarifzadeh, Liu, Shokri 2024), which runs the population level and the reference-model level together, and InfoRMIA (2025). The paper's own attacks were superseded quickly: its empirical "without" cloud cannot reach a false-positive rate below one over the number of models, which LiRA's Gaussian fit can.</p>
+      </div>
+    </details>
   </div>
 
   <div class="paper" id="p-bertran-2023">
-    <div class="ph"><b>Bertran, Tang, Kearns, Morgenstern, Roth, Wu 2023</b> · <i>Scalable Membership Inference Attacks via Quantile Regression</i> <span class="venue">arXiv (venue not verified)</span> <span class="pid">arXiv 2307.03694</span></div>
+    <div class="ph"><b>Bertran, Tang, Kearns, Morgenstern, Roth, Wu 2023</b> · <i>Scalable Membership Inference Attacks via Quantile Regression</i> <span class="venue">NeurIPS 2023</span> <span class="pid">arXiv 2307.03694</span> <span class="sticker">uninteresting · regression on non-member scores · progressive MIA</span></div>
+    <div class="setting"><b>studied on:</b> image classifiers · <b>access:</b> black box, scores; one trained quantile model instead of shadow models</div>
     <p class="idea">Instead of training many shadow models, train one small model that predicts, for each input, what score a non-member would get. Then flag points whose score is unusually high.</p>
     <ul class="pts">
       <li><b>Method:</b> quantile regression on the target model's confidence scores for known non-members. This learns a per-example threshold, such as the 99th percentile of non-member scores for inputs like this one.</li>
@@ -288,10 +438,20 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
       <li>Only the abstract was read.</li>
     </ul>
     <p class="why"><b>Why it matters:</b> it is a cheap route to per-example calibration. For your thesis: the notes list it as a way to calibrate without shadow models, by learning "expected non-member Δ given series features".</p>
+    <details class="notes"><summary>notes</summary>
+      <div class="nb">
+        <h5>What it does, in one line</h5>
+        <p>Instead of training shadow models to see what score an example gets without training, it learns to predict that score: take examples the model is known not to have trained on, score them with the target model, and fit a small regression model from the example's features to a high quantile (say the 99th percentile) of that score. An example whose real score lies above its own predicted quantile is called a member, at a false-positive rate of one percent by construction. One regressor replaces the shadow models, and it needs no knowledge of the target's architecture. On ImageNet it beat LiRA with eight shadow models; on the small CIFAR sets it lost, and the authors' reading is that shadow models simply made better quantile predictions there. A step in the shadow-model line, not a new idea about leakage.</p>
+        <h5>Where the line went</h5>
+        <p>The same group carried it to diffusion models (Tang et al., December 2023, arXiv 2312.05140): the score becomes the reconstruction loss of the diffusion model on the image, the regressor predicts its non-member quantile, and a majority vote over a "bag of weak attackers" (several small regressors) beats the previous attack at far lower cost. Then to fine-tuned language models (Zhang et al., September 2024, arXiv 2409.14513): an ensemble of small quantile regressors on documents, matching shadow-model attacks on OPT, Pythia and Llama at about six percent of the compute.</p>
+        <p>The most useful later result is the "unseen class" setting (June 2025, arXiv 2506.06488): an auditor who may not hold a representative sample of the content in question (harmful or copyrighted material) cannot train shadow models on it, and the shadow-model attacks fail; the quantile regressor, trained on whatever innocent data is available, still transfers, up to eleven times the true-positive rate. That is the one case where this line is the only option: per-example calibration when neither retraining nor training-like data is available, which is the situation of anyone auditing a released foundation model.</p>
+      </div>
+    </details>
   </div>
 
   <div class="paper" id="p-zarifzadeh-2024">
-    <div class="ph"><b>Zarifzadeh, Liu, Shokri 2024</b> · <i>Low-Cost High-Power Membership Inference Attacks (RMIA)</i> <span class="venue">ICML 2024</span> <span class="pid">arXiv 2312.03262</span></div>
+    <div class="ph"><b>Zarifzadeh, Liu, Shokri 2024</b> · <i>Low-Cost High-Power Membership Inference Attacks (RMIA)</i> <span class="venue">ICML 2024</span> <span class="pid">arXiv 2312.03262</span> <span class="sticker">strong attack using a reference model + comparison to other data</span></div>
+    <div class="setting"><b>studied on:</b> image and tabular classifiers (CIFAR-10, CIFAR-100, CINIC-10, Purchase-100) · <b>access:</b> black box, scores, with few reference models</div>
     <p class="idea">A more careful likelihood-ratio test that compares the target example not only with reference models but also with a population of other data points. It stays strong with as few as one reference model.</p>
     <ul class="pts">
       <li><b>Method:</b> a "fine-grained modeling of the null hypothesis" (abstract). The test asks whether the target model favours x more than it favours typical population points z, relative to the reference models.</li>
@@ -300,10 +460,26 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
     </ul>
     <p class="why"><b>Why it matters:</b> RMIA is the current strong-attack baseline in the Shokri line. <a href="#p-tao-2025">InfoRMIA</a> builds directly on it.</p>
     <blockquote>"Under a practical computation budget, (Carlini et al., 2022) verges on random guessing" <cite>— Section 1</cite></blockquote>
+    <details class="notes"><summary>notes</summary>
+      <div class="nb">
+        <h5>The lift, and how the test works</h5>
+        <p>Take the example x and the released model. Score x on the model (for a classifier, the probability of the true label; for a sequence model, the probability of the sequence). Score x on reference models that never saw it, and average. The ratio of the two is the <b>lift</b>: how much more the released model likes x than a model of the same kind that did not train on it. A lift of 1 means "nothing special", a lift of 3 means the model finds x three times as likely as its untrained twins would.</p>
+        <p>A lift alone cannot be judged, because every model lifts some things for reasons unrelated to training (the released model may simply be better, or trained on more data of this kind). So compute the same lift for many random population points z that the released model did not train on. The membership score of x is the fraction of population points whose lift x beats. If x's lift exceeds the lift of 99% of ordinary data, it is called a member at a 1% false-positive rate. The test is a pile of pairwise comparisons, "did training raise x more than it raised z", summed over z.</p>
+        <h5>What each half calibrates</h5>
+        <p>The <b>reference-model half</b> scores the example on models that never saw it and divides. That removes what is special about the example: an easy, typical example scores high on every model, so the division cancels it, and what is left is the effect of this model. It cannot say whether that effect is large or small for this model.</p>
+        <p>The <b>population half</b> scores random known non-members on the same model and uses their lifts as the scale. That removes what is special about the model: a lift counts only if it is unusual here. It cannot tell an easy example from a memorised one, because it never asks what the example would score without training.</p>
+        <p>One half calibrates the example, the other calibrates the model, and every earlier attack had only one. Watson, LiRA and Ye's reference-model attack keep the first and drop the second; Ye's population attack and the quantile-regression attack keep the second and drop the first. That is why the strong attacks beat each other in different settings: each was blind in a different way. With both halves the attack needs one or two reference models instead of sixty-four, which is what made calibrated attacks affordable and made RMIA the standard.</p>
+        <h5>Still the reference point</h5>
+        <p>Hayes 2025 and Jebreel 2026 treat LiRA and RMIA as the ceiling to be cut down, not replaced. InfoRMIA (Tao &amp; Shokri, ICLR 2026) rewrites the test in information terms, is stronger and cheaper, adds a token-level version, and names RMIA's one weakness for language models: the population sample must grow with the training set. The 2026 neighbours paper keeps the two-halves logic and replaces the reference models with nearby inputs.</p>
+        <h5>For the thesis</h5>
+        <p>The population half is available on any released model: scoring known non-members on the target is exactly what a time-series audit can always do. Read RMIA's score as a sentence, "the model lifted this example more than it lifts ordinary data"; a context-perturbation score is the same sentence with "lifted by training" replaced by "changed by a foreign context". A Δ is evidence only if it is unusual for this model, so compare each target's Δ against the Δ of known non-member series rather than against zero. Missing-counterparts row 17.</p>
+      </div>
+    </details>
   </div>
 
   <div class="paper" id="p-tao-2025">
     <div class="ph"><b>Tao &amp; Shokri 2025</b> · <i>(Token-Level) InfoRMIA: Stronger Membership Inference and Memorization Assessment for LLMs</i> <span class="venue">arXiv</span> <span class="pid">arXiv 2510.05582</span></div>
+    <div class="setting"><b>studied on:</b> classifiers and language models (token-level version) · <b>access:</b> black box, scores, with reference models</div>
     <p class="idea">An information-theoretic rewrite of RMIA, plus a token-level version that shows <i>which tokens</i> inside a text are memorised.</p>
     <ul class="pts">
       <li>Beats RMIA across benchmarks and is cheaper to compute (abstract).</li>
@@ -316,6 +492,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-he-2024">
     <div class="ph"><b>He, Li, Wang, Yang, Wang, Hu 2024</b> · <i>Is Difficulty Calibration All We Need? Towards More Practical Membership Inference Attacks (RAPID)</i> <span class="venue">ACM CCS 2024</span> <span class="pid">arXiv 2409.00426</span></div>
+    <div class="setting"><b>studied on:</b> classifiers · <b>access:</b> black box, scores, with reference models</div>
     <p class="idea">Calibration has a side effect: it can turn correctly classified non-members into false members, especially high-loss ones. Keep the raw score as a second piece of evidence.</p>
     <ul class="pts">
       <li>Diagnosis: errors come from imperfect sampling of the reference distribution and from the score's strong dependence on the particular model parameters (abstract).</li>
@@ -328,6 +505,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-rossi-2025">
     <div class="ph"><b>Rossi, Aerni, Zhang, Tramèr 2025</b> · <i>Membership Inference Attacks on Sequence Models</i> <span class="venue">DLSP 2025 workshop (best paper)</span> <span class="pid">arXiv 2506.05126</span></div>
+    <div class="setting"><b>studied on:</b> sequence models (language models) · <b>access:</b> black box, per-token probabilities</div>
     <p class="idea">Most MIAs treat the tokens of a sequence as independent pieces of evidence. They are not. Modelling the correlations between positions makes a strong attack stronger.</p>
     <ul class="pts">
       <li>They adapt a state-of-the-art attack to model within-sequence correlation explicitly, for LLMs and autoregressive image generators.</li>
@@ -339,6 +517,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-michel-2026">
     <div class="ph"><b>Michel, Basu, Kaufmann 2026</b> · <i>Sequential Membership Inference Attacks</i> <span class="venue">NeurIPS 2026</span> <span class="pid">arXiv 2602.16596</span></div>
+    <div class="setting"><b>studied on:</b> models updated over time (a sequence of checkpoints) · <b>access:</b> black box over several checkpoints</div>
     <p class="idea">Models are updated many times. If you can see the sequence of models (checkpoints) and know when a target was inserted, you get a much more powerful test than from the final model alone.</p>
     <ul class="pts">
       <li>Derives an optimal sequential attack (SeMI*) for a simple setting (empirical mean computation). Its power depends only on the statistics right before and right after the insertion ("isolation property").</li>
@@ -354,6 +533,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-mattern-2023">
     <div class="ph"><b>Mattern, Mireshghallah, Jin, Schölkopf, Sachan, Berg-Kirkpatrick 2023</b> · <i>Membership Inference Attacks against Language Models via Neighbourhood Comparison</i> <span class="venue">Findings of ACL 2023</span> <span class="pid">arXiv 2305.18462</span></div>
+    <div class="setting"><b>studied on:</b> language models (GPT-2 fine-tuned on news and other text) · <b>access:</b> black box, loss; a separate masked LM makes the neighbours</div>
     <p class="idea">Compare a text's loss with the loss of slightly edited "neighbour" texts. A member is much more likely than its neighbours; a non-member is not.</p>
     <ul class="pts">
       <li><b>Motivation:</b> reference-model attacks need data very close to the training data and are "highly fragile" when that data is off-distribution.</li>
@@ -368,6 +548,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-shi-2024">
     <div class="ph"><b>Shi, Ajith, Xia, Huang, Liu, Blevins, et al. 2024</b> · <i>Detecting Pretraining Data from Large Language Models (Min-K% Prob, WikiMIA)</i> <span class="venue">ICLR 2024</span> <span class="pid">arXiv 2310.16789</span></div>
+    <div class="setting"><b>studied on:</b> pretrained LLMs (LLaMA, Pythia, GPT-NeoX) on WikiMIA · <b>access:</b> black box, token probabilities</div>
     <p class="idea">An unseen text usually contains a few "surprising" words with very low probability. A seen text rarely does. So average only the k% least likely tokens.</p>
     <ul class="pts">
       <li><b>Min-K% Prob:</b> take the per-token log-probabilities, keep the k% lowest, and average them. Higher (less negative) means "member".</li>
@@ -381,6 +562,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-zhang-2025">
     <div class="ph"><b>Zhang, Sun, Yeats, Ouyang, Kuo, Zhang, et al. 2025</b> · <i>Min-K%++: Improved Baseline for Detecting Pre-Training Data from Large Language Models</i> <span class="venue">ICLR 2025 (spotlight)</span> <span class="pid">arXiv 2404.02936</span></div>
+    <div class="setting"><b>studied on:</b> pretrained LLMs on WikiMIA and MIMIR · <b>access:</b> black box, the full next-token distribution</div>
     <p class="idea">Maximum-likelihood training makes training samples sit at local peaks (modes) of the model's distribution. So ask, for each token: is it much more probable than the other tokens the model could have predicted here?</p>
     <ul class="pts">
       <li><b>Per-token score:</b> (log p(x_t | x_&lt;t) − μ) / σ, where μ and σ are the mean and standard deviation of the log-probabilities over the model's whole next-token distribution at that position. It is a z-score: "how far above the model's own expectation is the true token?"</li>
@@ -395,6 +577,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-zhang-2024">
     <div class="ph"><b>Zhang, Zhang, Guo, de Rijke, Fan, Cheng 2024</b> · <i>Pretraining Data Detection for LLMs: A Divergence-based Calibration Method (DC-PDD)</i> <span class="venue">EMNLP 2024</span> <span class="pid">arXiv 2409.14781</span></div>
+    <div class="setting"><b>studied on:</b> pretrained LLMs · <b>access:</b> black box, token probabilities plus corpus token frequencies</div>
     <p class="idea">Min-K% mistakes non-member texts full of common words for members. Fix this by comparing token probabilities with how frequent each token is in general.</p>
     <ul class="pts">
       <li><b>Method:</b> compute the cross-entropy (a divergence) between the model's token probabilities and a token-frequency distribution, inspired by "divergence from randomness" in information retrieval (abstract).</li>
@@ -406,6 +589,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-mozaffari-2024">
     <div class="ph"><b>Mozaffari &amp; Marathe 2024</b> · <i>Semantic Membership Inference Attack against Large Language Models (SMIA)</i> <span class="venue">arXiv</span> <span class="pid">arXiv 2406.10218</span></div>
+    <div class="setting"><b>studied on:</b> pretrained LLMs · <b>access:</b> black box, probabilities of perturbed inputs; a trained attack network</div>
     <p class="idea">Perturb the input in meaning-preserving ways and let a small neural network learn how the target model's probabilities react, differently for members and non-members.</p>
     <ul class="pts">
       <li>Evaluated on Pythia and GPT-Neo with Wikipedia data.</li>
@@ -417,6 +601,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-chang-2025">
     <div class="ph"><b>Chang, Shamsabadi, Katevas, Haddadi, Shokri 2025</b> · <i>Context-Aware Membership Inference Attacks against Pre-trained LLMs (CAMIA)</i> <span class="venue">EMNLP 2025</span> <span class="pid">arXiv 2409.13745</span></div>
+    <div class="setting"><b>studied on:</b> pretrained LLMs (Pythia, GPT-Neo on MIMIR) · <b>access:</b> black box, per-token loss along the text</div>
     <p class="idea">Classifier-style MIAs ignore that an LLM generates token by token. Look instead at how the loss changes as more of the text becomes context.</p>
     <ul class="pts">
       <li>Adapts MIA statistical tests to "the perplexity dynamics of subsequences within a data point" (abstract).</li>
@@ -428,6 +613,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-ranjan-2026">
     <div class="ph"><b>Ranjan, Grover, Lin, Polyzou 2026</b> · <i>G-Drift MIA: Membership Inference via Gradient-Induced Feature Drift in LLMs</i> <span class="venue">ICPR 2026</span> <span class="pid">arXiv 2604.00419</span></div>
+    <div class="setting"><b>studied on:</b> LLMs · <b>access:</b> white box: one gradient step and the internal features</div>
     <p class="idea">Push the candidate's loss up with one gradient step and watch how much the model's internal features move. Memorised samples move less, and in a more structured way.</p>
     <ul class="pts">
       <li>White-box. Measures drift in logits, hidden activations and fixed feature projections before and after one targeted gradient-ascent step.</li>
@@ -439,6 +625,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-yi-2026">
     <div class="ph"><b>Yi &amp; Li 2026</b> · <i>Membership Inference on LLMs in the Wild (SimMIA)</i> <span class="venue">arXiv</span> <span class="pid">arXiv 2601.11314</span></div>
+    <div class="setting"><b>studied on:</b> LLMs · <b>access:</b> black box, generated text only: no probabilities</div>
     <p class="idea">An MIA for the strictest setting, where only generated text is available (no probabilities), built on a better sampling strategy and scoring rule.</p>
     <ul class="pts">
       <li>State of the art in the text-only black-box setting, "rivaling baselines that exploit internal model information" (abstract).</li>
@@ -453,6 +640,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-xie-2024">
     <div class="ph"><b>Xie, Wang, Huang, Zhang, Ge, Pei, Gong, Dhingra 2024</b> · <i>ReCaLL: Membership Inference via Relative Conditional Log-Likelihoods</i> <span class="venue">EMNLP 2024</span> <span class="pid">arXiv 2406.15968 · DOI 10.18653/v1/2024.emnlp-main.493</span></div>
+    <div class="setting"><b>studied on:</b> pretrained LLMs (Pythia, LLaMA) on WikiMIA and MIMIR · <b>access:</b> black box, log-likelihood with and without a prefix</div>
     <p class="idea">Put a few known non-member texts in front of the target text. Members lose more log-likelihood from this unfamiliar prefix than non-members do.</p>
     <ul class="pts">
       <li><b>Score:</b> ReCaLL(x) = LL(x | P) / LL(x), the ratio of the target's log-likelihood with the non-member prefix P to its log-likelihood alone. Log-likelihoods are negative, so members get <i>higher</i> ratios. The only hyperparameter is the number of prefix texts ("shots").</li>
@@ -467,6 +655,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-wang-2024">
     <div class="ph"><b>Wang, Wang, Hooi, Cai, Peng, Chang 2024</b> · <i>Con-ReCall: Detecting Pre-training Data in LLMs via Contrastive Decoding</i> <span class="venue">venue not verified</span> <span class="pid">arXiv 2409.03363</span></div>
+    <div class="setting"><b>studied on:</b> pretrained LLMs · <b>access:</b> black box, log-likelihood with member and non-member prefixes</div>
     <p class="idea">Use both kinds of prefix and contrast them: a member prefix helps members and hurts non-members, and a non-member prefix does the opposite.</p>
     <ul class="pts">
       <li><b>Score:</b> [LL(x | P_non-member) − γ · LL(x | P_member)] / LL(x), with γ between 0.1 and 1.0 controlling the strength of the contrast. The idea is borrowed from <i>contrastive decoding</i> in text generation.</li>
@@ -480,6 +669,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-zawalski-2025">
     <div class="ph"><b>Zawalski, Boubdir, Bałazy, Nushi, Ribalta 2025</b> · <i>Detecting Data Contamination in LLMs via In-Context Learning (CoDeC)</i> <span class="venue">ICLR 2026 (arXiv 2025, NVIDIA)</span> <span class="pid">arXiv 2510.27055</span></div>
+    <div class="setting"><b>studied on:</b> 13 LLMs (Pythia, GPT-Neo, RWKV, OLMo, Nemotron-H) · <b>access:</b> black box, token log-probabilities with and without context; dataset level</div>
     <p class="idea">For each item of a suspect dataset, add a few other items <i>from the same dataset</i> as context. On unseen data the context helps. On memorised data it helps little or even hurts. The share of items where it hurts is the contamination score.</p>
     <ul class="pts">
       <li><b>Pipeline:</b> Δ(x) = mean log-prob of x with in-context examples − mean log-prob of x alone. Score S = fraction of items with Δ &lt; 0. It needs only two forward passes per item and gray-box access to token probabilities.</li>
@@ -494,6 +684,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-lu-2026">
     <div class="ph"><b>Lu, Chi, Baracaldo, et al. 2026</b> · <i>In-Context Probing for Membership Inference in Fine-Tuned Language Models (ICP-MIA)</i> <span class="venue">NDSS 2026</span> <span class="pid">DOI 10.14722/ndss.2026.240892</span></div>
+    <div class="setting"><b>studied on:</b> fine-tuned LLMs · <b>access:</b> black box, in-context examples in the prompt</div>
     <p class="idea">Explains context-based MIAs as an "optimisation gap": a trained model has little loss reduction left to gain on its members, and in-context examples simulate one more fine-tuning step.</p>
     <ul class="pts">
       <li>Setting: fine-tuned LMs, not pretraining.</li>
@@ -505,6 +696,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-lau-2026">
     <div class="ph"><b>Lau, Pawlicki, Dubiński, Cygert 2026</b> · <i>Uncovering the Tells: Efficient Black-Box Audits for LLM Data Contamination</i> <span class="venue">arXiv</span> <span class="pid">arXiv 2611.30639</span></div>
+    <div class="setting"><b>studied on:</b> LLMs · <b>access:</b> black box, top prediction only</div>
     <p class="idea">A black-box version of CoDeC's idea. The membership signal is sparse and concentrated in a few informative tokens, so check only those positions: does adding context change the model's top prediction there?</p>
     <ul class="pts">
       <li>The black-box method (LCS) infers "context-induced information gain from targeted token discrepancies" (abstract). It needs about 3× fewer queries than sampling positions uniformly.</li>
@@ -519,6 +711,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-zarzecki-2026">
     <div class="ph"><b>Zarzecki, Dubiński, Cygert 2026</b> · <i>The Reliability Gap in Benchmark Auditing: Distribution Shift and Scale as Failure Modes of Contamination Detection</i> <span class="venue">ECML PKDD 2026</span> <span class="pid">arXiv 2606.03305</span></div>
+    <div class="setting"><b>studied on:</b> LLMs (OLMo 2, Pythia) audited for benchmark contamination · <b>access:</b> black box</div>
     <p class="idea">Contamination detectors validated in clean academic settings fail in realistic benchmark audits. Only 201 of 335 audits came out right.</p>
     <ul class="pts">
       <li>Tests three paradigms (LLM Dataset Inference, Post-Hoc Dataset Inference, CoDeC) on 25 models up to 27B, including instruction-tuned, medical and Polish-language models, and frontier APIs.</li>
@@ -535,6 +728,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-duan-2024">
     <div class="ph"><b>Duan, Suri, Mireshghallah, Min, Shi, Zettlemoyer, et al. 2024</b> · <i>Do Membership Inference Attacks Work on Large Language Models?</i> <span class="venue">COLM 2024</span> <span class="pid">arXiv 2402.07841</span></div>
+    <div class="setting"><b>studied on:</b> Pythia 160M to 12B, trained on the Pile · <b>access:</b> black box, token probabilities; a benchmark (MIMIR)</div>
     <p class="idea">On the Pile-trained Pythia suite (160M–12B), with members and non-members from the same distribution, MIAs barely beat random guessing. Earlier successes came from distribution shift.</p>
     <ul class="pts">
       <li>Builds the <b>MIMIR</b> benchmark: members and non-members from Pile train vs test, filtered by n-gram overlap so that they are maximally similar.</li>
@@ -549,6 +743,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-das-2024a">
     <div class="ph"><b>Das, Zhang, Tramèr 2024</b> · <i>Blind Baselines Beat Membership Inference Attacks for Foundation Models</i> <span class="venue">DATA-FM @ ICLR 2025 / IEEE DLSP (SPW) 2025</span> <span class="pid">arXiv 2406.16201 · DOI 10.1109/spw67851.2025.00016</span></div>
+    <div class="setting"><b>studied on:</b> the usual LLM membership benchmarks (WikiMIA, BookMIA, arXiv, Gutenberg, LAION) · <b>access:</b> no model at all: a classifier on the texts</div>
     <p class="idea">A "blind" classifier that never looks at the model, only at the texts, beats published MIAs on their own evaluation sets. So those evaluations measure the difference between the two sets, not leakage.</p>
     <ul class="pts">
       <li>Covers 8 published MI evaluation datasets for foundation models, for text and also vision.</li>
@@ -562,6 +757,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-meeus-2025">
     <div class="ph"><b>Meeus, Shilov, Jain, Faysse, Rei, de Montjoye 2025</b> · <i>SoK: Membership Inference Attacks on LLMs are Rushing Nowhere (and How to Fix It)</i> <span class="venue">IEEE SaTML 2025</span> <span class="pid">arXiv 2406.17975</span></div>
+    <div class="setting"><b>studied on:</b> LLM membership inference as a field · <b>access:</b> survey</div>
     <p class="idea">A systematisation of knowledge (SoK, a structured survey). Most LLM MIA papers evaluate on member/non-member sets collected after the fact, and all such sets have strong distribution shifts. The paper lists better designs.</p>
     <ul class="pts">
       <li>Reviews more than 10 recent LLM MIA methods. Most target sequence-level membership in "post-hoc" datasets.</li>
@@ -575,6 +771,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-maini-2024">
     <div class="ph"><b>Maini, Jia, Papernot, Dziedzic 2024</b> · <i>LLM Dataset Inference: Did you train on my dataset?</i> <span class="venue">NeurIPS 2024</span> <span class="pid">arXiv 2406.06443</span></div>
+    <div class="setting"><b>studied on:</b> pretrained LLMs (Pythia) · <b>access:</b> black box, several scores combined; dataset level</div>
     <p class="idea">Single-sentence membership is too hard, but a whole dataset is not. Combine many weak MIA features over many documents and run a statistical test: was this <i>set</i> trained on?</p>
     <ul class="pts">
       <li><b>Critique first:</b> most MIAs perform "no better than random guessing" on same-distribution members and non-members. Different MIAs work on different data distributions.</li>
@@ -588,6 +785,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-puerto-2025">
     <div class="ph"><b>Puerto, Gubri, Yun, Oh 2025</b> · <i>Scaling Up Membership Inference: When and How Attacks Succeed on Large Language Models</i> <span class="venue">Findings of NAACL 2025</span> <span class="pid">arXiv 2411.00154</span></div>
+    <div class="setting"><b>studied on:</b> pretrained LLMs · <b>access:</b> black box; from sentences up to collections</div>
     <p class="idea">MIA does work on LLMs, but only when you test many documents together, from sentences up to whole collections.</p>
     <ul class="pts">
       <li>Builds benchmarks on a continuous scale from n-grams to collections of documents.</li>
@@ -599,6 +797,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-wang-2026">
     <div class="ph"><b>Wang, Wang, Li, Neel 2026</b> · <i>CheckMIABench: Firm Foundations For Membership Inference Attacks on Language Models</i> <span class="venue">arXiv</span> <span class="pid">arXiv 2606.17464</span></div>
+    <div class="setting"><b>studied on:</b> LLMs with a published training order (Pythia, OLMo) · <b>access:</b> black box; a benchmark (CheckMIABench)</div>
     <p class="idea">Data seen before and after a fixed checkpoint during training come from the same distribution. So any open model with intermediate checkpoints and public data can become a shift-free MIA testbed.</p>
     <ul class="pts">
       <li>Applies a half-dozen published attacks (including ReCaLL) to Pythia and OLMo, 70M to 7B.</li>
@@ -611,6 +810,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-shi-2026">
     <div class="ph"><b>Shi, Xiang, Xu, Lau 2026</b> · <i>OLMo-Detect: A Multi-Stage, Confounder-Controlled Benchmark for Membership Inference on LLMs</i> <span class="venue">arXiv</span> <span class="pid">arXiv 2610.02986</span></div>
+    <div class="setting"><b>studied on:</b> OLMo 2, 1B to 32B · <b>access:</b> black box; a benchmark (OLMo-Detect)</div>
     <p class="idea">A benchmark on the fully open OLMo 2 pipeline that aligns members and non-members and checks non-members against the corpus. Under these controls the best attack reaches only AUC 0.68.</p>
     <ul class="pts">
       <li>Covers pre-training, mid-training and post-training. Non-members are filtered with infini-gram (an index for exact text search over the corpus).</li>
@@ -624,6 +824,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-nikkhah-2026">
     <div class="ph"><b>Nik Khah 2026</b> · <i>Detectable Only Where It Is Confounded: What Verified Duplication Counts Say About Membership Evidence in Language Models</i> <span class="venue">arXiv</span> <span class="pid">arXiv 2609.10830</span></div>
+    <div class="setting"><b>studied on:</b> OLMo 2 and Pythia, with exact copy counts of each text · <b>access:</b> black box, loss</div>
     <p class="idea">Using exact counts of how often each sentence appeared in the OLMo-2 and Pythia corpora, membership leaves only a faint trace at normal duplication levels. Where the trace becomes strong, exposure is mixed up with fame.</p>
     <ul class="pts">
       <li>Reads the same sentence through two models, which cancels fluency and quality. Across five models of 1B–13B, the exposure trace is a rank correlation of about −0.08 (0 = none).</li>
@@ -637,6 +838,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-banaei-2026">
     <div class="ph"><b>Banaei, Shahzad, Maguire Jr., Chiesa, Kostić 2026</b> · <i>From Training Exposure to Membership Evidence: A Controlled Study of OLMo 2</i> <span class="venue">arXiv</span> <span class="pid">arXiv 2610.41732</span></div>
+    <div class="setting"><b>studied on:</b> OLMo 2 1B, re-trained with documents swapped by coin flip · <b>access:</b> black box scores against an exact counterfactual twin</div>
     <p class="idea">A gold-standard experiment. Re-run OLMo 2 1B's 50B-token mid-training stage, inserting one of two matched documents by coin flip, and use the official run as an exact counterfactual. One exposure raises a document's likelihood but rarely identifies it.</p>
     <ul class="pts">
       <li>7,814 pairs matched on domain and difficulty. The official AI2 run with the same seed is the "twin" that differs only in the swapped documents.</li>
@@ -651,6 +853,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-hayes-2025">
     <div class="ph"><b>Hayes, Shumailov, Choquette-Choo, Jagielski, Kaissis, Nasr, et al. 2025</b> · <i>Exploring the limits of strong membership inference attacks on large language models</i> <span class="venue">NeurIPS 2025</span> <span class="pid">arXiv 2505.18773</span></div>
+    <div class="setting"><b>studied on:</b> GPT-2-style LLMs, 10M to 1B, trained for the paper · <b>access:</b> black box scores, with up to 128 reference models (LiRA)</div>
     <p class="idea">Is the LLM failure a weak-attack problem? They scale LiRA, with many trained reference models, to GPT-2-style models. Strong attacks do work, but only modestly, and many individual decisions are coin flips.</p>
     <ul class="pts">
       <li>GPT-2 architectures from 10M to 1B parameters, references trained on over 20B tokens of C4 (abstract). The notes report over 4,000 models, with 64 IN / 64 OUT references per attack.</li>
@@ -665,6 +868,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-braun-2026">
     <div class="ph"><b>Braun 2026</b> · <i>Excess Separability: Nuisance-Controlled Residual-Stream Probing for Benchmark Contamination Detection</i> <span class="venue">arXiv</span> <span class="pid">arXiv 2608.12652</span></div>
+    <div class="setting"><b>studied on:</b> LLMs, benchmark contamination · <b>access:</b> white box: probes on the residual stream</div>
     <p class="idea">Tries to detect benchmark contamination with linear probes on internal activations, and documents carefully why the naive version fails and why even a corrected version cannot issue a verdict.</p>
     <ul class="pts">
       <li>Naive probe readouts make the false-positive rate depend on the size of the analyst's own control set: 0.03 to 0.99 under a true null (abstract).</li>
@@ -680,6 +884,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-jayaraman-2020">
     <div class="ph"><b>Jayaraman, Wang, Knipmeyer, Gu, Evans 2020</b> · <i>Revisiting Membership Inference Under Realistic Assumptions</i> <span class="venue">venue not checked</span> <span class="pid">arXiv 2005.10881</span></div>
+    <div class="setting"><b>studied on:</b> classifiers · <b>access:</b> black box; about evaluation under realistic priors</div>
     <p class="idea">In reality, only a small fraction of the candidates an attacker checks are members. Under such skewed priors, accuracy and AUC are misleading, so measure precision (PPV) instead.</p>
     <ul class="pts">
       <li>Proposes a PPV-based metric. PPV (positive predictive value) is the fraction of "member" guesses that are correct.</li>
@@ -692,6 +897,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-kulynych-2021">
     <div class="ph"><b>Kulynych, Yaghini, Cherubin, Veale, Troncoso 2021</b> · <i>Disparate Vulnerability to Membership Inference Attacks</i> <span class="venue">PETS 2022</span> <span class="pid">arXiv 1906.00389 · DOI 10.2478/popets-2022-0023</span></div>
+    <div class="setting"><b>studied on:</b> classifiers on tabular and image data · <b>access:</b> black box; about subgroups</div>
     <p class="idea">MIAs can succeed much more on some population subgroups than on others. Average vulnerability hides this.</p>
     <ul class="pts">
       <li>Gives necessary and sufficient conditions for preventing MIAs, on average and per subgroup, via "distributional generalization" (abstract).</li>
@@ -704,6 +910,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-tobaben-2025">
     <div class="ph"><b>Tobaben, Ito, Jälkö, He, Honkela 2025</b> · <i>Impact of Dataset Properties on Membership Inference Vulnerability of Deep Transfer Learning</i> <span class="venue">NeurIPS 2025</span> <span class="pid">arXiv 2402.06674</span></div>
+    <div class="setting"><b>studied on:</b> fine-tuned image models · <b>access:</b> black box; about dataset properties</div>
     <p class="idea">For fine-tuned image models, MIA vulnerability falls according to a simple power law as the number of examples per class grows.</p>
     <ul class="pts">
       <li>Measures vulnerability as attacker advantage at a fixed FPR, empirically and in a simplified theoretical model of fine-tuning.</li>
@@ -716,6 +923,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-even-2026">
     <div class="ph"><b>Even, Berenfeld, Bleistein, Cebere, Josse, Bellet 2026</b> · <i>Causal Evaluation of Membership Inference Attacks</i> <span class="venue">arXiv</span> <span class="pid">arXiv 2602.02819</span></div>
+    <div class="setting"><b>studied on:</b> membership evaluation protocols in general · <b>access:</b> theory</div>
     <p class="idea">Define memorisation as a causal effect: the effect of including a data point in training. Then standard MIA evaluation protocols turn out to be biased estimators, and the paper gives corrected ones.</p>
     <ul class="pts">
       <li><b>Three regimes:</b> multi-run (retrain many times; expensive), one-run (one training with randomised inclusion) and zero-run (post-hoc sets).</li>
@@ -728,6 +936,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-yangpradhan-2026">
     <div class="ph"><b>Yang, Pradhan, Chen, Kaski, Honkela 2026</b> · <i>Shift-aware score transport for privacy auditing without retraining</i> <span class="venue">arXiv</span> <span class="pid">arXiv 2610.31549</span></div>
+    <div class="setting"><b>studied on:</b> privacy auditing of trained models without retraining · <b>access:</b> black box scores</div>
     <p class="idea">If the only non-members you have come from a different distribution, estimate what in-distribution non-members <i>would</i> have scored, and audit against that.</p>
     <ul class="pts">
       <li>Setting: "observational auditing". No canaries, no control over what was trained on, no retraining, only fixed known members and non-members.</li>
@@ -740,6 +949,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-shihab-2026">
     <div class="ph"><b>Shihab, Akter, Sharma 2026</b> · <i>When Is Benchmark Contamination Detectable? Information Limits and Power-Calibrated Audits</i> <span class="venue">arXiv</span> <span class="pid">arXiv 2608.07914</span></div>
+    <div class="setting"><b>studied on:</b> benchmark contamination of LLMs · <b>access:</b> theory of detectability</div>
     <p class="idea">"No evidence of contamination" can mean "clean" or "the audit had no power". The paper gives a formula for which one applies.</p>
     <ul class="pts">
       <li>If a fraction α of m benchmark items was seen, detectability is governed by α · ρ · √m, where ρ measures how separable seen and clean behaviour are (a chi-square divergence).</li>
@@ -752,6 +962,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 
   <div class="paper" id="p-zhangstadie-2026">
     <div class="ph"><b>Zhang &amp; Stadie 2026</b> · <i>Temporal Leakage in LLM Backtesting: Measurement, Validation, and Adjusted Scores</i> <span class="venue">TMLR 2026</span> <span class="pid">arXiv 2608.02985</span></div>
+    <div class="setting"><b>studied on:</b> LLM forecasting backtests · <b>access:</b> black box</div>
     <p class="idea">LLM forecasting backtests mix skill, recency and leakage. A plain "before vs after the training cutoff" check cannot separate them. With one external reference you can measure and subtract leakage.</p>
     <ul class="pts">
       <li><b>The naive check fails:</b> four of five flagship models are "flagged" for leakage on questions that resolved after their cutoffs, with gaps up to +0.061. Models legitimately know more about times near their cutoff, so "recency mimics leakage".</li>
@@ -2857,5 +3068,12 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 </section>
 </main>
 </div>
+<script>
+// the notes buttons, repeated in the sidebar: one pill per paper that has a notes panel; click opens the card and its notes
+(() => { const box = document.getElementById("notes-toc"); const cards = [...document.querySelectorAll(".paper .notes")]; if (!cards.length) return;
+  const b = document.createElement("b"); b.textContent = "Notes"; box.append(b);
+  for (const d of cards) { const card = d.closest(".paper"), who = card.querySelector(".ph b"); const name = who ? who.textContent.replace(/,.*?(\d{4})$/, " $1") : card.id;
+    const a = document.createElement("a"); a.href = "#" + card.id; a.textContent = "notes · " + name; a.addEventListener("click", () => { d.open = true; }); box.append(a); } })();
+</script>
 </body>
 </html>

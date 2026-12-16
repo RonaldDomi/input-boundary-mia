@@ -958,7 +958,8 @@ function present(i) {
   stage.classList.add("on"); document.body.classList.add("presenting"); show(i);
   if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
 }
-function stop() { closeMenu(); stage.classList.remove("on"); document.body.classList.remove("presenting"); cur = -1; if (document.fullscreenElement) document.exitFullscreen(); }
+function stop() { closeMenu(); const last = cur; stage.classList.remove("on"); document.body.classList.remove("presenting"); cur = -1; if (document.fullscreenElement) document.exitFullscreen();
+  if (last >= 0) SLIDES[last].parentElement.scrollIntoView({ block: "center" }); }   // land on the slide you stopped at, not where you started
 SLIDES.forEach((svg, i) => svg.addEventListener("click", () => present(i)));
 // drawing: the mouse draws in red; each slide keeps its drawing while moving (in memory only); Clear empties the current slide
 const ink = document.getElementById("ink"), pen = ink.getContext("2d"), clearBtn = document.getElementById("clear");

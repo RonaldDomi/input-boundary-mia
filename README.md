@@ -6,13 +6,15 @@ The project began as an adaptation of CoDeC (Zawalski et al. 2025, arXiv 2510.27
 
 ## Start here
 
-- **`docs/presentation.html`** — the talk: the current state of the argument in eight chapters (question, the attack, the standard, time-series results, the exam, the modality, other modalities, verdict) plus an appendix of superseded slides; 67 slides, every borrowed figure sourced. Open in a browser; `#N` jumps to a slide; `P` presents.
+- **`docs/presentation.html`** — the talk: the current state of the argument in eight chapters (question, the attack, the standard, time-series results, the exam, the modality, other modalities, verdict) plus an appendix of superseded slides; 67 slides, every borrowed figure sourced. `docs/presentation-old.html` is the 42-slide version from before the restructure of 2026-12-10, kept for comparison. Open in a browser; `#N` jumps to a slide; `P` presents.
 - **`docs/knowledge-base.html`** — every paper read, 167 cards in six chapters, with what each means for us.
 - `docs/literature-review.html`, `docs/literature-review-2.html` — the two literature passes (why CoDeC is weaker on time series; memorisation as usable information).
 - `docs/architecture-transfer.html` — does one time-series model speak for the modality.
 - `docs/open-questions.html` — the open list. `docs/compute-unlock-plan.html` — what dedicated GPUs would unlock (a counterfactual Chronos-T5 twin).
+- `docs/missing-counterparts.md` — the experiment menu: results that exist on one side (text vs time series, paper vs our runs) and not the other, with what each would take. Read it when planning the next run.
+- `docs/checks-plan.md` — the pre-registered plan for the blind baseline and the strict-end checks on the NH2 result (counterparts rows 2, 3, 12), with the three full designs as appendices.
 - `docs/STYLE.md` — rules for decks and reports. `CLAUDE.md` — notes for agents: framing, wording, environment, cluster.
-- The three story decks (`docs/mia-story.html`, `memorisation-story.html`, `timeseries-story.html`) retell knowledge-base chapters 1–3 as slides.
+- The four story decks (`docs/mia-story.html`, `memorisation-story.html`, `timeseries-story.html`, `information-story.html`) retell knowledge-base chapters 1–4 as slides, one slide per paper with what it did, what it found and what it means for us.
 
 ## Results, by experiment
 
