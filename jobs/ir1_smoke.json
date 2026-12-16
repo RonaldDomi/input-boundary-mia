@@ -1,0 +1,27 @@
+{
+  "out": "outputs/ir1_smoke",
+  "models": [
+    "amazon/chronos-t5-small"
+  ],
+  "target_seeds": [
+    2
+  ],
+  "n_targets": 4,
+  "contexts": [
+    256,
+    128
+  ],
+  "num_samples": 4,
+  "distractors": 10,
+  "quantiles": [
+    0.5,
+    0.1,
+    0.9
+  ],
+  "batch_size": 32,
+  "datasets": [
+    "m4_weekly",
+    "ett1",
+    "uber_tlc_hourly_2026"
+  ]
+}

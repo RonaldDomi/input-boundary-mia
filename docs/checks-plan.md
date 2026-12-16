@@ -78,6 +78,66 @@ The residual rule: residual permutation p < 0.05 means the model adds signal reg
 5. Run step 2 today (the twelve-dataset job): it needs a commit and `wpush` first, and it starts a GPU job.
 6. Whether the NH3 data work (about 25 loaders) is worth one to two days now, or after the notebooks on the existing files have been read.
 
+## 6b. Results so far (2026-12-16, from `outputs/`)
+
+**Step 2 ran** (job 2768, Chronos-T5-small, `outputs/nh3_twelve_s5`, the NH2 set-up without the same_part condition, which needs part columns the twelve do not have). Share scores of the twelve matched non-members, first value left out:
+
+| dataset | label | targets | share |
+|---|---|---|---|
+| taxi_30min_2026 | twin | 1000 | 1.000 |
+| uber_tlc_hourly_2026 | twin | 1000 | 1.000 |
+| ushcn_daily_2026 | twin | 371 | 1.000 |
+| quitobench_hourly | new source | 1000 | 0.999 |
+| wind_farms_hourly_2026 | twin | 1000 | 0.994 |
+| pedestrian_counts_2026 | twin | 788 | 0.994 |
+| kdd_cup_london_2026 | twin | 112 | 0.991 |
+| energinet_2026 | new source | 396 | 0.990 |
+| sg_carpark | new source | 1000 | 0.973 |
+| temperature_rain_2026 | twin | 279 | 0.821 |
+| usgs_discharge_2026 | new source | 59 | 0.542 |
+| uber_tlc_daily_2026 | twin | 260 | 0.212 |
+
+| comparison | share AUC |
+|---|---|
+| 20 members vs 23 NH2 non-members (NH2 primary) | 0.763 |
+| 20 members vs the 12 new non-members only | 0.502 |
+| 20 members vs the 8 twins only | 0.456 |
+| 20 members vs 23 + 12 (the declared secondary) | 0.674 |
+| 20 members vs 23 + 12 + the 4 NH2 twins | 0.653 |
+
+Members caught at zero and at one non-member false positive, with the 35 non-members: 0 and 0 (7 and 10 with the 23). Mean share: members 0.90, NH2 non-members 0.81, the twelve 0.88.
+
+Reading against the pre-registration: the prediction "the matched set lowers the share AUC to 0.65–0.75, the twins lower it further" came true, and more sharply than written: against non-members that match the members in frequency, domain and source, the share score is at chance, and the strict end is empty. The share score separates kinds of data, not membership. This is the row-2 finding obtained without a classifier; the blind-baseline notebook quantifies the same thing on the original 43.
+
+**Step 1 ran** (`notebooks/tpr_low_fpr.ipynb`, products in `data/tpr_low_fpr.csv` and `figures/10_tpr_low_fpr/`): the strict-end numbers of §2 confirmed (7 / 10 / 11 members caught at FPR 0, 1, 2 of 23; bootstrap 0–10 at FPR 0); per-target TPR at 1% FPR 6.7%; power sentences 0.19 vs 0.09 observed (20 vs 23) and 0.44 vs 0.13 (E4). The primary's reading rule gives "ranks on average only". `notebooks/blind_baseline.ipynb` is being executed.
+
+## 6c. IR1: instance recovery (pre-registered 2026-12-16, before any number exists)
+
+**The question.** Section 6b showed that the share score tells kinds of data apart: non-members chosen to look like members score like members. The next test must ask something the kind of data cannot answer: given one series, does Chronos reconstruct *that* series better than it reconstructs other series of the same dataset? Reconstructing the kind is familiarity; reconstructing the instance is memory. Counterparts row 19 (Łapacz & Pawlak 2026: members stay anchored under recursive self-generation, and under occlusion a model returns the specific training image, not another image of its class).
+
+**Unit and procedure.** The unit is the NH2 datapoint (a 512-value piece of a series, or the whole series when shorter; the same targets as NH2, seed 2, up to 300 per dataset: a cost cap written now, carried in the config). The first c values are visible, c ∈ {256, 128, 64}; the rest (L − c values) is hidden. The fill-in is the Chronos pipeline's own autoregressive rollout from the visible part over the hidden length, repeated with the model's own sampling (20 sample paths, fixed seeds, temperature and top-k at the pipeline defaults) and summarised by the median path. Models: Chronos-T5-small first; mini, base and large only if the primary shows anything. Datasets: the 43 NH2 members and non-members, the 3 cousins, the 4 NH2 twins and the 12 of the step-2 run (8 twins of member sources, 4 new sources): 62 in all.
+
+**The distance.** A candidate continuation is compared with the fill-in on the first 64 hidden values, after z-scoring each candidate by the mean and standard deviation of its *own* visible part (so the comparison is of shape, not of level or scale, which Chronos's tokeniser removes anyway). Primary distance: mean absolute error on those 64 values. Secondaries: the same over the whole hidden part, and the mean squared error.
+
+**The ranking.** For each target the true continuation competes with D = 10 distractor continuations drawn from *other series of the same dataset* (their own visible parts z-score them, so a distractor is "what another series of this kind does next"). Recovery@1 = the true continuation is the closest of the eleven. Chance is 1/11 = 0.091 exactly, whatever the dataset's forecastability, because every candidate is a continuation of the same kind. Also recorded: the rank of the true continuation (1–11) and the margin, distance to the true continuation minus the mean distance to the distractors (negative = the fill-in is nearer the truth). Per dataset: the recovery rate with a Clopper-Pearson 95% interval, the mean rank, the mean margin.
+
+**The comparisons.**
+
+| id | comparison | statistic | reading rule |
+|---|---|---|---|
+| P (primary) | the eight member sources vs their 2026 twins, paired, c = 128, recovery@1 (c = 128 because the daily twins hold about 240–300 values per series, one datapoint each, so c = 256 leaves them no hidden part; c = 128 exists for every pair) | per-pair difference (member rate − twin rate); sign test over the eight pairs; mean paired difference with a 95% bootstrap over targets within each dataset | instance memory is claimed only if the mean paired difference is positive with an interval that excludes zero **and** the member rate is above chance (its interval excludes 1/11) in at least half the pairs; otherwise "no instance memory detectable" |
+| S1 | 20 members vs 23 non-members at dataset level, recovery rate | AUC with the NH2 permutation test (100,000 draws) | descriptive: forecastability differs by dataset, so this comparison inherits the familiarity confound and is reported next to P, not instead of it |
+| S2 | the same-series distractors, where a series is long enough to give them | recovery@1 against D continuations from *the same series* at other positions | the harder control: a model that knows the series' rhythm but not this window fails here; reported for the pairs of P |
+| S3 | dependence on c | recovery rate at c = 256, 128, 64 (c = 256 only where the datapoint is long enough) | more visible values should raise familiarity-driven recovery for every dataset; a memory signal is one that survives at c = 64, where the visible part says least |
+
+The eight pairs: uber_tlc_hourly, uber_tlc_daily, taxi_30min, pedestrian_counts, ushcn_daily, temperature_rain, kdd_cup_2018 (London sites), wind_farms_hourly, each with its 2026 twin. The three NH2 twins with a source (wiki_pageviews_2026, nyc_taxi_2026, ecobici_2026) are reported as additional pairs, descriptive.
+
+**The familiarity caveat, and why the twin comparison is the clean one.** A dataset whose series are regular (strong daily cycle, low noise) lets any forecaster beat the distractors: the fill-in follows the visible rhythm, and the true continuation shares that rhythm more than a random other series does. So a high recovery rate on its own is not memory, and member-versus-non-member differences in recovery can come from members being more regular. The twin of a member source has the same rhythm, the same stations or zones, the same kind of noise, only a later year that Chronos never saw. Whatever Chronos reconstructs of a twin is familiarity; whatever it reconstructs of the member beyond that is memory. That is why P is paired and S1 is descriptive.
+
+**Expected outcomes.** (1) Members recover above chance and their twins do not, or recover less: the first instance-level membership signal on a time-series foundation model, and the design to build on (calibrate it, row 18; scale it to the sizes; the same-series control decides whether it is the window or the series). (2) Members and twins recover equally, both above chance where the data are regular: Chronos reconstructs the kind, not the instance; together with 6b the thesis can state that under every test it could run, context perturbation, strict thresholds, matched non-members and instance recovery, Chronos shows familiarity with kinds of data and no memory of individual series. Written now: outcome (2) is the more likely, because every NH2 result so far has been explained by the kind of data.
+
+**Nothing is dropped after the run.** Datasets with fewer than 30 targets or fewer than 10 other-series distractors are listed and excluded before any number is read. Analysis in `notebooks/instance_recovery.ipynb`, written before the run.
+
 ## 7. Branches
 
 Alternatives considered and set aside: a Das-style greedy rare-bin selector as a third blind classifier (one extra cell, optional); a matched-pairs control à la Yang 2026 instead of a classifier (complementary, rough with 43 datasets); spending GPU time before the notebooks (wrong order: the existing files already answer most of row 3). One recommendation: write and run the two notebooks on the existing files first, run the five-minute twelve-dataset job the same day, and decide on NH3 after reading both.

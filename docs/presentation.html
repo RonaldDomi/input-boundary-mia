@@ -120,6 +120,12 @@
   <section id="b6"></section>
   <section id="b6b"></section>
   <section id="j1"></section>
+  <section id="c3b"></section>
+  <section id="k1"></section>
+  <section id="k2"></section>
+  <section id="k3"></section>
+  <section id="k4"></section>
+  <section id="k5"></section>
   <section id="r1"></section>
   <section id="r2"></section>
   <section id="r3"></section>
@@ -1120,6 +1126,95 @@ function aucFromClientY(svg, clientY) {
         "Our share score is this paper's raw count. Turning it into a fraction needs the score's two error rates, measured on a model with known membership (missing-counterparts row 18)."], { size: 16, lh: 20, gap: 12 }); }
   }
 
+  // c3b, k1–k5 · the checks, run (2026-12-16): the strict end, matched non-members, the blind baseline, the reading
+  { const KM = "#c4473a", KN = "#2a78d6", KG = "#5f666e";          // member red, non-member blue, grey
+    const rot = (s, x, y, txt, size = 14) => s.append(E("text", { x, y, transform: `rotate(-90 ${x} ${y})`, "text-anchor": "middle", "font-size": size, fill: C.ink, "font-family": "inherit" }, txt));
+    // the 43 NH2 datasets (outputs/nh2_analysis/dataset_scores.csv): [name, s(een)/u(nseen), share]
+    const D43 = [["ushcn_daily","s",1.0],["mexico_city_bikes","s",1.0],["uber_tlc_hourly","s",1.0],["taxi_30min","s",1.0],["kdd_cup_2018","s",0.999],["electricity_15min","s",0.999],["electricity_hourly","s",0.999],["m5","u",0.998],["pedestrian_counts","s",0.998],["m4_hourly","s",0.9976],["taxi_1h","s",0.997],["traffic","u",0.991],["solar_1h","s",0.991],["sz_taxi","u",0.9904],["favorita_sales","u",0.9873],["wind_farms_hourly","s",0.987],["m4_monthly","s",0.986],["m_dense","u",0.984],["boom_hourly","u",0.983],["bitbrains_rnd","u",0.9815],["restaurant","u",0.9706],["bitbrains_fast_storage","u",0.969],["fred_md","u",0.9673],["m4_weekly","s",0.964],["wiki_daily_100k","s",0.963],["london_smart_meters","s",0.958],["tourism_monthly","u",0.9397],["covid_deaths","u",0.9343],["temperature_rain","s",0.898],["uber_tlc_daily","s",0.8588],["ett1","u",0.8529],["pems08","u",0.846],["loop_seattle","u",0.82],["dominick","u",0.781],["bizitobs_service","u",0.7616],["australian_electricity","u",0.748],["ett2","u",0.6765],["ercot","u",0.662],["exchange_rate","u",0.4083],["rideshare","s",0.3239],["saugeenday","u",0.3191],["m4_daily","s",0.071],["nn5_daily","u",0.0488]];
+    // the twelve matched non-members (outputs/nh3_twelve_s5, job 2768): [name, twin?, share, targets]
+    const D12 = [["taxi_30min_2026",1,1.0,1000],["uber_tlc_hourly_2026",1,1.0,1000],["ushcn_daily_2026",1,1.0,371],["quitobench_hourly",0,0.999,1000],["wind_farms_hourly_2026",1,0.994,1000],["pedestrian_counts_2026",1,0.9937,788],["kdd_cup_london_2026",1,0.9911,112],["energinet_2026",0,0.9899,396],["sg_carpark",0,0.973,1000],["temperature_rain_2026",1,0.8208,279],["usgs_discharge_2026",0,0.5424,59],["uber_tlc_daily_2026",1,0.2115,260]];
+    const MEM = D43.filter(d => d[1] === "s").map(d => d[2]), NON = D43.filter(d => d[1] === "u").map(d => d[2]);
+    const caught = (m, n, k) => { const thr = [...n].sort((a, b) => b - a)[k]; return [thr, m.filter(v => v > thr).length]; };
+
+    // k1 · the strict end: the dataset-level ROC drawn from the 43 scores, and the counts with intervals
+    { const s = slide("k1"); title(s, "The strict end");
+      const X0 = 110, Y0 = 170, W = 440, H = 440;                       // ROC box
+      R(s, X0, Y0, W, H, "#fff", C.line, 0);
+      s.append(E("line", { x1: X0, y1: Y0 + H, x2: X0 + W, y2: Y0, stroke: C.line, "stroke-width": 2, "stroke-dasharray": "6 5" }));
+      [0, 0.5, 1].forEach(v => { T(s, X0 + v * W, Y0 + H + 22, v.toFixed(1), { anchor: "middle", size: 13, fill: C.mute }); T(s, X0 - 8, Y0 + H - v * H + 5, v.toFixed(1), { anchor: "end", size: 13, fill: C.mute }); });
+      T(s, X0 + W / 2, Y0 + H + 46, "non-member datasets flagged (FPR)", { anchor: "middle", size: 14 });
+      rot(s, X0 - 44, Y0 + H / 2, "member datasets caught (TPR)");
+      const pts = [...D43].sort((a, b) => b[2] - a[2]); let fp = 0, tp = 0, path = `M${X0},${Y0 + H}`;
+      for (const d of pts) { if (d[1] === "s") tp++; else fp++; path += ` L${X0 + W * fp / NON.length},${Y0 + H - H * tp / MEM.length}`; }
+      s.append(E("path", { d: path, fill: "none", stroke: C.ink, "stroke-width": 2.5 }));
+      [0, 1, 2].forEach(k => { const [thr, c] = caught(MEM, NON, k), x = X0 + W * k / NON.length, y = Y0 + H - H * c / MEM.length;
+        s.append(E("circle", { cx: x, cy: y, r: 7, fill: KM })); T(s, x + 14, y + 5, `${k} flagged: ${c} of 20`, { size: 14, weight: 700 }); });
+      T(s, X0 + W / 2, Y0 - 14, "share score, Chronos-T5-small, 20 members vs 23 non-members, AUC 0.76", { anchor: "middle", size: 14, fill: C.mute });
+      // right: the counts with intervals, and who sets the threshold
+      const RX = 640, RY = 170; const hdr = ["non-members flagged", "members caught", "bootstrap over targets"];
+      hdr.forEach((h, j) => T(s, RX + [0, 250, 400][j], RY, h, { size: 14, weight: 700, fill: C.mute }));
+      [["0 of 23", "7 of 20", "0 – 10"], ["1 of 23", "10 of 20", "5 – 12"], ["2 of 23", "11 of 20", "9 – 13"]].forEach((r, i) => { const y = RY + 24 + i * 44;
+        R(s, RX - 10, y, 560, 38, i % 2 ? "#fff" : "#f6f5f1", "none", 8); r.forEach((v, j) => T(s, RX + [0, 250, 400][j], y + 25, v, { size: 17, weight: j === 1 ? 700 : 400 })); });
+      wrap(s, RX, RY + 190, "At zero false positives the seven members caught have share 0.999 or more. The threshold is set by five non-members above 0.98: m5, traffic, sz_taxi, favorita_sales, m_dense. Context hurts nearly every target of those datasets, trained on or not.", 560, { size: 16, lh: 21 });
+      wrap(s, RX, RY + 330, "Model size does not move this end: mini, small, base and large catch 7, 7, 5 and 7 at zero false positives while the AUC rises from 0.73 to 0.82. The gain from size is in the middle of the curve.", 560, { size: 16, lh: 21 });
+      wrap(s, RX, RY + 440, "Per target the attack is near chance: 0.2% of member targets at a 0.1% false-positive rate, 6.7% at 1%.", 560, { size: 16, lh: 21 });
+    }
+
+    // k2 · the twelve matched non-members next to the 43: share score per dataset
+    { const s = slide("k2"); title(s, "Matched non-members score like members");
+      const Y = v => 545 - v * 370, cols = [["members (20)", 190, D43.filter(d => d[1] === "s").map(d => [d[0], d[2], KM, 0])],
+        ["non-members (23)", 430, D43.filter(d => d[1] === "u").map(d => [d[0], d[2], KN, 0])],
+        ["matched non-members (12), new in this run", 790, D12.map(d => [d[0], d[2], KN, d[1]])]];
+      [0, 0.5, 1].forEach(v => { s.append(E("line", { x1: 90, y1: Y(v), x2: 1210, y2: Y(v), stroke: C.line, "stroke-width": 1 })); T(s, 80, Y(v) + 5, v.toFixed(1), { anchor: "end", size: 13, fill: C.mute }); });
+      rot(s, 44, Y(0.5), "share");
+      const thr = caught(MEM, NON, 0)[0]; s.append(E("line", { x1: 90, y1: Y(thr), x2: 1210, y2: Y(thr), stroke: KG, "stroke-width": 1.5, "stroke-dasharray": "6 5" }));
+      T(s, 1210, Y(thr) + 17, "zero-false-positive threshold (0.998)", { anchor: "end", size: 12, fill: KG });
+      cols.forEach(([lab, x, pts], ci) => { T(s, x + (ci === 2 ? 110 : 0), 158, lab, { anchor: "middle", size: 15, weight: 700 });
+        let ly = 0;                                                   // label slots, top down, never overlapping
+        pts.forEach((d, i) => { const jx = x + ((i * 37) % 11 - 5) * (ci === 2 ? 3 : 9), cy = Y(d[1]);
+          s.append(E("circle", { cx: jx, cy, r: 7, fill: d[3] ? "#fff" : d[2], stroke: d[2], "stroke-width": 2.5 }));
+          if (ci === 2) { ly = Math.max(ly + 19, cy); s.append(E("line", { x1: jx + 9, y1: cy, x2: x + 150, y2: ly, stroke: C.line, "stroke-width": 1 })); T(s, x + 156, ly + 4, d[0], { size: 12 }); } }); });
+      s.append(E("circle", { cx: 640, cy: 568, r: 7, fill: "#fff", stroke: KN, "stroke-width": 2.5 })); T(s, 654, 573, "hollow: a 2026 twin of a member source", { size: 13 });
+      s.append(E("circle", { cx: 940, cy: 568, r: 7, fill: KN })); T(s, 954, 573, "filled: a new source", { size: 13 });
+      notes(s, "Chance for a non-member is not 0.5: a same-dataset context hurts about 80% of the targets of a dataset Chronos never saw. The twelve are non-members chosen to look like the members: same frequency and domain, and for the eight twins the same source with 2026 data. Nine of them score 0.97 or more, three exactly 1.000, above every threshold that catches any member.");
+    }
+
+    // k3 · the AUC against matched non-members
+    { const s = slide("k3"); title(s, "Against matched non-members, chance");
+      const X = 560, W = 520, Y = 190;
+      chance(s, X, Y - 10, Y + 270, W, 1);
+      bar(s, X, Y, W, "20 members vs the 23 NH2 non-members", 0.763, 1, "0.76");
+      bar(s, X, Y + 64, W, "20 vs all 35 non-members (the declared secondary)", 0.674, 1, "0.67");
+      bar(s, X, Y + 128, W, "20 vs the 12 matched non-members only", 0.502, 1, "0.50");
+      bar(s, X, Y + 192, W, "20 vs the 8 twins only", 0.456, 1, "0.46");
+      T(s, 640, Y + 300, "share score, Chronos-T5-small; AUC member > non-member datasets; the prediction written before the run said 0.65–0.75 for the matched set", { anchor: "middle", size: 14 });
+      const rows = [["non-members flagged", "members caught, 23 non-members", "members caught, 35 non-members"], ["0", "7 of 20", "0 of 20"], ["1", "10 of 20", "0 of 20"]];
+      rows.forEach((r, i) => { const y = 530 + i * 40; if (i) R(s, 140, y, 1000, 36, i % 2 ? "#f6f5f1" : "#fff", "none", 8);
+        r.forEach((v, j) => T(s, 160 + [0, 300, 660][j], y + 24, v, { size: i ? 17 : 14, weight: i === 0 ? 700 : (j ? 700 : 400), fill: i ? C.ink : C.mute })); });
+    }
+
+    // k4 · the blind baseline (classifier numbers filled in when notebooks/blind_baseline.ipynb has run)
+    { const s = slide("k4"); title(s, "The blind baseline");
+      bullets(s, 80, 170, [
+        "A classifier that never sees the model, only series features of the scored windows (sampling step, scale, autocorrelation, spectral entropy, seasonality, catch22), trained to separate the same 20 members from the same 23 non-members, leave-one-dataset-out.",
+        "Status: the notebook is running; the AUC, the permutation p, the residual of the share score after the features and the PCA figure go here.",
+        "Reading rule, fixed before the number: blind AUC at or above 0.70 means the 0.76 is not evidence of memory; 0.60 to 0.70 means partly feature-driven, the residual AUC is the number; at or below 0.60 with p above 0.05 the model contributes beyond the features."
+      ], { size: 19, lh: 24, w: 1120, gap: 16 });
+    }
+
+    // k5 · what the checks say
+    { const s = slide("k5"); title(s, "What the checks say");
+      bullets(s, 80, 165, [
+        "The 0.76 was a comparison of kinds of data. The member set is hourly energy and transport; the non-member set is retail, finance, cloud and health, six domains with no member at all. Non-members chosen to look like members score like members.",
+        "At the strict end the share score catches 7 of 20 members with no false positive among the 23 non-members, with an interval that reaches zero; with the matched non-members added it catches none.",
+        "This is Das 2024's finding on text, now on time series, obtained with matched data instead of a classifier: a benchmark whose two sets differ in kind measures the sets, not memory.",
+        "For the thesis question: the text headline (AUC 1.0) and ours (0.76) are both benchmark-kind numbers, and both drop under a matched test, Zarzecki 2026 on text and the twins here. The gap measured so far is a gap between benchmarks.",
+        "The 20-vs-23 design could detect a mean-share difference of 0.19 at 80% power and observed 0.09; the fine-tune test could detect 0.44 and observed 0.13. Both are statements about what the designs could see, not about the model.",
+        "What can still separate memory from familiarity: the residual after the features (blind notebook), the matched set on all sizes (NH3), and the designs with known membership: a counterfactual twin, a forgetting reference, a calibrated fraction (counterparts rows 4, 16, 18)."
+      ], { size: 17, lh: 22, w: 1120, gap: 12 });
+    }
+  }
+
   // r1–r4 · sample level vs dataset level: what the literature supports (text, verbatim from the 2026-12-15 research)
   { const grey = s => s.append(E("rect", { x: 0, y: 0, width: 1280, height: 720, fill: "#f3f3f1" }));
     const tx = (s, items, o = {}) => bullets(s, 80, o.y || 150, items, { size: o.size || 16, lh: o.lh || 20, w: 1120, gap: o.gap || 10 });
@@ -1479,8 +1574,8 @@ function aucFromClientY(svg, clientY) {
   { const s = slide("j1");
     title(s, "Our numbers, graded");
     const list = [["1 · same-pool members and non-members", "ours: 20 vs 23 different datasets; the 2026 twins are the closest thing to a same-pool test", "not met"],
-      ["2 · a blind baseline first", "ours: a classifier on series features (frequency, length, spectral entropy) has not been run", "owed"],
-      ["3 · TPR at low FPR, with intervals", "ours: AUC only, over 43 datasets", "owed"],
+      ["2 · a blind baseline first", "ours: run on 2026-12-16 (next chapter): matched non-members score like members; feature classifier in the notebook", "run"],
+      ["3 · TPR at low FPR, with intervals", "ours: run on 2026-12-16 (next chapter): 7 of 20 members at zero false positives, interval 0–10", "run"],
       ["4 · a matched reference", "ours: Chronos-2 vs Synth, TiRex 1.0 vs 1.1, fine-tuned copies; the placebo says only same-architecture twins count", "have, mixed"],
       ["5 · dataset level is not sample level", "ours: dataset level by design; within a series, trained and held-out windows look the same", "clear"]];
     list.forEach((r, i) => { const y = 150 + i * 76; R(s, 60, y, 1160, 66, i % 2 ? "#fff" : "#f6f5f1", C.line, 10); T(s, 80, y + 33, r[0], { size: 17, weight: 700 }); wrap(s, 500, y + 22, r[1], 560, { size: 14, lh: 17 }); T(s, 1200, y + 33, r[2], { anchor: "end", size: 16, weight: 700 }); });
@@ -1576,6 +1671,7 @@ function aucFromClientY(svg, clientY) {
   const divider = (id, txt) => { const s = slide(id); T(s, 640, 372, txt, { anchor: "middle", size: 54, weight: 800 }); CHAPTERS.push([id, txt]); return s; };
   divider("c0", "Membership inference on text");
   divider("c3", "MIA numbers must be checked");
+  divider("c3b", "The checks, run");
   notes(divider("c2", "Time series"), "Memorisation is about information. A model has a limited budget of bits; data seen once among billions of tokens leaves little trace, repeated data leaves a lot; and what can be detected depends on which bits are stored (the dataset's style, or individual examples) and on how much of each value is noise that nobody can learn. Time series stress all three: huge, repetitive-looking data, heavy mixing and augmentation, continuous values cut into bins.");
   divider("c4", "What is different about time-series models");
   divider("c5", "Other modalities");
@@ -1584,7 +1680,7 @@ function aucFromClientY(svg, clientY) {
 }
 
 // grey background = not yet approved (docs/STYLE.md); Ronald names the slides that turn white
-const GREY = ["t3", "t4", "t5", "b3", "b4b", "b6", "b6b", "j1", "q2", "c4", "d2", "d3", "d4", "d6b", "d7", "d7b", "x7", "c5", "o1", "o2", "c6", "v1", "v2", "s7", "t0", "t1", "t2"];
+const GREY = ["c3b", "k1", "k2", "k3", "k4", "k5", "t3", "t4", "t5", "b3", "b4b", "b6", "b6b", "j1", "q2", "c4", "d2", "d3", "d4", "d6b", "d7", "d7b", "x7", "c5", "o1", "o2", "c6", "v1", "v2", "s7", "t0", "t1", "t2"];
 for (const id of GREY) { const sv = document.querySelector("#" + id + " > svg"); if (sv && !sv.querySelector(".grey-bg")) sv.insertBefore(E("rect", { class: "grey-bg", x: 0, y: 0, width: 1280, height: 720, fill: "#f3f3f1" }), sv.firstChild); }
 const SLIDES = [...document.querySelectorAll("section > svg")];
 // table of contents in the page view: one line per chapter, click to scroll there (a non-numeric hash never opens present mode)
