@@ -1180,7 +1180,7 @@ th { color:var(--text2); font-size:0.8rem; }
   </div>
 
   <div class="paper" id="p-lapacz-2026b">
-    <div class="ph"><b>Łapacz, Pawlak, Dubiński, Boenisch, Dziedzic 2026</b> · <i>Dataset Usage Inference without Shadow Models or Held-out Data</i> <span class="venue">arXiv preprint</span> <span class="pid">arXiv 2606.26257</span> <!-- proposed sticker, for when Ronald goes over it: synthetic non-members · fraction used without shadow models --></div>
+    <div class="ph"><b>Łapacz, Pawlak, Dubiński, Boenisch, Dziedzic 2026</b> · <i>Dataset Usage Inference without Shadow Models or Held-out Data</i> <span class="venue">arXiv preprint</span> <span class="pid">arXiv 2606.26257</span> <span class="sticker">DUI with synthetic non-members, no shadow model · not convincing</span></div>
     <div class="setting"><b>studied on:</b> five ImageNet-1k image generators: token-by-token VAR-d24 (1.0B), VAR-d30 (2.1B), RAR-XL (955M), RAR-XXL (1.5B) and the diffusion model DiT-RF (1.5B active) · <b>access:</b> black box, the model's own membership scores; no reference model · suspect sets of 1,000 images, members from the ImageNet train split, non-members from the validation split</div>
     <p class="idea">Estimate the fraction of a dataset used in training with neither a reference model nor real held-out data: make synthetic non-members from the suspect images and solve a mixture problem.</p>
     <ul class="pts">
