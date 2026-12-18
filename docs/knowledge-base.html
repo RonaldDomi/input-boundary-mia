@@ -1158,6 +1158,25 @@ th { color:var(--text2); font-size:0.8rem; }
     </ul>
     <p class="why"><b>Why it matters:</b> it turns dataset inference from a bit into a measured quantity, and it shows why pooling works: a per-record test too weak to trust on any record gives an accurate dataset-level fraction once its two error rates are subtracted. For your thesis: any dataset score built as a count of per-target decisions is the raw count this paper shows to be biased; with the decision's error rates measured on a model of known membership, the score becomes an estimated fraction with an interval.</p>
     <blockquote>"previous work mistakenly treats this as a binary problem—inferring whether all-or-none or any-or-none of the data was used—which is fragile when faced with real, non-binary data usage risks." <cite>— (abstract)</cite></blockquote>
+    <details class="notes"><summary>notes</summary>
+      <div class="nb">
+        <p style="background:#fff3b0;border:1px solid #e0c200;border-radius:8px;padding:6px 10px"><b>To understand:</b> the debiasing example and its relation to noise.</p>
+        <h5>Is it the original?</h5>
+        <p>Yes. It names the problem, the fraction of a dataset used, and shows that the older yes-or-no dataset tests flip back and forth when only part of a dataset was used. Before it, dataset inference (Maini 2021) only answered whether the dataset was used.</p>
+        <h5>"Only a bias correction with a bit of statistics": fair</h5>
+        <p><b>TPR</b> (true-positive rate) is the share of members a test flags; <b>FPR</b> (false-positive rate) the share of non-members it wrongly flags. The estimator is one textbook equation: count the records the test flags, subtract FPR, divide by (TPR − FPR). Epidemiology has used it since 1978 to correct disease rates for imperfect tests (Rogan and Gladen). Three things are theirs: the problem itself, the fraction instead of the bit; the finding that one reference model is enough to measure the two rates, because they are needed for the whole dataset, not per record; a fix by subgroup when the trainer picked a non-random subset.</p>
+        <h5>"Old models": yes</h5>
+        <p>Small image classifiers they trained themselves on CIFAR and Tiny-ImageNet, plus GPT-2 on books. The owner's dataset was 500 records out of 25,000 training records.</p>
+        <h5>Results: good against the raw count, coarse in absolute terms</h5>
+        <p>Largest error over all fractions, one reference model: raw count of flagged records 0.09 to 0.48; their correction on images 0.05 to 0.18; on GPT-2 with books 0.17 (raw count 0.34). An error of 0.18 means a true 50% could come out anywhere from 32% to 68%. The worst case is the model that generalises best.</p>
+        <h5>Transferable: the equation yes, the precision no</h5>
+        <p>The correction works on any membership score. Two things limit it on today's models. The reference model must be trained on a known half of your data with the same recipe; for a large model that is out of reach (the 2026 follow-up estimates over 1,500 GPU-hours for one 1.5B image generator). And the division blows up noise: with 500 records the count is uncertain by about ±0.02. If the test flags 52% of members and 48% of non-members, the gap is 0.04 and the ±0.02 becomes about ±0.5 on the fraction. With a gap of 0.6 it stays about ±0.04. On a model where per-record tests sit near chance, you get an unbiased number with a huge interval.</p>
+        <h5>Significant as a framing, not as a signal</h5>
+        <p>It turns "was it used" into "how much was used", and the 2026 follow-up builds on exactly that. It adds no new membership evidence: it calibrates a test that already works.</p>
+        <h5>One line</h5>
+        <p>Debiasing removes the bias of a weak test, not its noise; the weaker the test, the wider the fraction's interval.</p>
+      </div>
+    </details>
   </div>
 
   <div class="paper" id="p-lapacz-2026b">
@@ -1169,7 +1188,8 @@ th { color:var(--text2); font-size:0.8rem; }
       <li><b>Synthetic non-members.</b> Each suspect image is redrawn by a generator of a different family (Stable Diffusion for token-by-token targets, VAR for diffusion targets). A same-family redraw would sit at a preferred point of the target's own loss and look like a member for reasons unrelated to training.</li>
       <li><b>Matching artifacts.</b> Generated images differ from real ones in fine detail. So the suspect images are passed through the same autoencoder, which gives both sides the same artifacts; what is left to separate them is membership.</li>
       <li><b>Mixture proportion estimation:</b> given a set known to be negative (the synthetic images) and an unlabeled mix (the suspect images), estimate what share of the mix is positive, from the target model's membership scores. Standard estimators from positive-unlabeled learning do it.</li>
-      <li><b>Result.</b> Mean error 0.058 on RAR-XXL, in about 42 A100 minutes. Synthetic non-members without the autoencoder step overestimate the fraction when it is small; with it, the curves come close to the ideal case with real held-out data.</li>
+      <li><b>Result.</b> Mean absolute error between estimated and true fraction, averaged over true fractions 0.1 to 1, 1,000 suspect images, 3 runs: 0.06 to 0.13 on the four token-by-token models and 0.22 to 0.28 on the diffusion model, depending on the estimator; with real held-out non-members instead, 0.04 to 0.17. The headline 0.058 is the best of 20 cells. Largest errors reach 0.52. Accuracy is not compared with the shadow-model method, only its compute (about 1,500 GPU-hours against 42 minutes).</li>
+      <li><b>Limits.</b> The autoencoder step, the paper's key ingredient, does not lower the mean error in its own Table 2: about equal on the RAR models, worse on VAR-30 and on the diffusion model. The text's claim rests on Figure 4, where synthetic non-members alone overestimate small fractions. Spreads across runs (0.04 to 0.09) are as large as most differences between conditions.</li>
     </ul>
     <p class="why"><b>Why it matters:</b> it is the version of dataset usage inference an auditor of a released model can run. Its own limit is plain: it inherits the strength of the membership scores, so a model that leaks little gives an unstable fraction, and it needs a strong generator of another family to make the non-members. For your thesis: synthetic non-members are easy to make for series, but the cross-family rule matters, because a series model trained on synthetic data would score its own family's synthetic series like members.</p>
     <blockquote>"a diffusion-paraphrased image is, by construction, a preferred state of the diffusion reverse process and exhibits unusually low denoising error." <cite>— Section 3, synthetic held-out set generation</cite></blockquote>
