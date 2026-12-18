@@ -1,0 +1,21 @@
+{
+  "model": "outputs/g2_plant_s2/checkpoints/final",
+  "dtype": "float32",
+  "datasets": [
+    "colonial_memories",
+    "global_news",
+    "gsm8k",
+    "amazon_reviews"
+  ],
+  "n_targets": 1000,
+  "target_seed": 0,
+  "runs": 5,
+  "separator": "\n\n",
+  "examples": [
+    1
+  ],
+  "chars": [],
+  "shard_size": 100,
+  "batch_tokens": 65536,
+  "out": "outputs/g2_score_s2/planted"
+}

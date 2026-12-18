@@ -1,0 +1,37 @@
+{
+  "out": "outputs/c3_plant",
+  "model": "amazon/chronos-3-mini",
+  "datasets": [
+    "bitbrains_fast_storage",
+    "bitbrains_rnd",
+    "loop_seattle",
+    "sz_taxi",
+    "m_dense",
+    "bizitobs_service",
+    "ercot",
+    "m5",
+    "nn5_daily"
+  ],
+  "background": [
+    "m4_hourly",
+    "electricity_hourly",
+    "kdd_cup_2018",
+    "taxi_30min",
+    "wind_farms_hourly",
+    "pedestrian_counts",
+    "london_smart_meters",
+    "temperature_rain"
+  ],
+  "doses": [
+    0,
+    1,
+    4,
+    16,
+    64
+  ],
+  "n_windows": 1000,
+  "group_seed": 0,
+  "batch_size": 64,
+  "learning_rate": 0.0001,
+  "seed": 0
+}

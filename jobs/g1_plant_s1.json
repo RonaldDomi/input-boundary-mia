@@ -1,0 +1,39 @@
+{
+  "out": "outputs/g1_plant_s1",
+  "model": "amazon/chronos-t5-small",
+  "datasets": [
+    "dominick",
+    "loop_seattle",
+    "pems08",
+    "traffic",
+    "bitbrains_fast_storage",
+    "boom_hourly",
+    "bitbrains_rnd",
+    "tourism_monthly",
+    "restaurant",
+    "covid_deaths"
+  ],
+  "background": [
+    "m4_hourly",
+    "electricity_hourly",
+    "kdd_cup_2018",
+    "uber_tlc_hourly",
+    "wind_farms_hourly",
+    "pedestrian_counts",
+    "taxi_30min",
+    "temperature_rain"
+  ],
+  "doses": [
+    0,
+    1,
+    4,
+    16,
+    64
+  ],
+  "n_targets": 1000,
+  "target_seed": 2,
+  "group_seed": 1,
+  "batch_size": 64,
+  "learning_rate": 0.0001,
+  "seed": 1
+}

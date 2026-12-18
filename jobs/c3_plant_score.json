@@ -1,0 +1,24 @@
+{
+  "out": "outputs/c3_plant_score",
+  "batch_size": 256,
+  "tier2_models": [
+    "c3-mini-base",
+    "c3-mini-planted"
+  ],
+  "tier2_cap": 6000,
+  "windows": [
+    "outputs/c3_plant/windows.parquet"
+  ],
+  "models": [
+    {
+      "tag": "c3-mini-base",
+      "name": "amazon/chronos-3-mini",
+      "kind": "c3"
+    },
+    {
+      "tag": "c3-mini-planted",
+      "name": "outputs/c3_plant/checkpoints/final",
+      "kind": "c3"
+    }
+  ]
+}

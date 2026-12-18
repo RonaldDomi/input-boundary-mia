@@ -1,0 +1,64 @@
+{
+  "out": "outputs/c3_released",
+  "batch_size": 256,
+  "tier2_models": [
+    "c3-large",
+    "c3-mini",
+    "c2-synth"
+  ],
+  "tier2_cap": 6000,
+  "models": [
+    {
+      "tag": "c3-large",
+      "name": "amazon/chronos-3-large",
+      "kind": "c3"
+    },
+    {
+      "tag": "c2-synth",
+      "name": "autogluon/chronos-2-synth",
+      "kind": "c2"
+    },
+    {
+      "tag": "bolt-base",
+      "name": "amazon/chronos-bolt-base",
+      "kind": "bolt"
+    },
+    {
+      "tag": "c3-base",
+      "name": "amazon/chronos-3-base",
+      "kind": "c3"
+    },
+    {
+      "tag": "c3-small",
+      "name": "amazon/chronos-3-small",
+      "kind": "c3"
+    },
+    {
+      "tag": "c3-mini",
+      "name": "amazon/chronos-3-mini",
+      "kind": "c3"
+    },
+    {
+      "tag": "c3-tiny",
+      "name": "amazon/chronos-3-tiny",
+      "kind": "c3"
+    },
+    {
+      "tag": "c2",
+      "name": "autogluon/chronos-2",
+      "kind": "c2"
+    },
+    {
+      "tag": "c2-small",
+      "name": "autogluon/chronos-2-small",
+      "kind": "c2"
+    }
+  ],
+  "windows": [
+    "outputs/c3_windows/quito.parquet",
+    "outputs/c3_windows/boom.parquet",
+    "outputs/c3_windows/twins.parquet",
+    "outputs/c3_windows/gift.parquet",
+    "outputs/c3_windows/h4.parquet"
+  ]
+}
