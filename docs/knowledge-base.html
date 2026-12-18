@@ -100,7 +100,7 @@ th { color:var(--text2); font-size:0.8rem; }
 </nav>
 <main>
 <h1>Knowledge base: memorisation, membership and time series</h1>
-<p class="sub">Everything learned from the literature reviews of Nov–Dec 2026, rewritten for reading: the ideas each paper brings, not verdicts. 167 papers in 6 chapters · built 3 Dec 2026 from <a href="literature-review.html">review 1</a>, <a href="literature-review-2.html">review 2</a> and <a href="litreview/">litreview/*.md</a> · quotes marked "(abstract)" were checked only against the abstract.</p>
+<p class="sub">Everything learned from the literature reviews of Nov–Dec 2026, rewritten for reading: the ideas each paper brings, not verdicts. 169 papers in 6 chapters · built 3 Dec 2026 from <a href="literature-review.html">review 1</a>, <a href="literature-review-2.html">review 2</a> and <a href="litreview/">litreview/*.md</a> · quotes marked "(abstract)" were checked only against the abstract.</p>
 
 <section class="chapter" id="ch-T0">
 <div class="paper" id="p-to-read" style="border-color:#ffd84d;background:#fffbe6">
@@ -796,6 +796,36 @@ th { color:var(--text2); font-size:0.8rem; }
       <li>Reports "the first successful MIA on pre-trained and fine-tuned LLMs" at these larger scales (abstract). Only the abstract was read.</li>
     </ul>
     <p class="why"><b>Why it matters:</b> it confirms that "weak per item, strong per collection" is a general law of LLM membership, which supports dataset-level designs like CoDeC.</p>
+  </div>
+
+  <div class="paper" id="p-tong-2025">
+    <div class="ph"><b>Tong, Ye, Zarifzadeh, Shokri 2025</b> · <i>How much of my dataset did you use? Quantitative Data Usage Inference in Machine Learning</i> <span class="venue">ICLR 2025 (oral)</span> <span class="pid">OpenReview EUSkm2sVJ6</span> <span class="sticker">debias per-record guesses to estimate fraction used</span></div>
+    <div class="setting"><b>studied on:</b> image classifiers (5-layer network, WideResNet-28-2, ResNet-34 on CIFAR-10, CIFAR-100, Tiny-ImageNet) and GPT-2 on BookMIA books · <b>access:</b> black box, scores, one reference model · the owner's dataset of 500 records, a random fraction p (0 to 1 in steps of 0.05) mixed into each target's training set, 30 trials per p</div>
+    <p class="idea">Dataset inference had asked a yes-or-no question, was my dataset used. Real use is partial, so estimate the fraction used, with a confidence interval.</p>
+    <ul class="pts">
+      <li><b>Why yes-or-no breaks.</b> With partial use the existing dataset-inference tests flip between "used" and "not used" as the fraction moves from 50 to 60 percent. Copyright law asks for the amount used, not a bit.</li>
+      <li><b>The fix.</b> Run any membership test on every record and count the yeses. The count is biased: the test says yes to some non-members (the share it flags is its false-positive rate, FPR) and catches only some members (the share it catches is its true-positive rate, TPR). Those two rates are fixed properties of the test, so yes-rate = fraction × TPR + (1 − fraction) × FPR, one equation with one unknown. Each guess is corrected as (guess − FPR) / (TPR − FPR), and the average is an unbiased estimate of the fraction.</li>
+      <li><b>Where the two rates come from.</b> One reference model trained on a random half of the owner's own dataset, whose membership the owner therefore knows. One model is enough, because the rates are needed for the whole dataset, not per record.</li>
+      <li><b>Result.</b> With one reference model the estimate is within 0.1 of the true fraction on images; the ideal likelihood method needs 630 reference models to match it. On GPT-2 with books the largest error is 0.17, against 0.34 for the raw count. The interval contains the true fraction in over 90% of trials.</li>
+      <li><b>Limits stated by the paper:</b> the error grows as the owner's dataset becomes a smaller share of the whole training set; if the trainer picked a quality-selected subset rather than a random one, the correction must be done per subgroup.</li>
+    </ul>
+    <p class="why"><b>Why it matters:</b> it turns dataset inference from a bit into a measured quantity, and it shows why pooling works: a per-record test too weak to trust on any record gives an accurate dataset-level fraction once its two error rates are subtracted. For your thesis: any dataset score built as a count of per-target decisions is the raw count this paper shows to be biased; with the decision's error rates measured on a model of known membership, the score becomes an estimated fraction with an interval.</p>
+    <blockquote>"previous work mistakenly treats this as a binary problem—inferring whether all-or-none or any-or-none of the data was used—which is fragile when faced with real, non-binary data usage risks." <cite>— (abstract)</cite></blockquote>
+  </div>
+
+  <div class="paper" id="p-lapacz-2026b">
+    <div class="ph"><b>Łapacz, Pawlak, Dubiński, Boenisch, Dziedzic 2026</b> · <i>Dataset Usage Inference without Shadow Models or Held-out Data</i> <span class="venue">arXiv preprint</span> <span class="pid">arXiv 2606.26257</span> <span class="sticker">synthetic non-members · fraction used without shadow models</span></div>
+    <div class="setting"><b>studied on:</b> five ImageNet-1k image generators: token-by-token VAR-d24 (1.0B), VAR-d30 (2.1B), RAR-XL (955M), RAR-XXL (1.5B) and the diffusion model DiT-RF (1.5B active) · <b>access:</b> black box, the model's own membership scores; no reference model · suspect sets of 1,000 images, members from the ImageNet train split, non-members from the validation split</div>
+    <p class="idea">Estimate the fraction of a dataset used in training with neither a reference model nor real held-out data: make synthetic non-members from the suspect images and solve a mixture problem.</p>
+    <ul class="pts">
+      <li><b>The two assumptions it removes.</b> The fraction estimate above needs a reference model (for a 1.5B image generator over 1,500 A100 hours each) and a held-out set known to be absent from training, which a data owner in a dispute rarely has.</li>
+      <li><b>Synthetic non-members.</b> Each suspect image is redrawn by a generator of a different family (Stable Diffusion for token-by-token targets, VAR for diffusion targets). A same-family redraw would sit at a preferred point of the target's own loss and look like a member for reasons unrelated to training.</li>
+      <li><b>Matching artifacts.</b> Generated images differ from real ones in fine detail. So the suspect images are passed through the same autoencoder, which gives both sides the same artifacts; what is left to separate them is membership.</li>
+      <li><b>Mixture proportion estimation:</b> given a set known to be negative (the synthetic images) and an unlabeled mix (the suspect images), estimate what share of the mix is positive, from the target model's membership scores. Standard estimators from positive-unlabeled learning do it.</li>
+      <li><b>Result.</b> Mean error 0.058 on RAR-XXL, in about 42 A100 minutes. Synthetic non-members without the autoencoder step overestimate the fraction when it is small; with it, the curves come close to the ideal case with real held-out data.</li>
+    </ul>
+    <p class="why"><b>Why it matters:</b> it is the version of dataset usage inference an auditor of a released model can run. Its own limit is plain: it inherits the strength of the membership scores, so a model that leaks little gives an unstable fraction, and it needs a strong generator of another family to make the non-members. For your thesis: synthetic non-members are easy to make for series, but the cross-family rule matters, because a series model trained on synthetic data would score its own family's synthetic series like members.</p>
+    <blockquote>"a diffusion-paraphrased image is, by construction, a preferred state of the diffusion reverse process and exhibits unusually low denoising error." <cite>— Section 3, synthetic held-out set generation</cite></blockquote>
   </div>
 
   <div class="paper" id="p-wang-2026">
@@ -2905,6 +2935,7 @@ th { color:var(--text2); font-size:0.8rem; }
 <li><a href="#p-theis-2016">Theis, van den Oord, Bethge 2016</a> · A note on the evaluation of generative models <span class="c">ch. 4</span></li>
 <li><a href="#p-tirumala-2022">Tirumala, Markosyan, Zettlemoyer, Aghajanyan 2022</a> · Memorization Without Overfitting: Analyzing the Training Dynamics of Large Language Models <span class="c">ch. 2</span></li>
 <li><a href="#p-tobaben-2025">Tobaben, Ito, Jälkö, He, Honkela 2025</a> · Impact of Dataset Properties on Membership Inference Vulnerability of Deep Transfer Learning <span class="c">ch. 1</span></li>
+<li><a href="#p-tong-2025">Tong, Ye, Zarifzadeh, Shokri 2025</a> · How much of my dataset did you use? Quantitative Data Usage Inference in Machine Learning <span class="c">ch. 1</span></li>
 <li><a href="#p-tonekaboni-2025">Tonekaboni, Stempfle, Fallahpour, Gerych, Ghassemi 2025</a> · An Investigation of Memorization Risk in Healthcare Foundation Models <span class="c">ch. 5</span></li>
 <li><a href="#p-toner-2025">Toner et al. 2025</a> · Performance of Zero-Shot Time Series Foundation Models on Cloud Data <span class="c">ch. 3</span></li>
 <li><a href="#p-wahdany-2026">Wahdany, Cresswell, Guan, Ashari Ghomi, Boenisch, Dziedzic 2026</a> · Dataset Inference for Data Provenance and Privacy Auditing in Tabular Foundation Models <span class="c">ch. 5</span></li>
@@ -2941,6 +2972,7 @@ th { color:var(--text2); font-size:0.8rem; }
 <li><a href="#p-zhao-2025">Zhao, Tokuoka, Iwasawa, Oda 2025</a> · Frequency-Calibrated Membership Inference Attacks on Medical Image Diffusion Models <span class="c">ch. 5</span></li>
 <li><a href="#p-zhumagambetov-2026">Zhumagambetov, Giesa, Boie, Haufe 2026</a> · Generative clinical time series models trained on moderate amounts of patient data are privacy preserving <span class="c">ch. 5</span></li>
 <li><a href="#p-lapacz-2026">Łapacz &amp; Pawlak 2026</a> · Anchored or Drifting: What Recursive Self-Generation Reveals About Training Data <span class="c">ch. 5</span></li>
+<li><a href="#p-lapacz-2026b">Łapacz, Pawlak, Dubiński, Boenisch, Dziedzic 2026</a> · Dataset Usage Inference without Shadow Models or Held-out Data <span class="c">ch. 1</span></li>
 </ul>
 </section>
 </main>
