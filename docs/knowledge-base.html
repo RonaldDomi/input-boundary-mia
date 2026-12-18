@@ -49,6 +49,8 @@ h3.sub { font-size:1.12rem; margin:28px 0 10px; color:var(--accent); }
 .paper:has(> .notes) .ph { padding-right:120px; }
 .paper:has(> .notes):has(> .ph .sticker) .ph { padding-right:430px; }
 nav.toc .notes-toc { margin:0 0 14px; }
+nav.toc .notes-toc summary { cursor:pointer; margin-bottom:8px; color:var(--text2); font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; }
+nav.toc .notes-toc details[open] summary { margin-bottom:10px; }
 nav.toc .notes-toc a { display:inline-block; margin:0 6px 8px 0; padding:5px 11px; border-radius:8px; font:800 0.72rem/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif; letter-spacing:.04em; text-transform:uppercase; color:#1f2328; background:#ffd84d; border:2px solid #1f2328; text-decoration:none; }
 nav.toc .notes-toc a:hover { background:#ffe88a; }
 nav.toc ul.papers { list-style:none; margin:3px 0 8px; padding:0 0 0 10px; border-left:2px solid #ebe8e1; }
@@ -201,7 +203,7 @@ th { color:var(--text2); font-size:0.8rem; }
   <h3 class="sub" id="ch-T1-s1">1. Foundations: what membership inference is and why it works</h3>
 
   <div class="paper" id="p-shokri-2017">
-    <div class="ph"><b>Shokri, Stronati, Song, Shmatikov 2017</b> · <i>Membership Inference Attacks against Machine Learning Models</i> <span class="venue">IEEE S&amp;P 2017</span> <span class="pid">arXiv 1610.05820</span> <span class="sticker">shadow models train an in/out classifier (not treated)</span></div>
+    <div class="ph"><b>Shokri, Stronati, Song, Shmatikov 2017</b> · <i>Membership Inference Attacks against Machine Learning Models</i> <span class="venue">IEEE S&amp;P 2017</span> <span class="pid">arXiv 1610.05820</span> <!-- proposed sticker, for when Ronald goes over it: shadow models train an in/out classifier --></div>
     <div class="setting"><b>studied on:</b> image and tabular classifiers (CIFAR-10, CIFAR-100, MNIST, Purchase, Locations, Texas hospital stays, UCI Adult), trained by the authors and by Google's and Amazon's machine-learning services · <b>access:</b> black box, the full vector of class probabilities · members and non-members drawn at random from the same dataset, equal numbers</div>
     <p class="idea">The paper that defined membership inference for machine-learning models and turned it into a classification problem: learn what a model's outputs look like on its training records.</p>
     <ul class="pts">
@@ -527,7 +529,7 @@ th { color:var(--text2); font-size:0.8rem; }
   </div>
 
   <div class="paper" id="p-he-2024">
-    <div class="ph"><b>He, Li, Wang, Yang, Wang, Hu, Zhao 2024</b> · <i>Is Difficulty Calibration All We Need? Towards More Practical Membership Inference Attacks (RAPID)</i> <span class="venue">ACM CCS 2024</span> <span class="pid">arXiv 2409.00426</span> <span class="sticker">keep raw loss next to calibrated score (not treated)</span></div>
+    <div class="ph"><b>He, Li, Wang, Yang, Wang, Hu, Zhao 2024</b> · <i>Is Difficulty Calibration All We Need? Towards More Practical Membership Inference Attacks (RAPID)</i> <span class="venue">ACM CCS 2024</span> <span class="pid">arXiv 2409.00426</span> <!-- proposed sticker, for when Ronald goes over it: keep raw loss next to calibrated score --></div>
     <div class="setting"><b>studied on:</b> image classifiers (VGG16, ResNet, and three more architectures on CIFAR-10, CIFAR-100, CINIC-10, SVHN and others, 9 datasets in all) and BERT · <b>access:</b> black box, loss or confidence; one shadow model and a few reference models · members and non-members from random splits of each dataset</div>
     <p class="idea">Subtracting a reference model's score fixes easy non-members but breaks some hard ones; feed both the raw and the calibrated score to a small learned scorer.</p>
     <ul class="pts">
@@ -557,7 +559,7 @@ th { color:var(--text2); font-size:0.8rem; }
   </div>
 
   <div class="paper" id="p-rossi-2025">
-    <div class="ph"><b>Rossi, Aerni, Zhang, Tramèr 2025</b> · <i>Membership Inference Attacks on Sequence Models</i> <span class="venue">DLSP 2025 workshop (best paper)</span> <span class="pid">arXiv 2506.05126</span> <span class="sticker">model correlations between token losses in LiRA (not treated)</span></div>
+    <div class="ph"><b>Rossi, Aerni, Zhang, Tramèr 2025</b> · <i>Membership Inference Attacks on Sequence Models</i> <span class="venue">DLSP 2025 workshop (best paper)</span> <span class="pid">arXiv 2506.05126</span> <!-- proposed sticker, for when Ronald goes over it: model correlations between token losses in LiRA --></div>
     <div class="setting"><b>studied on:</b> an LSTM trained from scratch and Pythia-1B fine-tuned on PersonaChat (sequences of 128 tokens), and PixelCNN++ on CIFAR-10 (1,024 pixels per image) · <b>access:</b> black box, per-token losses; 64 models (484 for one ablation), each the target in turn with the other 63 as reference models · 10,000 canaries, each inserted at random into half of the models: real test sequences (average case) and random token strings (worst case)</div>
     <p class="idea">LiRA on language models treats a sequence's loss as one number; modelling how the per-token losses vary together finds far more memorisation with the same models.</p>
     <ul class="pts">
@@ -587,7 +589,7 @@ th { color:var(--text2); font-size:0.8rem; }
   </div>
 
   <div class="paper" id="p-michel-2026">
-    <div class="ph"><b>Michel, Basu, Kaufmann 2026</b> · <i>Sequential Membership Inference Attacks</i> <span class="venue">NeurIPS 2026</span> <span class="pid">arXiv 2602.16596</span> <span class="sticker">insert canary at known step, test across checkpoints (not treated)</span></div>
+    <div class="ph"><b>Michel, Basu, Kaufmann 2026</b> · <i>Sequential Membership Inference Attacks</i> <span class="venue">NeurIPS 2026</span> <span class="pid">arXiv 2602.16596</span> <!-- proposed sticker, for when Ronald goes over it: insert canary at known step, test across checkpoints --></div>
     <div class="setting"><b>studied on:</b> theory for an empirical mean of Gaussian data; experiments on linear regression and softmax regression on Fashion-MNIST trained with DP-SGD in 2 to 10 phases, plus fine-tuning on Fashion-MNIST, CIFAR-10 and Purchase-100 · <b>access:</b> white box (gradients) and black box (loss) on every released checkpoint · the auditor inserts one chosen record at a chosen phase in half of 1,900 runs</div>
     <p class="idea">When a model is released in versions and the auditor controls when a record enters, the two versions around the insertion carry almost all the evidence; the final model alone dilutes it.</p>
     <ul class="pts">
@@ -619,7 +621,7 @@ th { color:var(--text2); font-size:0.8rem; }
   <h3 class="sub" id="ch-T1-s3">3. Reference-free scores for large language models</h3>
 
   <div class="paper" id="p-mattern-2023">
-    <div class="ph"><b>Mattern, Mireshghallah, Jin, Schölkopf, Sachan, Berg-Kirkpatrick 2023</b> · <i>Membership Inference Attacks against Language Models via Neighbourhood Comparison</i> <span class="venue">Findings of ACL 2023</span> <span class="pid">arXiv 2305.18462</span> <span class="sticker">loss minus mean loss of one-word neighbours (not treated)</span></div>
+    <div class="ph"><b>Mattern, Mireshghallah, Jin, Schölkopf, Sachan, Berg-Kirkpatrick 2023</b> · <i>Membership Inference Attacks against Language Models via Neighbourhood Comparison</i> <span class="venue">Findings of ACL 2023</span> <span class="pid">arXiv 2305.18462</span> <!-- proposed sticker, for when Ronald goes over it: loss minus mean loss of one-word neighbours --></div>
     <div class="setting"><b>studied on:</b> GPT-2 base (117M) fine-tuned on AG News summaries, tweets (Sentiment140) and Wikitext-103 · <b>access:</b> grey box, the loss of any text; a separate BERT makes the neighbours · members and non-members are two halves of each corpus, split at random before fine-tuning (60,000 / 150,000 / 100,000 per side)</div>
     <p class="idea">A text is its own reference: compare its loss with the loss of near-copies that differ by one word, which the model never saw.</p>
     <ul class="pts">
@@ -651,7 +653,7 @@ th { color:var(--text2); font-size:0.8rem; }
   </div>
 
   <div class="paper" id="p-shi-2024">
-    <div class="ph"><b>Shi, Ajith, Xia, Huang, Liu, Blevins, et al. 2024</b> · <i>Detecting Pretraining Data from Large Language Models (Min-K% Prob, WikiMIA)</i> <span class="venue">ICLR 2024</span> <span class="pid">arXiv 2310.16789</span> <span class="sticker">lowest k% token log-probs · WikiMIA benchmark (not treated)</span></div>
+    <div class="ph"><b>Shi, Ajith, Xia, Huang, Liu, Blevins, et al. 2024</b> · <i>Detecting Pretraining Data from Large Language Models (Min-K% Prob, WikiMIA)</i> <span class="venue">ICLR 2024</span> <span class="pid">arXiv 2310.16789</span> <!-- proposed sticker, for when Ronald goes over it: lowest k% token log-probs · WikiMIA benchmark --></div>
     <div class="setting"><b>studied on:</b> pretrained LLMs Pythia-2.8B, GPT-NeoX-20B, LLaMA 7B to 65B, OPT-66B; GPT-3 (text-davinci-003) for books · <b>access:</b> black box, token probabilities · members: Wikipedia event pages created before 2017; non-members: event pages created after 1 January 2023, 394 of each, collected afterwards by date</div>
     <p class="idea">A text the model never saw usually contains a few words it finds very unlikely; a text it trained on rarely does. So score a text by its least likely tokens only.</p>
     <ul class="pts">
@@ -682,7 +684,7 @@ th { color:var(--text2); font-size:0.8rem; }
   </div>
 
   <div class="paper" id="p-zhang-2025">
-    <div class="ph"><b>Zhang, Sun, Yeats, Ouyang, Kuo, Zhang, et al. 2025</b> · <i>Min-K%++: Improved Baseline for Detecting Pre-Training Data from Large Language Models</i> <span class="venue">ICLR 2025 (spotlight)</span> <span class="pid">arXiv 2404.02936</span> <span class="sticker">per-token z-score against the full vocabulary (not treated)</span></div>
+    <div class="ph"><b>Zhang, Sun, Yeats, Ouyang, Kuo, Zhang, et al. 2025</b> · <i>Min-K%++: Improved Baseline for Detecting Pre-Training Data from Large Language Models</i> <span class="venue">ICLR 2025 (spotlight)</span> <span class="pid">arXiv 2404.02936</span> <!-- proposed sticker, for when Ronald goes over it: per-token z-score against the full vocabulary --></div>
     <div class="setting"><b>studied on:</b> Pythia 160M to 12B, LLaMA 13B to 65B, Mamba-1.4B; WikiMIA (split by date) and MIMIR (same-distribution split of the Pile) · <b>access:</b> grey box, the full next-token distribution at each position</div>
     <p class="idea">Training pushes each seen token toward a peak of the model's prediction. So ask, per token, how far above the model's average prediction at that position the true token sits.</p>
     <ul class="pts">
@@ -713,7 +715,7 @@ th { color:var(--text2); font-size:0.8rem; }
   </div>
 
   <div class="paper" id="p-zhang-2024">
-    <div class="ph"><b>Zhang, Zhang, Guo, de Rijke, Fan, Cheng 2024</b> · <i>Pretraining Data Detection for LLMs: A Divergence-based Calibration Method (DC-PDD)</i> <span class="venue">EMNLP 2024</span> <span class="pid">arXiv 2409.14781</span> <span class="sticker">token probability calibrated by corpus word frequency (not treated)</span></div>
+    <div class="ph"><b>Zhang, Zhang, Guo, de Rijke, Fan, Cheng 2024</b> · <i>Pretraining Data Detection for LLMs: A Divergence-based Calibration Method (DC-PDD)</i> <span class="venue">EMNLP 2024</span> <span class="pid">arXiv 2409.14781</span> <!-- proposed sticker, for when Ronald goes over it: token probability calibrated by corpus word frequency --></div>
     <div class="setting"><b>studied on:</b> OPT-6.7B, Pythia-6.9B, LLaMA-13B, GPT-NeoX-20B on WikiMIA; GPT-3 (davinci-002) on BookMIA; Baichuan-13B and Qwen1.5-14B on PatentMIA, a new Chinese benchmark · <b>access:</b> black box, token probabilities, plus token counts from a public corpus (15 GB of C4) · all three benchmarks split members and non-members by date, collected afterwards</div>
     <p class="idea">A common word gets a high probability whether or not the text was seen. So weigh each token's probability by how rare the token is in ordinary text.</p>
     <ul class="pts">
@@ -744,7 +746,7 @@ th { color:var(--text2); font-size:0.8rem; }
   </div>
 
   <div class="paper" id="p-mozaffari-2024">
-    <div class="ph"><b>Mozaffari &amp; Marathe 2024</b> · <i>Semantic Membership Inference Attack against Large Language Models (SMIA)</i> <span class="venue">arXiv preprint, venue not verified</span> <span class="pid">arXiv 2406.10218</span> <span class="sticker">classifier on neighbour loss and meaning changes (not treated)</span></div>
+    <div class="ph"><b>Mozaffari &amp; Marathe 2024</b> · <i>Semantic Membership Inference Attack against Large Language Models (SMIA)</i> <span class="venue">arXiv preprint, venue not verified</span> <span class="pid">arXiv 2406.10218</span> <!-- proposed sticker, for when Ronald goes over it: classifier on neighbour loss and meaning changes --></div>
     <div class="setting"><b>studied on:</b> Pythia 2.7B, 6.9B, 12B (also the deduplicated versions) and GPT-Neo 1.3B, 2.7B, all trained on the Pile; Wikipedia texts of 130 to 150 words · <b>access:</b> grey box, the loss of any text; T5 makes neighbours, a Cohere model embeds meaning · training needs 6,000 known members and 6,000 known non-members of the target; test members from the Pile train split, non-members either from the Pile test split (same distribution) or from pages written after August 2023</div>
     <p class="idea">Make near-copies of a text, record how much the meaning moved and how much the target's loss moved, and train a small network to tell members from non-members by that pattern.</p>
     <ul class="pts">
@@ -775,7 +777,7 @@ th { color:var(--text2); font-size:0.8rem; }
   </div>
 
   <div class="paper" id="p-chang-2025">
-    <div class="ph"><b>Chang, Shamsabadi, Katevas, Haddadi, Shokri 2025</b> · <i>Context-Aware Membership Inference Attacks against Pre-trained LLMs (CAMIA)</i> <span class="venue">EMNLP 2025</span> <span class="pid">arXiv 2409.13745</span> <span class="sticker">loss curve along the text · combined p-values (not treated)</span></div>
+    <div class="ph"><b>Chang, Shamsabadi, Katevas, Haddadi, Shokri 2025</b> · <i>Context-Aware Membership Inference Attacks against Pre-trained LLMs (CAMIA)</i> <span class="venue">EMNLP 2025</span> <span class="pid">arXiv 2409.13745</span> <!-- proposed sticker, for when Ronald goes over it: loss curve along the text · combined p-values --></div>
     <div class="setting"><b>studied on:</b> pretrained LLMs: Pythia and Pythia-deduped 70M to 12B, GPT-Neo 125M to 2.7B, all trained on the Pile · <b>access:</b> grey box, the loss of every token · MIMIR splits of the Pile's own train and test sets (7-gram 0.2 mainly, also the stricter 13-gram splits); 30% of non-members held back for calibration; a model-free bag-of-words classifier reported as a blind baseline</div>
     <p class="idea">A language model predicts one token at a time, so memory shows in how the loss behaves along the text, not in its average. Read several features of that loss curve and combine them as statistical tests.</p>
     <ul class="pts">
@@ -806,7 +808,7 @@ th { color:var(--text2); font-size:0.8rem; }
   </div>
 
   <div class="paper" id="p-ranjan-2026">
-    <div class="ph"><b>Ranjan, Grover, Lin, Polyzou 2026</b> · <i>G-Drift MIA: Membership Inference via Gradient-Induced Feature Drift in LLMs</i> <span class="venue">ICPR 2026</span> <span class="pid">arXiv 2604.00419</span> <span class="sticker">one gradient-ascent step · classifier on drift (not treated)</span></div>
+    <div class="ph"><b>Ranjan, Grover, Lin, Polyzou 2026</b> · <i>G-Drift MIA: Membership Inference via Gradient-Induced Feature Drift in LLMs</i> <span class="venue">ICPR 2026</span> <span class="pid">arXiv 2604.00419</span> <!-- proposed sticker, for when Ronald goes over it: one gradient-ascent step · classifier on drift --></div>
     <div class="setting"><b>studied on:</b> LLaMA-3.2 1B, GPT-Neo 2.7B and Gemma-3 4B, each <i>fine-tuned</i> on the member questions of three question-and-answer sets (WikiMIA turned into Q&amp;A, World Facts, Real Authors); 1,000 pairs per set · <b>access:</b> white box, weights, one backward pass · non-members are questions about events after the pretraining window, or the member questions with a wrong answer swapped in; 70 / 10 / 20 train, validation, test split for the attack classifier</div>
     <p class="idea">Push the model one small gradient step toward forgetting the candidate, and measure how its internal state moves. A logistic classifier on those movements separates members from non-members.</p>
     <ul class="pts">
@@ -837,7 +839,7 @@ th { color:var(--text2); font-size:0.8rem; }
   </div>
 
   <div class="paper" id="p-yi-2026">
-    <div class="ph"><b>Yi &amp; Li 2026</b> · <i>Membership Inference on LLMs in the Wild (SimMIA)</i> <span class="venue">arXiv preprint</span> <span class="pid">arXiv 2601.11314</span> <span class="sticker">sample next word · similarity with non-member prefix (not treated)</span></div>
+    <div class="ph"><b>Yi &amp; Li 2026</b> · <i>Membership Inference on LLMs in the Wild (SimMIA)</i> <span class="venue">arXiv preprint</span> <span class="pid">arXiv 2601.11314</span> <!-- proposed sticker, for when Ronald goes over it: sample next word · similarity with non-member prefix --></div>
     <div class="setting"><b>studied on:</b> OPT 6.7B, Pythia 6.9B, LLaMA 13B, GPT-NeoX 20B on WikiMIA; Pythia-deduped 160M to 6.9B on MIMIR (7-gram); Pythia 6.9B, Qwen3 8B, Claude 4.5 Haiku, Gemini 2.5 Flash and GPT-5 on their new WikiMIA-25 · <b>access:</b> black box, generated text only: no probabilities, no tokenizer · WikiMIA-25 members are Wikipedia events added in 2015–2016, non-members events from March to September 2025 (split by date); 10 non-members held out to build the prefix</div>
     <p class="idea">When an API returns only text, estimate how likely each word was by sampling the next word many times, and score near-misses by word similarity. Then apply ReCaLL's relative score with a non-member prefix.</p>
     <ul class="pts">
@@ -870,7 +872,7 @@ th { color:var(--text2); font-size:0.8rem; }
   <h3 class="sub" id="ch-T1-s4">4. Context-perturbation attacks: using the prompt as a probe</h3>
 
   <div class="paper" id="p-xie-2024">
-    <div class="ph"><b>Xie, Wang, Huang, Zhang, Ge, Pei, Gong, Dhingra 2024</b> · <i>ReCaLL: Membership Inference via Relative Conditional Log-Likelihoods</i> <span class="venue">EMNLP 2024</span> <span class="pid">arXiv 2406.15968 · DOI 10.18653/v1/2024.emnlp-main.493</span> <span class="sticker">log-likelihood ratio with non-member prefix (not treated)</span></div>
+    <div class="ph"><b>Xie, Wang, Huang, Zhang, Ge, Pei, Gong, Dhingra 2024</b> · <i>ReCaLL: Membership Inference via Relative Conditional Log-Likelihoods</i> <span class="venue">EMNLP 2024</span> <span class="pid">arXiv 2406.15968 · DOI 10.18653/v1/2024.emnlp-main.493</span> <!-- proposed sticker, for when Ronald goes over it: log-likelihood ratio with non-member prefix --></div>
     <div class="setting"><b>studied on:</b> pretrained LLMs: Mamba 1.4B, Pythia 6.9B, LLaMA 13B and 30B, GPT-NeoX 20B, OPT 66B on WikiMIA; Pythia 160M to 12B on MIMIR · <b>access:</b> grey box, the log-likelihood of the text with and without a prefix · WikiMIA members and non-members are Wikipedia events from before and after the model's cutoff (collected afterwards, split by date); MIMIR splits the Pile's own train and test sets</div>
     <p class="idea">Put a few known non-member texts in front of the target text. A text the model trained on loses more log-likelihood from this foreign prefix than a text it never saw.</p>
     <ul class="pts">
@@ -901,7 +903,7 @@ th { color:var(--text2); font-size:0.8rem; }
   </div>
 
   <div class="paper" id="p-wang-2024">
-    <div class="ph"><b>Wang, Wang, Hooi, Cai, Peng, Chang 2024</b> · <i>Con-ReCall: Detecting Pre-training Data in LLMs via Contrastive Decoding</i> <span class="venue">COLING 2025</span> <span class="pid">arXiv 2409.03363</span> <span class="sticker">contrast member and non-member prefixes (not treated)</span></div>
+    <div class="ph"><b>Wang, Wang, Hooi, Cai, Peng, Chang 2024</b> · <i>Con-ReCall: Detecting Pre-training Data in LLMs via Contrastive Decoding</i> <span class="venue">COLING 2025</span> <span class="pid">arXiv 2409.03363</span> <!-- proposed sticker, for when Ronald goes over it: contrast member and non-member prefixes --></div>
     <div class="setting"><b>studied on:</b> pretrained LLMs: Mamba 1.4B, Pythia 6.9B, GPT-NeoX 20B, LLaMA 30B on WikiMIA; Pythia 2.8B to 12B on MIMIR (appendix) · <b>access:</b> grey box, log-likelihood with a member prefix, with a non-member prefix and alone · WikiMIA split by date (collected afterwards); 7 members and 7 non-members taken out of the evaluation set to build the prefixes</div>
     <p class="idea">Score the target under two prefixes, one of known members and one of known non-members, and take the difference. The contrast separates members more than either prefix alone.</p>
     <ul class="pts">
@@ -932,7 +934,7 @@ th { color:var(--text2); font-size:0.8rem; }
   </div>
 
   <div class="paper" id="p-zawalski-2025">
-    <div class="ph"><b>Zawalski, Boubdir, Bałazy, Nushi, Ribalta 2025</b> · <i>Detecting Data Contamination in LLMs via In-Context Learning (CoDeC)</i> <span class="venue">ICLR 2026 (arXiv 2025, NVIDIA)</span> <span class="pid">arXiv 2510.27055</span> <span class="sticker">share of samples hurt by same-dataset context (not treated)</span></div>
+    <div class="ph"><b>Zawalski, Boubdir, Bałazy, Nushi, Ribalta 2025</b> · <i>Detecting Data Contamination in LLMs via In-Context Learning (CoDeC)</i> <span class="venue">ICLR 2026 (arXiv 2025, NVIDIA)</span> <span class="pid">arXiv 2510.27055</span> <!-- proposed sticker, for when Ronald goes over it: share of samples hurt by same-dataset context --></div>
     <div class="setting"><b>studied on:</b> 13 pretrained LLMs from 410M to 56B (Pythia, GPT-Neo, RWKV-4, OLMo, Nemotron), plus fine-tuned Pythia, GPT-Neo, OLMo and Qwen3 · <b>access:</b> grey box, token log-probabilities with and without one context sample · members = whole datasets from the training corpus (Pile subsets taken from the MIMIR samples, Dolma, Nemotron-CC); non-members = whole datasets published after the training cutoff (benchmarks such as gsm8k, AIME, HumanEval; news, websites). The unit is a dataset, and the two groups differ in time and kind.</div>
     <p class="idea">Put one other sample of the same dataset in front of each sample. On data the model never saw, the context helps; on data it trained on, it helps little or hurts. The share of samples it hurts is the score.</p>
     <ul class="pts">
@@ -963,7 +965,7 @@ th { color:var(--text2); font-size:0.8rem; }
   </div>
 
   <div class="paper" id="p-lu-2026">
-    <div class="ph"><b>Lu, Chi, Baracaldo, Kadhe, Jeon, Yu 2026</b> · <i>In-Context Probing for Membership Inference in Fine-Tuned Language Models (ICP-MIA)</i> <span class="venue">NDSS 2026</span> <span class="pid">arXiv 2512.16292 · DOI 10.14722/ndss.2026.240892</span> <span class="sticker">likelihood gain from in-context probes · fine-tuned LLMs (not treated)</span></div>
+    <div class="ph"><b>Lu, Chi, Baracaldo, Kadhe, Jeon, Yu 2026</b> · <i>In-Context Probing for Membership Inference in Fine-Tuned Language Models (ICP-MIA)</i> <span class="venue">NDSS 2026</span> <span class="pid">arXiv 2512.16292 · DOI 10.14722/ndss.2026.240892</span> <!-- proposed sticker, for when Ronald goes over it: likelihood gain from in-context probes · fine-tuned LLMs --></div>
     <div class="setting"><b>studied on:</b> Llama-3.2-3B, Llama-3.2-3B-Instruct and Pythia-2.8B-deduped, fine-tuned (LoRA, several epochs) on HealthcareMagic, AlpacaCare-MedInstruct and CNN-DM · <b>access:</b> black box, log-likelihoods · members = a random 80% used for fine-tuning; non-members = the held-out test split of the same data, with a bag-of-words blind baseline run (AUC 0.49 to 0.54)</div>
     <p class="idea">A fine-tuned model has little left to learn on its training samples. Show it helpful context and measure how much the sample's likelihood still rises: little means member, a lot means non-member.</p>
     <ul class="pts">
@@ -994,7 +996,7 @@ th { color:var(--text2); font-size:0.8rem; }
   </div>
 
   <div class="paper" id="p-lau-2026">
-    <div class="ph"><b>Lau, Pawlicki, Dubiński, Cygert 2026</b> · <i>Uncovering the Tells: Efficient Black-Box Audits for LLM Data Contamination</i> <span class="venue">arXiv preprint</span> <span class="pid">arXiv 2611.30639</span> <span class="sticker">top-1 flips with context · black-box CoDeC (not treated)</span></div>
+    <div class="ph"><b>Lau, Pawlicki, Dubiński, Cygert 2026</b> · <i>Uncovering the Tells: Efficient Black-Box Audits for LLM Data Contamination</i> <span class="venue">arXiv preprint</span> <span class="pid">arXiv 2611.30639</span> <!-- proposed sticker, for when Ronald goes over it: top-1 flips with context · black-box CoDeC --></div>
     <div class="setting"><b>studied on:</b> 11 base models (GPT-Neo, Pythia, RWKV-4, OLMo, 125M to 14B), their SFT and DPO versions, and five closed models through public APIs (Kimi, DeepSeek, Claude) · <b>access:</b> black box, the top predicted token only · members = Pile and other training corpora; non-members = corpora published later (gsm8k, MATH-500, HumanEval, Reddit 2026), so the two sides differ in time</div>
     <p class="idea">CoDeC without probabilities: check only whether the model's top guess for a token becomes right or wrong once a context is added, and check it only at the few tokens where that ever changes.</p>
     <ul class="pts">
@@ -1025,7 +1027,7 @@ th { color:var(--text2); font-size:0.8rem; }
   </div>
 
   <div class="paper" id="p-zarzecki-2026">
-    <div class="ph"><b>Zarzecki, Dubiński, Cygert 2026</b> · <i>The Reliability Gap in Benchmark Auditing: Distribution Shift and Scale as Failure Modes of Contamination Detection</i> <span class="venue">ECML PKDD 2026</span> <span class="pid">arXiv 2606.03305</span> <span class="sticker">stress test of contamination detectors in real audits (not treated)</span></div>
+    <div class="ph"><b>Zarzecki, Dubiński, Cygert 2026</b> · <i>The Reliability Gap in Benchmark Auditing: Distribution Shift and Scale as Failure Modes of Contamination Detection</i> <span class="venue">ECML PKDD 2026</span> <span class="pid">arXiv 2606.03305</span> <!-- proposed sticker, for when Ronald goes over it: stress test of contamination detectors in real audits --></div>
     <div class="setting"><b>studied on:</b> 25 open models up to 27B (Pythia 0.4B to 6.9B, OLMo 2 1B to 13B instruction-tuned, medical and Polish-language models) plus closed industry models · <b>access:</b> black or grey box, as each method needs · members and non-members = train and test splits of the same benchmark or Pile subset, with known exposure (Pile train for Pythia; GSM8K, MMLU, DROP train sets in OLMo 2's post-training)</div>
     <p class="idea">Three contamination detectors that look reliable in academic tests mostly fail on real benchmark audits: 201 of 335 checks came out right.</p>
     <ul class="pts">
@@ -1058,7 +1060,7 @@ th { color:var(--text2); font-size:0.8rem; }
   <h3 class="sub" id="ch-T1-s5">5. Do MIAs work on LLMs? Distribution shift, blind baselines and clean benchmarks</h3>
 
   <div class="paper" id="p-duan-2024">
-    <div class="ph"><b>Duan, Suri, Mireshghallah, Min, Shi, Zettlemoyer, et al. 2024</b> · <i>Do Membership Inference Attacks Work on Large Language Models?</i> <span class="venue">COLM 2024</span> <span class="pid">arXiv 2402.07841</span> <span class="sticker">same-distribution benchmark · MIAs near chance on Pythia (not treated)</span></div>
+    <div class="ph"><b>Duan, Suri, Mireshghallah, Min, Shi, Zettlemoyer, et al. 2024</b> · <i>Do Membership Inference Attacks Work on Large Language Models?</i> <span class="venue">COLM 2024</span> <span class="pid">arXiv 2402.07841</span> <!-- proposed sticker, for when Ronald goes over it: same-distribution benchmark · MIAs near chance on Pythia --></div>
     <div class="setting"><b>studied on:</b> Pythia 160M to 12B (deduplicated and standard), checked on GPT-Neo, all trained on the Pile · <b>access:</b> black box, token probabilities · members = Pile train split, non-members = Pile test split, the same seven sources (web, Wikipedia, arXiv, PubMed, HackerNews, DM Math, GitHub), deduplicated against train and filtered by n-gram overlap; documents over 100 words, cut to 200</div>
     <p class="idea">When members and non-members come from the same distribution, five standard attacks barely beat a coin flip on LLM pretraining data. Earlier successes came from non-members that were newer, not from memory.</p>
     <ul class="pts">
@@ -1144,7 +1146,7 @@ th { color:var(--text2); font-size:0.8rem; }
   </div>
 
   <div class="paper" id="p-tong-2025">
-    <div class="ph"><b>Tong, Ye, Zarifzadeh, Shokri 2025</b> · <i>How much of my dataset did you use? Quantitative Data Usage Inference in Machine Learning</i> <span class="venue">ICLR 2025 (oral)</span> <span class="pid">OpenReview EUSkm2sVJ6</span> <span class="sticker">debias per-record guesses to estimate fraction used (not treated)</span></div>
+    <div class="ph"><b>Tong, Ye, Zarifzadeh, Shokri 2025</b> · <i>How much of my dataset did you use? Quantitative Data Usage Inference in Machine Learning</i> <span class="venue">ICLR 2025 (oral)</span> <span class="pid">OpenReview EUSkm2sVJ6</span> <!-- proposed sticker, for when Ronald goes over it: debias per-record guesses to estimate fraction used --></div>
     <div class="setting"><b>studied on:</b> image classifiers (5-layer network, WideResNet-28-2, ResNet-34 on CIFAR-10, CIFAR-100, Tiny-ImageNet) and GPT-2 on BookMIA books · <b>access:</b> black box, scores, one reference model · the owner's dataset of 500 records, a random fraction p (0 to 1 in steps of 0.05) mixed into each target's training set, 30 trials per p</div>
     <p class="idea">Dataset inference had asked a yes-or-no question, was my dataset used. Real use is partial, so estimate the fraction used, with a confidence interval.</p>
     <ul class="pts">
@@ -1159,7 +1161,7 @@ th { color:var(--text2); font-size:0.8rem; }
   </div>
 
   <div class="paper" id="p-lapacz-2026b">
-    <div class="ph"><b>Łapacz, Pawlak, Dubiński, Boenisch, Dziedzic 2026</b> · <i>Dataset Usage Inference without Shadow Models or Held-out Data</i> <span class="venue">arXiv preprint</span> <span class="pid">arXiv 2606.26257</span> <span class="sticker">synthetic non-members · fraction used without shadow models (not treated)</span></div>
+    <div class="ph"><b>Łapacz, Pawlak, Dubiński, Boenisch, Dziedzic 2026</b> · <i>Dataset Usage Inference without Shadow Models or Held-out Data</i> <span class="venue">arXiv preprint</span> <span class="pid">arXiv 2606.26257</span> <!-- proposed sticker, for when Ronald goes over it: synthetic non-members · fraction used without shadow models --></div>
     <div class="setting"><b>studied on:</b> five ImageNet-1k image generators: token-by-token VAR-d24 (1.0B), VAR-d30 (2.1B), RAR-XL (955M), RAR-XXL (1.5B) and the diffusion model DiT-RF (1.5B active) · <b>access:</b> black box, the model's own membership scores; no reference model · suspect sets of 1,000 images, members from the ImageNet train split, non-members from the validation split</div>
     <p class="idea">Estimate the fraction of a dataset used in training with neither a reference model nor real held-out data: make synthetic non-members from the suspect images and solve a mixture problem.</p>
     <ul class="pts">
@@ -3325,9 +3327,9 @@ th { color:var(--text2); font-size:0.8rem; }
 <script>
 // the notes buttons, repeated in the sidebar: one pill per paper that has a notes panel; click opens the card and its notes
 (() => { const box = document.getElementById("notes-toc"); const cards = [...document.querySelectorAll(".paper .notes")]; if (!cards.length) return;
-  const b = document.createElement("b"); b.textContent = "Notes"; box.append(b);
+  const det = document.createElement("details"), sum = document.createElement("summary"); sum.textContent = "Notes · " + cards.length; det.append(sum); box.append(det);   // collapsed by default
   for (const d of cards) { const card = d.closest(".paper"), who = card.querySelector(".ph b"); const name = who ? who.textContent.replace(/,.*?(\d{4})$/, " $1") : card.id;
-    const a = document.createElement("a"); a.href = "#" + card.id; a.textContent = "notes · " + name; a.addEventListener("click", () => { d.open = true; }); box.append(a); } })();
+    const a = document.createElement("a"); a.href = "#" + card.id; a.textContent = "notes · " + name; a.addEventListener("click", () => { d.open = true; }); det.append(a); } })();
 
 // the contents list, expanded: under each subsection, its papers (first author and year), with the sticker where the card has one, else the title
 (() => { for (const link of document.querySelectorAll('nav.toc ul a[href^="#ch-T"]')) {
