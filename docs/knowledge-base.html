@@ -71,8 +71,6 @@ code { font:0.85rem ui-monospace,Menlo,monospace; }
 table { border-collapse:collapse; width:100%; font:0.88rem/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif; }
 th, td { padding:6px 8px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
 th { color:var(--text2); font-size:0.8rem; }
-dl.gloss dt { font-weight:700; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif; margin-top:10px; }
-dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 .idx { columns:2; column-gap:28px; font:0.85rem/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif; padding-left:0; list-style:none; }
 .idx li { break-inside:avoid; margin:2px 0; } .idx .c { color:var(--muted); font-size:0.78rem; }
 .map { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:12px 0; font:0.88rem/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif; }
@@ -91,7 +89,6 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 <li><a href="#ch-T3">Time-series foundation models and time-series privacy</a><ul><li><a href="#ch-T3-s1">Before foundation models: predictability, normalisation and global models</a></li><li><a href="#ch-T3-s2">First-generation TSFMs: turning numbers into tokens</a></li><li><a href="#ch-T3-s3">The second generation: patches, quantiles, recurrence and cross-series context</a></li><li><a href="#ch-T3-s4">How TSFMs use their context</a></li><li><a href="#ch-T3-s5">Benchmarks, leakage and what counts as "unseen"</a></li><li><a href="#ch-T3-s6">Privacy, membership and contamination in time-series models</a></li></ul></li>
 <li><a href="#ch-T4">Information, compression and learning</a><ul><li><a href="#ch-T4-s1">1. Bits, prediction and compression: the basic toolkit</a></li><li><a href="#ch-T4-s2">2. How much does the past tell about the future?</a></li><li><a href="#ch-T4-s3">3. Usable information: what a bounded observer can extract</a></li><li><a href="#ch-T4-s4">4. Information in the weights: generalisation bounds and memorised bits</a></li><li><a href="#ch-T4-s5">5. Information and membership leakage</a></li><li><a href="#ch-T4-s6">6. Likelihoods of continuous data: whose bits are they?</a></li></ul></li>
 <li><a href="#ch-T5">Other modalities: images, audio, music, tabular, health</a><ul><li><a href="#ch-T5-s1">Images I: what leaks from image generators</a></li><li><a href="#ch-T5-s2">Images II: difficulty, frequency and calibration</a></li><li><a href="#ch-T5-s3">Audio, speech and music</a></li><li><a href="#ch-T5-s4">Tables of numbers and tabular foundation models</a></li><li><a href="#ch-T5-s5">Health data: records, ECG and clinical signals</a></li><li><a href="#ch-T5-s6">One attack across modalities</a></li></ul></li>
-<li><a href="#glossary">Glossary</a></li>
 <li><a href="#index">Paper index</a></li>
 </ol>
 </nav>
@@ -146,7 +143,7 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
 <a href="#ch-T3"><b>3 · Time-series models</b>How forecasting foundation models work, what they learn from context, and the first privacy studies on them.</a>
 <a href="#ch-T4"><b>4 · Information and compression</b>The language of bits: prediction is compression, generalisation bounds, usable information.</a>
 <a href="#ch-T5"><b>5 · Other modalities</b>Images, audio, music, tables, health records: what changes when the data is not text.</a>
-<a href="#glossary"><b>Glossary · Index</b>Every term defined; every paper listed.</a>
+<a href="#index"><b>Paper index</b>Every paper listed.</a>
 </div>
 <p>Three ideas run through all of them. <b>First, a membership signal is always a comparison.</b> A low loss on one example means little by itself: easy examples get low loss whether seen or not. Good attacks compare: against a reference model, against the model's own average behaviour, against slightly changed neighbours, or (CoDeC, ReCaLL) against the same example with something placed in front of it.</p>
 <p><b>Second, evaluation is half the field.</b> Many published results turned out to measure differences between the member and non-member <i>collections</i> (newer text, other topics) rather than memory. A "blind" classifier that never looks at the model can beat published attacks on such benchmarks. Clean tests use members and non-members drawn from the same distribution, report the true-positive rate at a low false-positive rate, and fix the analysis before seeing the result.</p>
@@ -2716,16 +2713,33 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
   <h3 class="sub" id="ch-T5-s6">One attack across modalities</h3>
 
   <div class="paper" id="p-lapacz-2026">
-    <div class="ph"><b>Łapacz &amp; Pawlak 2026</b> · <i>Anchored or Drifting: What Recursive Self-Generation Reveals About Training Data</i> <span class="venue">arXiv preprint</span> <span class="pid">arXiv 2606.31991</span></div>
-    <p class="idea">Feed a model's output back to it again and again: training samples stay close to the original ("anchored"), unseen samples quickly lose their details ("drift").</p>
+    <div class="ph"><b>Łapacz &amp; Pawlak 2026</b> · <i>Anchored or Drifting: What Recursive Self-Generation Reveals About Training Data</i> <span class="venue">arXiv preprint, under review</span> <span class="pid">arXiv 2606.31991</span> <span class="sticker">feed outputs back · members stay near start</span></div>
+    <div class="setting"><b>studied on:</b> image generators that build a picture token by token (VAR, RAR) and diffusion models (DiT-MoE, UViT) on ImageNet or COCO; language models (Pythia 6.9B and 12B, GPT-NeoX-20B, Mamba-2.8B) on MIMIR; small diffusion models trained from scratch on 100 to 10,000 CIFAR-10 images · <b>access:</b> black box for images, grey box for language · members = training split, non-members = held-out split of the same data</div>
+    <p class="idea">A model fed its own output drifts away from samples it never saw and stays near samples it trained on.</p>
     <ul class="pts">
-      <li>Method (abstract): recursive self-generation. Start from a sample, let the model regenerate it, use the result as the next input, repeat, and track how fast the original specifics vanish.</li>
-      <li>The signal holds across language models, diffusion models and autoregressive vision models, and across architectures and scales (abstract).</li>
-      <li>Adding the trajectory to existing attacks raises TPR at 1% FPR for nearly every attack, roughly doubling it on the weakest (abstract).</li>
-      <li>Only the abstract was read (no full text in scite); the notes say it also discusses CoDeC, which could not be checked.</li>
+      <li><b>The change it makes.</b> Every earlier attack measured once how much the model likes the sample. This paper measures where the model takes the sample when left alone. A memorised sample is a place the model returns to; an unseen sample is not, so each step loses some of its specifics and pulls it toward training data nearby.</li>
+      <li><b>The masking test</b> (the part that rules out familiarity): hide 60% of an image, let the model fill it in, and rank the result against the true original and 10 other images of the same class. Members come back as the right image in 31 of 100 cases, non-members in 7; chance is 9.</li>
+      <li><b>The key control:</b> spending the same number of queries on independent perturbations of the sample does not help and sometimes hurts. The evidence sits at the exact sample; averaging over a neighbourhood washes it out, while recursion lets the model choose the direction.</li>
+      <li><b>Headline:</b> trajectory features added to existing attacks raise the true-positive rate at 1% false positives in 118 of 122 attack and model pairs (one diffusion model: denoising loss 1.4% to 26.7%). AUC moves by a few points only.</li>
+      <li><b>Full text read</b> (24 pages, v2 of October 2026); the proofs in appendix J were not checked line by line.</li>
     </ul>
-    <p class="why"><b>Why it matters:</b> a rare modality-agnostic MIA, and a reminder that one forward pass gives a weak signal while repeated, structured queries give more. For your thesis: multi-step autoregressive forecasting is a natural "recursion" for a TSFM.</p>
+    <p class="why"><b>Why it matters:</b> it is the basis of a whole new kind of probe, one where the model picks the direction instead of the auditor. For your thesis: the masking test compares a series only with others of its own kind, so familiarity with the kind of data cannot pass for memory; the drift score alone can be fooled that way, because familiar non-member data drifts like a member.</p>
     <blockquote>Held-out samples drift: they lose the specifics of the original within a few steps. Training samples stay anchored, degrading far more slowly. <cite>— (abstract)</cite></blockquote>
+    <details class="notes"><summary>notes</summary>
+      <div class="nb">
+        <h5>The words</h5>
+        <p><b>Recursive self-generation:</b> give the model a sample, take its output, give that output back as input, repeat; the original is never shown again. <b>Trajectory:</b> the chain of outputs, step 1 to step T, with how far each step sits from the original. <b>Generation strength:</b> how much of the input each step rewrites (for images, how much noise is added before the model cleans it up). <b>Recovery@1:</b> hide part of a sample, let the model fill it in, and check whether the result is closer to the true original than to 10 other samples of the same class; chance is 1 in 11.</p>
+        <h5>How it works</h5>
+        <p>Take a photo of a dog. Add noise to 20 percent of it, let the diffusion model clean it, repeat 40 times. If the photo was in training, the last image sits about 10 pixels from the original. If not, it sits up to twice as far, and in over 90 percent of cases closer to some training image than it started. The appendix gives a reason: near a memorised point the model's density has a sharp peak, so each step pulls back by a fixed fraction. Too much strength overshoots the peak, so there is a best middle strength, and they find it in practice.</p>
+        <p>The debt: the headline numbers do not threshold the drift alone. They feed trajectory features plus an existing attack score into a classifier trained on labelled members and non-members.</p>
+        <h5>What it does not show</h5>
+        <p>The fusion needs labelled members, which an auditor of a released model rarely has. The language gains come mostly from one MIMIR domain (DeepMind Mathematics); Wikipedia moves by three points. No blind baseline on the trajectory features, no code yet, no replication.</p>
+        <h5>Still true in 2026</h5>
+        <p>Too new to say: six months old, under review, no citing paper found. Its predecessor is model collapse (Shumailov 2024), which saw the same drift across retrained models and called it a failure.</p>
+        <h5>One line</h5>
+        <p>A memorised sample is a place the model returns to; an unseen one is a place it leaves.</p>
+      </div>
+    </details>
   </div>
 
   <div class="take"><h3>What to remember</h3><ol>
@@ -2750,149 +2764,6 @@ dl.gloss dd { margin:2px 0 0 18px; color:var(--text2); }
   </ul></div>
 </section>
 
-
-<section class="chapter" id="glossary">
-<h2>Glossary</h2>
-<dl class="gloss">
-<dt>activation patching</dt><dd>Swapping internal activations between two runs, such as member and non-member, to see which layer causes a change in output.</dd>
-<dt>adversarial compression ratio</dt><dd>Length of a string divided by the length of the shortest prompt that makes the model produce it. A ratio above 1 means memorised.</dd>
-<dt>arithmetic coding</dt><dd>A coding method that turns any predictor into a lossless compressor whose output length is almost exactly −log2 of the probability the predictor gave the data.</dd>
-<dt>AUC</dt><dd>Area under the ROC curve: the chance that a random member scores higher than a random non-member. 0.5 = coin flip, 1 = perfect.</dd>
-<dt>Benchmark leakage</dt><dd>A test series, or an overlapping window of it, appearing in a model&#x27;s pretraining data.</dd>
-<dt>bin width (Jacobian) correction</dt><dd>For a value quantised into bins, log probability of the bin ≈ log density + log bin width; scores must be corrected when bin width in real units changes.</dd>
-<dt>bit</dt><dd>The unit of information: the answer to one fair yes/no question. Coding an outcome the model gave probability p costs −log2 p bits.</dd>
-<dt>Blind baseline</dt><dd>A classifier that separates members from non-members without querying the model; if it does well, the benchmark is confounded.</dd>
-<dt>capacity (bits per parameter)</dt><dd>The maximum information a model can store, measured at about 2 to 3.6 bits per parameter for transformer LMs.</dd>
-<dt>Chinchilla-optimal</dt><dd>The compute-optimal rule of thumb of about 20 training tokens per parameter. Many modern LLMs are trained far beyond it.</dd>
-<dt>CoDeC</dt><dd>Dataset-level contamination test: prepend other examples of the same dataset; if the target&#x27;s confidence falls rather than rises, the model has likely seen the data.</dd>
-<dt>Codec tokens</dt><dd>Discrete codes produced by a neural audio or image compressor. They let a language-model-style network generate continuous signals one code at a time.</dd>
-<dt>compression rate</dt><dd>Compressed size divided by original size; lower is better. Can be measured with or without counting the size of the model itself.</dd>
-<dt>Con-ReCall</dt><dd>ReCaLL with both a member and a non-member prefix, contrasting the two effects.</dd>
-<dt>conditional mutual information (CMI)</dt><dd>Mutual information measured after something else is already known; in Steinke &amp; Zakynthinou it measures how well the model reveals which of two candidate examples was trained on.</dd>
-<dt>Contamination</dt><dd>Benchmark or test data that leaked into a model&#x27;s training set, inflating its scores.</dd>
-<dt>Context parroting</dt><dd>Forecasting by copying a matching stretch of the context; a simple strategy foundation models often fall back on.</dd>
-<dt>Context window</dt><dd>The past values the model sees before forecasting; Chronos-T5 takes up to 512, newer models thousands.</dd>
-<dt>Context-perturbation MIA</dt><dd>Attacks that change what comes before the target (CoDeC, ReCaLL, Con-ReCall) and read how its likelihood reacts.</dd>
-<dt>copyright trap</dt><dd>A made-up sentence hidden in a document before publication, so that a later model can be tested for having trained on that document.</dd>
-<dt>counterfactual memorisation</dt><dd>How much a model&#x27;s prediction on an example changes when that example is left out of training; it needs many models trained with and without it.</dd>
-<dt>cross-entropy</dt><dd>The average bits per symbol you pay when coding data with a model q instead of the true distribution; always at least the entropy.</dd>
-<dt>CRPS / quantile loss</dt><dd>A proper scoring rule for probabilistic forecasts; the weighted quantile loss approximates it from predicted quantiles.</dd>
-<dt>data augmentation</dt><dd>Training on randomly altered versions of examples (crops, flips, blends) instead of the originals only.</dd>
-<dt>data processing inequality</dt><dd>Shannon&#x27;s rule that processing X cannot increase the information it carries about Y; V-information does not obey it.</dd>
-<dt>data watermark</dt><dd>Random marks inserted into published data so that membership can be tested against random unseen marks as a clean null hypothesis.</dd>
-<dt>Dataset inference</dt><dd>Deciding whether a whole dataset was used for training, by aggregating many weak per-example signals in a statistical test.</dd>
-<dt>Dataset inference (DI)</dt><dd>Testing whether a whole collection of samples (for example an artist&#x27;s songs) was used in training. Many weak per-sample membership scores are combined and checked with a statistical test.</dd>
-<dt>decodable vs readout information</dt><dd>Membership information that can be read from inside the model versus the part that actually shows up in its output probabilities.</dd>
-<dt>deduplication</dt><dd>Removing exact or near-exact copies from the training data before training; it lowers memorisation and MIA risk.</dd>
-<dt>Differential privacy</dt><dd>A training method with a mathematical guarantee that any single record changes the model only a little, obtained by adding noise. It protects against MIA but usually costs accuracy.</dd>
-<dt>Difficulty calibration</dt><dd>Subtracting an estimate of how hard an example is (from a reference or the model&#x27;s own statistics) before thresholding its score.</dd>
-<dt>Diffusion model</dt><dd>A generative model that learns to remove noise from data step by step. It does not output a probability for a whole image, so attacks use its denoising or reconstruction error instead.</dd>
-<dt>Distribution shift</dt><dd>A systematic difference between the member and non-member collections (topic, date, style) that a classifier can pick up without any memory.</dd>
-<dt>duplication</dt><dd>How many times the same text (or series) appears in the training data. More copies give far more than proportionally more memorisation.</dd>
-<dt>Electrocardiogram (ECG)</dt><dd>A recording of the heart&#x27;s electrical activity over time, a physiological time series. ECG encoders turn such recordings into representations for downstream tasks.</dd>
-<dt>Electronic health record (EHR)</dt><dd>A patient&#x27;s medical history stored as a time-ordered sequence of coded events such as diagnoses, lab results and prescriptions. EHR foundation models learn from millions of such sequences.</dd>
-<dt>Encoder-only TSFM</dt><dd>A model that reads context and empty future patches in one pass and outputs all horizons at once (Chronos-2).</dd>
-<dt>entropy</dt><dd>The average number of bits the best possible code needs per symbol when the true distribution is known; a measure of how unpredictable a source is.</dd>
-<dt>epiplexity</dt><dd>The structural, learnable information in data for a compute-bounded learner, estimated from how much the training loss drops.</dd>
-<dt>epoch</dt><dd>One full pass over the training data. More epochs mean more repeats of each example and more memorisation.</dd>
-<dt>extractable with k tokens of context</dt><dd>Carlini et al.&#x27;s test: a string counts as memorised if a k-token prefix that preceded it in training makes the model output it exactly with greedy decoding.</dd>
-<dt>Extraction attack</dt><dd>An attack that makes a generative model output near-exact copies of its training data. It is a stronger form of memorisation evidence than membership inference.</dd>
-<dt>fev-bench</dt><dd>A forecasting benchmark of tasks chosen to be outside common TSFM training corpora.</dd>
-<dt>Forecast horizon</dt><dd>How many future steps are predicted.</dd>
-<dt>Forecastability</dt><dd>How much of a series&#x27; future can be predicted from its past; measured e.g. by spectral entropy or Goerg&#x27;s Ω.</dd>
-<dt>forgetting</dt><dd>The fading trace of examples seen early in training as later data overwrites the weights. Late-seen examples are more exposed to MIAs.</dd>
-<dt>Frequency domain</dt><dd>Describing a signal as a sum of waves of different frequencies instead of as values over space or time. Low frequencies carry broad shapes and trends; high frequencies carry edges, texture and fast noise.</dd>
-<dt>fuzzy duplicate</dt><dd>A near-copy of an example with some parts changed, such as the same sentence with a few words swapped. It contributes almost as much to memorisation as an exact copy.</dd>
-<dt>generalisation (information view)</dt><dd>Information a model holds about the process that produced the data, which helps on unseen examples too.</dd>
-<dt>generalisation bound</dt><dd>A theorem stating that, with high probability, test loss is at most training loss plus some complexity term.</dd>
-<dt>generalisation gap</dt><dd>The difference between a model&#x27;s loss on new data and on its training data; large gaps indicate overfitting.</dd>
-<dt>GIFT-Eval</dt><dd>A large forecasting benchmark with a matching pretraining corpus, used to rank TSFMs and to study leakage.</dd>
-<dt>Global vs local models</dt><dd>A global model is trained on many series at once; a local model is fitted to each series separately.</dd>
-<dt>gradient norm</dt><dd>The size of the gradient of the loss with respect to the weights for one input. Memorised examples show a distinctive per-layer gradient pattern.</dd>
-<dt>greedy decoding</dt><dd>Generating text by always picking the single most likely next token, with no randomness.</dd>
-<dt>Group attention</dt><dd>Chronos-2&#x27;s layer that lets series in the same group (related series, covariates) attend to each other.</dd>
-<dt>Image autoregressive model (IAR)</dt><dd>An image generator that cuts a picture into discrete tokens and predicts them one after another, like a language model predicts words. Examples are VAR, RAR and MAR.</dd>
-<dt>In-context learning</dt><dd>Solving a new task from examples placed in the model&#x27;s input, without changing its weights. Tabular and time-series foundation models use it with rows or past values instead of words.</dd>
-<dt>In-context learning (time series)</dt><dd>Improving a forecast from extra series placed in the input, without changing weights.</dd>
-<dt>In-domain vs zero-shot datasets</dt><dd>Benchmark datasets that were in the model&#x27;s training corpus vs ones held out from it.</dd>
-<dt>information bottleneck</dt><dd>The idea that a good representation Z keeps little information about the input X while keeping much about the target Y.</dd>
-<dt>KernelSynth</dt><dd>Chronos&#x27;s synthetic data: series sampled from Gaussian processes with randomly combined kernels.</dd>
-<dt>KL divergence</dt><dd>The extra bits per symbol paid for using model q instead of the true distribution p; zero only when q equals p.</dd>
-<dt>Kolmogorov complexity</dt><dd>The length of the shortest computer program that outputs a given string; the ideal but uncomputable measure of information in one object.</dd>
-<dt>likelihood ratio</dt><dd>Comparing a model&#x27;s likelihood with a reference model&#x27;s on the same input, which cancels bits that both models find equally easy or hard.</dd>
-<dt>linear probe</dt><dd>A small linear classifier trained on a layer&#x27;s hidden activations to predict a property, here whether the input was a training member.</dd>
-<dt>LiRA</dt><dd>Likelihood-ratio attack: compares the example&#x27;s score to distributions from many shadow models trained with and without it.</dd>
-<dt>long tail</dt><dd>A distribution where a few kinds of examples are common and very many kinds are rare. Rare cases may only be predicted well if their few examples are memorised.</dd>
-<dt>Loss attack</dt><dd>The simplest MIA: low loss (high likelihood) means &quot;member&quot;. Fails when easy non-members also get low loss.</dd>
-<dt>LOTSA</dt><dd>Salesforce&#x27;s open pretraining corpus for Moirai, with documented sources.</dd>
-<dt>Low-pass filter</dt><dd>An operation that keeps low frequencies and removes high ones, which blurs an image or smooths a series. Applied to inputs it tends to hurt membership inference; applied to the error it can help.</dd>
-<dt>MASE</dt><dd>Mean absolute scaled error: forecast error divided by the error of a seasonal-naive forecast, so it is comparable across series.</dd>
-<dt>Mean scaling</dt><dd>Dividing a series by the mean absolute value of its context so that series of any size share one numeric range.</dd>
-<dt>Member / non-member</dt><dd>A data point that was / was not in the training set. Membership labels must be known for evaluation.</dd>
-<dt>Membership inference attack (MIA)</dt><dd>A test that, given a trained model and one data point, decides whether that point was in the model&#x27;s training set.</dd>
-<dt>memorisation</dt><dd>A model keeps something specific to an individual training example, beyond the general patterns it learned. The strongest form is reproducing the example word for word.</dd>
-<dt>MIMIR</dt><dd>A text MIA benchmark built from Pile train vs test splits, designed to reduce distribution shift.</dd>
-<dt>Min-K%</dt><dd>Score built only from the K% least likely tokens of a text, where members and non-members differ most.</dd>
-<dt>Min-K%++</dt><dd>Min-K% where each token&#x27;s log-probability is standardised by the mean and spread the model expects at that position.</dd>
-<dt>minimum description length (MDL)</dt><dd>The principle that the best explanation of data is the one that encodes model plus data in the fewest bits; a formal Occam&#x27;s razor.</dd>
-<dt>mixup</dt><dd>An augmentation that trains on weighted averages of pairs of examples. Chronos&#x27;s TSMixup blends up to three time series.</dd>
-<dt>Modality</dt><dd>The kind of data a model works on, such as text, images, audio, tables or physiological signals. Different modalities need different model types and leak training data differently.</dd>
-<dt>mutual information</dt><dd>How many bits knowing X saves on average when describing Y: I(X;Y) = H(Y) − H(Y|X). Zero means X tells nothing about Y.</dd>
-<dt>near-duplicate family</dt><dd>A group of very similar records. If any of them was trained on, an MIA may call the others members even when they were not.</dd>
-<dt>Neighbourhood attack</dt><dd>Compares an example&#x27;s loss with the losses of slightly edited copies; a member stands out from its neighbours.</dd>
-<dt>No-box attack</dt><dd>An attack that sees neither the model nor its outputs on chosen queries, only released artefacts such as synthetic data. It shows that leakage can survive even when the model is hidden.</dd>
-<dt>non-vacuous bound</dt><dd>A generalisation bound that says something useful, e.g. an error bound below the error of random guessing.</dd>
-<dt>out-of-distribution (OOD) detection</dt><dd>Deciding whether an input comes from a different distribution than the training data; the image analogue of separating non-members.</dd>
-<dt>Parametric memory</dt><dd>What a model has stored in its weights, as opposed to what it reads from the current context. Memorisation probes try to force the model to rely on it.</dd>
-<dt>Participation privacy</dt><dd>Whether an attacker can tell that a person contributed data to training at all, judged over all of that person&#x27;s samples rather than one window.</dd>
-<dt>Patching</dt><dd>Grouping consecutive values into one input token (e.g. 16 or 32 values), as TimesFM, Chronos-Bolt and Chronos-2 do.</dd>
-<dt>perplexity</dt><dd>2 to the power of the cross-entropy in bits; roughly the number of equally likely options the model is still choosing between at each step.</dd>
-<dt>Planted copies (canaries)</dt><dd>Chosen series inserted into training data a controlled number of times to measure when they become detectable.</dd>
-<dt>planted data (model organism)</dt><dd>A controlled experiment where chosen examples are inserted into training at known repetition counts, so memorisation can be measured causally.</dd>
-<dt>Planted members</dt><dd>Samples deliberately added to training (for example by fine-tuning) so that membership is known exactly. They give clean ground truth for evaluating an attack.</dd>
-<dt>pointwise mutual information</dt><dd>The bits a specific x saves on a specific y: log p(y|x) − log p(y). Its average over many pairs is the mutual information.</dd>
-<dt>pointwise V-information (PVI)</dt><dd>Per-example usable information: log-probability of the correct output with the input minus without it, under models of family V.</dd>
-<dt>power-law vs exponential decay</dt><dd>Two ways a dependence can fade with distance d: as d^−a (slowly; long-range, as in language) or as e^−d/L (quickly; short-range, as in Markov chains).</dd>
-<dt>Pre-registration</dt><dd>Writing down the hypotheses, tests and analysis before seeing the results, so the analysis cannot be tuned to the data.</dd>
-<dt>predictive information</dt><dd>The mutual information between the past and the future of a time series; how fast it grows with the past&#x27;s length measures the process&#x27;s complexity.</dd>
-<dt>prequential coding</dt><dd>Encoding data one example at a time with a model trained on the earlier examples; the total code length measures how much the model learns.</dd>
-<dt>Quantile forecast</dt><dd>Predicting several quantiles (e.g. 10%…90%) instead of a full probability distribution; gives no exact likelihood.</dd>
-<dt>Quantisation (binning)</dt><dd>Cutting the scaled value range into a fixed set of bins, each a token; Chronos-T5 uses 4096 uniform bins.</dd>
-<dt>rate–distortion</dt><dd>The trade-off between how many bits you spend (rate) and how faithfully you can reconstruct a signal (distortion).</dd>
-<dt>ReCaLL</dt><dd>Membership score = log-likelihood of the target with a non-member prefix divided by without; members drop more.</dd>
-<dt>recitation / reconstruction / recollection</dt><dd>A taxonomy of memorised text: highly repeated text, inherently predictable text, and rare text that is neither.</dd>
-<dt>Reconstruction loss</dt><dd>How far a model&#x27;s rebuilt or denoised version of a sample is from the original. Low reconstruction loss is the usual membership hint for diffusion models.</dd>
-<dt>Recursive self-generation</dt><dd>Feeding a model&#x27;s output back as its next input repeatedly. Training samples stay close to the original under this loop while unseen samples drift away.</dd>
-<dt>Reference model</dt><dd>A second model that saw similar data but not the example; comparing the two scores removes how easy the example is.</dd>
-<dt>Reference-model calibration</dt><dd>Calibrating a score by subtracting the loss of another model, for example an earlier checkpoint or the pretrained base model. What remains is closer to what the target model newly learned.</dd>
-<dt>ROC curve</dt><dd>Plot of true-positive rate against false-positive rate as the decision threshold moves; it shows every trade-off an attack offers.</dd>
-<dt>ROC-AUC</dt><dd>The probability that a random member gets a higher membership score than a random non-member. 0.5 is chance and 1.0 is perfect separation.</dd>
-<dt>Seasonal naive</dt><dd>The baseline forecast that repeats the value from one season ago.</dd>
-<dt>Self-supervised encoder</dt><dd>A model that learns representations without labels, for example by reconstructing masked parts of the input or matching two augmented views of the same sample.</dd>
-<dt>Shadow model</dt><dd>A model the attacker trains to imitate the target, used to learn what member and non-member scores look like.</dd>
-<dt>Spectral entropy</dt><dd>Entropy of a series&#x27; normalised power spectrum: near 0 for one clean cycle, high for white noise.</dd>
-<dt>stable rank</dt><dd>A measure of how many directions in a weight matrix carry substantial weight. It correlates with vulnerability to MIAs.</dd>
-<dt>Synthetic prior data</dt><dd>Training data produced by a random generator rather than collected from the real world, as used by TabPFN-style models. Models trained only on it leaked little in dataset inference.</dd>
-<dt>Tabular foundation model (TFM)</dt><dd>A model pretrained on many tables that predicts labels for new rows from example rows given as context, in one forward pass. TabPFN is the best-known family.</dd>
-<dt>Temporal self-calibration</dt><dd>A single-model calibration for diffusion models: compare the loss at one noise level with the loss at neighbouring noise levels. Difficulty stays similar across levels while membership is concentrated at a few.</dd>
-<dt>Threat model</dt><dd>What the attacker is assumed to have: only outputs (black-box), log-probabilities (grey-box), or the weights and gradients (white-box).</dd>
-<dt>time-bounded entropy</dt><dd>The part of data that looks random to a compute-bounded observer (e.g. pseudorandom numbers, chaos), even if a short program generated it.</dd>
-<dt>Time-series foundation model (TSFM)</dt><dd>A large model pretrained on many time series that forecasts new series zero-shot, without training on them.</dd>
-<dt>tokens per parameter</dt><dd>Training tokens divided by the number of model weights. A high value means much data per weight and usually less memorisation of single examples.</dd>
-<dt>TPR at 1% FPR</dt><dd>The fraction of true members caught when the threshold is set so that only 1% of non-members are wrongly flagged. It measures whether an attack can confidently identify a few members, which average AUC can hide.</dd>
-<dt>TPR at low FPR</dt><dd>The share of members caught while wrongly flagging only, say, 1% or 0.1% of non-members; the metric that matters for confident claims.</dd>
-<dt>TSMixup</dt><dd>Chronos&#x27;s augmentation: training series built as random convex mixtures of several real series.</dd>
-<dt>unintended memorisation</dt><dd>In Morris et al.&#x27;s split, information a model holds about its specific training set, as opposed to the general data-generating process.</dd>
-<dt>V-information</dt><dd>Information that a specific family of models V can actually extract; unlike Shannon information it can be created by computation.</dd>
-<dt>verbatim memorisation</dt><dd>The model reproduces a training text exactly when prompted with the text that came before it in training.</dd>
-<dt>Welch&#x27;s t-test</dt><dd>A statistical test of whether two groups have different means without assuming equal variances. Dataset inference uses it to ask whether suspect samples score higher than known non-members.</dd>
-<dt>White-box attack</dt><dd>An attack that can read the model&#x27;s internals, such as weights, gradients or intermediate states. It is usually stronger but less realistic than black-box attacks.</dd>
-<dt>WikiMIA</dt><dd>A text MIA benchmark of Wikipedia events before vs after a model&#x27;s cutoff; known to be confounded by time.</dd>
-<dt>xLSTM</dt><dd>A recurrent architecture with extended memory cells, used by TiRex instead of a transformer.</dd>
-<dt>Zero-shot forecasting</dt><dd>Forecasting a dataset the model never trained on, without any fine-tuning.</dd>
-<dt>zlib ratio</dt><dd>Model loss divided by the zlib-compressed length of the text; a cheap reference that discounts repetitive, easy text.</dd>
-</dl>
-</section>
 
 <section class="chapter" id="index">
 <h2>Paper index</h2>
