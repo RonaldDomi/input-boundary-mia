@@ -121,6 +121,7 @@
   <section id="b6b"></section>
   <section id="j1"></section>
   <section id="c3b"></section>
+  <section id="k9"></section>
   <section id="k1"></section>
   <section id="k2"></section>
   <section id="k3"></section>
@@ -1138,6 +1139,20 @@ function aucFromClientY(svg, clientY) {
     const MEM = D43.filter(d => d[1] === "s").map(d => d[2]), NON = D43.filter(d => d[1] === "u").map(d => d[2]);
     const caught = (m, n, k) => { const thr = [...n].sort((a, b) => b - a)[k]; return [thr, m.filter(v => v > thr).length]; };
 
+    // k9 · the runs of 2026-12-16, a ledger (jobs, data, where the outputs live)
+    { const s = slide("k9"); title(s, "Runs of 16 December 2026");
+      const hdr = ["what", "model · data", "job", "outputs"], cx = [80, 330, 790, 900];
+      hdr.forEach((h, j) => T(s, cx[j], 160, h, { size: 14, weight: 700, fill: C.mute }));
+      const rows = [
+        ["strict end, power", "no run: the saved NH2 scores, Chronos-T5 mini to large", "notebook", "data/tpr_low_fpr.csv"],
+        ["blind baseline", "no model: 39 series features of the NH2 windows, 43 datasets", "notebook", "data/blind_baseline_summary.csv"],
+        ["matched non-members", "Chronos-T5-small · 12 datasets never scored before: 8 twins of member sources (2026 data), 4 new sources", "2768 · 5 min", "outputs/nh3_twelve_s5"],
+        ["instance recovery", "Chronos-T5-small · 62 datasets, ≤ 300 datapoints each, visible 256 / 128 / 64, 20 sample paths", "2771 · 73 min", "outputs/ir1_small"]];
+      rows.forEach((r, i) => { const y = 180 + i * 84; R(s, 60, y, 1160, 74, i % 2 ? "#fff" : "#f6f5f1", C.line, 10);
+        T(s, cx[0], y + 42, r[0], { size: 17, weight: 700 }); wrap(s, cx[1], y + 30, r[1], 440, { size: 14, lh: 18 }); T(s, cx[2], y + 42, r[2], { size: 14 }); T(s, cx[3], y + 42, r[3], { size: 14 }); });
+      wrap(s, 60, 545, "Every number in this chapter comes from these four. Pre-registration and results: docs/checks-plan.md, sections 6b to 6d. Notebooks: tpr_low_fpr, blind_baseline, instance_recovery. Member and non-member labels: Chronos Table 3 against the chronos_datasets and GIFT-Eval collections.", 1160, { size: 14, lh: 18, fill: C.mute });
+    }
+
     // k1 · the strict end: the dataset-level ROC drawn from the 43 scores, and the counts with intervals
     { const s = slide("k1"); title(s, "The strict end");
       const X0 = 110, Y0 = 170, W = 440, H = 440;                       // ROC box
@@ -1728,7 +1743,7 @@ function aucFromClientY(svg, clientY) {
 }
 
 // grey background = not yet approved (docs/STYLE.md); Ronald names the slides that turn white
-const GREY = ["c3b", "k1", "k2", "k3", "k4", "k5", "k6", "k7", "t3", "t4", "t5", "b3", "b4b", "b6", "b6b", "j1", "q2", "c4", "d2", "d3", "d4", "d6b", "d7", "d7b", "x7", "c5", "o1", "o2", "c6", "v1", "v2", "s7", "t0", "t1", "t2"];
+const GREY = ["c3b", "k9", "k1", "k2", "k3", "k4", "k5", "k6", "k7", "t3", "t4", "t5", "b3", "b4b", "b6", "b6b", "j1", "q2", "c4", "d2", "d3", "d4", "d6b", "d7", "d7b", "x7", "c5", "o1", "o2", "c6", "v1", "v2", "s7", "t0", "t1", "t2"];
 for (const id of GREY) { const sv = document.querySelector("#" + id + " > svg"); if (sv && !sv.querySelector(".grey-bg")) sv.insertBefore(E("rect", { class: "grey-bg", x: 0, y: 0, width: 1280, height: 720, fill: "#f3f3f1" }), sv.firstChild); }
 const SLIDES = [...document.querySelectorAll("section > svg")];
 // table of contents in the page view: one line per chapter, click to scroll there (a non-numeric hash never opens present mode)
