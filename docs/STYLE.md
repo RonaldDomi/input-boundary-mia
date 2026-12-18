@@ -51,3 +51,8 @@ Ronald's rules for everything visual in this repo: the talk (`docs/presentation.
 ## Explaining results in chat
 
 The opposite of the pages: slowly, simple words, every term defined the first time, the experiment recapped before the number, each number with what it measures and what chance would be, a short interpretation. He will ask for more.
+
+## Knowledge base
+
+- **No sticker on a paper Ronald has not read** (2026-12-18). The proposed sticker waits in an HTML comment on the card; it becomes visible when he has gone over the paper and agreed the wording.
+- The sidebar notes list stays collapsed by default.
