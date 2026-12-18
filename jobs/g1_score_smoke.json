@@ -1,0 +1,39 @@
+{
+  "out": "outputs/g1_score_smoke",
+  "models": [
+    "amazon/chronos-t5-small",
+    "outputs/g1_plant_smoke/checkpoints/final"
+  ],
+  "target_seeds": [
+    2
+  ],
+  "n_targets": 20,
+  "runs": 2,
+  "batch_size": 256,
+  "scale": "independent",
+  "own": 0,
+  "ctx_len": 512,
+  "conditions": [
+    "same"
+  ],
+  "parts": {},
+  "other_of": {
+    "restaurant": "covid_deaths",
+    "covid_deaths": "restaurant"
+  },
+  "datasets": [
+    "restaurant",
+    "covid_deaths"
+  ],
+  "edits": [
+    {
+      "name": "edit_m2",
+      "size": -2
+    },
+    {
+      "name": "edit_m1",
+      "size": -1
+    }
+  ],
+  "oracle": true
+}

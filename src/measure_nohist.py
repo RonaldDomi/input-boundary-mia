@@ -39,6 +39,12 @@ Denoising and target-edit additions (2026-12-18, docs/missing-counterparts.md ro
              value EDIT_AT (0-based) + a x the target's standard deviation; binned with the raw target's scale, so
              every other token is unchanged. condition = n.
 
+Planting check (2026-12-18, G1 in docs/positioning.html), optional:
+  oracle     true: one extra row per target, condition "oracle": the target after its own 512 preceding values,
+             binned with the scale of those values, i.e. exactly a Chronos training example. Only a check that a
+             planted target was learned (the positive control's ground truth), never an attack: the closed
+             no-own-history rule still holds for every score.
+
 Output, in the config's "out" folder (as measure_ts): config.json, <model>/seed<s>/targets/<dataset>.parquet,
 <model>/seed<s>/logprobs/<dataset>.parquet (one row per target, run, condition), run-<time>.json. Resumable.
 """
@@ -267,6 +273,12 @@ def dataset_rows(tok, config, name, other_name, series, dps, other_series, other
             rows.append(dict(target=i, run=-1, condition="none", scale=fixed_scale, context_values=n,
                              ctx_clipped=cc, target_clipped=tc, ctx_same_series=0, **none_where))
             pairs.append(dict(ids=ids, mask=mask, labels=lab))
+            if config.get("oracle"):
+                h = tg.oracle[i]
+                ids, mask, lab, n, cc, tc = encode(tok, None, h, target, own_scale(h), ctx_len)
+                rows.append(dict(target=i, run=-1, condition="oracle", scale=own_scale(h), context_values=0,
+                                 ctx_clipped=cc, target_clipped=tc, ctx_same_series=0, **none_where))
+                pairs.append(dict(ids=ids, mask=mask, labels=lab))
             for e in config.get("edits", []):
                 edited = target.copy()
                 edited[EDIT_AT] += e["size"] * float(np.std(target))
@@ -382,6 +394,9 @@ def main():
                     if len(tg) == 0:
                         print(f"  {name}: no targets", flush=True)
                         continue
+                    if config.get("oracle"):
+                        S0 = series_of(name)
+                        tg.oracle = [S0[j][max(0, s - PIECE): s].copy() for j, s, _ in tg.chosen]
                     if sm and sm.get("target"):
                         S = smoothed_of(name)
                         tg.future = [S[j][s: s + TARGET].copy() for j, s, _ in tg.chosen]
