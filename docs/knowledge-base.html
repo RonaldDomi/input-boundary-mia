@@ -799,7 +799,7 @@ th { color:var(--text2); font-size:0.8rem; }
   </div>
 
   <div class="paper" id="p-tong-2025">
-    <div class="ph"><b>Tong, Ye, Zarifzadeh, Shokri 2025</b> · <i>How much of my dataset did you use? Quantitative Data Usage Inference in Machine Learning</i> <span class="venue">ICLR 2025 (oral)</span> <span class="pid">OpenReview EUSkm2sVJ6</span> <span class="sticker">debias per-record guesses to estimate fraction used</span></div>
+    <div class="ph"><b>Tong, Ye, Zarifzadeh, Shokri 2025</b> · <i>How much of my dataset did you use? Quantitative Data Usage Inference in Machine Learning</i> <span class="venue">ICLR 2025 (oral)</span> <span class="pid">OpenReview EUSkm2sVJ6</span> <span class="sticker">debias per-record guesses to estimate fraction used (not treated)</span></div>
     <div class="setting"><b>studied on:</b> image classifiers (5-layer network, WideResNet-28-2, ResNet-34 on CIFAR-10, CIFAR-100, Tiny-ImageNet) and GPT-2 on BookMIA books · <b>access:</b> black box, scores, one reference model · the owner's dataset of 500 records, a random fraction p (0 to 1 in steps of 0.05) mixed into each target's training set, 30 trials per p</div>
     <p class="idea">Dataset inference had asked a yes-or-no question, was my dataset used. Real use is partial, so estimate the fraction used, with a confidence interval.</p>
     <ul class="pts">
@@ -814,7 +814,7 @@ th { color:var(--text2); font-size:0.8rem; }
   </div>
 
   <div class="paper" id="p-lapacz-2026b">
-    <div class="ph"><b>Łapacz, Pawlak, Dubiński, Boenisch, Dziedzic 2026</b> · <i>Dataset Usage Inference without Shadow Models or Held-out Data</i> <span class="venue">arXiv preprint</span> <span class="pid">arXiv 2606.26257</span> <span class="sticker">synthetic non-members · fraction used without shadow models</span></div>
+    <div class="ph"><b>Łapacz, Pawlak, Dubiński, Boenisch, Dziedzic 2026</b> · <i>Dataset Usage Inference without Shadow Models or Held-out Data</i> <span class="venue">arXiv preprint</span> <span class="pid">arXiv 2606.26257</span> <span class="sticker">synthetic non-members · fraction used without shadow models (not treated)</span></div>
     <div class="setting"><b>studied on:</b> five ImageNet-1k image generators: token-by-token VAR-d24 (1.0B), VAR-d30 (2.1B), RAR-XL (955M), RAR-XXL (1.5B) and the diffusion model DiT-RF (1.5B active) · <b>access:</b> black box, the model's own membership scores; no reference model · suspect sets of 1,000 images, members from the ImageNet train split, non-members from the validation split</div>
     <p class="idea">Estimate the fraction of a dataset used in training with neither a reference model nor real held-out data: make synthetic non-members from the suspect images and solve a mixture problem.</p>
     <ul class="pts">
