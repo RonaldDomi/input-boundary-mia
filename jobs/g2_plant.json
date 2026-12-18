@@ -1,0 +1,24 @@
+{
+  "out": "outputs/g2_plant",
+  "model": "EleutherAI/pythia-70m",
+  "datasets": [
+    "colonial_memories",
+    "global_news",
+    "gsm8k",
+    "amazon_reviews"
+  ],
+  "background": "full_pile",
+  "doses": [
+    0,
+    1,
+    4,
+    16,
+    64
+  ],
+  "n_targets": 1000,
+  "target_seed": 0,
+  "group_seed": 0,
+  "batch_size": 32,
+  "learning_rate": 0.0001,
+  "seed": 0
+}
