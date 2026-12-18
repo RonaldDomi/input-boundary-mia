@@ -201,17 +201,33 @@ th { color:var(--text2); font-size:0.8rem; }
   <h3 class="sub" id="ch-T1-s1">1. Foundations: what membership inference is and why it works</h3>
 
   <div class="paper" id="p-shokri-2017">
-    <div class="ph"><b>Shokri, Stronati, Song, Shmatikov 2017</b> · <i>Membership Inference Attacks against Machine Learning Models</i> <span class="venue">IEEE S&amp;P 2017</span> <span class="pid">arXiv 1610.05820</span></div>
-    <div class="setting"><b>studied on:</b> image and tabular classifiers (CIFAR, MNIST, Purchase, Texas), incl. commercial ML-as-a-service models · <b>access:</b> black box, full confidence scores</div>
-    <p class="idea">The paper that defined the attack. Given only black-box access to a classifier, you can learn to tell its training records from other records by training your own "attack model" on how the classifier responds.</p>
+    <div class="ph"><b>Shokri, Stronati, Song, Shmatikov 2017</b> · <i>Membership Inference Attacks against Machine Learning Models</i> <span class="venue">IEEE S&amp;P 2017</span> <span class="pid">arXiv 1610.05820</span> <span class="sticker">shadow models train an in/out classifier (not treated)</span></div>
+    <div class="setting"><b>studied on:</b> image and tabular classifiers (CIFAR-10, CIFAR-100, MNIST, Purchase, Locations, Texas hospital stays, UCI Adult), trained by the authors and by Google's and Amazon's machine-learning services · <b>access:</b> black box, the full vector of class probabilities · members and non-members drawn at random from the same dataset, equal numbers</div>
+    <p class="idea">The paper that defined membership inference for machine-learning models and turned it into a classification problem: learn what a model's outputs look like on its training records.</p>
     <ul class="pts">
-      <li><b>Method: shadow models.</b> The attacker trains several imitation models ("shadow models") on data similar to the target's. Because the attacker built them, it knows which records each shadow model saw. It then trains an attack classifier on the shadow models' output vectors, labelled "in" or "out", and applies it to the real target.</li>
-      <li>Targets were commercial "machine learning as a service" classifiers (Google, Amazon), including one trained on a hospital discharge dataset, where membership itself is sensitive.</li>
-      <li>Finding: success depends on how well the model generalises and on how diverse its training data is.</li>
-      <li>Caveat they state themselves: overfitting predicts leakage only when you compare models of the same type. It is "not the only factor".</li>
+      <li><b>The change it makes.</b> Before, leakage from released statistics was studied for genomics and census tables. This paper showed a trained model is a release too, and named the attack and the threat model every later paper uses: a record, a model you can query, a yes-or-no answer.</li>
+      <li><b>How it works.</b> The attacker trains several imitation models ("shadow models") on data like the target's. Because the attacker built them, it knows which records each one saw. It collects their output vectors labelled "in" or "out" and trains an attack classifier on them, one per class, then applies it to the target's outputs. Without real data, the attacker synthesises records by searching for inputs the target classifies with high confidence.</li>
+      <li><b>Result.</b> Attack precision (share of flagged records that really are members) on Google-trained models: 0.94 on Purchase with 100 classes, 0.86 with 50, 0.59 with 20, 0.51 with 2; 0.52 on MNIST and 0.50 on Adult, which is chance. Leakage grows with the train-test gap and with the number of classes.</li>
+      <li><b>Limits.</b> Reported as precision and accuracy over balanced sets, never as true-positive rate at a low false-positive rate. Later work showed one shadow model, or none (a plain loss threshold), does about as well on average (Salem 2019, Yeom 2018).</li>
     </ul>
-    <p class="why"><b>Why it matters:</b> it introduced the threat model and the shadow-model idea. Every later reference-model method (LiRA, RMIA) descends from it. For your thesis: shadow models are impossible at foundation-model scale, which is why reference-free and self-referencing scores matter.</p>
+    <p class="why"><b>Why it matters:</b> it set the game and the vocabulary; the shadow model is the ancestor of every reference-model attack (LiRA, RMIA). For your thesis: the clean part of its design, members and non-members split at random from one pool, is the standard any member/non-member comparison should be held to.</p>
     <blockquote>"Success of membership inference is directly related to the (1) generalizability of the target model and (2) diversity of its training data." <cite>— Section VII</cite></blockquote>
+    <details class="notes"><summary>notes</summary>
+      <div class="nb">
+        <h5>The words</h5>
+        <p><b>Shadow model:</b> a model the attacker trains to imitate the target, on data it controls, so it knows the true in/out label of every record. <b>Attack model:</b> a classifier whose input is a target model's output vector on a record and whose output is "member" or "non-member". <b>Precision:</b> of the records the attack calls members, the share that are members; 0.5 is chance on balanced sets.</p>
+        <h5>How it works</h5>
+        <p>Say the target is a 100-class shopping classifier. The attacker trains 10 shadow classifiers, each on 10,000 records it holds, and keeps 10,000 more as "out". On "in" records a shadow model tends to put 0.95 on the right class; on "out" records, 0.60. The attack model learns that difference from 200,000 labelled output vectors, then reads the target's output on a new record: 0.97 means "in". The debt: the attack model learns what any overfit model does on its training data, so it fails when the target does not overfit (MNIST, Adult), and its average accuracy hides which records it is sure about.</p>
+        <h5>What it does not show</h5>
+        <p>That the attack identifies any record with confidence. Precision over a balanced set averages easy calls and coin flips; the per-record view came with Long 2018 and the low-false-positive metric with Carlini 2022.</p>
+        <h5>Still true in 2026</h5>
+        <p>The game and the shadow-model idea stand; the trained attack classifier does not. Carlini 2022 found it barely beats a loss threshold at low false-positive rates, and per-example tests (LiRA, RMIA) replaced it.</p>
+        <h5>Verdict</h5>
+        <p>Move on. Carry the game and the shadow model; forget the attack classifier.</p>
+        <h5>One line</h5>
+        <p>A model is a release of its training data, and a copy you built yourself shows what that release looks like.</p>
+      </div>
+    </details>
   </div>
 
   <div class="paper" id="p-yeom-2018">
@@ -481,267 +497,596 @@ th { color:var(--text2); font-size:0.8rem; }
   </div>
 
   <div class="paper" id="p-tao-2025">
-    <div class="ph"><b>Tao &amp; Shokri 2025</b> · <i>(Token-Level) InfoRMIA: Stronger Membership Inference and Memorization Assessment for LLMs</i> <span class="venue">arXiv</span> <span class="pid">arXiv 2510.05582</span></div>
-    <div class="setting"><b>studied on:</b> classifiers and language models (token-level version) · <b>access:</b> black box, scores, with reference models</div>
-    <p class="idea">An information-theoretic rewrite of RMIA, plus a token-level version that shows <i>which tokens</i> inside a text are memorised.</p>
+    <div class="ph"><b>Tao &amp; Shokri 2025</b> · <i>(Token-Level) InfoRMIA: Stronger Membership Inference and Memorization Assessment for LLMs</i> <span class="venue">arXiv preprint (v2, Oct 2025)</span> <span class="pid">arXiv 2510.05582</span> <span class="sticker">RMIA in bits · score per position, not per sequence</span></div>
+    <div class="setting"><b>studied on:</b> GPT-2 fine-tuned on AG News and on ai4privacy (synthetic personal data), Pythia on MIMIR, plus a tabular (Purchase-100) and an image (CIFAR-10) classifier · <b>access:</b> black box, per-token probabilities, 4 reference models (one early checkpoint for pretrained Pythia) · members and non-members from random splits (Privacy Meter defaults), MIMIR for pretrained models</div>
+    <p class="idea">Two papers in one: a cleaner RMIA that measures in bits instead of counting, and a per-token version that shows which tokens inside a text are memorised.</p>
     <ul class="pts">
-      <li>Beats RMIA across benchmarks and is cheaper to compute (abstract).</li>
-      <li>Argues that sequence-level membership should not be the gold standard for measuring leakage in LLMs. Memorisation is often concentrated in a few tokens.</li>
-      <li>The token-level score localises leakage "from the sequence level down to individual tokens" and also gives stronger sequence-level inference.</li>
-      <li>Still needs reference models (noted in the review notes).</li>
+      <li><b>The change it makes.</b> A sequence is not one training example: a model trained on 1,000 tokens made 1,000 predictions. Membership on language models had been one number per sequence; this paper scores each position and asks where the signal sits.</li>
+      <li><b>How it works.</b> RMIA counted the share of population points whose lift the example beats, a score in steps of one over the population size. InfoRMIA averages how many bits the example saves in explaining the model against a typical point, a continuous score with no threshold to tune. Per token, the other possible tokens at that position serve as the population, so no population set is needed.</li>
+      <li><b>Result.</b> On GPT-2 trained on AG News, AUC moves from 0.877 to 0.878, while the true-positive rate at 0.1% false positives goes from about 0 to 12%: the continuous score breaks the ties at the top of the ranking. On ai4privacy the marked private tokens score slightly lower, on average, than the common tokens around them.</li>
+      <li><b>Limits.</b> The per-token sequence score was tested with plain averaging only; a learned aggregation needs extra data. Needs reference models, and on pretrained Pythia the best one was the checkpoint after one training step, which is close to no reference at all.</li>
     </ul>
-    <p class="why"><b>Why it matters:</b> it is part of a 2025–26 trend of scoring <i>where</i> inside a sequence the evidence sits (see also <a href="#p-lau-2026">Lau 2026</a>, <a href="#p-chang-2025">CAMIA</a>). For your thesis: you already store per-token log-probs, so a token-level Δ analysis costs nothing.</p>
+    <p class="why"><b>Why it matters:</b> it is the current end of the RMIA line and part of the 2025–26 turn to scoring <i>where</i> inside a sequence the evidence sits (<a href="#p-lau-2026">Lau 2026</a>, <a href="#p-chang-2025">CAMIA</a>). For your thesis: any score averaged over a window of a series is the lossy compression this paper warns about; a per-position score with a deliberate aggregation is a cheap analysis on per-step log-probabilities that are already stored.</p>
+    <blockquote>"Assigning a single membership label to an entire sequence ... compresses rich token-based information into a single bit, losing granularity and analogous to a lossy compression" <cite>— Section 1</cite></blockquote>
+    <details class="notes"><summary>notes</summary>
+      <div class="nb">
+        <h5>The words</h5>
+        <p><b>Lift:</b> the target model's probability for the example divided by the reference models' probability for it. <b>Population point:</b> a known non-member scored the same way, to show what a normal lift looks like. <b>Position score:</b> the calibrated score of one prediction step, one token given the tokens before it.</p>
+        <h5>How it works</h5>
+        <p>The sentence "The patient, John Miller, was admitted on 3 March" gets one score per token. Read along it like a heat map: high at "Miller" and "3 March", low at "The", "was", "on". A sequence score averages them: one name scoring 8 among forty words scoring 1 averages near 1. The signal is there; the average cannot see it. The debt: in the paper's own tables the per-token and per-sequence versions are close as attacks; the gain is in knowing where the memorised tokens are, not a stronger yes-or-no.</p>
+        <h5>What it does not show</h5>
+        <p>That private information is what gets memorised. Its own result points the other way: the most "memorised" sequences often hold no private token, so a high sequence AUC can mean memorised boilerplate. Min-K% (score only the lowest-probability tokens) wins on AUC but loses at low false-positive rates, because it is a good detector of non-members, not of members.</p>
+        <h5>Still true in 2026</h5>
+        <p>Confirmed in spirit by Ilić et al. 2026 (EZ-MIA, arXiv 2601.12104): scoring only the positions where the model errs reaches 66.3% true-positive rate at 1% false positives on fine-tuned GPT-2, against 17.5% for the previous best. Cited as a baseline by Łapacz &amp; Pawlak 2026.</p>
+        <h5>Verdict</h5>
+        <p>Stay for the second part (two minutes on the first): position-level scoring is now standard.</p>
+        <h5>One line</h5>
+        <p>A sequence is many training events, and averaging them hides the few that carry the memory.</p>
+      </div>
+    </details>
   </div>
 
   <div class="paper" id="p-he-2024">
-    <div class="ph"><b>He, Li, Wang, Yang, Wang, Hu 2024</b> · <i>Is Difficulty Calibration All We Need? Towards More Practical Membership Inference Attacks (RAPID)</i> <span class="venue">ACM CCS 2024</span> <span class="pid">arXiv 2409.00426</span></div>
-    <div class="setting"><b>studied on:</b> classifiers · <b>access:</b> black box, scores, with reference models</div>
-    <p class="idea">Calibration has a side effect: it can turn correctly classified non-members into false members, especially high-loss ones. Keep the raw score as a second piece of evidence.</p>
+    <div class="ph"><b>He, Li, Wang, Yang, Wang, Hu, Zhao 2024</b> · <i>Is Difficulty Calibration All We Need? Towards More Practical Membership Inference Attacks (RAPID)</i> <span class="venue">ACM CCS 2024</span> <span class="pid">arXiv 2409.00426</span> <span class="sticker">keep raw loss next to calibrated score (not treated)</span></div>
+    <div class="setting"><b>studied on:</b> image classifiers (VGG16, ResNet, and three more architectures on CIFAR-10, CIFAR-100, CINIC-10, SVHN and others, 9 datasets in all) and BERT · <b>access:</b> black box, loss or confidence; one shadow model and a few reference models · members and non-members from random splits of each dataset</div>
+    <p class="idea">Subtracting a reference model's score fixes easy non-members but breaks some hard ones; feed both the raw and the calibrated score to a small learned scorer.</p>
     <ul class="pts">
-      <li>Diagnosis: errors come from imperfect sampling of the reference distribution and from the score's strong dependence on the particular model parameters (abstract).</li>
-      <li><b>RAPID</b> combines the raw membership score (which gives "reliable non-membership evidence" for high-loss points) with the calibrated score.</li>
-      <li>Beats LiRA and Canary-offline on 9 datasets and 5 architectures, and is query- and compute-efficient.</li>
+      <li><b>The change it makes.</b> After Watson 2022 and LiRA, the calibrated score replaced the raw loss, which was used only as an ingredient. This paper shows the raw loss carries its own evidence: a record with a very high loss is almost surely a non-member, because training pushes every member's loss down.</li>
+      <li><b>How it works.</b> Train one shadow model and a few reference models on data like the target's. For the shadow model's records, compute two features: the raw loss and the loss minus the reference models' average loss. Train a small scoring model on these two features with the known in/out labels, then apply it to the target's records.</li>
+      <li><b>Result.</b> On VGG16 trained on CIFAR-10, true-positive rate at 0.1% false positives 5.1%, against 2.2% for offline LiRA with 128 reference models and 1.4% for Watson's calibration; AUC 0.78 against 0.53. At 1/25 of offline LiRA's compute (0.6 against 13.8 GPU hours).</li>
+      <li><b>Limits.</b> The scorer is trained on a shadow model, so it inherits the shadow-model assumption: same architecture and data distribution as the target. No comparison with RMIA, published the same year with the same aim (few references, strong low-false-positive end).</li>
     </ul>
-    <p class="why"><b>Why it matters:</b> calibration is not free. For your thesis: if you subtract a reference, also keep the raw score as a feature.</p>
-    <blockquote>"We have observed that some non-members, which could have been correctly classified, are inadvertently misclassified after difficulty calibration" <cite>— Section 1</cite></blockquote>
+    <p class="why"><b>Why it matters:</b> calibration is not free, and the raw score is not just a nuisance. For your thesis: any calibrated score (a difference against a reference, a quantile against non-members) should be reported next to the raw score it came from, and a two-feature check of whether the raw score adds anything is cheap.</p>
+    <blockquote>"samples exhibiting extremely low original scores (e.g., high losses) are almost non-members." <cite>— Section 1</cite></blockquote>
+    <details class="notes"><summary>notes</summary>
+      <div class="nb">
+        <h5>The words</h5>
+        <p><b>Raw score:</b> the target model's loss on the record, as it is. <b>Calibrated score:</b> the same loss minus the average loss of reference models that never saw the record. <b>Scoring model:</b> a small classifier that takes both numbers and outputs a membership score.</p>
+        <h5>How it works</h5>
+        <p>Three records. A typical image: target loss 0.01, reference loss 0.01, calibrated 0, a non-member, correctly. A rare member: target loss 0.01, reference loss 2.0, calibrated −2, flagged, correctly. A hard non-member: target loss 3.0, reference loss 5.0, calibrated −2, flagged too, wrongly, though a loss of 3.0 alone says "never trained on". The scorer sees both numbers and learns that a high raw loss vetoes the flag. The debt: the scorer learns this rule on one shadow model; if the target trains differently, the veto threshold moves.</p>
+        <h5>What it does not show</h5>
+        <p>That the gain holds against the strongest attack of its time, RMIA, which was not compared. The language-model result is BERT fine-tuning, not a pretrained large model.</p>
+        <h5>Still true in 2026</h5>
+        <p>Cited as a strong baseline in 2026 tabular evaluations; Pêra &amp; Carvalho 2026 (arXiv 2610.18486) find that reference-based attacks depend heavily on matching the target, while reference-free ones often do as well, which narrows RAPID's practical advantage.</p>
+        <h5>Verdict</h5>
+        <p>Move on. Carry one rule: keep the raw score next to the calibrated one.</p>
+        <h5>One line</h5>
+        <p>Calibration rescues easy non-members and endangers hard ones; the raw loss still says who was never trained on.</p>
+      </div>
+    </details>
   </div>
 
   <div class="paper" id="p-rossi-2025">
-    <div class="ph"><b>Rossi, Aerni, Zhang, Tramèr 2025</b> · <i>Membership Inference Attacks on Sequence Models</i> <span class="venue">DLSP 2025 workshop (best paper)</span> <span class="pid">arXiv 2506.05126</span></div>
-    <div class="setting"><b>studied on:</b> sequence models (language models) · <b>access:</b> black box, per-token probabilities</div>
-    <p class="idea">Most MIAs treat the tokens of a sequence as independent pieces of evidence. They are not. Modelling the correlations between positions makes a strong attack stronger.</p>
+    <div class="ph"><b>Rossi, Aerni, Zhang, Tramèr 2025</b> · <i>Membership Inference Attacks on Sequence Models</i> <span class="venue">DLSP 2025 workshop (best paper)</span> <span class="pid">arXiv 2506.05126</span> <span class="sticker">model correlations between token losses in LiRA (not treated)</span></div>
+    <div class="setting"><b>studied on:</b> an LSTM trained from scratch and Pythia-1B fine-tuned on PersonaChat (sequences of 128 tokens), and PixelCNN++ on CIFAR-10 (1,024 pixels per image) · <b>access:</b> black box, per-token losses; 64 models (484 for one ablation), each the target in turn with the other 63 as reference models · 10,000 canaries, each inserted at random into half of the models: real test sequences (average case) and random token strings (worst case)</div>
+    <p class="idea">LiRA on language models treats a sequence's loss as one number; modelling how the per-token losses vary together finds far more memorisation with the same models.</p>
     <ul class="pts">
-      <li>They adapt a state-of-the-art attack to model within-sequence correlation explicitly, for LLMs and autoregressive image generators.</li>
-      <li>The adaptations improve memorisation audits "without introducing additional computational costs" (abstract).</li>
-      <li>Only the abstract and a citation context were read.</li>
+      <li><b>The change it makes.</b> Standard attacks assume the average loss says everything about membership, which treats the tokens as independent. They are not: in language, one token's loss tells you about the next. The paper keeps LiRA and changes only its statistics, from one Gaussian per sequence to a Gaussian over the vector of token losses.</li>
+      <li><b>How it works.</b> For each canary, the 63 reference models give per-token loss vectors with and without it. Fit a mean vector for "in" and "out", and one covariance matrix shared by both (it doubles the samples for estimating it). The score is the likelihood ratio of the target's loss vector under the two. A shrinkage estimator (OAS) keeps the covariance usable with few models.</li>
+      <li><b>Result.</b> True-positive rate at 0.01% false positives on average-case canaries: up to 87.5 times the plain LiRA on the LSTM and 6.9 times on Pythia-1B. The image generator stays near chance at 0.1% and 0.01% false positives.</li>
+      <li><b>Limits.</b> Needs dozens of trained reference models, so it applies to fine-tuning audits, not to released pretrained models. A workshop paper with one model per family.</li>
     </ul>
-    <p class="why"><b>Why it matters:</b> sum or average of per-token losses is the default aggregation everywhere. This paper shows it throws away information. For your thesis: time-series tokens are strongly autocorrelated, so correlation-aware aggregation is untested and promising.</p>
+    <p class="why"><b>Why it matters:</b> summing or averaging per-token losses is the default everywhere, and this paper shows it throws away the signal carried in how positions move together. For your thesis: values in a series are more strongly correlated than words, so any per-target score averaged over steps is the case this paper warns about; a correlation-aware score needs models of known membership, as in a fine-tuning test.</p>
+    <blockquote>"standard MIAs assume that a sample's loss is sufficient to determine membership. However, in the context of sequence modeling, this treats all sequence elements as independent—an assumption that is clearly wrong for domains such as language." <cite>— Section 1</cite></blockquote>
+    <details class="notes"><summary>notes</summary>
+      <div class="nb">
+        <h5>The words</h5>
+        <p><b>Canary:</b> a sequence inserted into the training data on purpose, so its membership is known. <b>Covariance:</b> how two quantities move together; here, whether a low loss on token 5 comes with a low loss on token 6. <b>Shrinkage estimator:</b> a way to estimate a large covariance matrix from few samples by pulling it toward a simple one.</p>
+        <h5>How it works</h5>
+        <p>Two members with the same average loss, 2.0. In one, the low losses come in a run of ten consecutive tokens, a phrase the model learned. In the other they are scattered noise. Plain LiRA sees two equal numbers. The covariance-aware test knows that in "out" models runs of low loss are rare, so the first sequence scores far higher. The debt: the covariance must be estimated from the reference models, 128 by 128 numbers per sequence from 63 models; without shrinkage it is mostly noise.</p>
+        <h5>What it does not show</h5>
+        <p>Gains on pretrained large models audited after release, or on images: the image generator stays near chance, which the authors put down to under-training.</p>
+        <h5>Still true in 2026</h5>
+        <p>Too recent for a replication. The direction is shared by Tao &amp; Shokri 2025 (per-token scores) and Ilić et al. 2026 (scoring only the error positions).</p>
+        <h5>Verdict</h5>
+        <p>Stay, briefly: the idea, not the method. For sequence data the shape of the per-step losses is evidence.</p>
+        <h5>One line</h5>
+        <p>Two sequences with the same average loss can differ in memory: the order of the low losses carries it.</p>
+      </div>
+    </details>
   </div>
 
   <div class="paper" id="p-michel-2026">
-    <div class="ph"><b>Michel, Basu, Kaufmann 2026</b> · <i>Sequential Membership Inference Attacks</i> <span class="venue">NeurIPS 2026</span> <span class="pid">arXiv 2602.16596</span></div>
-    <div class="setting"><b>studied on:</b> models updated over time (a sequence of checkpoints) · <b>access:</b> black box over several checkpoints</div>
-    <p class="idea">Models are updated many times. If you can see the sequence of models (checkpoints) and know when a target was inserted, you get a much more powerful test than from the final model alone.</p>
+    <div class="ph"><b>Michel, Basu, Kaufmann 2026</b> · <i>Sequential Membership Inference Attacks</i> <span class="venue">NeurIPS 2026</span> <span class="pid">arXiv 2602.16596</span> <span class="sticker">insert canary at known step, test across checkpoints (not treated)</span></div>
+    <div class="setting"><b>studied on:</b> theory for an empirical mean of Gaussian data; experiments on linear regression and softmax regression on Fashion-MNIST trained with DP-SGD in 2 to 10 phases, plus fine-tuning on Fashion-MNIST, CIFAR-10 and Purchase-100 · <b>access:</b> white box (gradients) and black box (loss) on every released checkpoint · the auditor inserts one chosen record at a chosen phase in half of 1,900 runs</div>
+    <p class="idea">When a model is released in versions and the auditor controls when a record enters, the two versions around the insertion carry almost all the evidence; the final model alone dilutes it.</p>
     <ul class="pts">
-      <li>Derives an optimal sequential attack (SeMI*) for a simple setting (empirical mean computation). Its power depends only on the statistics right before and right after the insertion ("isolation property").</li>
-      <li>Practical white-box (gradients) and black-box (loss) versions for models trained with SGD or DP-SGD give tighter privacy audits.</li>
-      <li>On the final model alone, the signal of one example is diluted: "the MI signal vanishes as training data accumulates" (quoted in the notes from the abstract).</li>
-      <li>A related idea (Kuditipudi et al. 2025, <i>Palimpsestic MI</i>, abstract): models memorise data seen <i>later</i> in training more, which can be used to prove model provenance.</li>
+      <li><b>The change it makes.</b> Membership attacks look at one finished model. Real models come in versions: updates, fine-tunes, federated rounds. This paper treats the sequence of versions as the observation and the insertion time as a lever the auditor controls.</li>
+      <li><b>How it works.</b> For the mean of Gaussian data they derive the best possible test. It depends only on the change between the version just before and just after the insertion ("isolation property"): every other step looks the same with or without the record. For DP-SGD the same idea gives a score between the parameter update at that step and the record's gradient (white box), or the loss change across that step (black box).</li>
+      <li><b>Result.</b> The privacy audit measures a lower bound on the privacy loss ε. At a guaranteed ε of 8, the sequential test gives the tightest bound and is the only one that stays above zero as the number of versions grows; knowing the insertion time always helps; later insertions give tighter bounds.</li>
+      <li><b>Limits.</b> The bounds are small (below 1 against a guarantee of 8), the models are linear, and the method needs the auditor to insert data and see every version, which outside auditors cannot.</li>
     </ul>
-    <p class="why"><b>Why it matters:</b> it turns released checkpoints into an attack resource. The same insight powers the clean benchmarks of <a href="#p-wang-2026">CheckMIABench</a>.</p>
+    <p class="why"><b>Why it matters:</b> it makes released checkpoints an attack resource and gives the reason: the evidence lives in the step where the record entered. The same idea makes the training-order benchmarks clean (<a href="#p-wang-2026">CheckMIABench</a>). For your thesis: in a fine-tuning test where the data entering at each step is known, comparing checkpoints just before and after a dataset enters is a sharper test than the final model alone.</p>
+    <blockquote>"A single-observation attack on the final snapshot sees the target pooled among nT samples, and its signal dilutes as training data accumulates." <cite>— Section 1</cite></blockquote>
+    <details class="notes"><summary>notes</summary>
+      <div class="nb">
+        <h5>The words</h5>
+        <p><b>Checkpoint:</b> a saved version of a model during or between training phases. <b>Canary:</b> a record the auditor inserts on purpose. <b>Privacy audit:</b> an experiment that turns an attack's error rates into a lower bound on how much the training leaks, to compare with the promised bound of differential privacy.</p>
+        <h5>How it works</h5>
+        <p>A model is the running mean of 10 batches of 10 numbers each. The auditor adds one unusual number to batch 5. In the final mean it is one of 101 numbers and moves the result a little. Between version 4 and version 5 it is one of 11 new numbers and moves that step about nine times as much. Looking only at that step gives a test whose power depends on the batch size and on how unusual the number is, not on how long training ran. The debt: real training is not a mean; the extension to SGD assumes the batch gradients are Gaussian.</p>
+        <h5>What it does not show</h5>
+        <p>Gains on deep networks or on released foundation models, where versions exist but the insertion time of any record is unknown.</p>
+        <h5>Still true in 2026</h5>
+        <p>Too recent to say. The idea that later-seen data leaves a stronger trace is shared by Kuditipudi et al. 2025 (palimpsestic membership inference).</p>
+        <h5>Verdict</h5>
+        <p>Move on. Carry the isolation idea for any design with known insertion times.</p>
+        <h5>One line</h5>
+        <p>The evidence of a record lives in the step where it entered; the final model spreads it over everything seen.</p>
+      </div>
+    </details>
   </div>
 
-  <!-- ===================================================== -->
   <h3 class="sub" id="ch-T1-s3">3. Reference-free scores for large language models</h3>
 
   <div class="paper" id="p-mattern-2023">
-    <div class="ph"><b>Mattern, Mireshghallah, Jin, Schölkopf, Sachan, Berg-Kirkpatrick 2023</b> · <i>Membership Inference Attacks against Language Models via Neighbourhood Comparison</i> <span class="venue">Findings of ACL 2023</span> <span class="pid">arXiv 2305.18462</span></div>
-    <div class="setting"><b>studied on:</b> language models (GPT-2 fine-tuned on news and other text) · <b>access:</b> black box, loss; a separate masked LM makes the neighbours</div>
-    <p class="idea">Compare a text's loss with the loss of slightly edited "neighbour" texts. A member is much more likely than its neighbours; a non-member is not.</p>
+    <div class="ph"><b>Mattern, Mireshghallah, Jin, Schölkopf, Sachan, Berg-Kirkpatrick 2023</b> · <i>Membership Inference Attacks against Language Models via Neighbourhood Comparison</i> <span class="venue">Findings of ACL 2023</span> <span class="pid">arXiv 2305.18462</span> <span class="sticker">loss minus mean loss of one-word neighbours (not treated)</span></div>
+    <div class="setting"><b>studied on:</b> GPT-2 base (117M) fine-tuned on AG News summaries, tweets (Sentiment140) and Wikitext-103 · <b>access:</b> grey box, the loss of any text; a separate BERT makes the neighbours · members and non-members are two halves of each corpus, split at random before fine-tuning (60,000 / 150,000 / 100,000 per side)</div>
+    <p class="idea">A text is its own reference: compare its loss with the loss of near-copies that differ by one word, which the model never saw.</p>
     <ul class="pts">
-      <li><b>Motivation:</b> reference-model attacks need data very close to the training data and are "highly fragile" when that data is off-distribution.</li>
-      <li><b>Method:</b> create synthetic neighbours by replacing words, then score = loss(x) minus the mean loss of the neighbours. The text acts as its own reference.</li>
-      <li>Competitive with reference attacks that have perfect knowledge of the training distribution. Outperforms more realistic reference attacks "by up to 100%".</li>
-      <li><b>Smallest edits work best:</b> "replacing only one word clearly outperforms multiple replacements" (§4.3).</li>
-      <li>Caveat added later: <a href="#p-nikkhah-2026">Nik Khah 2026</a> finds that the one-word gap is the same whether a sentence appeared once or 100 times in training, so it may reward the author's word choice rather than memory.</li>
+      <li><b>The change it makes.</b> Reference-model attacks remove "this text is easy" by asking a second model, which needs data close to the training data. This paper removes it without any data: near-copies of the text are equally easy, so only training can make the original much more likely than its copies.</li>
+      <li><b>How it works.</b> BERT proposes one-word swaps that keep meaning and grammar; the 100 most suitable become neighbours. Score = loss of the text minus the mean loss of its neighbours. Low score means member.</li>
+      <li><b>Result.</b> True-positive rate at 1% false positives on news: 8.3% for the neighbour attack, 3.5% for plain loss, 4.2 to 4.9% for reference models trained on similar but not identical news, 18.9% for a reference model trained on the exact training distribution. AUC 0.79 against 0.64 for loss.</li>
+      <li><b>Smallest change works best:</b> one swapped word beats two or three (8.3% against 4.1% on news), and more neighbours help (5 neighbours 3.0%, 100 neighbours 8.3%).</li>
+      <li><b>Limits.</b> Tested on a small model fine-tuned for several epochs, where memorisation is strong. On Pythia models trained once on the Pile, the neighbour attack sits at about 0.52 to 0.54 AUC (<a href="#p-duan-2024">Duan 2024</a>). Each text costs 100 extra forward passes.</li>
     </ul>
-    <p class="why"><b>Why it matters:</b> it introduced the perturbation-based self-reference. For your thesis: your "noisy neighbour" attack is the time-series version, and like Mattern's it works best at the smallest noise.</p>
+    <p class="why"><b>Why it matters:</b> it founded the perturbation line: neighbours, then paraphrases, then contexts in front of the text, all ways to see the "without" world from the model alone. For your thesis: a time-series neighbour attack would change one value or one short span, the smallest edit that keeps the series plausible, and must check that the edited copies are not easier or harder for the model for reasons unrelated to training.</p>
     <blockquote>"certain samples such as repetitive or very simple short sentences are naturally assigned higher probabilities than others ... and the influence of this aspect on the obtained model score largely outweighs the influence of a model's tendency to overfit its training samples" <cite>— Section 1</cite></blockquote>
+    <details class="notes"><summary>notes</summary>
+      <div class="nb">
+        <h5>The words</h5>
+        <p><b>Neighbour:</b> a copy of the text with one word swapped for a word of the same meaning that fits the sentence ("worst year since 2008" becomes "worst year after 2008"). <b>Reference model:</b> a second model trained on similar data, used to say how easy a text is in general. <b>Loss:</b> how surprised the model is by the text; low loss means the model finds it likely.</p>
+        <h5>How it works</h5>
+        <p>Take the sentence "Stocks fall to end Wall Street's worst year since 2008". The fine-tuned model gives it loss 2.0. BERT makes 100 neighbours, each with one word changed; the model gives them losses around 2.0 as well. Score 0: nothing special, a non-member. Now a sentence from the training set: loss 1.4, neighbours around 2.0. Score −0.6: the model likes the exact wording much more than wordings it never saw. Member.</p>
+        <p>The debt: the neighbours are assumed to be as easy as the original in general. A swap to a rarer word makes a neighbour harder, so the original looks like a member even when it is not; this is why one swap beats three.</p>
+        <h5>What it does not show</h5>
+        <p>That it works on models trained once on huge corpora. The targets are a 117M model fine-tuned until validation perplexity fell from 56.8 to 30.0, a regime where most attacks work. The members and non-members are a clean random split, so no shift confound here.</p>
+        <h5>Still true in 2026</h5>
+        <p>Weakened. On same-distribution splits of the Pile the neighbour attack is near chance (<a href="#p-duan-2024">Duan 2024</a>, MIMIR). <a href="#p-nikkhah-2026">Nik Khah 2026</a> finds the one-word gap is the same whether a sentence appeared once or 100 times in training, so on pretrained models it rewards the author's word choice, not memory.</p>
+        <h5>Verdict</h5>
+        <p>Stay for the idea, move on from the attack: the self-reference is the frame every later perturbation attack uses.</p>
+        <h5>One line</h5>
+        <p>A training text is liked more than its own near-copies; an unseen text is liked about the same.</p>
+      </div>
+    </details>
   </div>
 
   <div class="paper" id="p-shi-2024">
-    <div class="ph"><b>Shi, Ajith, Xia, Huang, Liu, Blevins, et al. 2024</b> · <i>Detecting Pretraining Data from Large Language Models (Min-K% Prob, WikiMIA)</i> <span class="venue">ICLR 2024</span> <span class="pid">arXiv 2310.16789</span></div>
-    <div class="setting"><b>studied on:</b> pretrained LLMs (LLaMA, Pythia, GPT-NeoX) on WikiMIA · <b>access:</b> black box, token probabilities</div>
-    <p class="idea">An unseen text usually contains a few "surprising" words with very low probability. A seen text rarely does. So average only the k% least likely tokens.</p>
+    <div class="ph"><b>Shi, Ajith, Xia, Huang, Liu, Blevins, et al. 2024</b> · <i>Detecting Pretraining Data from Large Language Models (Min-K% Prob, WikiMIA)</i> <span class="venue">ICLR 2024</span> <span class="pid">arXiv 2310.16789</span> <span class="sticker">lowest k% token log-probs · WikiMIA benchmark (not treated)</span></div>
+    <div class="setting"><b>studied on:</b> pretrained LLMs Pythia-2.8B, GPT-NeoX-20B, LLaMA 7B to 65B, OPT-66B; GPT-3 (text-davinci-003) for books · <b>access:</b> black box, token probabilities · members: Wikipedia event pages created before 2017; non-members: event pages created after 1 January 2023, 394 of each, collected afterwards by date</div>
+    <p class="idea">A text the model never saw usually contains a few words it finds very unlikely; a text it trained on rarely does. So score a text by its least likely tokens only.</p>
     <ul class="pts">
-      <li><b>Min-K% Prob:</b> take the per-token log-probabilities, keep the k% lowest, and average them. Higher (less negative) means "member".</li>
-      <li><b>WikiMIA benchmark:</b> members are Wikipedia texts from before the model's training; non-members are texts created after it. Later work showed this time split itself creates a distribution shift (<a href="#p-duan-2024">Duan 2024</a>, <a href="#p-das-2024a">Das 2024</a>).</li>
-      <li>A 7.4% improvement on WikiMIA over earlier methods. Applied to copyrighted books, contaminated benchmarks and unlearning audits (abstract).</li>
-      <li>AUC rises with LLaMA model size: "larger models ... are more likely to memorize the pretraining data" (§5).</li>
-      <li>Under paraphrase (Table 1), Min-K% changes little (e.g. NeoX-20B 0.76 → 0.74), while the neighbour attack drops more (NeoX 0.68 → 0.58).</li>
+      <li><b>The change it makes.</b> It named pretraining data detection as its own problem: no reference model is possible, because nobody can retrain a large model, and each text was seen about once. The answer had to come from the target model's own token probabilities.</li>
+      <li><b>How it works.</b> Take the log-probability of every token given the tokens before it. Keep the 20% lowest. Their average is the score; higher means member.</li>
+      <li><b>Result.</b> WikiMIA AUC 0.72 on average over five models, against 0.67 for plain loss and 0.65 for the neighbour attack (chance 0.5). AUC rises with model size (LLaMA 7B to 65B) and with text length (32 to 256 words). On copyrighted books against GPT-3, AUC 0.88.</li>
+      <li><b>Limits.</b> WikiMIA separates members and non-members by date, so the two sets differ in topics and wording, not only in training. A classifier that never sees the model beats Min-K% on WikiMIA (<a href="#p-das-2024a">Das 2024</a>). Results are AUC and TPR at 5% false positives only.</li>
     </ul>
-    <p class="why"><b>Why it matters:</b> Min-K% and WikiMIA started the "pretraining data detection" subfield. For your thesis: Min-K% was near chance on Chronos (0.44–0.53 in your runs).</p>
+    <p class="why"><b>Why it matters:</b> Min-K% became the default cheap baseline and WikiMIA the default benchmark of 2024, and both shaped what the field believed for a year. For your thesis: report the lowest-k% score as a baseline, and never use a split by date or by source as the only test.</p>
+    <blockquote>"an unseen example tends to contain a few outlier words with low probabilities, whereas a seen example is less likely to contain words with such low probabilities." <cite>— Section 1</cite></blockquote>
+    <details class="notes"><summary>notes</summary>
+      <div class="nb">
+        <h5>The words</h5>
+        <p><b>Token log-probability:</b> how likely the model found each word piece given the words before it; −1 is easy, −10 is a surprise. <b>Min-K%:</b> keep only the k% lowest of these numbers and average them. <b>WikiMIA:</b> 394 old Wikipedia event pages as members and 394 pages about events after 2023 as non-members.</p>
+        <h5>How it works</h5>
+        <p>A 10-token sentence the model saw: token log-probs −1, −2, −1, −3, −1, −2, −1, −2, −1, −2. The lowest 20% are −3 and −2: average −2.5. An unseen sentence of the same kind: mostly −1 and −2, but one name scores −9 and one date −7. Lowest 20%: average −8. The unseen sentence scores much lower; the two outliers decide it, the easy words do not.</p>
+        <p>The debt: a seen text about something rare also has surprising tokens, and an unseen text made of common words has none. The score cannot tell "rare" from "unseen".</p>
+        <h5>What it does not show</h5>
+        <p>That the score detects training rather than date. Events after 2023 use new names and new topics, which the model finds surprising whether or not it trained on old pages. The paper's own contamination study, where it inserts texts into a model's training itself, is the clean part.</p>
+        <h5>Still true in 2026</h5>
+        <p>Weakened. On same-distribution splits of the Pile, Min-K% is near chance (<a href="#p-duan-2024">Duan 2024</a>); with checkpoints that remove the shift, no attack beats 0.5 (<a href="#p-wang-2026">Wang 2026</a>). The blind classifier beats it on WikiMIA (<a href="#p-das-2024a">Das 2024</a>).</p>
+        <h5>Verdict</h5>
+        <p>Move on: keep the score as a baseline, keep WikiMIA as the example of a benchmark that measured dates.</p>
+        <h5>One line</h5>
+        <p>Averaging the worst tokens finds unfamiliar text, and unfamiliar is not the same as unseen.</p>
+      </div>
+    </details>
   </div>
 
   <div class="paper" id="p-zhang-2025">
-    <div class="ph"><b>Zhang, Sun, Yeats, Ouyang, Kuo, Zhang, et al. 2025</b> · <i>Min-K%++: Improved Baseline for Detecting Pre-Training Data from Large Language Models</i> <span class="venue">ICLR 2025 (spotlight)</span> <span class="pid">arXiv 2404.02936</span></div>
-    <div class="setting"><b>studied on:</b> pretrained LLMs on WikiMIA and MIMIR · <b>access:</b> black box, the full next-token distribution</div>
-    <p class="idea">Maximum-likelihood training makes training samples sit at local peaks (modes) of the model's distribution. So ask, for each token: is it much more probable than the other tokens the model could have predicted here?</p>
+    <div class="ph"><b>Zhang, Sun, Yeats, Ouyang, Kuo, Zhang, et al. 2025</b> · <i>Min-K%++: Improved Baseline for Detecting Pre-Training Data from Large Language Models</i> <span class="venue">ICLR 2025 (spotlight)</span> <span class="pid">arXiv 2404.02936</span> <span class="sticker">per-token z-score against the full vocabulary (not treated)</span></div>
+    <div class="setting"><b>studied on:</b> Pythia 160M to 12B, LLaMA 13B to 65B, Mamba-1.4B; WikiMIA (split by date) and MIMIR (same-distribution split of the Pile) · <b>access:</b> grey box, the full next-token distribution at each position</div>
+    <p class="idea">Training pushes each seen token toward a peak of the model's prediction. So ask, per token, how far above the model's average prediction at that position the true token sits.</p>
     <ul class="pts">
-      <li><b>Per-token score:</b> (log p(x_t | x_&lt;t) − μ) / σ, where μ and σ are the mean and standard deviation of the log-probabilities over the model's whole next-token distribution at that position. It is a z-score: "how far above the model's own expectation is the true token?"</li>
-      <li>Then average over the k% lowest token scores, as in Min-K%.</li>
-      <li>WikiMIA: beats the runner-up by 6.2–10.5% AUROC on average over five models. MIMIR: better than other reference-free methods and on par with a reference-model method (abstract).</li>
-      <li>Its relative gain grows with Pythia size: −0.2% at 160M up to +2.8% at 12B (§5.2).</li>
-      <li>The authors read it as self-calibration: the model's own statistics replace an external reference.</li>
+      <li><b>The change it makes.</b> Min-K% asked whether a token is likely. Min-K%++ asks whether it is likely compared with everything the model could have said at that spot. The model's own distribution serves as the reference, so no second model is needed.</li>
+      <li><b>How it works.</b> At each position take the log-probability of the true token, subtract the mean log-probability over the whole vocabulary under the model's prediction, divide by its spread. Average the lowest 20% of these scores, as in Min-K%.</li>
+      <li><b>Result.</b> WikiMIA: 6 to 12 points of AUC above Min-K% (LLaMA-13B, 32 words: 0.85 against 0.68). MIMIR, Pythia-12B, average over seven domains: 0.59, against 0.56 for Min-K% and 0.59 for a reference model (chance 0.5). The gain over Min-K% grows with model size, from −0.2 points at 160M to +2.8 at 12B.</li>
+      <li><b>Limits.</b> The large WikiMIA gains sit on a benchmark split by date. On the same-distribution split, the method is a few points above chance like every other score.</li>
     </ul>
-    <p class="why"><b>Why it matters:</b> it is the strongest cheap reference-free baseline. For your thesis: Min-K%++ reached 0.56–0.70 on Chronos where loss was ≈ 0.5, which is direct evidence that normalising by the model's own predictive spread recovers signal.</p>
+    <p class="why"><b>Why it matters:</b> it is the strongest cheap score that needs nothing but the target model, and it shows that a model's own uncertainty at each step is a usable reference. For your thesis: a forecaster that outputs a full distribution over value bins allows the same score, the true value's log-probability against the mean and spread over all bins at that step, which removes "this step was easy to predict" without any second model.</p>
     <blockquote>"Min-K%++ can be seen as a calibrating method, too ... instead of using some external references (e.g., an extra LLM), we leverage the statistics that can be readily computed with the target model only." <cite>— Section 4</cite></blockquote>
+    <details class="notes"><summary>notes</summary>
+      <div class="nb">
+        <h5>The words</h5>
+        <p><b>Next-token distribution:</b> the probabilities the model gives to every possible next word piece, tens of thousands of them, at one position. <b>z-score:</b> how many spreads above the average a number sits; 0 means average, 2 means far above. <b>Mode:</b> the most likely value of a distribution, its peak.</p>
+        <h5>How it works</h5>
+        <p>At one position the model spreads its bets: the average log-probability over the vocabulary is −8, with a spread of 2. The true token has log-probability −3. Its z-score is (−3 + 8) / 2 = 2.5: well above what the model expects here. At another position the model was unsure: average −4, spread 1, true token −3.5, z-score 0.5. Plain Min-K% calls the second token the likelier one (−3.5 against −3 is close); Min-K%++ sees that the first one stands far out, the way a memorised token does.</p>
+        <p>The debt: the theory behind the peak argument is for continuous data; for words it is an analogy, and the paper says so.</p>
+        <h5>What it does not show</h5>
+        <p>A large effect on a clean split. MIMIR keeps members and non-members from the same source, and there the method moves AUC from 0.56 to 0.59.</p>
+        <h5>Still true in 2026</h5>
+        <p>Weakened in size, not in idea. The WikiMIA gains are inside what a model-free classifier achieves on that benchmark (<a href="#p-das-2024a">Das 2024</a>), and on checkpoint-based clean splits no attack, Min-K%++ included, beats 0.5 (<a href="#p-wang-2026">Wang 2026</a>).</p>
+        <h5>Verdict</h5>
+        <p>Stay: the best baseline to report, and the self-calibration idea carries to any model that outputs a full distribution.</p>
+        <h5>One line</h5>
+        <p>A memorised token does not just look likely; it stands far above everything else the model could have said there.</p>
+      </div>
+    </details>
   </div>
 
   <div class="paper" id="p-zhang-2024">
-    <div class="ph"><b>Zhang, Zhang, Guo, de Rijke, Fan, Cheng 2024</b> · <i>Pretraining Data Detection for LLMs: A Divergence-based Calibration Method (DC-PDD)</i> <span class="venue">EMNLP 2024</span> <span class="pid">arXiv 2409.14781</span></div>
-    <div class="setting"><b>studied on:</b> pretrained LLMs · <b>access:</b> black box, token probabilities plus corpus token frequencies</div>
-    <p class="idea">Min-K% mistakes non-member texts full of common words for members. Fix this by comparing token probabilities with how frequent each token is in general.</p>
+    <div class="ph"><b>Zhang, Zhang, Guo, de Rijke, Fan, Cheng 2024</b> · <i>Pretraining Data Detection for LLMs: A Divergence-based Calibration Method (DC-PDD)</i> <span class="venue">EMNLP 2024</span> <span class="pid">arXiv 2409.14781</span> <span class="sticker">token probability calibrated by corpus word frequency (not treated)</span></div>
+    <div class="setting"><b>studied on:</b> OPT-6.7B, Pythia-6.9B, LLaMA-13B, GPT-NeoX-20B on WikiMIA; GPT-3 (davinci-002) on BookMIA; Baichuan-13B and Qwen1.5-14B on PatentMIA, a new Chinese benchmark · <b>access:</b> black box, token probabilities, plus token counts from a public corpus (15 GB of C4) · all three benchmarks split members and non-members by date, collected afterwards</div>
+    <p class="idea">A common word gets a high probability whether or not the text was seen. So weigh each token's probability by how rare the token is in ordinary text.</p>
     <ul class="pts">
-      <li><b>Method:</b> compute the cross-entropy (a divergence) between the model's token probabilities and a token-frequency distribution, inspired by "divergence from randomness" in information retrieval (abstract).</li>
-      <li>Introduces PatentMIA, a Chinese-language benchmark.</li>
-      <li>Only the abstract was read.</li>
+      <li><b>The change it makes.</b> Min-K% treats a high probability as evidence of training. This paper points out that models give high probability to frequent words anyway, so a non-member full of common words looks like a member. It borrows the idea "a frequent word carries little information" from document retrieval.</li>
+      <li><b>How it works.</b> For each token: model probability × (−log of the token's frequency in a public corpus). Cap each value so a few tokens cannot dominate, use only each token's first occurrence in the text, and average. High score means member.</li>
+      <li><b>Result.</b> BookMIA on GPT-3: AUC 0.73 against 0.64 for Min-K%; TPR at 5% false positives 34% against 20%. PatentMIA: 0.70 and 0.69 against about 0.64. WikiMIA: mixed, below Min-K%++ on two of four models (LLaMA-13B: 0.70 against 0.84).</li>
+      <li><b>Limits.</b> Every benchmark is split by date; a classifier that never sees the model reaches 0.91 AUC on BookMIA (<a href="#p-das-2024a">Das 2024</a>). No same-distribution test.</li>
     </ul>
-    <p class="why"><b>Why it matters:</b> another cheap calibration, this time against corpus frequency. For your thesis: the analogue would be calibrating each value by how common that value or bin is across the corpus.</p>
+    <p class="why"><b>Why it matters:</b> it names a specific confound of probability scores, common words, and a cheap fix from outside the model. For your thesis: the time-series analogue weighs each step by how rare its value bin is across the corpus, which separates "the model predicts the usual level" from "the model knows this series".</p>
+    <blockquote>"the effectiveness may be limited as it tends to misclassify non-training texts that contain many common words with high probabilities predicted by LLMs." <cite>— (abstract)</cite></blockquote>
+    <details class="notes"><summary>notes</summary>
+      <div class="nb">
+        <h5>The words</h5>
+        <p><b>Token frequency:</b> the share of all tokens in a big public corpus that are this token; "the" is frequent, "conundrum" is rare. <b>Divergence from randomness:</b> a retrieval idea; a word says much about a document when it is frequent in the document but rare in the collection. <b>Calibration:</b> adjusting a score so that something unrelated to training (here, common words) stops moving it.</p>
+        <h5>How it works</h5>
+        <p>Two texts. Text A, never seen: "The boys had a great day at the park". The model gives its tokens probabilities around 0.6, because the words are common. Text B, seen in training: "The erudite scholar pondered the conundrum". Rare words, probabilities around 0.2. Min-K% ranks A as the member. DC-PDD multiplies each probability by the token's rarity, −log of its corpus frequency: "great" has rarity about 2, "conundrum" about 15. A scores about 0.6 × 2 = 1.2 per token, B about 0.2 × 15 = 3. B now ranks higher: giving a rare word a probability of 0.2 is what training does.</p>
+        <p>The debt: the corpus frequencies come from C4, not from the target's real training data; for a model trained on a very different mix, rarity is misjudged.</p>
+        <h5>What it does not show</h5>
+        <p>That it measures training rather than the date split. PatentMIA, like WikiMIA and BookMIA, has old patents as members and new ones as non-members.</p>
+        <h5>Still true in 2026</h5>
+        <p>Untested on clean splits. On MIMIR-style or checkpoint-based splits every score of this family is near chance (<a href="#p-duan-2024">Duan 2024</a>, <a href="#p-wang-2026">Wang 2026</a>); no newer paper reruns it there.</p>
+        <h5>Verdict</h5>
+        <p>Move on: an incremental calibration, evaluated only on date splits.</p>
+        <h5>One line</h5>
+        <p>A model likes common words no matter what it read; only liking a rare word says something about training.</p>
+      </div>
+    </details>
   </div>
 
   <div class="paper" id="p-mozaffari-2024">
-    <div class="ph"><b>Mozaffari &amp; Marathe 2024</b> · <i>Semantic Membership Inference Attack against Large Language Models (SMIA)</i> <span class="venue">arXiv</span> <span class="pid">arXiv 2406.10218</span></div>
-    <div class="setting"><b>studied on:</b> pretrained LLMs · <b>access:</b> black box, probabilities of perturbed inputs; a trained attack network</div>
-    <p class="idea">Perturb the input in meaning-preserving ways and let a small neural network learn how the target model's probabilities react, differently for members and non-members.</p>
+    <div class="ph"><b>Mozaffari &amp; Marathe 2024</b> · <i>Semantic Membership Inference Attack against Large Language Models (SMIA)</i> <span class="venue">arXiv preprint, venue not verified</span> <span class="pid">arXiv 2406.10218</span> <span class="sticker">classifier on neighbour loss and meaning changes (not treated)</span></div>
+    <div class="setting"><b>studied on:</b> Pythia 2.7B, 6.9B, 12B (also the deduplicated versions) and GPT-Neo 1.3B, 2.7B, all trained on the Pile; Wikipedia texts of 130 to 150 words · <b>access:</b> grey box, the loss of any text; T5 makes neighbours, a Cohere model embeds meaning · training needs 6,000 known members and 6,000 known non-members of the target; test members from the Pile train split, non-members either from the Pile test split (same distribution) or from pages written after August 2023</div>
+    <p class="idea">Make near-copies of a text, record how much the meaning moved and how much the target's loss moved, and train a small network to tell members from non-members by that pattern.</p>
     <ul class="pts">
-      <li>Evaluated on Pythia and GPT-Neo with Wikipedia data.</li>
-      <li>AUC-ROC 67.39% on Pythia-12B versus 58.90% for the second-best attack (abstract).</li>
-      <li>Perturbations help when they are used as <i>probes</i> compared against the original, not as replacements for it.</li>
+      <li><b>The change it makes.</b> The neighbour attack used one fixed rule: loss of the text minus the mean loss of its neighbours. SMIA learns the rule instead, and adds how far each neighbour moved in meaning, so a big loss change after a small meaning change counts differently from one after a large change.</li>
+      <li><b>How it works.</b> Mask random words, let T5 refill them (25 neighbours). For each neighbour: the change in meaning embedding and the change in target loss. A network of 1.2M parameters, trained on labelled members and non-members, scores each neighbour; the average is the membership score.</li>
+      <li><b>Result.</b> Pythia-12B, same-distribution test: AUC 0.67 against 0.59 for a reference model and 0.58 for Min-K%++ (chance 0.5); TPR 3.8% at 2% false positives. With post-2023 pages as non-members the same attack reaches 0.93: the date split alone adds 26 points.</li>
+      <li><b>Limits.</b> Supervised: it needs thousands of known members of the target model, available for Pythia because the Pile split is public, not for closed models. One test domain, no replication.</li>
     </ul>
-    <p class="why"><b>Why it matters:</b> it is a learned version of the neighbourhood idea. Supervised MIAs like this need labelled members, which is a strong assumption.</p>
+    <p class="why"><b>Why it matters:</b> it is the learned version of the neighbour attack, and its own two test sets are a clean demonstration of how much a date split inflates a result. For your thesis: any learned attack must be trained and tested on a same-distribution split, and its gain reported against the fixed-rule version on that split.</p>
+    <blockquote>"The underlying reason for this is that the member dataset has a higher n-gram overlap with the WT non-member dataset compared to the WC non-member dataset." <cite>— Section 5.1</cite></blockquote>
+    <details class="notes"><summary>notes</summary>
+      <div class="nb">
+        <h5>The words</h5>
+        <p><b>Semantic embedding:</b> a list of numbers that places a text by meaning; two paraphrases sit close together. <b>Supervised attack:</b> an attack that learns from examples already labelled member or non-member. <b>Same-distribution split:</b> members and non-members drawn from the same source and period, here the Pile's own train and test parts.</p>
+        <h5>How it works</h5>
+        <p>Take a Wikipedia paragraph with loss 2.0. Swap two words: the meaning moves a little (embedding distance 0.1), the loss rises to 2.3. Swap five words: meaning moves 0.4, loss 2.4. For a member, small meaning changes already cost a lot of loss, because the model learned the exact wording; for a non-member, loss changes follow meaning changes smoothly. The network sees 25 such (meaning change, loss change) pairs and learns which pattern belongs to members.</p>
+        <p>The debt: the network learns whatever separates the two labelled sets, including differences in topic or style; only a same-distribution training set keeps it honest.</p>
+        <h5>What it does not show</h5>
+        <p>That it works without labelled members of the target, or on a model whose training data is unknown. The 6,000 training members come from the very corpus the target was trained on.</p>
+        <h5>Still true in 2026</h5>
+        <p>No independent rerun found. The paper's same-distribution number (0.67 on Pythia-12B) is above what fixed-rule scores reach on MIMIR (<a href="#p-duan-2024">Duan 2024</a>), but it is the supervised setting those scores do not have.</p>
+        <h5>Verdict</h5>
+        <p>Move on: a learned neighbour attack that needs labels an auditor rarely has.</p>
+        <h5>One line</h5>
+        <p>A member's loss jumps at small changes of wording; a non-member's loss follows its meaning.</p>
+      </div>
+    </details>
   </div>
 
   <div class="paper" id="p-chang-2025">
-    <div class="ph"><b>Chang, Shamsabadi, Katevas, Haddadi, Shokri 2025</b> · <i>Context-Aware Membership Inference Attacks against Pre-trained LLMs (CAMIA)</i> <span class="venue">EMNLP 2025</span> <span class="pid">arXiv 2409.13745</span></div>
-    <div class="setting"><b>studied on:</b> pretrained LLMs (Pythia, GPT-Neo on MIMIR) · <b>access:</b> black box, per-token loss along the text</div>
-    <p class="idea">Classifier-style MIAs ignore that an LLM generates token by token. Look instead at how the loss changes as more of the text becomes context.</p>
+    <div class="ph"><b>Chang, Shamsabadi, Katevas, Haddadi, Shokri 2025</b> · <i>Context-Aware Membership Inference Attacks against Pre-trained LLMs (CAMIA)</i> <span class="venue">EMNLP 2025</span> <span class="pid">arXiv 2409.13745</span> <span class="sticker">loss curve along the text · combined p-values (not treated)</span></div>
+    <div class="setting"><b>studied on:</b> pretrained LLMs: Pythia and Pythia-deduped 70M to 12B, GPT-Neo 125M to 2.7B, all trained on the Pile · <b>access:</b> grey box, the loss of every token · MIMIR splits of the Pile's own train and test sets (7-gram 0.2 mainly, also the stricter 13-gram splits); 30% of non-members held back for calibration; a model-free bag-of-words classifier reported as a blind baseline</div>
+    <p class="idea">A language model predicts one token at a time, so memory shows in how the loss behaves along the text, not in its average. Read several features of that loss curve and combine them as statistical tests.</p>
     <ul class="pts">
-      <li>Adapts MIA statistical tests to "the perplexity dynamics of subsequences within a data point" (abstract).</li>
-      <li>Significantly outperforms prior attacks and reveals "context-dependent memorization patterns".</li>
-      <li>A related 2026 idea: the window-based attack WBC (Chen et al., USENIX Security 2026, arXiv 2601.02751, abstract) slides windows over the text and lets each window vote, because averaging over the whole text "dilutes" local memorisation signals.</li>
+      <li><b>The change it makes.</b> Older scores treat a text like one classifier input and average its loss. This paper treats it as a sequence of predictions: memory matters most where the preceding words do not pin down the next one, and it shows as a fast early drop in loss.</li>
+      <li><b>How it works.</b> From the per-token losses it computes: the mean loss of the first T′ tokens; the slope of a line fitted to them; the share of tokens below a threshold; two irregularity measures of the curve; a correction for repetitive text (loss divided by the share of distinct tokens); and how much the loss falls when the text is repeated once. Each feature becomes a p-value against known non-members, and the p-values are summed into one test.</li>
+      <li><b>Result.</b> True-positive rate at 1% false positives on Pythia-deduped 2.8B, arXiv domain: 32.0% against 20.1% for the best older score (chance 1%). Over Pythia 70M to 12B and GPT-Neo on arXiv, 19.5% to 28.7%. On the strict 13-gram 0.8 split everything, CAMIA included, falls to about 0.4% to 1%.</li>
+      <li><b>Limits.</b> Where the blind baseline is strong (DeepMind Mathematics 66%, GitHub 32%), the authors say the gain reflects the split, not memory. The 7-gram split still has some separable shift.</li>
     </ul>
-    <p class="why"><b>Why it matters:</b> both papers say the same thing: the membership signal is local, and global averaging hides it. For your thesis: compute the within-target "bits saved per extra value" curve from your stored per-token log-probs.</p>
+    <p class="why"><b>Why it matters:</b> it is one of the few LLM attack papers that reports the true-positive rate at low false positives, runs a blind baseline and calibrates only on non-members, and it shows the signal sits early in the text. For your thesis: compute the slope of the per-step loss over the first steps and a repetition correction, since seasonal series repeat themselves; calibrate each feature on known non-members and combine p-values instead of averaging losses.</p>
+    <blockquote>"memorization is context-dependent, triggered primarily when the prefix provides insufficient information for accurate next-token prediction." <cite>— Section 1</cite></blockquote>
+    <details class="notes"><summary>notes</summary>
+      <div class="nb">
+        <h5>The words</h5>
+        <p><b>Per-token loss:</b> how surprised the model was by each token, given the tokens before it. <b>p-value against non-members:</b> the share of known non-members whose feature is at least as member-like as this text's; small means unusual. <b>Edgington's method:</b> add the p-values of several tests and call the text a member if the sum is small. <b>Blind baseline:</b> a classifier that sees only the texts, never the model.</p>
+        <h5>How it works</h5>
+        <p>Take a 200-token text. For a member, the loss starts near 6 and falls to 2 within the first 50 tokens; for a non-member it starts near 6 and drifts down slowly. Fit a line to the first 50 losses: slope −0.08 against −0.01. Repeat the text once: the non-member's loss falls a lot on the second copy (it can now copy from context), the member's falls less (it already knew it). Each of these gives a p-value against 300 known non-members; summed, they flag the member.</p>
+        <p>The debt: the "early tokens" effect also appears for any text that starts in an unusual way; the features need calibration on non-members from the same source, which the paper provides from the same split.</p>
+        <h5>What it does not show</h5>
+        <p>That the gain survives the strictest splits: on 13-gram 0.8 it is at chance like everything else.</p>
+        <h5>Still true in 2026</h5>
+        <p>Confirmed in direction. Window-based attacks on fine-tuned models (Chen et al., USENIX Security 2026) also find that averaging over the whole text dilutes a local signal; InfoRMIA (Tao &amp; Shokri 2025) scores each token separately for the same reason.</p>
+        <h5>Verdict</h5>
+        <p>Stay: the per-step view and the evaluation standard both transfer to series.</p>
+        <h5>One line</h5>
+        <p>Memory shows where the past says little about what comes next, so look at how fast the loss falls, not at its average.</p>
+      </div>
+    </details>
   </div>
 
   <div class="paper" id="p-ranjan-2026">
-    <div class="ph"><b>Ranjan, Grover, Lin, Polyzou 2026</b> · <i>G-Drift MIA: Membership Inference via Gradient-Induced Feature Drift in LLMs</i> <span class="venue">ICPR 2026</span> <span class="pid">arXiv 2604.00419</span></div>
-    <div class="setting"><b>studied on:</b> LLMs · <b>access:</b> white box: one gradient step and the internal features</div>
-    <p class="idea">Push the candidate's loss up with one gradient step and watch how much the model's internal features move. Memorised samples move less, and in a more structured way.</p>
+    <div class="ph"><b>Ranjan, Grover, Lin, Polyzou 2026</b> · <i>G-Drift MIA: Membership Inference via Gradient-Induced Feature Drift in LLMs</i> <span class="venue">ICPR 2026</span> <span class="pid">arXiv 2604.00419</span> <span class="sticker">one gradient-ascent step · classifier on drift (not treated)</span></div>
+    <div class="setting"><b>studied on:</b> LLaMA-3.2 1B, GPT-Neo 2.7B and Gemma-3 4B, each <i>fine-tuned</i> on the member questions of three question-and-answer sets (WikiMIA turned into Q&amp;A, World Facts, Real Authors); 1,000 pairs per set · <b>access:</b> white box, weights, one backward pass · non-members are questions about events after the pretraining window, or the member questions with a wrong answer swapped in; 70 / 10 / 20 train, validation, test split for the attack classifier</div>
+    <p class="idea">Push the model one small gradient step toward forgetting the candidate, and measure how its internal state moves. A logistic classifier on those movements separates members from non-members.</p>
     <ul class="pts">
-      <li>White-box. Measures drift in logits, hidden activations and fixed feature projections before and after one targeted gradient-ascent step.</li>
-      <li>A small logistic classifier on the drift features separates members from non-members. It needs labelled members for training.</li>
-      <li>Their motivation: output-based LLM MIAs "often perform only marginally better than random guessing when members and non-members are drawn from the same distribution" (abstract).</li>
+      <li><b>The change it makes.</b> Output scores ask how sure the model is. This attack asks how the model reacts to being nudged away from the sample, the same question as the older "how much effort to forget it" attacks, done with one step on a large model.</li>
+      <li><b>How it works.</b> Record the loss, the logit of the answer token, the last hidden state and its projection on one fixed random direction. Take one gradient-ascent step on the sample (learning rate 0.01). Record the same four things again, plus the distance the hidden state moved. Seven numbers go into a logistic regression trained on labelled members and non-members.</li>
+      <li><b>Result.</b> AUC 0.94 to 0.9998 across the nine model and dataset pairs, against 0.82 to 0.90 for Min-K% (chance 0.5). In the ablation, dropping every feature measured after the step costs at most 0.01 AUC, so most of the signal is in the model's state before the step.</li>
+      <li><b>Limits.</b> The models were fine-tuned on the members, which makes them strongly memorised. The "counterfactual" non-members carry a wrong answer, which a model rejects whether or not it trained on the question. No blind baseline, no true-positive rate at low false positives, and the classifier needs labelled members.</li>
     </ul>
-    <p class="why"><b>Why it matters:</b> it is an example of the move to internal, white-box signals once output scores fail. The notes judged it redundant with gradient probes for the thesis.</p>
+    <p class="why"><b>Why it matters:</b> it is a 2026 example of moving inside the model once output scores fail, but its own ablation says the step adds little beyond a probe of the pre-step state. For your thesis: a white-box probe is only evidence if the non-members are true answers from the same source and the classifier beats a model-free one on the same split.</p>
+    <blockquote>"Removing the before-update feature group leads to a substantial performance decline (e.g., Llama-3 drops from 0.9600 to 0.9342), whereas removing only the after-update group causes a noticeably smaller reduction." <cite>— Section 5.2</cite></blockquote>
+    <details class="notes"><summary>notes</summary>
+      <div class="nb">
+        <h5>The words</h5>
+        <p><b>Gradient ascent:</b> one training step in the wrong direction, making the sample's loss larger, a one-step "unlearning". <b>Hidden state:</b> the vector of numbers the model holds for the last position before it predicts. <b>Feature drift:</b> how far these numbers move after the step. <b>Logit:</b> the raw score for one token before it is turned into a probability.</p>
+        <h5>How it works</h5>
+        <p>Ask "Q: capital of France? A:" with answer "Paris". Before the step the loss is 0.1 for a fine-tuned member and 0.8 for a non-member. After one step that pushes against "Paris", the member's hidden state moves 0.72 units and its projection on the random direction moves 0.33; the non-member's moves 0.70 and 0.51. A classifier trained on 700 labelled pairs learns where to draw the line.</p>
+        <p>The debt: the before-step loss alone already separates these toy pairs; that is what the ablation shows for the real data too.</p>
+        <h5>What it does not show</h5>
+        <p>Anything about pretraining data or same-distribution splits: members were fine-tuned in, and half the non-members are wrong answers.</p>
+        <h5>Still true in 2026</h5>
+        <p>Too new for follow-ups; four months old at the time of reading.</p>
+        <h5>Verdict</h5>
+        <p>Move on: a supervised probe on a fine-tuned model with easy non-members.</p>
+        <h5>One line</h5>
+        <p>A classifier trained on labelled members of a fine-tuned model finds them easily; that says little about a model that saw its data once.</p>
+      </div>
+    </details>
   </div>
 
   <div class="paper" id="p-yi-2026">
-    <div class="ph"><b>Yi &amp; Li 2026</b> · <i>Membership Inference on LLMs in the Wild (SimMIA)</i> <span class="venue">arXiv</span> <span class="pid">arXiv 2601.11314</span></div>
-    <div class="setting"><b>studied on:</b> LLMs · <b>access:</b> black box, generated text only: no probabilities</div>
-    <p class="idea">An MIA for the strictest setting, where only generated text is available (no probabilities), built on a better sampling strategy and scoring rule.</p>
+    <div class="ph"><b>Yi &amp; Li 2026</b> · <i>Membership Inference on LLMs in the Wild (SimMIA)</i> <span class="venue">arXiv preprint</span> <span class="pid">arXiv 2601.11314</span> <span class="sticker">sample next word · similarity with non-member prefix (not treated)</span></div>
+    <div class="setting"><b>studied on:</b> OPT 6.7B, Pythia 6.9B, LLaMA 13B, GPT-NeoX 20B on WikiMIA; Pythia-deduped 160M to 6.9B on MIMIR (7-gram); Pythia 6.9B, Qwen3 8B, Claude 4.5 Haiku, Gemini 2.5 Flash and GPT-5 on their new WikiMIA-25 · <b>access:</b> black box, generated text only: no probabilities, no tokenizer · WikiMIA-25 members are Wikipedia events added in 2015–2016, non-members events from March to September 2025 (split by date); 10 non-members held out to build the prefix</div>
+    <p class="idea">When an API returns only text, estimate how likely each word was by sampling the next word many times, and score near-misses by word similarity. Then apply ReCaLL's relative score with a non-member prefix.</p>
     <ul class="pts">
-      <li>State of the art in the text-only black-box setting, "rivaling baselines that exploit internal model information" (abstract).</li>
-      <li>Introduces WikiMIA-25, a benchmark for modern proprietary LLMs.</li>
-      <li>On ReCaLL-style prefixes (quoted via scite): "employing prefixes from out-of-domain sources leads to performance degradation", which they attribute to semantic similarity between prefix and target.</li>
+      <li><b>The change it makes.</b> Earlier text-only attacks sampled whole continuations and matched n-grams, which drift away from the original after a few words. Sampling one word at a time keeps every estimate conditioned on the true text.</li>
+      <li><b>How it works.</b> For each word of the target, ask the model for the next word 100 times given the true words before it. Score = average embedding similarity between the sampled words and the true word (cosine rescaled to 0–1). Do the same after a non-member prefix; the membership score is minus the average ratio of the two.</li>
+      <li><b>Result.</b> Among text-only attacks it is best: on WikiMIA about 72 AUC against 57 to 66 for the earlier sampling attack (chance 50). Against attacks that see probabilities it trails: on MIMIR 69 to 71 average AUC, below plain loss at 72 to 74; on WikiMIA-25 with Pythia 6.9B, true-positive rate at 5% false positives 8.8% against 78.8% for ReCaLL.</li>
+      <li><b>Limits.</b> Every headline benchmark is a date split, and no blind baseline is reported. Each target costs about 100 queries per word.</li>
     </ul>
-    <p class="why"><b>Why it matters:</b> it shows that what the prefix contains matters for context-based attacks. For your thesis: this is relevant to the prefix-swap runs with foreign-source prefixes.</p>
+    <p class="why"><b>Why it matters:</b> it carries the non-member-prefix idea to models that expose only samples. For your thesis: some time-series models give samples or quantiles but no probability for a value; a sampled estimate of how close the model's draws come to the true next value, with and without a foreign context, is the text-only route for those models.</p>
+    <blockquote>"if a text x has appeared in the training data of M, then continuations sampled from M given any prefix of x should be more semantically consistent with the ground truth suffix than those for unseen examples." <cite>— Section 2.2</cite></blockquote>
+    <details class="notes"><summary>notes</summary>
+      <div class="nb">
+        <h5>The words</h5>
+        <p><b>Black box (text only):</b> the attacker sends text and gets generated text back, nothing else. <b>Word embedding:</b> a vector per word, so that similar words have nearby vectors; here a small sentence encoder. <b>Relative score:</b> the word scores after a non-member prefix divided by the scores without it, the ReCaLL move.</p>
+        <h5>How it works</h5>
+        <p>Target: "The 2015 summit in Ufa gathered the BRICS leaders". At the word "BRICS", sample the next word 100 times after "…gathered the". If 40 samples say "BRICS" and 30 say "G20", the score for that word is high: exact hits count 1, close words count 0.7. Repeat for every word, average, then do it again with seven non-member paragraphs in front and take the ratio.</p>
+        <p>The debt: "close words" are close in a general-purpose encoder, not in the model; for numbers the authors fall back to exact matches.</p>
+        <h5>What it does not show</h5>
+        <p>That the signal survives a same-distribution split; on MIMIR it does not beat plain loss.</p>
+        <h5>Still true in 2026</h5>
+        <p>Too new for follow-ups. Its parent score fails on training-order splits (CheckMIABench, Wang et al. 2026), which this paper does not test.</p>
+        <h5>Verdict</h5>
+        <p>Move on: the method only matters where probabilities are hidden.</p>
+        <h5>One line</h5>
+        <p>When a model returns only samples, how often its samples land near the true next word stands in for the probability it would have given.</p>
+      </div>
+    </details>
   </div>
 
-  <!-- ===================================================== -->
   <h3 class="sub" id="ch-T1-s4">4. Context-perturbation attacks: using the prompt as a probe</h3>
 
   <div class="paper" id="p-xie-2024">
-    <div class="ph"><b>Xie, Wang, Huang, Zhang, Ge, Pei, Gong, Dhingra 2024</b> · <i>ReCaLL: Membership Inference via Relative Conditional Log-Likelihoods</i> <span class="venue">EMNLP 2024</span> <span class="pid">arXiv 2406.15968 · DOI 10.18653/v1/2024.emnlp-main.493</span></div>
-    <div class="setting"><b>studied on:</b> pretrained LLMs (Pythia, LLaMA) on WikiMIA and MIMIR · <b>access:</b> black box, log-likelihood with and without a prefix</div>
-    <p class="idea">Put a few known non-member texts in front of the target text. Members lose more log-likelihood from this unfamiliar prefix than non-members do.</p>
+    <div class="ph"><b>Xie, Wang, Huang, Zhang, Ge, Pei, Gong, Dhingra 2024</b> · <i>ReCaLL: Membership Inference via Relative Conditional Log-Likelihoods</i> <span class="venue">EMNLP 2024</span> <span class="pid">arXiv 2406.15968 · DOI 10.18653/v1/2024.emnlp-main.493</span> <span class="sticker">log-likelihood ratio with non-member prefix (not treated)</span></div>
+    <div class="setting"><b>studied on:</b> pretrained LLMs: Mamba 1.4B, Pythia 6.9B, LLaMA 13B and 30B, GPT-NeoX 20B, OPT 66B on WikiMIA; Pythia 160M to 12B on MIMIR · <b>access:</b> grey box, the log-likelihood of the text with and without a prefix · WikiMIA members and non-members are Wikipedia events from before and after the model's cutoff (collected afterwards, split by date); MIMIR splits the Pile's own train and test sets</div>
+    <p class="idea">Put a few known non-member texts in front of the target text. A text the model trained on loses more log-likelihood from this foreign prefix than a text it never saw.</p>
     <ul class="pts">
-      <li><b>Score:</b> ReCaLL(x) = LL(x | P) / LL(x), the ratio of the target's log-likelihood with the non-member prefix P to its log-likelihood alone. Log-likelihoods are negative, so members get <i>higher</i> ratios. The only hyperparameter is the number of prefix texts ("shots").</li>
-      <li><b>WikiMIA results (Table 1):</b> average AUC 90.1 / 91.3 / 90.0 for lengths 32 / 64 / 128, versus 75.3 / 75.9 / 75.2 for Min-K%++. One shot is already enough to beat the baselines.</li>
-      <li><b>MIMIR (same-distribution splits from the Pile):</b> all methods are near chance. Averaged over domains, ReCaLL goes from 53.3 (Pythia 160M) to 56.5 (12B).</li>
-      <li><b>Mechanism:</b> the authors relate it to "in-context learning acts like fine-tuning". A member prefix gives no useful shift (§5.3), and most of the change sits in the first few target tokens. They admit "the theoretical analysis of why it works is limited".</li>
-      <li><b>Shift check:</b> a text classifier that never uses the model beats ReCaLL on WikiMIA (98.7 vs 95.2) but not on Temporal Wiki/arXiv (Table 8). A later citing paper argues that the MIMIR implementation of ReCaLL wrongly takes its "non-member" prefix from the evaluation non-members.</li>
+      <li><b>The change it makes.</b> Earlier scores read the model once on the text alone. ReCaLL reads it twice, alone and after a prefix, and uses the change. This opened the family of context-perturbation attacks: the context is the probe, the text stays untouched.</li>
+      <li><b>How it works.</b> Score = LL(x | P) / LL(x): the target's log-likelihood after the non-member prefix P, divided by its log-likelihood alone. Log-likelihoods are negative, so a larger drop gives a ratio further above 1, and members get <i>higher</i> scores. The only setting is the number of prefix texts ("shots").</li>
+      <li><b>Result.</b> On WikiMIA, average AUC 90.1 / 91.3 / 90.0 at text lengths 32 / 64 / 128 words, against 75.3 / 75.9 / 75.2 for the best older score (chance 50). On MIMIR, the same-distribution split, every method sits near chance: ReCaLL averages 53.3 on Pythia 160M and 56.5 on 12B.</li>
+      <li><b>Limits.</b> The shot count (1 to 12) was swept on the evaluation data itself and the best result reported; there is no validation split. A text classifier that never sees the model beats ReCaLL on WikiMIA (AUC 98.7 vs 95.2), so the headline mostly measures the date split. The authors state that why it works is not understood.</li>
     </ul>
-    <p class="why"><b>Why it matters:</b> it opened the context-perturbation family. For your thesis: your member/non-member prefix swap gave AUC ≈ 0.5 on Chronos, so ReCaLL's mechanism ("the prefix's membership matters") does not carry over to time series.</p>
+    <p class="why"><b>Why it matters:</b> it defines the score the whole context-perturbation family builds on, and its own evidence shows where that family is weak: the large gains come from a benchmark whose two sets differ in time. For your thesis: choose the number of prefix pieces on a held-out split, report a model-free classifier next to the score, and read the change position by position, since the paper finds most of it in the first few tokens.</p>
     <blockquote>"conditioning member data on non-member prefix induces a larger decrease in LL compared to conditioning non-member data on other non-members." <cite>— Section 1</cite></blockquote>
+    <details class="notes"><summary>notes</summary>
+      <div class="nb">
+        <h5>The words</h5>
+        <p><b>Log-likelihood (LL):</b> the sum over the text's tokens of the log of the probability the model gave each one; always negative, closer to 0 means the model found the text more likely. <b>Prefix:</b> text placed in front of the target before scoring; ReCaLL glues together a few texts known to be outside training. <b>Shots:</b> the number of such texts in the prefix. <b>WikiMIA:</b> Wikipedia snippets about events before a model's training cutoff (members) and after it (non-members).</p>
+        <h5>How it works</h5>
+        <p>Take one target text. Alone it gets LL −100. After a prefix of seven unrelated non-member paragraphs, a member text drops to −130 (ratio 1.30) and a non-member text to −110 (ratio 1.10). Over many texts, members sit at higher ratios, and a threshold on the ratio separates them. The paper's reading: a prefix acts a little like fine-tuning on that prefix, which pulls the model away from what it memorised. A prefix of member texts barely moves either kind (their Section 5.3), so the prefix must be foreign.</p>
+        <p>The debt: the size of the drop also depends on how close the prefix is to the target. Prefixes from the same domain work best, GitHub prefixes on Wikipedia targets work worst (their Table 5). So the score mixes membership with topical distance.</p>
+        <h5>What it does not show</h5>
+        <p>That the signal survives a split where members and non-members come from the same distribution. On MIMIR it stays near chance, and the best WikiMIA number is beaten by a classifier on the text alone.</p>
+        <h5>Still true in 2026</h5>
+        <p>Weakened. CheckMIABench (Wang et al. 2026) builds same-distribution splits from the training order of Pythia and finds ReCaLL at AUC 0.487 to 0.498 from 70M to 2.8B parameters, no better than chance. Yi &amp; Li 2026 keep its relative score for a text-only attack, again on a date split.</p>
+        <h5>Verdict</h5>
+        <p>Stay: it is the definition the family rests on, and the cleanest example of a headline carried by the benchmark.</p>
+        <h5>One line</h5>
+        <p>A foreign context pulls a model away from what it memorised, but on a date-split benchmark that pull is hard to tell apart from the split itself.</p>
+      </div>
+    </details>
   </div>
 
   <div class="paper" id="p-wang-2024">
-    <div class="ph"><b>Wang, Wang, Hooi, Cai, Peng, Chang 2024</b> · <i>Con-ReCall: Detecting Pre-training Data in LLMs via Contrastive Decoding</i> <span class="venue">venue not verified</span> <span class="pid">arXiv 2409.03363</span></div>
-    <div class="setting"><b>studied on:</b> pretrained LLMs · <b>access:</b> black box, log-likelihood with member and non-member prefixes</div>
-    <p class="idea">Use both kinds of prefix and contrast them: a member prefix helps members and hurts non-members, and a non-member prefix does the opposite.</p>
+    <div class="ph"><b>Wang, Wang, Hooi, Cai, Peng, Chang 2024</b> · <i>Con-ReCall: Detecting Pre-training Data in LLMs via Contrastive Decoding</i> <span class="venue">COLING 2025</span> <span class="pid">arXiv 2409.03363</span> <span class="sticker">contrast member and non-member prefixes (not treated)</span></div>
+    <div class="setting"><b>studied on:</b> pretrained LLMs: Mamba 1.4B, Pythia 6.9B, GPT-NeoX 20B, LLaMA 30B on WikiMIA; Pythia 2.8B to 12B on MIMIR (appendix) · <b>access:</b> grey box, log-likelihood with a member prefix, with a non-member prefix and alone · WikiMIA split by date (collected afterwards); 7 members and 7 non-members taken out of the evaluation set to build the prefixes</div>
+    <p class="idea">Score the target under two prefixes, one of known members and one of known non-members, and take the difference. The contrast separates members more than either prefix alone.</p>
     <ul class="pts">
-      <li><b>Score:</b> [LL(x | P_non-member) − γ · LL(x | P_member)] / LL(x), with γ between 0.1 and 1.0 controlling the strength of the contrast. The idea is borrowed from <i>contrastive decoding</i> in text generation.</li>
-      <li>Motivated by measuring the shift in score distributions with a signed Wasserstein distance. They report "asymmetric shift direction" and "asymmetric shift intensity" (non-members react more strongly to any prefix).</li>
-      <li><b>WikiMIA (Table 2):</b> average AUC 95.8 / 97.7 / 95.7 versus ReCaLL 88.4 / 91.1 / 90.0. TPR at 5% FPR 75.1 / 83.5 / 75.9 versus ReCaLL 45.1 / 48.7 / 48.3.</li>
-      <li>Needs known members as well as known non-members, which is a stronger assumption. MIMIR results are in their appendix.</li>
+      <li><b>The change it makes.</b> ReCaLL used only a non-member prefix and called member prefixes useless. This paper shows the small shift from a member prefix becomes useful once subtracted from the non-member one.</li>
+      <li><b>How it works.</b> Score = [LL(x | P<sub>non-member</sub>) − γ · LL(x | P<sub>member</sub>)] / LL(x), with γ between 0.1 and 1.0 setting the weight of the member arm; γ = 0 is ReCaLL. The idea is taken from contrastive decoding in text generation. Shift sizes are measured with a signed Wasserstein distance between score distributions.</li>
+      <li><b>Result.</b> On WikiMIA, average AUC 95.8 / 97.7 / 95.7 at lengths 32 / 64 / 128, against 88.4 / 91.1 / 90.0 for ReCaLL; true-positive rate at 5% false positives 75.1 / 83.5 / 75.9 against 45.1 / 48.7 / 48.3. With member texts written by the target itself from GPT-4o event summaries ("zero access"), AUC falls to 87.5 / 91.8 / 91.2, level with ReCaLL.</li>
+      <li><b>Limits.</b> γ and, on MIMIR, the shot count were tuned on the evaluation data and the best reported. The gains are on WikiMIA, where a text classifier with no model reaches AUC 98.7. It needs known members, which an outside auditor rarely has.</li>
     </ul>
-    <p class="why"><b>Why it matters:</b> it is the strongest reported context-based sample-level score on WikiMIA. For your thesis: it predicts a symmetric prefix-membership effect, which your swap experiment does not find in time series.</p>
+    <p class="why"><b>Why it matters:</b> it predicts a symmetric effect, a member prefix helps members and hurts non-members, and a non-member prefix does the reverse, which is a testable mechanism claim. For your thesis: a design that swaps the prefix's membership while holding its source fixed tests that claim directly; the paper itself never controls the prefix's source.</p>
     <blockquote>"Member prefixes boost log-likelihoods for member data but reduce them for non-member data, with non-member prefixes having the opposite effect." <cite>— Section 3.2</cite></blockquote>
+    <details class="notes"><summary>notes</summary>
+      <div class="nb">
+        <h5>The words</h5>
+        <p><b>Contrastive decoding:</b> a text-generation trick that scores each candidate under two conditions and subtracts one from the other, to keep what differs. <b>γ (gamma):</b> the weight of the member-prefix term; 0 switches it off. <b>Signed Wasserstein distance:</b> how far one distribution of scores moved from another, with a sign for the direction.</p>
+        <h5>How it works</h5>
+        <p>A member text alone: LL −100. With the non-member prefix: −130. With the member prefix: −95. Score with γ = 0.5: (−130 − 0.5 · −95) / −100 = 0.83. A non-member text alone −100, with the non-member prefix −105, with the member prefix −120: (−105 + 60) / −100 = 0.45. The member arm widens the gap that ReCaLL already saw.</p>
+        <p>The debt: in these toy numbers the member prefix helps the member text; the paper measures that only as an average shift on WikiMIA, where members and non-members also differ in date and topic.</p>
+        <h5>What it does not show</h5>
+        <p>That the asymmetry is about membership rather than about the two prefixes being from different time periods, like the two halves of WikiMIA.</p>
+        <h5>Still true in 2026</h5>
+        <p>Untested on clean splits as far as found. Its parent score falls to chance on same-distribution splits built from training order (CheckMIABench, Wang et al. 2026).</p>
+        <h5>Verdict</h5>
+        <p>Move on after the formula: an extension whose gain rests on the date-split benchmark.</p>
+        <h5>One line</h5>
+        <p>Subtracting the effect of a familiar context from the effect of a foreign one sharpens the score, if the two contexts differ only in membership.</p>
+      </div>
+    </details>
   </div>
 
   <div class="paper" id="p-zawalski-2025">
-    <div class="ph"><b>Zawalski, Boubdir, Bałazy, Nushi, Ribalta 2025</b> · <i>Detecting Data Contamination in LLMs via In-Context Learning (CoDeC)</i> <span class="venue">ICLR 2026 (arXiv 2025, NVIDIA)</span> <span class="pid">arXiv 2510.27055</span></div>
-    <div class="setting"><b>studied on:</b> 13 LLMs (Pythia, GPT-Neo, RWKV, OLMo, Nemotron-H) · <b>access:</b> black box, token log-probabilities with and without context; dataset level</div>
-    <p class="idea">For each item of a suspect dataset, add a few other items <i>from the same dataset</i> as context. On unseen data the context helps. On memorised data it helps little or even hurts. The share of items where it hurts is the contamination score.</p>
+    <div class="ph"><b>Zawalski, Boubdir, Bałazy, Nushi, Ribalta 2025</b> · <i>Detecting Data Contamination in LLMs via In-Context Learning (CoDeC)</i> <span class="venue">ICLR 2026 (arXiv 2025, NVIDIA)</span> <span class="pid">arXiv 2510.27055</span> <span class="sticker">share of samples hurt by same-dataset context (not treated)</span></div>
+    <div class="setting"><b>studied on:</b> 13 pretrained LLMs from 410M to 56B (Pythia, GPT-Neo, RWKV-4, OLMo, Nemotron), plus fine-tuned Pythia, GPT-Neo, OLMo and Qwen3 · <b>access:</b> grey box, token log-probabilities with and without one context sample · members = whole datasets from the training corpus (Pile subsets taken from the MIMIR samples, Dolma, Nemotron-CC); non-members = whole datasets published after the training cutoff (benchmarks such as gsm8k, AIME, HumanEval; news, websites). The unit is a dataset, and the two groups differ in time and kind.</div>
+    <p class="idea">Put one other sample of the same dataset in front of each sample. On data the model never saw, the context helps; on data it trained on, it helps little or hurts. The share of samples it hurts is the score.</p>
     <ul class="pts">
-      <li><b>Pipeline:</b> Δ(x) = mean log-prob of x with in-context examples − mean log-prob of x alone. Score S = fraction of items with Δ &lt; 0. It needs only two forward passes per item and gray-box access to token probabilities.</li>
-      <li><b>Main result (Table 1):</b> dataset-level AUC 99.9% over 13 models (Pythia, GPT-Neo, RWKV-4, OLMo, Nemotron), versus 75.7% for loss, 78.5% for Min-K% and 89.6% for zlib. Pythia 410M already scores 100%. Note that the unseen datasets were published after training, so they are different datasets, not held-out items of the same ones.</li>
-      <li><b>Dynamics:</b> on OLMo 7B checkpoints, training-set scores rise sharply between 1k and 10k steps (about 2% of training) and then stay stable. Fine-tuned models "approach 100%" on their data. Scores stay high when the data are cropped to 25%, but "artificial formatting changes ... reduce contamination scores even for training data".</li>
-      <li><b>Interpretation:</b> four intuitions: dataset priors, context disrupting memorisation, "ICL simulates finetuning dynamics" (it measures remaining learning capacity), and narrow vs flat minima. Unseen but very diverse datasets can still score up to 60%. Larger models in a family score slightly lower.</li>
-      <li><b>Best practice:</b> treat scores &gt; 80% as red flags, and compare against reference models of similar size and architecture on the same dataset. The paper ignores the first 10 target tokens "to exclude the influence of transitions between texts".</li>
+      <li><b>The change it makes.</b> Earlier detectors read one number per sample (loss, low-probability tokens) and needed a threshold or a reference model to make it mean anything. CoDeC compares the model with itself: the sample alone against the sample after a context. The reference is the same model, one forward pass earlier, and the score is a percentage that needs no calibration.</li>
+      <li><b>How it works.</b> For each sample x: the average log-probability of x alone, then of x after one random other sample of the same dataset. Δ(x) = with context − alone, computed after skipping the first 10 tokens of x (the jump from one text to the next) and averaged over 5 random context draws. Dataset score = the fraction of samples with Δ &lt; 0.</li>
+      <li><b>Result (Table 1, Fig. 3).</b> Seen versus unseen datasets, one score per dataset: AUC 100% on 12 of 13 models and 99.9% pooled, against loss 75.7%, Min-K% 78.5%, zlib 89.6%. Fine-tuning on any dataset drives its score above 90%. On OLMo 7B checkpoints the training sets climb within the first 1k to 10k steps.</li>
+      <li><b>Limits.</b> The non-members are later datasets, not held-out samples of the same ones, so the 99.9% is a seen-versus-later-and-different test; no blind baseline was run. Formatting changes (labels, whitespace) lower scores even on training data, and very diverse unseen datasets can score up to 60%. The paper calls strict sample-level membership future work.</li>
     </ul>
-    <p class="why"><b>Why it matters:</b> it is the method your thesis ports to time-series foundation models. It answers a dataset-level contamination question, not strict membership, and its self-reference (the model without context) replaces shadow models.</p>
+    <p class="why"><b>Why it matters:</b> it is the method the thesis started from, and it made "context as a probe" a dataset-level contamination test. For your thesis: the paper's own design has no same-distribution split and no blind baseline, so the first improvement to any port of it is a held-out split of the same source and a feature-only classifier run next to the score.</p>
     <blockquote>"CoDeC shares a similar structure but introduces a crucial distinction: it relies on a self-reference approach." <cite>— Appendix A</cite></blockquote>
+    <details class="notes"><summary>notes</summary>
+      <div class="nb">
+        <h5>The words</h5>
+        <p><b>Contamination:</b> a dataset, or data like it, was in the training set. <b>Δ (delta):</b> how much a context changes the model's average log-probability of a sample; positive means the context helped. <b>Grey box:</b> the auditor sees the probabilities the model gives to each token, but not the weights. <b>Dataset-level AUC:</b> the chance that a random seen dataset scores higher than a random unseen one; 0.5 is a coin flip.</p>
+        <h5>How it works</h5>
+        <p>Take a dataset of 1,000 maths questions. For question 17, the model gives its words an average log-probability of −2.0. Put question 512 in front: if the model never saw this dataset, question 512 teaches it the format and the style, and question 17 rises to −1.8 (Δ = +0.2, helped). If the model trained on the dataset, it already knows question 17 by heart; question 512 only disturbs that, and question 17 falls to −2.1 (Δ = −0.1, hurt). Do this for all 1,000 questions, 5 draws each; if 880 are hurt, the score is 88%.</p>
+        <p>The debt: the paper gives four candidate reasons for the asymmetry (context disturbs memorised patterns, context acts like one more fine-tuning step, flat versus sharp minima, dataset priors) and tests none of them directly. The asymmetry is a measurement, not an explained mechanism.</p>
+        <h5>What it does not show</h5>
+        <p>That the score separates members from non-members of the same source. Every unseen dataset was published after training, so it differs from the seen ones in time and often in kind (benchmarks against web text). A detector that recognises "newer benchmark" would score the same AUC.</p>
+        <h5>Still true in 2026</h5>
+        <p>Weakened at the split level: <a href="#p-zarzecki-2026">Zarzecki 2026</a> finds CoDeC flags train and test splits of the same Pile subsets alike and scores the unseen GSM8K test split above the seen train split on OLMo 2 7B and 13B. The mechanism is defended: <a href="#p-lau-2026">Lau 2026</a> rebuilds it black-box and shows context hurting top-1 predictions on seen text.</p>
+        <h5>Verdict</h5>
+        <p>Stay: it is the starting point of the thesis, and its weak point (no same-distribution split) is the thesis question.</p>
+        <h5>One line</h5>
+        <p>A model that has learned a dataset gains nothing from more of it, and its own context gets in the way.</p>
+      </div>
+    </details>
   </div>
 
   <div class="paper" id="p-lu-2026">
-    <div class="ph"><b>Lu, Chi, Baracaldo, et al. 2026</b> · <i>In-Context Probing for Membership Inference in Fine-Tuned Language Models (ICP-MIA)</i> <span class="venue">NDSS 2026</span> <span class="pid">DOI 10.14722/ndss.2026.240892</span></div>
-    <div class="setting"><b>studied on:</b> fine-tuned LLMs · <b>access:</b> black box, in-context examples in the prompt</div>
-    <p class="idea">Explains context-based MIAs as an "optimisation gap": a trained model has little loss reduction left to gain on its members, and in-context examples simulate one more fine-tuning step.</p>
+    <div class="ph"><b>Lu, Chi, Baracaldo, Kadhe, Jeon, Yu 2026</b> · <i>In-Context Probing for Membership Inference in Fine-Tuned Language Models (ICP-MIA)</i> <span class="venue">NDSS 2026</span> <span class="pid">arXiv 2512.16292 · DOI 10.14722/ndss.2026.240892</span> <span class="sticker">likelihood gain from in-context probes · fine-tuned LLMs (not treated)</span></div>
+    <div class="setting"><b>studied on:</b> Llama-3.2-3B, Llama-3.2-3B-Instruct and Pythia-2.8B-deduped, fine-tuned (LoRA, several epochs) on HealthcareMagic, AlpacaCare-MedInstruct and CNN-DM · <b>access:</b> black box, log-likelihoods · members = a random 80% used for fine-tuning; non-members = the held-out test split of the same data, with a bag-of-words blind baseline run (AUC 0.49 to 0.54)</div>
+    <p class="idea">A fine-tuned model has little left to learn on its training samples. Show it helpful context and measure how much the sample's likelihood still rises: little means member, a lot means non-member.</p>
     <ul class="pts">
-      <li>Setting: fine-tuned LMs, not pretraining.</li>
-      <li>Members show "minimal remaining loss-reduction potential", while non-members retain "significant potential for further optimization" (abstract).</li>
-      <li>Only the abstract was available (full text withheld by scite).</li>
+      <li><b>The change it makes.</b> It gives context attacks a reason: the "optimisation gap". Training loss falls fast and then flattens, so at the end a member has almost no loss left to remove, while a non-member still has much. A context that resembles one more training step exposes that remaining room, without training anything.</li>
+      <li><b>How it works.</b> For a sample, build K probe contexts, either similar public texts or copies of the sample itself with parts masked or rewritten by another LLM. For each probe, the score is the log-likelihood change of the sample with the probe in front. Keep the probe with the largest gain; a small best gain means member.</li>
+      <li><b>Result (Table I).</b> On HealthcareMagic with Llama-3.2-3B-Instruct, AUC 0.942 against ReCaLL 0.847 and Min-K% 0.837. On CNN-DM, TPR at 1% false positives 0.518 against ReCaLL 0.195. Fig. 1: average likelihood gain 0.047 for members and 0.866 for non-members.</li>
+      <li><b>Limits.</b> Fine-tuning for several epochs on a few thousand samples is the setting where members are easiest to find; whether the gap survives one pass over a huge pretraining corpus is not tested. The strongest probes use a second LLM to rewrite the sample.</li>
     </ul>
-    <p class="why"><b>Why it matters:</b> it gives an independent mechanism for CoDeC's "remaining learning capacity" reading. For your thesis: it predicts a weak signal whenever context helps little in general, which may be the case for many time series.</p>
+    <p class="why"><b>Why it matters:</b> it is the clearest argument for why a context should help non-members more than members, and it is tested on a clean random split with a blind baseline. For your thesis: it predicts the signal shrinks when training is one pass over much data, so any context attack should be tested on a model with a known, repeated exposure (a fine-tune) before it is read on a pretrained one.</p>
+    <blockquote>"at convergence, member samples exhibit minimal remaining loss-reduction potential, while non-members retain significant potential for further optimization." <cite>— (abstract)</cite></blockquote>
+    <details class="notes"><summary>notes</summary>
+      <div class="nb">
+        <h5>The words</h5>
+        <p><b>Fine-tuning:</b> training a released model further on a small, task-specific dataset. <b>Optimisation gap:</b> how much the loss of one sample could still fall if training went on. <b>Probe:</b> a text put in front of the sample to act like a small training step. <b>LoRA:</b> fine-tuning only a small add-on to the weights.</p>
+        <h5>How it works</h5>
+        <p>A medical question-answer pair, fine-tuned on for five epochs. Its log-likelihood is −1.0. Put a similar question-answer pair in front: it rises to −0.95, a gain of 0.05, because the model already knows this pair. A pair from the test split starts at −1.8; the same kind of probe lifts it to −1.0, a gain of 0.8. Gain small means member. In the paper the first epoch did 74% of the loss reduction and later epochs under 5% each: that flattening is the gap.</p>
+        <p>The debt: the gap is a property of training curves, and the probe only imitates a training step. Nothing proves the context removes the same loss that one more step would.</p>
+        <h5>What it does not show</h5>
+        <p>Pretraining. All targets are fine-tuned for several epochs on small data, the regime where every attack works better.</p>
+        <h5>Still true in 2026</h5>
+        <p>Too recent for a check; no citing paper was opened. It agrees with the "remaining learning capacity" reading of <a href="#p-zawalski-2025">CoDeC</a> and <a href="#p-xie-2024">ReCaLL</a>.</p>
+        <h5>Verdict</h5>
+        <p>Stay, briefly: it supplies the mechanism to carry, not a method to copy.</p>
+        <h5>One line</h5>
+        <p>A sample the model trained on has nothing left to learn, so extra help barely moves it.</p>
+      </div>
+    </details>
   </div>
 
   <div class="paper" id="p-lau-2026">
-    <div class="ph"><b>Lau, Pawlicki, Dubiński, Cygert 2026</b> · <i>Uncovering the Tells: Efficient Black-Box Audits for LLM Data Contamination</i> <span class="venue">arXiv</span> <span class="pid">arXiv 2611.30639</span></div>
-    <div class="setting"><b>studied on:</b> LLMs · <b>access:</b> black box, top prediction only</div>
-    <p class="idea">A black-box version of CoDeC's idea. The membership signal is sparse and concentrated in a few informative tokens, so check only those positions: does adding context change the model's top prediction there?</p>
+    <div class="ph"><b>Lau, Pawlicki, Dubiński, Cygert 2026</b> · <i>Uncovering the Tells: Efficient Black-Box Audits for LLM Data Contamination</i> <span class="venue">arXiv preprint</span> <span class="pid">arXiv 2611.30639</span> <span class="sticker">top-1 flips with context · black-box CoDeC (not treated)</span></div>
+    <div class="setting"><b>studied on:</b> 11 base models (GPT-Neo, Pythia, RWKV-4, OLMo, 125M to 14B), their SFT and DPO versions, and five closed models through public APIs (Kimi, DeepSeek, Claude) · <b>access:</b> black box, the top predicted token only · members = Pile and other training corpora; non-members = corpora published later (gsm8k, MATH-500, HumanEval, Reddit 2026), so the two sides differ in time</div>
+    <p class="idea">CoDeC without probabilities: check only whether the model's top guess for a token becomes right or wrong once a context is added, and check it only at the few tokens where that ever changes.</p>
     <ul class="pts">
-      <li>The black-box method (LCS) infers "context-induced information gain from targeted token discrepancies" (abstract). It needs about 3× fewer queries than sampling positions uniformly.</li>
-      <li>LCS: mean AUC 0.780 per document and 0.952 per dataset. Gray-box CoDeC is ahead per document: AUC 0.856, TPR 0.350 (zlib 0.771).</li>
-      <li><b>Mechanism argument:</b> domain shift alone "is difficult to reconcile with helpful semantic context actively hurting predictions on seen datasets". They point to induction-head copying letting the prompt override memorised priors.</li>
-      <li>On calibration: "Uncalibrated likelihood scores such as Loss and Min-K% conflate memorization with the intrinsic predictability of text".</li>
-      <li>Attribution caveat: their sentence "models gain little from conditioning on already-memorized data" restates CoDeC. It is not their own finding.</li>
+      <li><b>The change it makes.</b> Context attacks needed token probabilities, which commercial APIs increasingly hide. This paper shows the same signal survives in a yes/no per token (is the top guess correct) and that it sits in about 1 of 10 positions, so an audit can be cheap and fully black box.</li>
+      <li><b>How it works.</b> For each document, take 3 similar documents of the same set (by word overlap) as context. At a chosen token position, record +1 if context turns a wrong top guess into the right one, −1 if it turns a right one wrong, 0 otherwise. The positions are chosen where the document and the context share a long common subsequence. Score = the share of −1 among the changes.</li>
+      <li><b>Result.</b> Seen versus unseen datasets, one score per dataset: AUC 0.952 against loss 0.585, Min-K% 0.599, zlib 0.759, and level with grey-box CoDeC (0.961). It needs about 3× fewer queries than random positions. Per document the gap opens: AUC 0.780 against CoDeC 0.856. Post-training (SFT, DPO) barely moves the score.</li>
+      <li><b>Limits stated by the paper:</b> the non-members are temporally separated corpora, which may differ from members in more than membership; text the model predicts well anyway leaves little room for the signal; the API audit relies on prefilling the answer, which providers are removing.</li>
     </ul>
-    <p class="why"><b>Why it matters:</b> it is the best-supported mechanistic defence of context-based detection, and it shows CoDeC works per document too (≈ 0.86 AUC in text, close to your time-series dataset-level numbers).</p>
+    <p class="why"><b>Why it matters:</b> it is the strongest mechanistic defence of context-based detection: helpful, similar context making a right guess wrong is hard to explain by domain shift alone. For your thesis: the signal is sparse and positional, so a per-position count of hurt versus helped, restricted to positions that change at all, is a cheap improvement over averaging the whole target.</p>
     <blockquote>"Mechanistically, domain shift alone is difficult to reconcile with helpful semantic context actively hurting predictions on seen datasets" <cite>— Section 4</cite></blockquote>
+    <details class="notes"><summary>notes</summary>
+      <div class="nb">
+        <h5>The words</h5>
+        <p><b>Top-1 prediction:</b> the single token the model ranks first at a position. <b>Black box:</b> the auditor sees generated text only, no probabilities. <b>Flip:</b> a position whose top-1 prediction goes from wrong to right (+1) or right to wrong (−1) when context is added. <b>Prefill:</b> writing the start of the model's answer yourself so it continues your text.</p>
+        <h5>How it works</h5>
+        <p>A Pile patent paragraph of 300 tokens. Without context the model guesses 200 tokens right. With 3 similar paragraphs in front, 13 positions change: 2 go from wrong to right, 11 from right to wrong. The paper's own example says exactly that, "2 helped, 11 hurt". An unseen gsm8k question shows the opposite pattern: few right to begin with, many turned right by context. A document's score is the share hurt; a dataset's score pools its documents.</p>
+        <p>The debt: a position can only be hurt if it was right before, so a model that already predicts a text well has more positions to lose. Part of the signal is base accuracy, which the paper names as a limit.</p>
+        <h5>What it does not show</h5>
+        <p>A same-distribution split. Seen and unseen are different corpora from different years, the same design as CoDeC's, with no blind baseline.</p>
+        <h5>Still true in 2026</h5>
+        <p>Too recent: posted November 2026, no citing paper. Same group as <a href="#p-zarzecki-2026">Zarzecki 2026</a>, which found the grey-box version fails on same-source splits; that warning carries over.</p>
+        <h5>Verdict</h5>
+        <p>Stay: it is the mechanism argument for the whole family and a template for counting the signal per position.</p>
+        <h5>One line</h5>
+        <p>A model that knows a text by heart is pushed off it by similar text; a model that does not is pulled toward it.</p>
+      </div>
+    </details>
   </div>
 
   <div class="paper" id="p-zarzecki-2026">
-    <div class="ph"><b>Zarzecki, Dubiński, Cygert 2026</b> · <i>The Reliability Gap in Benchmark Auditing: Distribution Shift and Scale as Failure Modes of Contamination Detection</i> <span class="venue">ECML PKDD 2026</span> <span class="pid">arXiv 2606.03305</span></div>
-    <div class="setting"><b>studied on:</b> LLMs (OLMo 2, Pythia) audited for benchmark contamination · <b>access:</b> black box</div>
-    <p class="idea">Contamination detectors validated in clean academic settings fail in realistic benchmark audits. Only 201 of 335 audits came out right.</p>
+    <div class="ph"><b>Zarzecki, Dubiński, Cygert 2026</b> · <i>The Reliability Gap in Benchmark Auditing: Distribution Shift and Scale as Failure Modes of Contamination Detection</i> <span class="venue">ECML PKDD 2026</span> <span class="pid">arXiv 2606.03305</span> <span class="sticker">stress test of contamination detectors in real audits (not treated)</span></div>
+    <div class="setting"><b>studied on:</b> 25 open models up to 27B (Pythia 0.4B to 6.9B, OLMo 2 1B to 13B instruction-tuned, medical and Polish-language models) plus closed industry models · <b>access:</b> black or grey box, as each method needs · members and non-members = train and test splits of the same benchmark or Pile subset, with known exposure (Pile train for Pythia; GSM8K, MMLU, DROP train sets in OLMo 2's post-training)</div>
+    <p class="idea">Three contamination detectors that look reliable in academic tests mostly fail on real benchmark audits: 201 of 335 checks came out right.</p>
     <ul class="pts">
-      <li>Tests three paradigms (LLM Dataset Inference, Post-Hoc Dataset Inference, CoDeC) on 25 models up to 27B, including instruction-tuned, medical and Polish-language models, and frontier APIs.</li>
-      <li>Two failure modes: <b>distribution shift</b> (suspect and validation sets are not IID) gives Dataset Inference false positives, and <b>scale</b> (benchmarks are tiny compared with pretraining corpora) leaves Post-Hoc DI underpowered.</li>
-      <li><b>CoDeC on OLMo 2 (Table 10, 1B / 7B / 13B):</b> GSM8K train 0.86 / 0.56 / 0.17, GSM8K test 0.87 / 0.92 / 0.76. The unseen test split scores higher than the seen train split at 7B and 13B. Scores generally fall with model size, though not monotonically everywhere.</li>
-      <li>On near-IID Pile splits, CoDeC flags train and test alike at every Pythia size (e.g. Europarl train .92–.97 vs test .96–.98).</li>
+      <li><b>The change it makes.</b> Detectors had been validated on huge pretraining corpora with clean, separate held-out sets. A real audit asks about one small benchmark split, against a validation set that may not match. Testing them in that setting moves the question from "does it separate" to "does it separate the split that was actually trained on".</li>
+      <li><b>How it works.</b> The same audits are run with three methods: LLM Dataset Inference (statistical test against a held-out validation set), Post-Hoc Dataset Inference (a generator makes the validation set), and CoDeC. Each audit asks whether one split (train or test) was used, and its answer is checked against the known training data.</li>
+      <li><b>Result.</b> Dataset Inference raises false positives when the validation set is not from the same distribution. Post-Hoc Dataset Inference is underpowered, because 2,000 benchmark samples are too few to train a good generator. CoDeC flags both train and test splits of every Pile subset as seen (8 of 16 correct per block), and on OLMo 2 it scores the unseen GSM8K test split above the seen train split at 7B (0.92 against 0.56) and 13B (0.76 against 0.17).</li>
+      <li><b>Limits stated by the paper:</b> default settings rather than per-task tuning; English maths, QA and knowledge benchmarks plus Polish and medical models; no verified membership for the closed models.</li>
     </ul>
-    <p class="why"><b>Why it matters:</b> it is the main independent stress test of CoDeC. For your thesis: it says CoDeC detects distributional overlap, not split-level membership, which matches your prefix-swap null result.</p>
+    <p class="why"><b>Why it matters:</b> it is the main independent stress test of CoDeC, and it says what CoDeC measures: whether a kind of data is familiar, not which split was trained on. For your thesis: any context score should be reported on a same-source train/test split before it is read as membership.</p>
     <blockquote>"CoDeC is therefore best interpreted as a coarse contamination indicator rather than a precise split-level detector." <cite>— Section 5.5</cite></blockquote>
+    <details class="notes"><summary>notes</summary>
+      <div class="nb">
+        <h5>The words</h5>
+        <p><b>Benchmark audit:</b> checking whether a model trained on a particular test set. <b>Split:</b> one part of a dataset, here the train part or the test part. <b>Dataset inference:</b> pool many weak per-sample signals into one statistical test for a whole set. <b>IID:</b> two sets drawn from the same distribution, so they differ only by chance.</p>
+        <h5>How it works</h5>
+        <p>Take GSM8K. OLMo 2 7B saw its train split during post-training, not its test split. An honest detector should score train high and test low. CoDeC gives train 0.56 and test 0.92: both maths word problems, both familiar in kind, and the score follows the kind. Ask the same of Pile subsets on Pythia, where train was seen and test was not: CoDeC calls both seen at every size.</p>
+        <p>The debt: OLMo 2's post-training exposure to GSM8K train is one or a few passes, so "seen" is weak exposure; a split-level miss there is partly a power question, not only a mechanism one.</p>
+        <h5>What it does not show</h5>
+        <p>That detectors carry no signal. CoDeC still orders pretraining sources above post-training data above evaluation-only benchmarks (Fig. 5), the coarse ranking it was built for.</p>
+        <h5>Still true in 2026</h5>
+        <p>Confirmed by <a href="#p-wang-2026">CheckMIABench (Wang 2026)</a>: on splits by training order no attack beats a blind baseline, and by <a href="#p-banaei-2026">Banaei 2026</a>, where post-hoc member sets differ mostly in difficulty.</p>
+        <h5>Verdict</h5>
+        <p>Stay: it is the test the thesis's headline number has to pass.</p>
+        <h5>One line</h5>
+        <p>A contamination score that cannot tell the train split from the test split measures the kind of data, not training.</p>
+      </div>
+    </details>
   </div>
 
-  <!-- ===================================================== -->
   <h3 class="sub" id="ch-T1-s5">5. Do MIAs work on LLMs? Distribution shift, blind baselines and clean benchmarks</h3>
 
   <div class="paper" id="p-duan-2024">
-    <div class="ph"><b>Duan, Suri, Mireshghallah, Min, Shi, Zettlemoyer, et al. 2024</b> · <i>Do Membership Inference Attacks Work on Large Language Models?</i> <span class="venue">COLM 2024</span> <span class="pid">arXiv 2402.07841</span></div>
-    <div class="setting"><b>studied on:</b> Pythia 160M to 12B, trained on the Pile · <b>access:</b> black box, token probabilities; a benchmark (MIMIR)</div>
-    <p class="idea">On the Pile-trained Pythia suite (160M–12B), with members and non-members from the same distribution, MIAs barely beat random guessing. Earlier successes came from distribution shift.</p>
+    <div class="ph"><b>Duan, Suri, Mireshghallah, Min, Shi, Zettlemoyer, et al. 2024</b> · <i>Do Membership Inference Attacks Work on Large Language Models?</i> <span class="venue">COLM 2024</span> <span class="pid">arXiv 2402.07841</span> <span class="sticker">same-distribution benchmark · MIAs near chance on Pythia (not treated)</span></div>
+    <div class="setting"><b>studied on:</b> Pythia 160M to 12B (deduplicated and standard), checked on GPT-Neo, all trained on the Pile · <b>access:</b> black box, token probabilities · members = Pile train split, non-members = Pile test split, the same seven sources (web, Wikipedia, arXiv, PubMed, HackerNews, DM Math, GitHub), deduplicated against train and filtered by n-gram overlap; documents over 100 words, cut to 200</div>
+    <p class="idea">When members and non-members come from the same distribution, five standard attacks barely beat a coin flip on LLM pretraining data. Earlier successes came from non-members that were newer, not from memory.</p>
     <ul class="pts">
-      <li>Builds the <b>MIMIR</b> benchmark: members and non-members from Pile train vs test, filtered by n-gram overlap so that they are maximally similar.</li>
-      <li>"No single MIA or target model demonstrates attack AUC above 0.6, with the exception of Github domain" (as extracted). AUC rises slightly with size (reference attack on Wikipedia: .515 at 160M to .579 at 12B).</li>
-      <li><b>Two causes:</b> a huge dataset seen for few iterations, and a fuzzy boundary (near-duplicates mean many "non-members" are almost members). More effective epochs raise MIA performance. Deduplication lowers it. MIA peaks early in training, then declines.</li>
-      <li><b>One-token edits:</b> a member edited by even one token is classified as a non-member, so exact-match membership is fragile.</li>
-      <li><b>Shift:</b> apparent success on benchmarks like WikiMIA comes from members and non-members drawn from "different temporal ranges". Reference-model choice is "challenging and largely empirical".</li>
+      <li><b>The change it makes.</b> Before, attacks were tested on sets built after the fact, members from the training period and non-members from later. This paper builds the clean test, MIMIR, from the Pile's own train and test splits, and the field's benchmark moved to it.</li>
+      <li><b>How it works.</b> Five attacks (loss, reference model, zlib, neighbourhood, Min-K%) score each document; AUC and TPR at low FPR are reported per domain and model size.</li>
+      <li><b>Result (Table 1).</b> AUC below 0.6 for every attack and model except GitHub. Larger models gain a little (reference attack on Wikipedia .515 at 160M to .579 at 12B); deduplicated training lowers it.</li>
+      <li><b>Two causes it names.</b> A huge corpus seen about once, and a fuzzy line between members and non-members: many test documents share long word sequences with training documents. Non-members with less overlap are easier to tell apart.</li>
+      <li><b>Limits.</b> Membership here means exact presence of a document. Editing a member by a few tokens makes attacks call it a non-member, more confidently than real non-members, so the game misses leakage auditors care about.</li>
     </ul>
-    <p class="why"><b>Why it matters:</b> it is the most-cited reality check of LLM MIAs (about 270 citing papers in the notes, none contradicting the near-chance result). For your thesis: it explains why loss-type scores sit at chance on a big, once-seen corpus.</p>
+    <p class="why"><b>Why it matters:</b> it is the reality check every LLM membership paper since 2024 has to pass, and the origin of the "temporal shift" critique. For your thesis: a benchmark is only as clean as its split, so the first improvement to any member/non-member comparison is a same-source held-out set and a report of how much the two sides overlap.</p>
     <blockquote>"MIAs barely outperform random guessing for most settings across varying LLM sizes and domains." <cite>— (abstract)</cite></blockquote>
+    <details class="notes"><summary>notes</summary>
+      <div class="nb">
+        <h5>The words</h5>
+        <p><b>The Pile:</b> an 800 GB text corpus with fixed train, validation and test splits; Pythia trained on its train split only. <b>MIMIR:</b> the member and non-member document lists built from those splits, plus the attack code. <b>n-gram overlap:</b> the share of a document's 7-word sequences that also appear in training documents. <b>Temporal shift:</b> members and non-members from different years.</p>
+        <h5>How it works</h5>
+        <p>Take 1,000 Wikipedia documents from Pile train and 1,000 from Pile test. Score each with the loss attack. If memory drove the score, train documents would score higher. Here a random train document beats a random test document between 50 and 58 times in 100, depending on the model size: a coin flip with a slight lean. Swap the test documents for Wikipedia articles written after the Pile was built, and the same attack jumps well above chance, because newer articles mention newer things, which the model finds less likely.</p>
+        <p>The debt: "near chance" is per document. Pooled over many documents, the same weak signals add up, which is why dataset-level methods came next.</p>
+        <h5>What it does not show</h5>
+        <p>That models do not memorise. Duplicated and repeated text still leaks; once-seen text in a huge corpus is what stays hidden.</p>
+        <h5>Still true in 2026</h5>
+        <p>Confirmed: <a href="#p-das-2024a">Das 2024</a> show a model-free classifier beats published attacks on the shifted benchmarks; <a href="#p-hayes-2025">Hayes 2025</a> find even 128-reference-model attacks stay below AUC 0.7 on realistic one-pass training.</p>
+        <h5>Verdict</h5>
+        <p>Stay: foundational, and the standard every evaluation in the thesis is judged by.</p>
+        <h5>One line</h5>
+        <p>A model that reads each document once leaves almost no trace of any single one.</p>
+      </div>
+    </details>
   </div>
 
   <div class="paper" id="p-das-2024a">
