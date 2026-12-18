@@ -44,6 +44,9 @@ Planting check (2026-12-18, G1 in docs/positioning.html), optional:
              binned with the scale of those values, i.e. exactly a Chronos training example. Only a check that a
              planted target was learned (the positive control's ground truth), never an attack: the closed
              no-own-history rule still holds for every score.
+  oracle_variants  extra rows that split the planting check (all binned with the scale of the target's own
+             512-value history, so the target's tokens equal the trained ones): alone_hscale (no history), own64
+             (the last 64 values of its history), other_hist (the next target's 512-value history, same dataset).
 
 Output, in the config's "out" folder (as measure_ts): config.json, <model>/seed<s>/targets/<dataset>.parquet,
 <model>/seed<s>/logprobs/<dataset>.parquet (one row per target, run, condition), run-<time>.json. Resumable.
@@ -275,10 +278,19 @@ def dataset_rows(tok, config, name, other_name, series, dps, other_series, other
             pairs.append(dict(ids=ids, mask=mask, labels=lab))
             if config.get("oracle"):
                 h = tg.oracle[i]
-                ids, mask, lab, n, cc, tc = encode(tok, None, h, target, own_scale(h), ctx_len)
-                rows.append(dict(target=i, run=-1, condition="oracle", scale=own_scale(h), context_values=0,
-                                 ctx_clipped=cc, target_clipped=tc, ctx_same_series=0, **none_where))
-                pairs.append(dict(ids=ids, mask=mask, labels=lab))
+                hs = own_scale(h)
+                variants = [("oracle", h)] + [(v, None) for v in config.get("oracle_variants", [])]
+                for cond, hist in variants:
+                    if cond == "alone_hscale":          # no history, the target binned as in training
+                        hist = None
+                    elif cond == "own64":               # only the last 64 values of its own history
+                        hist = h[-64:]
+                    elif cond == "other_hist":          # another target's 512-value history, same dataset
+                        hist = tg.oracle[(i + 1) % len(tg)]
+                    ids, mask, lab, n, cc, tc = encode(tok, None, hist, target, hs, ctx_len)
+                    rows.append(dict(target=i, run=-1, condition=cond, scale=hs, context_values=0,
+                                     ctx_clipped=cc, target_clipped=tc, ctx_same_series=0, **none_where))
+                    pairs.append(dict(ids=ids, mask=mask, labels=lab))
             for e in config.get("edits", []):
                 edited = target.copy()
                 edited[EDIT_AT] += e["size"] * float(np.std(target))

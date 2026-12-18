@@ -89,8 +89,40 @@ def main(score_dir="outputs/g1_score", plan_dir="outputs/g1_plant"):
                 sh = f"{np.mean(dd):+.3f}" if dd else ""
             rep.append(f"  {k:4d}   " + "  ".join(f"{c:>16s}" for c in cells) + f"   {sh}")
         rep.append("")
+    # reference scores: the base model is each target's exact counterfactual (the same model without planting), so
+    # planted minus base is a calibrated score; and Δ from contexts whose series was not planted ("clean")
+    tabs = {p.stem.replace("targets_", ""): pd.read_parquet(p) for p in out.glob("targets_*.parquet") if p.stem != "targets_reference"}
+    base_key = next((k for k in tabs if k.startswith("chronos-t5")), None)
+    plant_key = next((k for k in tabs if k != base_key), None)
+    if base_key and plant_key:
+        B, P = tabs[base_key], tabs[plant_key]
+        R = P.merge(B, on=["dataset", "target", "dose"], suffixes=("", "_base"))
+        R["loss_ref"] = R["loss"] - R["loss_base"]
+        if "oracle" in R:
+            R["oracle_ref"] = R["oracle"] - R["oracle_base"]
+        if "share" in R:
+            R["share_ref"] = R["share"] - R["share_base"]
+        if "edit" in R:
+            R["edit_ref"] = R["edit"] - R["edit_base"]
+        refs = [c for c in ["oracle_ref", "loss_ref", "share_ref", "edit_ref"] if c in R]
+        rep.append("== reference-calibrated scores (planted minus base model, per target)")
+        rep.append("  dose   " + "  ".join(f"{c:>16s}" for c in refs) + "   readout of the trace: (AUC - 0.5) / (oracle_ref AUC - 0.5)")
+        for k in doses:
+            per = {}
+            for c in refs:
+                v = [auc(g[g.dose == k][c], g[g.dose == 0][c]) for _, g in R.groupby("dataset")
+                     if (g.dose == k).sum() >= 10 and (g.dose == 0).sum() >= 10]
+                per[c] = np.mean(v) if v else np.nan
+                rows.append(dict(model="reference", dose=k, score=c, auc_mean=per[c],
+                                 auc_pooled=auc(R[R.dose == k][c], R[R.dose == 0][c]), n_datasets=len(v)))
+            tr = per.get("oracle_ref", np.nan) - 0.5
+            ro = "  ".join(f"{c.replace('_ref', '')} {(per[c] - 0.5) / tr:+.2f}" for c in refs if c != "oracle_ref") if tr > 0.02 else "trace too small"
+            rep.append(f"  {k:4d}   " + "  ".join(f"{per[c]:16.3f}" for c in refs) + f"   {ro}")
+        rep.append("")
+        R.to_parquet(out / "targets_reference.parquet")
     rep.append("AUC: dose-k targets vs held-out targets of the same datasets; mean of per-dataset AUCs (pooled in "
-               "brackets); 0.5 = no difference. Base model = negative control (expected 0.5 everywhere).")
+               "brackets); 0.5 = no difference. Base model = negative control (expected 0.5 everywhere). oracle = "
+               "the training example itself, the planting check; oracle_ref = the stored trace.")
     pd.DataFrame(rows).to_csv(out / "auc.csv", index=False)
     (out / "report.txt").write_text("\n".join(rep) + "\n")
     print("\n".join(rep))
