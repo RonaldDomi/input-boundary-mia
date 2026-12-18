@@ -134,6 +134,7 @@
   <section id="r3"></section>
   <section id="r4"></section>
   <section id="r5"></section>
+  <section id="r6"></section>
   <section id="q2"></section>
   <section id="c4"></section>
   <section id="d0"></section>
@@ -1275,6 +1276,26 @@ function aucFromClientY(svg, clientY) {
         "The 20-vs-23 design could detect a mean-share difference of 0.19 at 80% power and observed 0.09; the fine-tune test could detect 0.44 and observed 0.13. Both are statements about what the designs could see, not about the model.",
         "What could still find memory where these tests found none: the matched set on all sizes (NH3), and the designs with known membership: a counterfactual twin, a forgetting reference, a calibrated fraction (counterparts rows 4, 16, 18)."
       ], { size: 17, lh: 22, w: 1120, gap: 12 });
+    }
+  }
+
+  // r6 · DUI on time series (text, verbatim from the 2026-12-18 discussion)
+  { const grey = s => s.append(E("rect", { x: 0, y: 0, width: 1280, height: 720, fill: "#f3f3f1" }));
+    const o = { size: 16, lh: 20, w: 1120, gap: 8 };
+    { const s = slide("r6"); grey(s); title(s, "DUI on time series");
+      let y = 150;
+      T(s, 80, y, "Where the intuition is right", { size: 17, weight: 700 }); y += 28;
+      y = bullets(s, 80, y, [
+        "Seeing data once makes single-record tests weak. Maini 2021 proves that a test on one record tends to a coin flip as the training set grows, while pooling over many records still works.",
+        "Heavy mixing makes membership graded in itself. With TSMixup a series is never trained on as itself, only as a weighted part of many mixed examples. \"What share of this dataset, at what weight\" fits that better than a yes-or-no label."], o) + 8;
+      T(s, 80, y, "Where it does not help", { size: 17, weight: 700 }); y += 28;
+      y = bullets(s, 80, y, [
+        "DUI corrects a count of per-record decisions using the test's error rates. It only works if the test flags members more often than non-members of the same kind. Our twin result says Chronos's per-target decision does not: members and their 2026 twins get the same treatment.",
+        "In Tong's equation that means dividing by a gap near zero. You get an unbiased fraction with an interval that covers almost everything.",
+        "The 2026 synthetic follow-up has the same weak point in another form. If the non-member reference differs from the suspects in kind, the mixture estimator reads the kind as membership."], o) + 8;
+      T(s, 80, y, "What the papers around it say", { size: 17, weight: 700 }); y += 28;
+      bullets(s, 80, y, [
+        "Whether membership can be detected at all is decided by the data regime: repeats, epochs, dataset size, diversity. Aggregation level does not decide it. Text (Duan 2024, Kandpal 2022, Hayes 2025), ECG encoders (Wang 2026) and clinical generators (Zhumagambetov 2026) all show this. Pooling raises a weak but real signal by roughly the square root of the number of records (Puerto 2025). It cannot turn familiarity with a kind of data into membership."], o);
     }
   }
 
