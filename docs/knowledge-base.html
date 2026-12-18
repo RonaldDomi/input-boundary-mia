@@ -1146,7 +1146,7 @@ th { color:var(--text2); font-size:0.8rem; }
   </div>
 
   <div class="paper" id="p-tong-2025">
-    <div class="ph"><b>Tong, Ye, Zarifzadeh, Shokri 2025</b> · <i>How much of my dataset did you use? Quantitative Data Usage Inference in Machine Learning</i> <span class="venue">ICLR 2025 (oral)</span> <span class="pid">OpenReview EUSkm2sVJ6</span> <!-- proposed sticker, for when Ronald goes over it: debias per-record guesses to estimate fraction used --></div>
+    <div class="ph"><b>Tong, Ye, Zarifzadeh, Shokri 2025</b> · <i>How much of my dataset did you use? Quantitative Data Usage Inference in Machine Learning</i> <span class="venue">ICLR 2025 (oral)</span> <span class="pid">OpenReview EUSkm2sVJ6</span> <span class="sticker">defines DUI · debiased count of membership guesses</span></div>
     <div class="setting"><b>studied on:</b> image classifiers (5-layer network, WideResNet-28-2, ResNet-34 on CIFAR-10, CIFAR-100, Tiny-ImageNet) and GPT-2 on BookMIA books · <b>access:</b> black box, scores, one reference model · the owner's dataset of 500 records, a random fraction p (0 to 1 in steps of 0.05) mixed into each target's training set, 30 trials per p</div>
     <p class="idea">Dataset inference had asked a yes-or-no question, was my dataset used. Real use is partial, so estimate the fraction used, with a confidence interval.</p>
     <ul class="pts">
