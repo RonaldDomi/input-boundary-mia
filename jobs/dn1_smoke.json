@@ -1,0 +1,81 @@
+{
+  "out": "outputs/dn1_smoke",
+  "models": [
+    "amazon/chronos-t5-small"
+  ],
+  "target_seeds": [
+    2
+  ],
+  "n_targets": 20,
+  "runs": 2,
+  "batch_size": 256,
+  "scale": "independent",
+  "own": 0,
+  "ctx_len": 512,
+  "conditions": [
+    "same"
+  ],
+  "min_part_contexts": 5,
+  "datasets": [
+    "m4_hourly",
+    "m4_daily"
+  ],
+  "other_of": {
+    "m4_hourly": "london_smart_meters",
+    "m4_daily": "bitbrains_rnd",
+    "m4_weekly": "solar_1h",
+    "m4_monthly": "loop_seattle",
+    "electricity_hourly": "traffic",
+    "kdd_cup_2018": "bizitobs_service",
+    "taxi_30min": "fred_md",
+    "uber_tlc_hourly": "m4_monthly",
+    "uber_tlc_daily": "m4_hourly",
+    "rideshare": "wind_farms_hourly",
+    "temperature_rain": "exchange_rate",
+    "taxi_1h": "boom_hourly",
+    "wind_farms_hourly": "wiki_pageviews_2026",
+    "solar_1h": "nyc_taxi_2026",
+    "mexico_city_bikes": "uber_tlc_daily",
+    "traffic": "sz_taxi",
+    "m5": "wiki_daily_100k",
+    "dominick": "m4_quarterly",
+    "nn5_daily": "kdd_cup_2018",
+    "fred_md": "ett2",
+    "covid_deaths": "nn5_daily",
+    "tourism_monthly": "pems08",
+    "loop_seattle": "australian_electricity",
+    "sz_taxi": "ett1",
+    "bitbrains_fast_storage": "m5",
+    "bitbrains_rnd": "saugeenday",
+    "restaurant": "m_dense",
+    "m4_quarterly": "ushcn_daily",
+    "m4_yearly": "uber_tlc_hourly",
+    "weather": "electricity_hourly",
+    "pedestrian_counts": "electricity_15min",
+    "ercot": "pedestrian_counts",
+    "exchange_rate": "rideshare",
+    "australian_electricity": "restaurant",
+    "ett1": "taxi_1h",
+    "ett2": "tourism_monthly",
+    "m_dense": "mexico_city_bikes",
+    "bizitobs_service": "m4_daily",
+    "saugeenday": "dominick",
+    "electricity_15min": "covid_deaths",
+    "ushcn_daily": "taxi_30min",
+    "london_smart_meters": "weather",
+    "wiki_daily_100k": "bitbrains_fast_storage",
+    "favorita_sales": "m4_weekly",
+    "pems08": "era5_2026",
+    "boom_hourly": "ercot",
+    "wiki_pageviews_2026": "ecobici_2026",
+    "era5_2026": "m4_yearly",
+    "nyc_taxi_2026": "favorita_sales",
+    "ecobici_2026": "temperature_rain"
+  },
+  "parts": {},
+  "smooth": {
+    "window": 5,
+    "target": true,
+    "context": true
+  }
+}

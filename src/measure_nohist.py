@@ -31,6 +31,14 @@ NH2 additions (docs/nohist-plan.md, NH2), all optional so NH1 configs run unchan
   other_of   {dataset: dataset}: the dataset that gives the "other" context (default: the next one in the list)
 Every row records where its context came from (ctx_dataset, ctx_series, ctx_start, ctx_part) and the target's part.
 
+Denoising and target-edit additions (2026-12-18, docs/missing-counterparts.md rows 20-21), also optional:
+  smooth     {"window": w, "target": bool, "context": bool}: a centred moving average of w values over each whole
+             series (missing values stay missing). Targets and contexts are chosen on the raw series, exactly as
+             without smoothing; then the target values and/or the context values are taken from the smoothed series.
+  edits      [{"name": n, "size": a}, ...]: extra no-context rows per target, the target with one value changed:
+             value EDIT_AT (0-based) + a x the target's standard deviation; binned with the raw target's scale, so
+             every other token is unchanged. condition = n.
+
 Output, in the config's "out" folder (as measure_ts): config.json, <model>/seed<s>/targets/<dataset>.parquet,
 <model>/seed<s>/logprobs/<dataset>.parquet (one row per target, run, condition), run-<time>.json. Resumable.
 """
@@ -55,6 +63,18 @@ PIECE = 512         # datapoint length (the most Chronos-T5's encoder reads)
 MIN_PIECE = 100     # shorter pieces are not datapoints
 TARGET = 64         # scored values: the datapoint's first 64 (Chronos-T5's prediction length)
 HISTORY = 10        # S4: the 10 values before the datapoint
+EDIT_AT = 32        # the target value that an edit changes (values 33-63 come after it)
+
+
+def moving_average(y, w):
+    """Centred moving average of w values; missing values are ignored in the mean and stay missing."""
+    obs = np.isfinite(y)
+    k = np.ones(w)
+    num = np.convolve(np.where(obs, y, 0.0), k, mode="same")
+    den = np.convolve(obs.astype(float), k, mode="same")
+    out = (num / np.maximum(den, 1)).astype(np.float32)
+    out[~obs] = np.nan
+    return out
 
 
 def datapoints(series):
@@ -247,6 +267,13 @@ def dataset_rows(tok, config, name, other_name, series, dps, other_series, other
             rows.append(dict(target=i, run=-1, condition="none", scale=fixed_scale, context_values=n,
                              ctx_clipped=cc, target_clipped=tc, ctx_same_series=0, **none_where))
             pairs.append(dict(ids=ids, mask=mask, labels=lab))
+            for e in config.get("edits", []):
+                edited = target.copy()
+                edited[EDIT_AT] += e["size"] * float(np.std(target))
+                ids, mask, lab, n, cc, tc = encode(tok, None, history, edited, fixed_scale, ctx_len)
+                rows.append(dict(target=i, run=-1, condition=e["name"], scale=fixed_scale, context_values=n,
+                                 ctx_clipped=cc, target_clipped=tc, ctx_same_series=0, **none_where))
+                pairs.append(dict(ids=ids, mask=mask, labels=lab))
         for run in range(config["runs"]):
             ctxs, same, src, where = contexts(kinds, name, other_name, series, dps, other_series, other_dps, tg, i,
                                               run, seed, dps_by_part.get(tpart) if dps_by_part else None, min_part)
@@ -303,12 +330,23 @@ def main():
             record.add_data(name, download(name))
         series_cache, written, skipped, windows, seconds = {}, 0, 0, 0, 0.0
 
-        dps_cache = {}
+        dps_cache, smooth_cache = {}, {}
+        sm = config.get("smooth")
+        if config.get("edits") and config["scale"] not in ("target", "independent"):
+            raise ValueError("edits need a scale fixed by the raw target (scale 'target' or 'independent')")
 
         def series_of(name):
             if name not in series_cache:
                 series_cache[name] = trained_series(name)
             return series_cache[name]
+
+        def smoothed_of(name):
+            if name not in smooth_cache:
+                smooth_cache[name] = [moving_average(y, sm["window"]) for y in series_of(name)]
+            return smooth_cache[name]
+
+        def context_series(name):
+            return smoothed_of(name) if sm and sm.get("context") else series_of(name)
 
         def dps_of(name):
             if name not in dps_cache:
@@ -344,13 +382,17 @@ def main():
                     if len(tg) == 0:
                         print(f"  {name}: no targets", flush=True)
                         continue
+                    if sm and sm.get("target"):
+                        S = smoothed_of(name)
+                        tg.future = [S[j][s: s + TARGET].copy() for j, s, _ in tg.chosen]
+                        assert all(np.isfinite(t).all() and t.max() > t.min() for t in tg.future), name
                     dscale = dataset_scale(series_of(name)) if config["scale"] == "dataset" else None
                     if dscale is not None:
                         record.note(f"dataset_scale:{name}", dscale)
                     lab, by_part = parts_and_dps(name)
-                    rows, pairs = dataset_rows(tok, config, name, other_of[name], series_of(name), dps_of(name),
-                                               series_of(other_of[name]), dps_of(other_of[name]), tg, seed, dscale,
-                                               lab, by_part)
+                    rows, pairs = dataset_rows(tok, config, name, other_of[name], context_series(name), dps_of(name),
+                                               context_series(other_of[name]), dps_of(other_of[name]), tg, seed,
+                                               dscale, lab, by_part)
                     t0 = time.time()
                     logprobs = future_logprobs(model, pairs, batch_size=config["batch_size"])
                     seconds += time.time() - t0
