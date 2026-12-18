@@ -1,0 +1,17 @@
+design,member_side,member_dates,member_n,nonmember_side,nonmember_dates,nonmember_n,gap,member_label_c3,in_repo,caveat
+C1 time twin,taxi_30min,2015-01 + 2016-01 (30 min),2428 (1214 locations x 2),taxi_30min_2026,2026-01-01..2026-06-30,150,10-11 y,member certain,yes,lat-lng locations vs TLC zones
+C1 time twin,taxi_1h,2015-01 + 2016-01 (1 h),2428,nyc_taxi_2026,2026-01-01..2026-06-30,150,10-11 y,member likely,yes,same as above; hourly config of Taxi not named
+C1 time twin,pedestrian_counts,2009-05-01..2020-04-30,66,pedestrian_counts_2026,2026-01-01..2026-10-31,83,6-17 y,member certain,yes,sensor overlap not checked here
+C1 time twin,ushcn_daily,1849-05-01..2014-12-31 (TMAX),1218,ushcn_daily_2026,2026-01-01..2026-10-31,474,11+ y,member certain,yes,NOAA listed: 2015..2025-01 GHCN values may also be member
+C1 time twin,temperature_rain,2015-05-02..2017-04-25,422,temperature_rain_2026,2026-01-01..2026-10-31,378,9 y,member certain,yes,t_mean vs (TMAX+TMIN)/2 not equal; drop GIFT-Eval tail of member
+C1 time twin,kdd_cup_2018 (London part),2017-01-01..2018-03-31,60 London of 270,kdd_cup_london_2026,2026-01-01..2026-10-31,13,8 y,member certain,yes,only 13 twins; drop GIFT-Eval tail
+C1 time twin,wind_farms_hourly,2019-08-01..2020-07-31,337,wind_farms_hourly_2026,2026-01-01..2026-10-31,458,6 y,member certain,yes,
+C1 time twin,wiki_daily_100k,2015-07-01..2022-12-31,100000 (2000 cached),wiki_pageviews_2026,2026-01-01..2026-10-31,300 (same articles),3 y,member certain,yes,Wikimedia analytics listed: 2023..2025-01 pageviews likely member too
+C1 time twin,mexico_city_bikes,2011-02-01..2023-01-01,494,ecobici_2026,2026-01-01..2026-09-30,300,3 y,member certain,yes,
+C1 time twin (weak),uber_tlc_hourly,2015-01-01..2015-06-30,262,uber_tlc_hourly_2026,2026-01-01..2026-09-30,260,11 y,UNCERTAIN,yes,member side not named in TRAINING_DATA
+C1 time twin (weak),uber_tlc_daily,2015-01-01..2015-06-30,262,uber_tlc_daily_2026,2026-01-01..2026-09-30,260,11 y,UNCERTAIN,yes,as above
+pre-cutoff time twin,GiftEvalPretrain largest_2017 (PeMS 5 min),2017,8196,largest_2018 / 2019 / 2020 / 2021,2018..2021,8428 / ... / 8548,1-4 y graded,member certain (non-member side inferred),no (3.5 GB per year),non-member side rests on 'LargeST (2017)' naming = folder largest_2017 (same pattern as Alibaba 2018 / Azure 2017 / Borg 2011)
+pre-cutoff time twin,GiftEvalPretrain azure_vm_traces_2017,2017,?,TIME azure2019_D/I/U (5 min),2019,?,2 y,member certain; non-member certain (TIME),no (10.6 GB + TIME),
+same-period carve-out,quito-corpus hour,2021-11-18..2023-08-19,12027,quitobench hour (= quitobench_hourly),same,517,0,member certain; non-member certain,non-member side yes,benchmark drawn by TSF-regime stratified sampling: reweight members by regime
+same-period carve-out,quito-corpus min,2023-07-10..2023-08-19,21779,quitobench min,same,773,0,member certain; non-member certain,no,as above
+same-period carve-out,BOOM (all non-boomlet datasets),2024-06..2025-01 (shifted?),~2800 datasets,15 boomlet datasets (fev-bench) all variables,same,824 variables (227 hourly),0,member likely; non-member certain,partly (first variables),boomlet selection by Datadog not random

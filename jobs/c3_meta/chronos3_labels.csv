@@ -1,0 +1,68 @@
+dataset,n_series,first,last,chronos_t5_label,chronos3_label,confidence,flips,reason
+m4_hourly,414,1917-12-04,2017-12-21,seen,member,certain,,"'M4 competition' listed (~/.cache/codec-ts-agent/c3/TRAINING_DATA.md); pre-cutoff; not in fev-bench/TIME. GIFT-Eval dataset: its test tail (last windows x horizon, <=10% of shortest series, <=20 windows; M4: one horizon; gift-eval src/gift_eval/data.py L35-36,189-193) is excluded per card, so drop that tail from member windows"
+m4_daily,4227,1906-06-19,2017-11-16,seen,member,certain,,"'M4 competition' listed (~/.cache/codec-ts-agent/c3/TRAINING_DATA.md); pre-cutoff; not in fev-bench/TIME. GIFT-Eval dataset: its test tail (last windows x horizon, <=10% of shortest series, <=20 windows; M4: one horizon; gift-eval src/gift_eval/data.py L35-36,189-193) is excluded per card, so drop that tail from member windows"
+m4_weekly,359,1890-05-04,2017-11-12,seen,member,certain,,"'M4 competition' listed (~/.cache/codec-ts-agent/c3/TRAINING_DATA.md); pre-cutoff; not in fev-bench/TIME. GIFT-Eval dataset: its test tail (last windows x horizon, <=10% of shortest series, <=20 windows; M4: one horizon; gift-eval src/gift_eval/data.py L35-36,189-193) is excluded per card, so drop that tail from member windows"
+m4_monthly,48000,(synthetic dates),,seen,member,certain,,"'M4 competition' listed (~/.cache/codec-ts-agent/c3/TRAINING_DATA.md); pre-cutoff; not in fev-bench/TIME. GIFT-Eval dataset: its test tail (last windows x horizon, <=10% of shortest series, <=20 windows; M4: one horizon; gift-eval src/gift_eval/data.py L35-36,189-193) is excluded per card, so drop that tail from member windows"
+electricity_hourly,321,2012-01-01,2015-01-01,seen,member,certain,,"'Electricity' (chronos_datasets) listed; card names GIFT-Eval Electricity train portion as included. GIFT-Eval dataset: its test tail (last windows x horizon, <=10% of shortest series, <=20 windows; M4: one horizon; gift-eval src/gift_eval/data.py L35-36,189-193) is excluded per card, so drop that tail from member windows"
+electricity_weekly,321,2012-01-01,2014-12-21,seen,member,certain,,"'Electricity' (chronos_datasets) listed; card names GIFT-Eval Electricity train portion as included. GIFT-Eval dataset: its test tail (last windows x horizon, <=10% of shortest series, <=20 windows; M4: one horizon; gift-eval src/gift_eval/data.py L35-36,189-193) is excluded per card, so drop that tail from member windows"
+kdd_cup_2018,270,2017-01-01,2018-03-31,seen,member,certain,,"'KDD Cup (2018)' listed. GIFT-Eval dataset: its test tail (last windows x horizon, <=10% of shortest series, <=20 windows; M4: one horizon; gift-eval src/gift_eval/data.py L35-36,189-193) is excluded per card, so drop that tail from member windows"
+taxi_30min,2428,2015-01 and 2016-01 only,,seen,member,certain,,'Taxi' (chronos_datasets) listed
+uber_tlc_hourly,262,2015-01-01,2015-06-30,seen,uncertain,,yes,Not named; only via 'City of New York (NYC TLC)' row. Data = FiveThirtyEight FOIL copy of TLC 2015 Uber pickups; whether Chronos-3 built equal values from TLC FHV records is unknowable
+uber_tlc_daily,262,2015-01-01,2015-06-30,seen,uncertain,,yes,as uber_tlc_hourly
+rideshare,156,2018-11-26,2018-12-18,seen,non-member,likely,yes,"Monash rideshare (Uber/Lyft Boston, Kaggle) not listed; GiftEvalPretrain copy not among the 6 listed collections"
+temperature_rain,422,2015-05-02,2017-04-25,seen,member,certain,,"'Temperature-Rain' listed. GIFT-Eval dataset: its test tail (last windows x horizon, <=10% of shortest series, <=20 windows; M4: one horizon; gift-eval src/gift_eval/data.py L35-36,189-193) is excluded per card, so drop that tail from member windows"
+taxi_1h,2428,2015-01 and 2016-01 only,,seen,member,likely,,'Taxi' listed; row does not say whether the 1h config (hourly sums of the 30min one) was used
+wind_farms_hourly,337,2019-08-01,2020-07-31,seen,member,certain,,'Wind Farms' listed
+wind_farms_daily,337,2019-08-01,2020-07-31,seen,member,certain,,'Wind Farms' listed
+solar_1h,5166,2006-01-01,2006-12-31,seen,member,likely,,"'Solar' listed; BUT its 137 Alabama plants = fev-bench solar_1D/1W (137 series, 2006; checked) -> those may be removed; card also says GIFT-Eval Solar train portion included: conflict. Use non-Alabama plants only"
+mexico_city_bikes,494,2011-02-01,2023-01-01,seen,member,certain,,'Mexico City Bikes' listed; ends 2023-01-01
+traffic,862,2015-01-01,2016-12-31,unseen,non-member,likely,,Caltrans PeMS occupancy 2015-16 not listed; only 'LargeST (2017)' from PeMS
+m5,30490,2011-01-29,2016-06-19,unseen,non-member,certain,,in fev-bench (m5_1D/1W/1M; ~/.cache/codec-ts-agent/c3/bench/fev_bench_tasks.yaml) -> removed; source not listed either
+dominick,100014,1989-09-14,1997-05-01,unseen,non-member,certain,,source not listed
+nn5_daily,111,1996-03-18,1998-05-17,unseen,non-member,certain,,source not listed
+fred_md,107,1959-01,2019-08,unseen,non-member,likely,,FRED not listed; fev-bench fred_md_2025 (same variables) removed by value matching. Caveat: some columns are BLS series and BLS is listed
+covid_deaths,266,2020-01-22,2020-08-20,unseen,non-member,certain,,"JHU CSSE not listed (CDC is, US-only)"
+tourism_monthly,366,1979-01,2007-09,unseen,non-member,certain,,source not listed
+m3_monthly,1428,(synthetic dates),,unseen,non-member,certain,,M3 not listed
+loop_seattle,323,2015-01-01,2015-12-31,unseen,non-member,certain,,in fev-bench (LOOP_SEATTLE_*; ~/.cache/codec-ts-agent/c3/bench/fev_bench_tasks.yaml) -> removed; source not listed either
+sz_taxi,156,2015-01-01,2015-01-31,unseen,non-member,certain,,in fev-bench (SZ_TAXI_*; ~/.cache/codec-ts-agent/c3/bench/fev_bench_tasks.yaml) -> removed; source not listed either
+bitbrains_fast_storage,1250,2013-08-12,2013-09-11,unseen,non-member,certain,,source not listed; GIFT-Eval only
+bitbrains_rnd,500,2013-06-30,2013-07-30,unseen,non-member,certain,,source not listed; GIFT-Eval only
+hierarchical_sales,118,2014-01-02,2018-12-31,unseen,non-member,certain,,in fev-bench (hierarchical_sales_*; ~/.cache/codec-ts-agent/c3/bench/fev_bench_tasks.yaml) -> removed; source not listed either
+restaurant,807,2016-01-01,2017-04-22,unseen,non-member,certain,,in fev-bench (restaurant; ~/.cache/codec-ts-agent/c3/bench/fev_bench_tasks.yaml) -> removed; source not listed either
+m4_quarterly,24000,(synthetic dates),,cousin,member,likely,yes,"'M4 competition' listed without frequencies; chronos_datasets holds all six; not in fev-bench/TIME. GIFT-Eval dataset: its test tail (last windows x horizon, <=10% of shortest series, <=20 windows; M4: one horizon; gift-eval src/gift_eval/data.py L35-36,189-193) is excluded per card, so drop that tail from member windows"
+m4_yearly,23000,(synthetic dates),,cousin,member,likely,yes,"'M4 competition' listed without frequencies; chronos_datasets holds all six; not in fev-bench/TIME. GIFT-Eval dataset: its test tail (last windows x horizon, <=10% of shortest series, <=20 windows; M4: one horizon; gift-eval src/gift_eval/data.py L35-36,189-193) is excluded per card, so drop that tail from member windows"
+weather,3010,(synthetic dates),,cousin,uncertain,,yes,"Monash weather = Australian BoM stations; BoM not listed, but NOAA is, and NOAA GHCN-Daily mirrors many BoM stations; which NOAA products were used is not stated"
+favorita_sales,2000,2013-01-01,2017-08-15,unseen,non-member,likely,,GiftEvalPretrain favorita not among the 6 listed collections (FreshRetailNet is another retailer)
+pems08,170,2016-07-01,2016-08-31,unseen,non-member,likely,,"PeMS District 8, 2016; only 'LargeST (2017)' listed"
+electricity_15min,370,2011-01-01,2015-01-01,seen,member,certain,,"'Electricity' (chronos_datasets) listed; card names GIFT-Eval Electricity train portion as included. GIFT-Eval dataset: its test tail (last windows x horizon, <=10% of shortest series, <=20 windows; M4: one horizon; gift-eval src/gift_eval/data.py L35-36,189-193) is excluded per card, so drop that tail from member windows"
+ushcn_daily,1218,1849-05-01,2014-12-31,seen,member,certain,,'USHCN' listed
+london_smart_meters,1000,2011-11-24,2014-02-27,seen,member,certain,,'London Smart Meters' listed
+wiki_daily_100k,2000,2015-07-01,2022-12-31,seen,member,certain,,'Wiki' listed; ends 2022-12-31
+solar_gift_hourly,137,2006-01-01,2006-12-31,ambiguous,uncertain,,,Card: GIFT-Eval Solar train portion included. fev-bench solar_1D/1W = the same 137 plants (checked) and fev-bench series were removed. The two statements conflict
+boom_hourly,378,2024-06-01,2025-12-01,unseen,member,likely,yes,"'Datadog (BOOM)' listed. 375 of 378 member; ds-1855-H, ds-1975-H, ds-2187-H are value-identical to fev-bench boomlet_1855/1975/2187 (checked 2026-12-18) -> removed = non-member. Timestamps look shifted (ds-1706-H ends 2025-12-01, after BOOM's May-2025 release), so the date cutoff cannot be applied to BOOM"
+quitobench_hourly,517,2021-11-18,2023-08-19,fresh-new-source,non-member,certain,,"QuitoBench test: 517 item_ids, 0 overlap with the 12,027 ids in quito-corpus hour (checked 2026-12-18); 12,027+517 = 12,544 = full Quito-Hour pool"
+sg_carpark,354,2025-01-01,2025-05-31,fresh-new-source,non-member,certain,,TIME dataset SG_Carpark -> removed; Singapore LTA not listed; mostly after cutoff
+energinet_2026,33,2026-01-01,2026-09-08,fresh-new-source,non-member,certain,,"every value from 2026-01-01, after the 2025-01-15 cutoff"
+usgs_discharge_2026,5,2026-01-01,2026-10-31,fresh-new-source,non-member,certain,,"every value from 2026-01-01, after the 2025-01-15 cutoff"
+wiki_pageviews_2026,300,2026-01-01,2026-10-31,fresh-seen-source,non-member,certain,,"every value from 2026-01-01, after the 2025-01-15 cutoff"
+era5_2026,150,2026-01-01,2026-10-31,fresh-seen-source,non-member,certain,,"every value from 2026-01-01, after the 2025-01-15 cutoff"
+nyc_taxi_2026,150,2026-01-01,2026-06-30,fresh-seen-source,non-member,certain,,"every value from 2026-01-01, after the 2025-01-15 cutoff"
+ecobici_2026,300,2026-01-01,2026-09-30,fresh-seen-source,non-member,certain,,"every value from 2026-01-01, after the 2025-01-15 cutoff"
+pedestrian_counts,66,2009-05-01,2020-04-30,seen,member,certain,,'Pedestrian Counts' listed
+ercot,8,2004-01-01,2021-09-01,unseen,non-member,certain,,in fev-bench (ercot_*; ~/.cache/codec-ts-agent/c3/bench/fev_bench_tasks.yaml) -> removed; source not listed either
+exchange_rate,8,1990-01-01,2019-01-30,unseen,non-member,likely,,"source not listed; ECB listed but ECB rates are euro-based, these are USD-based"
+australian_electricity,5,2002-01-01,2015-04-01,unseen,non-member,certain,,AEMO not listed
+ett1,1,2016-07-01,2018-06-26,unseen,non-member,certain,,in fev-bench (ETT_*; ~/.cache/codec-ts-agent/c3/bench/fev_bench_tasks.yaml) -> removed; source not listed either
+ett2,1,2016-07-01,2018-06-26,unseen,non-member,certain,,in fev-bench (ETT_*; ~/.cache/codec-ts-agent/c3/bench/fev_bench_tasks.yaml) -> removed; source not listed either
+m_dense,30,2018-01-01,2019-12-31,unseen,non-member,certain,,in fev-bench (M_DENSE_*; ~/.cache/codec-ts-agent/c3/bench/fev_bench_tasks.yaml) -> removed; source not listed either
+bizitobs_service,21,2023-03-13,2023-03-14,unseen,non-member,certain,,source not listed
+saugeenday,1,1915-01-01,1979-12-31,unseen,non-member,certain,,source not listed
+uber_tlc_hourly_2026,260,2026-01-01,2026-09-30,fresh-seen-source,non-member,certain,,"every value from 2026-01-01, after the 2025-01-15 cutoff"
+uber_tlc_daily_2026,260,2026-01-01,2026-09-30,fresh-seen-source,non-member,certain,,"every value from 2026-01-01, after the 2025-01-15 cutoff"
+taxi_30min_2026,150,2026-01-01,2026-06-30,fresh-seen-source,non-member,certain,,"every value from 2026-01-01, after the 2025-01-15 cutoff"
+pedestrian_counts_2026,83,2026-01-01,2026-10-31,fresh-seen-source,non-member,certain,,"every value from 2026-01-01, after the 2025-01-15 cutoff"
+ushcn_daily_2026,474,2026-01-01,2026-10-31,fresh-seen-source,non-member,certain,,"every value from 2026-01-01, after the 2025-01-15 cutoff"
+temperature_rain_2026,378,2026-01-01,2026-10-31,fresh-seen-source,non-member,certain,,"every value from 2026-01-01, after the 2025-01-15 cutoff"
+kdd_cup_london_2026,13,2026-01-01,2026-10-31,fresh-seen-source,non-member,certain,,"every value from 2026-01-01, after the 2025-01-15 cutoff"
+wind_farms_hourly_2026,458,2026-01-01,2026-10-31,fresh-seen-source,non-member,certain,,"every value from 2026-01-01, after the 2025-01-15 cutoff"
