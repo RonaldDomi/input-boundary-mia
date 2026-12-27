@@ -9,14 +9,22 @@ outputs/**/logprobs/
 outputs/**/recovery/
 outputs/**/neighbours/
 
-# fine-tuned model checkpoints (E4): hundreds of MB each, they live on the workspace and the Mac only
+# fine-tuned model checkpoints: hundreds of MB each, they live on the workspace and the Mac only
+outputs/**/checkpoint/
 outputs/**/checkpoints/
+outputs/**/*.safetensors
+outputs/**/*.pt
+outputs/**/*.bin
+outputs/**/*.ckpt
 
 # macOS folder metadata
 .DS_Store
 
-# quantile-model losses (Q experiments): large, kept on the workspace and the Mac only
+# quantile-model losses & legacy C3 raw window caches (large, kept on workspace and Mac only)
 outputs/**/qloss/
+outputs/c3_windows/*.parquet
+outputs/c3_released/**/*.parquet
+outputs/c3_plant*/**/*.parquet
 
 # TA2 per-row files (large; on the workspace and the Mac only)
 outputs/ta2_eval/splits/oof_scores.csv

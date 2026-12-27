@@ -1,0 +1,6 @@
+Negative control: share score AUC between sets that are all non-members (expected 0.5), Chronos-T5-small, S5
+
+  members (20) vs NH2 non-members (23): the NH2 primary              AUC 0.763  p 0.0017
+  NH3 non-members (12) vs NH2 non-members (23): negative control     AUC 0.750  p 0.0082
+  2026 twins (8) vs NH2 non-members (23): negative control           AUC 0.788  p 0.0071
+  members (20) vs NH3 non-members (12)                               AUC 0.502  p 0.4924

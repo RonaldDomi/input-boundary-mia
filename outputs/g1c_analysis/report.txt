@@ -1,0 +1,7 @@
+G1c scale search: AUC of dose-k vs held-out targets (mean of per-dataset AUCs; 0.5 = none). base_* = never fine-tuned (negative control); plant_* = planted model alone, no reference; ref_max = planted minus base, best scale.
+
+  dose         base_own      base_peak      plant_own  plant_raw_max     plant_peak        ref_max
+     1            0.496          0.482          0.496          0.497          0.482          0.502
+     4            0.495          0.507          0.497          0.495          0.525          0.526
+    16            0.484          0.502          0.484          0.491          0.494          0.511
+    64            0.498          0.499          0.507          0.506          0.497          0.550

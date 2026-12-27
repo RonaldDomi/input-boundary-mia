@@ -1,0 +1,211 @@
+{
+  "status": "completed",
+  "started_at": "2026-12-22T13:20:45+00:00",
+  "ended_at": "2026-12-22T13:28:26+00:00",
+  "duration_s": 460.8,
+  "script": "src/run_released_audit_v2.py",
+  "working_dir": "/home/coder/codec-ts",
+  "config": {
+    "script": "src/run_released_audit_v2.py",
+    "out": "outputs/released_audit_v2",
+    "models": [
+      "chronos-t5-small",
+      "chronos-t5-large",
+      "chronos-bolt-base",
+      "chronos-3-large",
+      "chronos-2-synth",
+      "timesfm-2.0-500m"
+    ]
+  },
+  "code": {
+    "commit": "b838a13306aff3229d17c744445199fd95b7175d",
+    "branch": "master",
+    "uncommitted_changes": true,
+    "changed_files": [
+      "D CLAUDE.md",
+      " M docs/knowledge-base.html",
+      " M docs/missing-counterparts.md",
+      " M docs/presentation.html",
+      "?? GEMINI.md",
+      "?? docs/paper-blueprint.html",
+      "?? docs/positioning.html",
+      "?? docs/review-icml2027.html",
+      "?? jobs/architecture_ladder.sh",
+      "?? jobs/dilution_bridge.sh",
+      "?? jobs/dilution_c3.json",
+      "?? jobs/dilution_t5.json",
+      "?? jobs/framing_check.json",
+      "?? jobs/framing_check.sh",
+      "?? jobs/framing_suite_smoke.sh",
+      "?? jobs/ladder_bolt.json",
+      "?? jobs/ladder_c3.json",
+      "?? jobs/ladder_moirai.json",
+      "?? jobs/ladder_t5.json",
+      "?? jobs/ladder_timesfm.json",
+      "?? jobs/moirai_ladder.sh",
+      "?? jobs/released_audit_v2.sh",
+      "?? jobs/released_framing.json",
+      "?? jobs/released_framing.sh",
+      "?? jobs/shift_knob.sh",
+      "?? jobs/text_anchor_pythia160m.json",
+      "?? jobs/text_and_timesfm.sh",
+      "?? jobs/visual_probes.sh",
+      "?? src/c3_analysis.py",
+      "?? src/dn_es_analysis.py",
+      "?? src/framing_check_analysis.py",
+      "?? src/framing_pool.py",
+      "?? src/g1c_analysis.py",
+      "?? src/measure_framing_check.py",
+      "?? src/negative_control.py",
+      "?? src/run_framing_moirai.py",
+      "?? src/run_framing_released.py",
+      "?? src/run_framing_text.py",
+      "?? src/run_framing_tsfm.py",
+      "?? src/run_released_audit_moirai.py",
+      "?? src/run_released_audit_v2.py",
+      "?? src/run_shift_knob.py",
+      "?? src/run_visual_probes.py",
+      "?? src/run_visual_probes_moirai.py"
+    ]
+  },
+  "software": {
+    "python": "3.12.14",
+    "packages": {
+      "torch": "2.14.0",
+      "transformers": "5.17.0",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6",
+      "pyarrow": "25.0.1",
+      "huggingface-hub": "1.33.0"
+    },
+    "uv_lock_sha256": "6f0d467c15670ed75c8e06efbcb7a46a82d863612ef652b0213e4410c5fbd5c9"
+  },
+  "hardware": {
+    "hostname": "9bc5cfe6a60e",
+    "user": "coder",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.41",
+    "device": "cuda",
+    "gpus": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "cuda": "13.0",
+    "driver": "595.112.07"
+  },
+  "job_environment": {
+    "CUDA_VISIBLE_DEVICES": "0"
+  },
+  "data": {
+    "traffic": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_traffic",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "pedestrian_counts_2026": {
+      "path": "/home/coder/codec-ts/data/extra/pedestrian_counts_2026.parquet",
+      "revision": null,
+      "bytes": 998733
+    },
+    "mexico_city_bikes": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/mexico_city_bikes",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "nyc_taxi_2026": {
+      "path": "/home/coder/codec-ts/data/extra/nyc_taxi_2026.parquet",
+      "revision": null,
+      "bytes": 695063
+    },
+    "uber_tlc_hourly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/uber_tlc_hourly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "loop_seattle": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/LOOP_SEATTLE/H/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 11326584
+    },
+    "taxi_30min_2026": {
+      "path": "/home/coder/codec-ts/data/extra/taxi_30min_2026.parquet",
+      "revision": null,
+      "bytes": 1173009
+    },
+    "kdd_cup_2018": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_kdd_cup_2018",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "taxi_30min": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/taxi_30min",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "wind_farms_hourly_2026": {
+      "path": "/home/coder/codec-ts/data/extra/wind_farms_hourly_2026.parquet",
+      "revision": null,
+      "bytes": 8347453
+    },
+    "uber_tlc_hourly_2026": {
+      "path": "/home/coder/codec-ts/data/extra/uber_tlc_hourly_2026.parquet",
+      "revision": null,
+      "bytes": 2084924
+    },
+    "m4_hourly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/m4_hourly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "wind_farms_hourly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/wind_farms_hourly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "ecobici_2026": {
+      "path": "/home/coder/codec-ts/data/extra/ecobici_2026.parquet",
+      "revision": null,
+      "bytes": 1464619
+    },
+    "bitbrains_fast_storage": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/bitbrains_fast_storage/H/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 25312312
+    },
+    "era5_2026": {
+      "path": "/home/coder/codec-ts/data/extra/era5_2026.parquet",
+      "revision": null,
+      "bytes": 1269204
+    },
+    "pedestrian_counts": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_pedestrian_counts",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "taxi_1h": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/taxi_1h",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "energinet_2026": {
+      "path": "/home/coder/codec-ts/data/extra/energinet_2026.parquet",
+      "revision": null,
+      "bytes": 1241621
+    },
+    "electricity_hourly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_electricity_hourly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "m5": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/m5",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "nn5_daily": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/nn5",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    }
+  },
+  "notes": {},
+  "error": null
+}

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thesis Positioning</title>
+<style>
+:root { --page:#f7f6f2; --surface:#fcfcfb; --text:#0b0b0b; --text2:#52514e; --line:#e1e0d9; --accent:#2a78d6; --tag:#eef3fa; --mem:#c4473a; --non:#2a78d6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme:dark; --page:#141413; --surface:#1a1a19;
+  --text:#ffffff; --text2:#c3c2b7; --line:#2c2c2a; --accent:#5aa0f0; --tag:#1d2836; } }
+:root[data-theme="dark"] { color-scheme:dark; --page:#141413; --surface:#1a1a19; --text:#ffffff; --text2:#c3c2b7; --line:#2c2c2a;
+  --accent:#5aa0f0; --tag:#1d2836; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--text); font:15.5px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif; }
+main { max-width:960px; margin:0 auto; padding:28px 16px 80px; }
+h1 { font-size:1.6rem; margin:0 0 4px; } h2 { font-size:1.15rem; margin:34px 0 8px; }
+.sub { color:var(--text2); margin:0 0 18px; font-size:0.9rem; }
+p, li { max-width:92ch; } ul, ol { padding-left:22px; } li { margin:0 0 8px; }
+a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+.box { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin:12px 0; }
+.verdict { font-size:1.05rem; font-weight:600; }
+.parts { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:14px 0; }
+@media (max-width:700px) { .parts { grid-template-columns:1fr; } }
+.part h3 { margin:0 0 6px; font-size:1rem; } .part .q { color:var(--text2); font-size:0.9rem; margin:0 0 8px; }
+table.sc { border-collapse:collapse; font-size:0.86rem; margin:8px 0 4px; width:100%; }
+.sc th, .sc td { padding:6px 9px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+.sc th { color:var(--text2); font-weight:600; font-size:0.78rem; }
+.tag { display:inline-block; font-size:0.72rem; font-weight:700; padding:1px 7px; border-radius:6px; background:var(--tag); color:var(--accent); }
+code { font:0.82rem ui-monospace,Menlo,monospace; color:var(--text2); }
+</style>
+</head>
+<body>
+<main>
+<h1>Positioning: what the thesis claims, and what to run next</h1>
+<p class="sub">2026-12-18 · written after the noise chapter (DN1, ES1, predictability split) and the domain papers (audio, ECG, clinical, health records)</p>
+
+<div class="box verdict">The thesis is not "membership inference on time series is done wrong". It has two parts. Part 1 shows that the numbers so far, ours and the text ones, compare kinds of data and cannot answer the modality question. Part 2 builds the instrument that can (known membership, matched non-members) and uses it to measure how much exposure a time-series model needs before any attack sees it, next to a text model under the same design.</div>
+
+<h2>1. What is already known, and is background</h2>
+<p>Across text, audio, ECG and clinical time series, whether membership shows is decided by the data regime: how many records, how many passes or copies, how diverse. Small cohorts and repeated data leak; large, diverse, seen-once data does not (slides "What is already known"). A thesis that only says "the same holds for time series" re-finds this one level more vaguely. Cite it, use it to predict, and do not make it the contribution.</p>
+
+<h2>2. What our results so far say</h2>
+<table class="sc">
+<tr><th>result</th><th>what it shows</th></tr>
+<tr><td>Share score 0.76 on 20 member vs 23 non-member datasets (Chronos-T5-small)</td><td>the sets differ in kind: hourly energy and transport vs retail, finance, cloud, health</td></tr>
+<tr><td>0.50 against 12 matched non-members; 0.46 against the 8 twins</td><td>with the kind held fixed, the share score does not separate</td></tr>
+<tr><td>Negative control: matched non-members vs the 23 non-members AUC 0.75 (p 0.008), twins vs non-members 0.79; both sets were never trained on</td><td>the share score fires between two sets of non-members as strongly as between members and non-members: it reads kind, not training</td></tr>
+<tr><td>Instance recovery: twins recovered like members</td><td>the model reconstructs the kind of series, not the series</td></tr>
+<tr><td>Fine-tunes as positive controls: Chronos-2 +0.12 (p 0.012) and TiRex (p 0.0002) pass; Chronos-T5-small E4 only p 0.10 after 16,000 steps, and training on group A lowers the share score by 0.46 on its own datasets and by 0.61 on the others</td><td>the test can see dataset-level fine-tuning on some models; on Chronos-T5 fine-tuning shifts context use everywhere, so a control across two copies and two dataset groups is confounded</td></tr>
+<tr><td>Noise chapter: smoothing lowers the AUC; moving one value gives 0.46</td><td>noise is not hiding a memory signal; the exact values carry what little there is</td></tr>
+<tr><td>Text under the same checks (talk chapter "The checks, run"): CoDeC's 1.0 also compares different datasets; clean text splits drop toward chance (Zarzecki 2026, CheckMIABench)</td><td>the text–time-series gap measured so far is a gap between benchmarks</td></tr>
+</table>
+
+<h2>3. What the positioning sentence means</h2>
+<p>"Membership results outside text compare two sets that differ in kind, so the numbers measure the sets." This is a statement about benchmarks, not about anyone's competence. Text learned it in 2024 (Duan 2024, Das 2024, Maini 2024); audio is learning it now (Dong 2026); the ECG paper names it as a limit of its own design (Wang 2026). For time series nobody had applied the controls, and when we did, the signal turned out to be familiarity with kinds of data. That is a real, citable result, but on its own it is a negative one.</p>
+<p>The constructive question it leaves open is the thesis question, asked properly: <b>at the same exposure, does a time-series model leave a weaker trace than a text model, and which time-series design choice causes the difference?</b> Released models cannot answer it, because nobody knows which series they saw how often. Only a model with known membership can.</p>
+
+<div class="parts">
+  <div class="box part"><h3>Part 1 · Measure first</h3><p class="q">Can the existing numbers answer "why is MIA weaker on time series"?</p>
+  No. Under a blind baseline, matched non-members and twins, the time-series score measures kinds of data, and the text headline is a benchmark of the same type. Done: NH2, NH3, IR1, blind baseline, noise chapter.</div>
+  <div class="box part"><h3>Part 2 · Then compare</h3><p class="q">With known membership, how many exposures until a time-series model is caught, and how does that compare with text?</p>
+  Planted series and planted documents at controlled doses, members and non-members split by coin flip inside the same data, scored by the same attacks. To run: G1–G3 below.</div>
+</div>
+
+<h2>4. The controls, in one line each</h2>
+<ul>
+<li><b>Blind baseline:</b> a classifier that sees only the data, never the model. If it separates the two sets as well as the attack, the attack measures the sets.</li>
+<li><b>Matched non-members:</b> non-members of the same kind as the members (same source, frequency, domain), so only membership differs. Best by coin flip before training; next best by construction after (our 2026 twins).</li>
+<li><b>Positive control:</b> a model where memory must exist (planted copies, repeated many times). If the attack fails there too, a null on a released model says nothing.</li>
+<li><b>Negative control:</b> a run where the test must find nothing (two non-member sets, or a model that never saw the data). If it fires, it measures something else.</li>
+</ul>
+
+<h2>5. GPU plan, ranked</h2>
+<table class="sc">
+<tr><th>#</th><th>experiment</th><th>supports / disproves</th><th>cost</th></tr>
+<tr><td>G1</td><td><b>Planted dose-response on Chronos-T5-small.</b> Inside each of ~10 datasets, split series by coin flip: members planted at 1, 4, 16, 64 copies in a continued-training mix, non-members held out (dose 0). One fine-tuned model, so global shifts in context use hit both sides equally. Score with loss, share score, the edit sweep and instance recovery.</td><td>If loss detects at 10–20 copies (Yang 2026: Chronos 709M at 10, 46M at 20) and the share score does not, the context-perturbation signal is blind to instance memory on time series: a finding about the instrument. If both detect, the released-model null means "too little exposure". If neither detects at 64, Chronos's tokenisation and scaling resist memorisation: a modality finding.</td><td>one fine-tune ~1–2 h + scoring ~30 min; 1 GPU</td></tr>
+<tr><td>G2</td><td><b>The same design on text.</b> Pythia-70M continued training (size and learning-rate matched to Chronos-T5-small) with planted documents at 1, 4, 16, 64 copies, coin-flip non-members from the same source; loss and CoDeC.</td><td>The modality comparison at equal exposure: if text is caught at 4 copies and time series at 64, the modality shift is real and has a size; if both at the same dose, the gap was benchmarks only.</td><td>~2–3 h; 1 GPU, in parallel with G1</td></tr>
+<tr><td>G3</td><td><b>Which time-series factor moves the curve.</b> G1 repeated with (a) TSMixup on, as in Chronos's own training; (b) planted series split by spectral entropy, low vs high; (c) per-window scaling vs a fixed scale.</td><td>Names the mechanism: mixing, noise, or scaling. Ties the noise chapter to exposure.</td><td>3 more fine-tunes; a day of two GPUs</td></tr>
+<tr><td>G4</td><td>NH3 matched set on all four Chronos-T5 sizes.</td><td>Whether size changes the matched null (pending from the checks plan).</td><td>~2 h</td></tr>
+</table>
+<p>Counterparts rows that apply: 7 (planted doses), 4 (counterfactual twin; G1 is its cheap version), 12 (power: G1 gives the detectable effect directly), 14 (augmentation invariance; G3a), 22 (negative control, done).</p>
+
+<h2>6. What not to spend GPUs on</h2>
+<ul>
+<li>More attacks on released models with unmatched member and non-member sets: they will measure kinds again.</li>
+<li>One domain (ECG, audio) as the target: the domain papers own that data; use them as case studies for the controls instead.</li>
+<li>The E4 design again (two fine-tunes on two dataset groups): the global shift in context use swamps it.</li>
+</ul>
+
+<h2>7. Decision for Ronald</h2>
+<p>Whether Part 2 becomes the thesis core. If yes: G1 and G2 first, in parallel on two GPUs, with the predictions above written down before the runs.</p>
+</main>
+</body>
+</html>

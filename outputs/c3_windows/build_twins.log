@@ -1,0 +1,50 @@
+Fetching 1 files:   0%|          | 0/1 [00:00<?, ?it/s]Fetching 1 files: 100%|██████████| 1/1 [00:00<00:00, 600.90it/s]
+  taxi_30min -> taxi_30min_2026 done
+Fetching 1 files:   0%|          | 0/1 [00:00<?, ?it/s]Fetching 1 files: 100%|██████████| 1/1 [00:00<00:00, 629.11it/s]
+  taxi_1h -> nyc_taxi_2026 done
+Fetching 1 files:   0%|          | 0/1 [00:00<?, ?it/s]Fetching 1 files: 100%|██████████| 1/1 [00:00<00:00, 1169.63it/s]
+  pedestrian_counts -> pedestrian_counts_2026 done
+  ushcn_daily -> ushcn_daily_2026 done
+Fetching 1 files:   0%|          | 0/1 [00:00<?, ?it/s]Fetching 1 files: 100%|██████████| 1/1 [00:00<00:00, 864.27it/s]
+  temperature_rain -> temperature_rain_2026 done
+Fetching 1 files:   0%|          | 0/1 [00:00<?, ?it/s]Fetching 1 files: 100%|██████████| 1/1 [00:00<00:00, 702.33it/s]
+  kdd_cup_2018 -> kdd_cup_london_2026 done
+Fetching 1 files:   0%|          | 0/1 [00:00<?, ?it/s]Fetching 1 files: 100%|██████████| 1/1 [00:00<00:00, 704.10it/s]
+  wind_farms_hourly -> wind_farms_hourly_2026 done
+  wiki_daily_100k -> wiki_pageviews_2026 done
+Fetching 1 files:   0%|          | 0/1 [00:00<?, ?it/s]Fetching 1 files: 100%|██████████| 1/1 [00:00<00:00, 633.87it/s]
+  mexico_city_bikes -> ecobici_2026 done
+twins: 15822 windows
+dataset                 side  tag  
+ecobici_2026            N     H1          1
+                              H2        899
+kdd_cup_2018            M     early      69
+                              late      612
+kdd_cup_london_2026     N     H1          7
+                              H2         32
+mexico_city_bikes       M     early      16
+                              late     1446
+nyc_taxi_2026           N     H1          3
+                              H2        447
+pedestrian_counts       M     early       5
+                              late      186
+pedestrian_counts_2026  N     H1         17
+                              H2        212
+taxi_1h                 M     early     600
+taxi_30min              M     early     600
+                              late      600
+taxi_30min_2026         N     H2        450
+temperature_rain        M     early      33
+                              late     1231
+temperature_rain_2026   N     H1        316
+                              H2        614
+ushcn_daily             M     late     1800
+ushcn_daily_2026        N     H1        404
+                              H2        562
+wiki_daily_100k         M     late     1800
+wiki_pageviews_2026     N     H1        299
+                              H2        599
+wind_farms_hourly       M     early      47
+                              late      744
+wind_farms_hourly_2026  N     H1         30
+                              H2       1141

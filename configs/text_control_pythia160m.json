@@ -1,0 +1,13 @@
+{
+  "out": "outputs/text_control_pythia160m",
+  "tag": "pythia-160m",
+  "model": "EleutherAI/pythia-160m",
+  "seeds": [0, 1, 2],
+  "arms": ["exact", "crop"],
+  "lr_grid": [1e-5, 5e-6, 2e-6],
+  "n_per_ds": 400,
+  "max_bg_chunks": 120000,
+  "batch_size": 64,
+  "score_batch": 64,
+  "cooldown_steps": 50
+}

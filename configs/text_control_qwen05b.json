@@ -1,0 +1,13 @@
+{
+  "out": "outputs/text_control_qwen05b",
+  "tag": "qwen2.5-0.5b",
+  "model": "Qwen/Qwen2.5-0.5B",
+  "seeds": [0, 1, 2],
+  "arms": ["exact", "crop"],
+  "lr_grid": [1e-5, 5e-6, 2e-6, 1e-6],
+  "n_per_ds": 400,
+  "max_bg_chunks": 120000,
+  "batch_size": 32,
+  "score_batch": 32,
+  "cooldown_steps": 50
+}

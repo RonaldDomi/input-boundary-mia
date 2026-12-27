@@ -1,0 +1,66 @@
+           experiment           model  period  dose                   score   auc  tpr1  phase_acc  phase_chance
+   phase_blind_ladder chronos-3-small      16     1        raw_loss_known_s 0.566 0.007      0.167         0.062
+   phase_blind_ladder chronos-3-small      16     1   single_shift1_known_s 0.643 0.027      0.167         0.062
+   phase_blind_ladder chronos-3-small      16     1      blind_spectral_snr 0.540 0.013      0.167         0.062
+   phase_blind_ladder chronos-3-small      16     1         blind_fold_drop 0.500 0.013      0.167         0.062
+   phase_blind_ladder chronos-3-small      16     1        blind_min_vs_med 0.482 0.013      0.167         0.062
+   phase_blind_ladder chronos-3-small      16     1 blind_spectral_snr_base 0.557 0.013      0.027         0.062
+   phase_blind_ladder chronos-3-small      16     1    blind_fold_drop_base 0.487 0.020      0.027         0.062
+   phase_blind_ladder chronos-3-small      16     4        raw_loss_known_s 0.608 0.000      0.567         0.062
+   phase_blind_ladder chronos-3-small      16     4   single_shift1_known_s 0.855 0.133      0.567         0.062
+   phase_blind_ladder chronos-3-small      16     4      blind_spectral_snr 0.611 0.007      0.567         0.062
+   phase_blind_ladder chronos-3-small      16     4         blind_fold_drop 0.636 0.073      0.567         0.062
+   phase_blind_ladder chronos-3-small      16     4        blind_min_vs_med 0.651 0.053      0.567         0.062
+   phase_blind_ladder chronos-3-small      16     4 blind_spectral_snr_base 0.498 0.013      0.053         0.062
+   phase_blind_ladder chronos-3-small      16     4    blind_fold_drop_base 0.492 0.013      0.053         0.062
+   phase_blind_ladder chronos-3-small      16    16        raw_loss_known_s 0.794 0.027      0.933         0.062
+   phase_blind_ladder chronos-3-small      16    16   single_shift1_known_s 0.970 0.627      0.933         0.062
+   phase_blind_ladder chronos-3-small      16    16      blind_spectral_snr 0.712 0.087      0.933         0.062
+   phase_blind_ladder chronos-3-small      16    16         blind_fold_drop 0.913 0.433      0.933         0.062
+   phase_blind_ladder chronos-3-small      16    16        blind_min_vs_med 0.908 0.293      0.933         0.062
+   phase_blind_ladder chronos-3-small      16    16 blind_spectral_snr_base 0.550 0.013      0.013         0.062
+   phase_blind_ladder chronos-3-small      16    16    blind_fold_drop_base 0.499 0.000      0.013         0.062
+   phase_blind_ladder chronos-3-small      16    64        raw_loss_known_s 0.932 0.107      0.967         0.062
+   phase_blind_ladder chronos-3-small      16    64   single_shift1_known_s 0.995 0.960      0.967         0.062
+   phase_blind_ladder chronos-3-small      16    64      blind_spectral_snr 0.638 0.040      0.967         0.062
+   phase_blind_ladder chronos-3-small      16    64         blind_fold_drop 0.983 0.893      0.967         0.062
+   phase_blind_ladder chronos-3-small      16    64        blind_min_vs_med 0.981 0.813      0.967         0.062
+   phase_blind_ladder chronos-3-small      16    64 blind_spectral_snr_base 0.529 0.033      0.053         0.062
+   phase_blind_ladder chronos-3-small      16    64    blind_fold_drop_base 0.518 0.027      0.053         0.062
+   phase_blind_ladder     timesfm-2.0      32     1        raw_loss_known_s 0.557 0.007      0.060         0.031
+   phase_blind_ladder     timesfm-2.0      32     1   single_shift1_known_s 0.581 0.007      0.060         0.031
+   phase_blind_ladder     timesfm-2.0      32     1      blind_spectral_snr 0.524 0.020      0.060         0.031
+   phase_blind_ladder     timesfm-2.0      32     1         blind_fold_drop 0.498 0.007      0.060         0.031
+   phase_blind_ladder     timesfm-2.0      32     1        blind_min_vs_med 0.458 0.013      0.060         0.031
+   phase_blind_ladder     timesfm-2.0      32     1 blind_spectral_snr_base 0.487 0.020      0.040         0.031
+   phase_blind_ladder     timesfm-2.0      32     1    blind_fold_drop_base 0.467 0.007      0.040         0.031
+   phase_blind_ladder     timesfm-2.0      32     4        raw_loss_known_s 0.621 0.013      0.233         0.031
+   phase_blind_ladder     timesfm-2.0      32     4   single_shift1_known_s 0.713 0.047      0.233         0.031
+   phase_blind_ladder     timesfm-2.0      32     4      blind_spectral_snr 0.583 0.013      0.233         0.031
+   phase_blind_ladder     timesfm-2.0      32     4         blind_fold_drop 0.521 0.013      0.233         0.031
+   phase_blind_ladder     timesfm-2.0      32     4        blind_min_vs_med 0.502 0.013      0.233         0.031
+   phase_blind_ladder     timesfm-2.0      32     4 blind_spectral_snr_base 0.519 0.040      0.020         0.031
+   phase_blind_ladder     timesfm-2.0      32     4    blind_fold_drop_base 0.473 0.020      0.020         0.031
+   phase_blind_ladder     timesfm-2.0      32    16        raw_loss_known_s 0.803 0.027      0.593         0.031
+   phase_blind_ladder     timesfm-2.0      32    16   single_shift1_known_s 0.900 0.327      0.593         0.031
+   phase_blind_ladder     timesfm-2.0      32    16      blind_spectral_snr 0.627 0.067      0.593         0.031
+   phase_blind_ladder     timesfm-2.0      32    16         blind_fold_drop 0.752 0.087      0.593         0.031
+   phase_blind_ladder     timesfm-2.0      32    16        blind_min_vs_med 0.736 0.073      0.593         0.031
+   phase_blind_ladder     timesfm-2.0      32    16 blind_spectral_snr_base 0.495 0.020      0.027         0.031
+   phase_blind_ladder     timesfm-2.0      32    16    blind_fold_drop_base 0.492 0.000      0.027         0.031
+   phase_blind_ladder     timesfm-2.0      32    64        raw_loss_known_s 0.939 0.287      0.807         0.031
+   phase_blind_ladder     timesfm-2.0      32    64   single_shift1_known_s 0.986 0.953      0.807         0.031
+   phase_blind_ladder     timesfm-2.0      32    64      blind_spectral_snr 0.620 0.067      0.807         0.031
+   phase_blind_ladder     timesfm-2.0      32    64         blind_fold_drop 0.882 0.273      0.807         0.031
+   phase_blind_ladder     timesfm-2.0      32    64        blind_min_vs_med 0.892 0.293      0.807         0.031
+   phase_blind_ladder     timesfm-2.0      32    64 blind_spectral_snr_base 0.554 0.027      0.027         0.031
+   phase_blind_ladder     timesfm-2.0      32    64    blind_fold_drop_base 0.511 0.020      0.027         0.031
+real_benchmark_contam chronos-3-small      16     3          raw_loss_blind 0.538 0.045      0.435         0.062
+real_benchmark_contam chronos-3-small      16     3      blind_spectral_snr 0.529 0.025      0.435         0.062
+real_benchmark_contam chronos-3-small      16     3         blind_fold_drop 0.576 0.030      0.435         0.062
+real_benchmark_contam chronos-3-small      16     5          raw_loss_blind 0.557 0.055      0.655         0.062
+real_benchmark_contam chronos-3-small      16     5      blind_spectral_snr 0.611 0.010      0.655         0.062
+real_benchmark_contam chronos-3-small      16     5         blind_fold_drop 0.659 0.040      0.655         0.062
+real_benchmark_contam chronos-3-small      16    10          raw_loss_blind 0.579 0.045      0.840         0.062
+real_benchmark_contam chronos-3-small      16    10      blind_spectral_snr 0.672 0.060      0.840         0.062
+real_benchmark_contam chronos-3-small      16    10         blind_fold_drop 0.789 0.165      0.840         0.062

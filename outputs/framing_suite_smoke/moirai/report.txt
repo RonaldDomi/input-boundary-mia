@@ -1,0 +1,27 @@
+Moirai Patch-32 Report: moirai (seeds=[0])
+drift_d0=+0.2177, drift_lo=+0.2950
+
+dose                     1   4  16  64  d64_tpr1
+score                                           
+raw_nll                NaN NaN NaN NaN     0.833
+sawtooth_16_vs_32      NaN NaN NaN NaN     0.833
+sawtooth_16_vs_32_base NaN NaN NaN NaN     0.000
+shift_1                NaN NaN NaN NaN     0.958
+shift_16               NaN NaN NaN NaN     0.958
+shift_16_base          NaN NaN NaN NaN     0.042
+shift_1_base           NaN NaN NaN NaN     0.000
+shift_24               NaN NaN NaN NaN     0.958
+shift_24_base          NaN NaN NaN NaN     0.083
+shift_32               NaN NaN NaN NaN     0.542
+shift_32_base          NaN NaN NaN NaN     0.083
+shift_4                NaN NaN NaN NaN     0.917
+shift_48               NaN NaN NaN NaN     0.958
+shift_48_base          NaN NaN NaN NaN     0.083
+shift_4_base           NaN NaN NaN NaN     0.083
+shift_8                NaN NaN NaN NaN     0.958
+shift_8_base           NaN NaN NaN NaN     0.042
+trace_nll_ref          NaN NaN NaN NaN     0.875
+trim_1                 NaN NaN NaN NaN     0.000
+trim_16                NaN NaN NaN NaN     0.000
+trim_32                NaN NaN NaN NaN     0.000
+trim_4                 NaN NaN NaN NaN     0.000

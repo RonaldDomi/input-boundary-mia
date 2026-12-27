@@ -1,0 +1,44 @@
+Clean BOS-Protected Text Control: qwen2.5-0.5b (lr=1.0e-06, arms=['exact', 'crop'], seeds=[0, 1, 2])
+
+== arm: crop (ppl_d0=1.7870, ppl_bg=0.7635)
+dose                       1      4     16     64  d64_tpr1
+score                                                      
+bpe_dropout_drop       0.583  0.674  0.849  0.929     0.632
+bpe_dropout_drop_base  0.486  0.480  0.501  0.490     0.011
+codec_clean            0.578  0.615  0.683  0.667     0.012
+minkpp_raw             0.738  0.926  0.992  1.000     0.996
+minkpp_ref             0.759  0.955  0.994  0.998     0.983
+raw_loss               0.675  0.846  0.972  0.999     0.984
+trace_loss_ref         0.808  0.981  0.997  0.999     0.858
+trim_dropbos_1         0.570  0.650  0.719  0.663     0.000
+trim_dropbos_8         0.544  0.629  0.677  0.613     0.004
+trim_keepbos_1         0.528  0.569  0.574  0.546     0.001
+trim_keepbos_16        0.567  0.642  0.662  0.612     0.003
+trim_keepbos_16_base   0.516  0.520  0.519  0.520     0.015
+trim_keepbos_1_base    0.521  0.531  0.522  0.522     0.025
+trim_keepbos_4         0.530  0.583  0.581  0.553     0.003
+trim_keepbos_4_base    0.522  0.513  0.502  0.525     0.024
+trim_keepbos_8         0.541  0.604  0.610  0.561     0.003
+trim_keepbos_8_base    0.528  0.522  0.509  0.527     0.026
+
+== arm: exact (ppl_d0=1.9563, ppl_bg=0.7766)
+dose                       1      4     16     64  d64_tpr1
+score                                                      
+bpe_dropout_drop       0.565  0.679  0.861  0.921     0.608
+bpe_dropout_drop_base  0.486  0.480  0.501  0.490     0.011
+codec_clean            0.603  0.696  0.646  0.346     0.001
+minkpp_raw             0.756  0.953  0.995  0.998     0.996
+minkpp_ref             0.772  0.974  0.995  0.998     0.911
+raw_loss               0.686  0.878  0.984  1.000     0.976
+trace_loss_ref         0.827  0.991  0.998  0.999     0.909
+trim_dropbos_1         0.661  0.785  0.852  0.839     0.036
+trim_dropbos_8         0.671  0.815  0.894  0.903     0.139
+trim_keepbos_1         0.672  0.811  0.866  0.847     0.093
+trim_keepbos_16        0.683  0.839  0.913  0.923     0.217
+trim_keepbos_16_base   0.516  0.520  0.519  0.520     0.015
+trim_keepbos_1_base    0.521  0.531  0.522  0.522     0.025
+trim_keepbos_4         0.672  0.820  0.886  0.883     0.142
+trim_keepbos_4_base    0.522  0.513  0.502  0.525     0.024
+trim_keepbos_8         0.693  0.839  0.908  0.910     0.143
+trim_keepbos_8_base    0.528  0.522  0.509  0.527     0.026
+

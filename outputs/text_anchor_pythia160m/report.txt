@@ -1,0 +1,21 @@
+Healthy Text Anchor Report: pythia-160m (lr=2.0e-06, seeds=[0, 1, 2])
+Health gate: ppl_d0_ratio=1.0181, ppl_bg_ratio=0.6640
+
+dose                      1      4     16     64  d64_tpr1
+score                                                     
+char_retok_drop       0.517  0.527  0.618  0.687     0.026
+char_retok_drop_base  0.515  0.506  0.520  0.512     0.014
+codec_clean           0.509  0.503  0.551  0.591     0.030
+codec_clean_base      0.512  0.485  0.495  0.508     0.005
+minkpp_raw            0.537  0.657  0.897  0.997     0.978
+minkpp_ref            0.555  0.713  0.953  0.998     1.000
+raw_loss              0.542  0.617  0.825  0.979     0.339
+trace_loss_ref        0.614  0.826  0.964  0.991     0.819
+trim_token_1          0.518  0.595  0.730  0.839     0.022
+trim_token_16         0.535  0.632  0.779  0.886     0.060
+trim_token_16_base    0.486  0.501  0.509  0.480     0.011
+trim_token_1_base     0.482  0.504  0.489  0.478     0.011
+trim_token_4          0.524  0.606  0.765  0.865     0.025
+trim_token_4_base     0.495  0.510  0.517  0.484     0.007
+trim_token_8          0.531  0.627  0.779  0.884     0.030
+trim_token_8_base     0.488  0.507  0.512  0.494     0.010

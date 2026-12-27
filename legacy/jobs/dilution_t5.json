@@ -1,0 +1,12 @@
+{
+  "out": "outputs/dilution_t5",
+  "tag": "chronos-t5-small",
+  "kind": "t5",
+  "model": "amazon/chronos-t5-small",
+  "seeds": [0],
+  "arms": ["exact", "crop", "scale_jitter", "tsmixup", "dilution_5pct"],
+  "batch_size": 64,
+  "learning_rate": 0.0001,
+  "cooldown_steps": 50,
+  "score_batch": 256
+}

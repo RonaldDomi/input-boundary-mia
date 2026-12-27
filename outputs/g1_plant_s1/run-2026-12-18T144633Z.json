@@ -1,0 +1,188 @@
+{
+  "status": "completed",
+  "started_at": "2026-12-18T14:46:33+00:00",
+  "ended_at": "2026-12-18T15:00:31+00:00",
+  "duration_s": 837.5,
+  "script": "src/plant_ts.py",
+  "working_dir": "/home/coder/codec-ts",
+  "config": {
+    "out": "outputs/g1_plant_s1",
+    "model": "amazon/chronos-t5-small",
+    "datasets": [
+      "dominick",
+      "loop_seattle",
+      "pems08",
+      "traffic",
+      "bitbrains_fast_storage",
+      "boom_hourly",
+      "bitbrains_rnd",
+      "tourism_monthly",
+      "restaurant",
+      "covid_deaths"
+    ],
+    "background": [
+      "m4_hourly",
+      "electricity_hourly",
+      "kdd_cup_2018",
+      "uber_tlc_hourly",
+      "wind_farms_hourly",
+      "pedestrian_counts",
+      "taxi_30min",
+      "temperature_rain"
+    ],
+    "doses": [
+      0,
+      1,
+      4,
+      16,
+      64
+    ],
+    "n_targets": 1000,
+    "target_seed": 2,
+    "group_seed": 1,
+    "batch_size": 64,
+    "learning_rate": 0.0001,
+    "seed": 1
+  },
+  "code": {
+    "commit": "b838a13306aff3229d17c744445199fd95b7175d",
+    "branch": "master",
+    "uncommitted_changes": true,
+    "changed_files": [
+      "M docs/knowledge-base.html",
+      " M docs/missing-counterparts.md",
+      " M docs/presentation.html",
+      "?? docs/positioning.html",
+      "?? docs/review-icml2027.html",
+      "?? src/dn_es_analysis.py",
+      "?? src/g1c_analysis.py",
+      "?? src/negative_control.py"
+    ]
+  },
+  "software": {
+    "python": "3.12.14",
+    "packages": {
+      "torch": "2.14.0",
+      "transformers": "5.17.0",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6",
+      "pyarrow": "25.0.1",
+      "huggingface-hub": "1.33.0"
+    },
+    "uv_lock_sha256": "6f0d467c15670ed75c8e06efbcb7a46a82d863612ef652b0213e4410c5fbd5c9"
+  },
+  "hardware": {
+    "hostname": "b9945f2a716e",
+    "user": "coder",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.41",
+    "device": "cuda",
+    "gpus": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "cuda": "13.0",
+    "driver": "595.112.07"
+  },
+  "job_environment": {
+    "CUDA_VISIBLE_DEVICES": "0"
+  },
+  "data": {
+    "dominick": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/dominick",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "loop_seattle": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/LOOP_SEATTLE/H/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 11326584
+    },
+    "pems08": {
+      "path": "/home/coder/codec-ts/data/extra/pems08.parquet",
+      "revision": null,
+      "bytes": 3522281
+    },
+    "traffic": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_traffic",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "bitbrains_fast_storage": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/bitbrains_fast_storage/H/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 25312312
+    },
+    "boom_hourly": {
+      "path": "/home/coder/codec-ts/data/extra/boom_hourly.parquet",
+      "revision": null,
+      "bytes": 5556158
+    },
+    "bitbrains_rnd": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/bitbrains_rnd/H/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 10107496
+    },
+    "tourism_monthly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_tourism_monthly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "restaurant": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/restaurant/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 1191320
+    },
+    "covid_deaths": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_covid_deaths",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "m4_hourly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/m4_hourly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "electricity_hourly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_electricity_hourly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "kdd_cup_2018": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_kdd_cup_2018",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "uber_tlc_hourly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/uber_tlc_hourly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "wind_farms_hourly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/wind_farms_hourly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "pedestrian_counts": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_pedestrian_counts",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "taxi_30min": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/taxi_30min",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "temperature_rain": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_temperature_rain",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    }
+  },
+  "notes": {
+    "planted_examples": 129657,
+    "steps": 4052,
+    "final_loss": 2.7866,
+    "train_minutes": 13.9,
+    "peak_gpu_memory_gib": 17.7
+  },
+  "error": null
+}

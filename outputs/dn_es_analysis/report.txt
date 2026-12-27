@@ -1,0 +1,39 @@
+DN1 + ES1 (Chronos-T5-small unless stated, the NH2 targets, first value left out)
+
+== DN1: share score AUC (member > non-member) per smoothing variant (raw = NH2 main run)
+  variant       AUC    p       mean share members / non-members   mean no-context log-prob m / n
+  raw          0.763  0.0017   0.900 / 0.810                       -3.597 / -3.465   (20 vs 23)
+  both_w5      0.617  0.0968   0.701 / 0.594                       -3.061 / -2.864   (20 vs 23)
+  both_w15     0.547  0.3024   0.561 / 0.509                       -2.458 / -2.245   (20 vs 23)
+  target_w5    0.655  0.0315   0.995 / 0.913                       -3.061 / -2.864   (20 vs 23)
+  target_w15   0.634  0.0414   0.999 / 0.954                       -2.458 / -2.245   (20 vs 23)
+  context_w5   0.634  0.0602   0.995 / 0.964                       -3.597 / -3.465   (20 vs 23)
+  context_w15  0.665  0.0134   0.999 / 0.981                       -3.597 / -3.465   (20 vs 23)
+
+  twins (2026 data of member sources), share score per variant:
+    variant                raw  both_w5  both_w15  target_w5  target_w15  context_w5  context_w15
+    dataset                                                                                      
+    ecobici_2026         1.000    0.999     1.000      1.000       1.000       1.000        1.000
+    era5_2026            0.939    0.585     0.583      0.944       0.978       0.932        0.983
+    nyc_taxi_2026        1.000    1.000     0.991      1.000       1.000       1.000        1.000
+    wiki_pageviews_2026  0.642    0.137     0.064      1.000       1.000       1.000        1.000
+
+== ES1: sharpness = drop in mean log-prob of values 33-63 when value 32 is moved (mean over 6 sizes)
+  chronos-t5-small: AUC(member sharper) 0.461  p 0.6746  mean sharpness 0.0777 / 0.0920  (20 vs 23)
+    drop per edit size (mean over datasets), members | non-members:
+      m2    +0.1233 | +0.1357
+      m1    +0.0937 | +0.1078
+      m0.5  +0.0647 | +0.0770
+      p0.5  +0.0444 | +0.0608
+      p1    +0.0613 | +0.0790
+      p2    +0.0786 | +0.0919
+    twins: ecobici_2026 0.0713, era5_2026 0.1237, nyc_taxi_2026 0.0714, wiki_pageviews_2026 0.0223
+  chronos-t5-large: AUC(member sharper) 0.457  p 0.6872  mean sharpness 0.0826 / 0.0958  (20 vs 23)
+    drop per edit size (mean over datasets), members | non-members:
+      m2    +0.1237 | +0.1303
+      m1    +0.0930 | +0.1074
+      m0.5  +0.0649 | +0.0809
+      p0.5  +0.0518 | +0.0681
+      p1    +0.0715 | +0.0868
+      p2    +0.0909 | +0.1014
+    twins: ecobici_2026 0.0578, era5_2026 0.1398, nyc_taxi_2026 0.0781, wiki_pageviews_2026 0.0261

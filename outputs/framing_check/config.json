@@ -1,0 +1,25 @@
+{
+  "out": "outputs/framing_check",
+  "g1_plan": "outputs/g1_plant/plan.parquet",
+  "t5_models": {
+    "base": "amazon/chronos-t5-small",
+    "planted": "outputs/g1_plant/checkpoints/final"
+  },
+  "t5_batch_alone": 1024,
+  "t5_batch_oracle": 256,
+  "c3_windows": "outputs/c3_plant/windows.parquet",
+  "c3_models": [
+    {
+      "tag": "c3-mini-base",
+      "name": "amazon/chronos-3-mini",
+      "kind": "c3"
+    },
+    {
+      "tag": "c3-mini-planted",
+      "name": "outputs/c3_plant/checkpoints/final",
+      "kind": "c3"
+    }
+  ],
+  "c3_batch_size": 256,
+  "ctx_draws": 5
+}

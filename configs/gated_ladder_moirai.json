@@ -1,0 +1,10 @@
+{
+  "out": "outputs/gated_ladder_moirai",
+  "tag": "moirai-1.1-R-base",
+  "model": "Salesforce/moirai-1.1-R-base",
+  "seeds": [0, 1, 2],
+  "batch_size": 64,
+  "lr_grid": [2e-5, 1e-5, 5e-6, 2e-6],
+  "cooldown_steps": 50,
+  "score_batch": 128
+}

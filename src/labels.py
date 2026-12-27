@@ -42,12 +42,63 @@ TIMESFM_25.update({
 def labels_for(model_name):
     """The label table for a model name or checkpoint path (fine-tuned Chronos-2 checkpoints -> Chronos-2)."""
     name = str(model_name).lower()
+    if "timesfm-2.0" in name or "timesfm_2.0" in name:
+        return load_model_labels("timesfm-2.0")
     if "timesfm" in name:
         return TIMESFM_25
+    if "moirai-1.1" in name or "moirai_1.1" in name:
+        return load_model_labels("moirai-1.1")
+    if "moirai" in name:
+        return load_model_labels("moirai-1.0")
     if "synth" in name:
         return CHRONOS_2_SYNTH
-    if "chronos-2" in name or "chronos2" in name or "ts_q3" in name:
-        return CHRONOS_2
+    if "chronos-2" in name or "chronos2" in name or "chronos-3" in name or "ts_q3" in name:
+        return load_model_labels("chronos-2")
+    if "chronos-bolt" in name:
+        return load_model_labels("chronos-bolt")
     if "chronos-t5" in name:
-        return CHRONOS_T5
+        return load_model_labels("chronos-t5")
     raise ValueError(f"no labels for {model_name}")
+
+
+def load_model_labels(model_key):
+    """Load exact per-model seen/unseen/cousin/ambiguous labels from metadata/model_labels.csv.
+
+    Also includes verified Monash `pedestrian_counts` status:
+      - seen in Chronos-T5 / Chronos-Bolt / Chronos-2/3 (Chronos Table 3) and Moirai-1.1 (LOTSA Monash),
+      - unseen in Chronos-2-Synth (synthetic only) and undocumented/excluded for TimesFM-2.0.
+    """
+    import csv
+    from pathlib import Path
+
+    key = str(model_key).lower()
+    if "chronos-3" in key:
+        key = "chronos-2"
+    elif "chronos-t5" in key:
+        key = "chronos-t5"
+    elif "chronos-bolt" in key:
+        key = "chronos-bolt"
+    elif "chronos-2-synth" in key or "synth" in key:
+        key = "chronos-2-synth"
+    elif "timesfm-2.0" in key:
+        key = "timesfm-2.0"
+    elif "moirai-1.1" in key:
+        key = "moirai-1.1"
+
+    csv_path = Path(__file__).resolve().parent.parent / "metadata" / "model_labels.csv"
+    out = {}
+    with open(csv_path, newline="") as f:
+        for row in csv.DictReader(f):
+            if row["model"].strip().lower() == key:
+                out[row["dataset"].strip()] = row["label"].strip()
+    if not out:
+        raise ValueError(f"model_key={model_key!r} (resolved {key!r}) not found in {csv_path}")
+
+    # Verified Monash pedestrian_counts (added after initial model_labels.csv generation)
+    if key in ("chronos-t5", "chronos-bolt", "chronos-2", "moirai-1.1"):
+        out.setdefault("pedestrian_counts", "seen")
+    elif key == "chronos-2-synth":
+        out.setdefault("pedestrian_counts", "unseen")
+    else:
+        out.setdefault("pedestrian_counts", "ambiguous")
+    return out

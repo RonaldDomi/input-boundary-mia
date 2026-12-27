@@ -1,0 +1,18 @@
+{
+  "out": "outputs/ladder_c3",
+  "tag": "chronos-3-small",
+  "kind": "c3",
+  "model": "amazon/chronos-3-small",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "arms": [
+    "exact"
+  ],
+  "batch_size": 64,
+  "learning_rate": 3e-05,
+  "cooldown_steps": 50,
+  "score_batch": 256
+}

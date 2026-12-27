@@ -1,0 +1,268 @@
+{
+  "status": "completed",
+  "started_at": "2026-12-23T12:34:30+00:00",
+  "ended_at": "2026-12-23T12:34:41+00:00",
+  "duration_s": 11.1,
+  "script": "src/run_released_audit_moirai.py",
+  "working_dir": "/home/coder/codec-ts",
+  "config": {
+    "script": "src/run_released_audit_moirai.py",
+    "model": "Salesforce/moirai-1.1-R-base",
+    "out": "outputs/released_audit_v2",
+    "unmatched_m": [
+      "m4_hourly",
+      "taxi_30min",
+      "kdd_cup_2018",
+      "traffic",
+      "london_smart_meters"
+    ],
+    "unmatched_n": [
+      "electricity_hourly",
+      "bitbrains_fast_storage",
+      "dominick",
+      "mexico_city_bikes",
+      "solar_1h"
+    ],
+    "twins": [
+      [
+        "taxi_30min",
+        "taxi_30min_2026"
+      ],
+      [
+        "pedestrian_counts",
+        "pedestrian_counts_2026"
+      ],
+      [
+        "uber_tlc_hourly",
+        "uber_tlc_hourly_2026"
+      ]
+    ]
+  },
+  "code": {
+    "commit": "b838a13306aff3229d17c744445199fd95b7175d",
+    "branch": "master",
+    "uncommitted_changes": true,
+    "changed_files": [
+      "D CLAUDE.md",
+      " M docs/knowledge-base.html",
+      " M docs/missing-counterparts.md",
+      " M docs/presentation.html",
+      " M src/labels.py",
+      "?? GEMINI.md",
+      "?? docs/paper-blueprint.html",
+      "?? docs/positioning.html",
+      "?? docs/review-icml2027.html",
+      "?? figures/paper/",
+      "?? jobs/architecture_ladder.sh",
+      "?? jobs/bridge_c3_3seed.json",
+      "?? jobs/bridge_t5_3seed.json",
+      "?? jobs/bridge_timesfm_3seed.json",
+      "?? jobs/dilution_bridge.sh",
+      "?? jobs/dilution_c3.json",
+      "?? jobs/dilution_t5.json",
+      "?? jobs/fix_combined_recipe.sh",
+      "?? jobs/fix_mech_and_align.sh",
+      "?? jobs/fix_released_and_blindspots.sh",
+      "?? jobs/fix_scaling_laws.sh",
+      "?? jobs/fix_text_and_vitcls.sh",
+      "?? jobs/framing_check.json",
+      "?? jobs/framing_check.sh",
+      "?? jobs/framing_suite_smoke.sh",
+      "?? jobs/gated_ladder_c3.json",
+      "?? jobs/gated_ladder_moirai.json",
+      "?? jobs/gated_ladder_timesfm.json",
+      "?? jobs/ladder_bolt.json",
+      "?? jobs/ladder_c3.json",
+      "?? jobs/ladder_moirai.json",
+      "?? jobs/ladder_t5.json",
+      "?? jobs/ladder_timesfm.json",
+      "?? jobs/moirai_ladder.sh",
+      "?? jobs/released_audit_v2.sh",
+      "?? jobs/released_framing.json",
+      "?? jobs/released_framing.sh",
+      "?? jobs/shift_knob.sh",
+      "?? jobs/text_anchor_pythia160m.json",
+      "?? jobs/text_and_timesfm.sh",
+      "?? jobs/text_control_pythia160m.json",
+      "?? jobs/text_control_pythia410m.json",
+      "?? jobs/text_control_qwen05b.json",
+      "?? jobs/visual_probes.sh",
+      "?? jobs/wave_b_gpu0.sh",
+      "?? jobs/wave_b_gpu1.sh",
+      "?? jobs/wave_c_binned.sh",
+      "?? jobs/wave_c_patched.sh",
+      "?? jobs/wave_d_combined_recipe.sh",
+      "?? jobs/wave_d_cross_modal.sh",
+      "?? jobs/wave_d_mech_security.sh",
+      "?? jobs/wave_d_spectral_audit.sh",
+      "?? jobs/wave_e_cross_modal_deep.sh",
+      "?? jobs/wave_e_highres_curves.sh",
+      "?? jobs/wave_e_scaling_laws.sh",
+      "?? jobs/wave_f_theory_and_blindspots.sh",
+      "?? scripts/",
+      "?? src/c3_analysis.py",
+      "?? src/dn_es_analysis.py",
+      "?? src/eval_utils.py",
+      "?? src/framing_check_analysis.py",
+      "?? src/framing_pool.py",
+      "?? src/g1c_analysis.py",
+      "?? src/make_figures.py",
+      "?? src/measure_framing_check.py",
+      "?? src/negative_control.py",
+      "?? src/run_align_then_attack.py",
+      "?? src/run_combined_recipe.py",
+      "?? src/run_cross_modal_deep.py",
+      "?? src/run_cross_modal_vision_audio.py",
+      "?? src/run_framing_moirai.py",
+      "?? src/run_framing_released.py",
+      "?? src/run_framing_text.py",
+      "?? src/run_framing_tsfm.py",
+      "?? src/run_from_scratch.py",
+      "?? src/run_highres_curves.py",
+      "?? src/run_highres_curves_moirai.py",
+      "?? src/run_mech_and_security.py",
+      "?? src/run_released_audit_moirai.py",
+      "?? src/run_released_audit_v2.py",
+      "?? src/run_scaling_laws.py",
+      "?? src/run_scaling_laws_moirai.py",
+      "?? src/run_shift_knob.py",
+      "?? src/run_spectral_audit.py",
+      "?? src/run_text_clean.py",
+      "?? src/run_theory_and_blindspots.py",
+      "?? src/run_visual_probes.py",
+      "?? src/run_visual_probes_moirai.py",
+      "?? src/stats_repair.py",
+      "?? tests/"
+    ]
+  },
+  "software": {
+    "python": "3.12.14",
+    "packages": {
+      "torch": "2.14.0",
+      "transformers": "5.17.0",
+      "numpy": "1.26.4",
+      "pandas": "2.1.4",
+      "pyarrow": "24.0.0",
+      "huggingface-hub": "1.33.0"
+    },
+    "uv_lock_sha256": "6f0d467c15670ed75c8e06efbcb7a46a82d863612ef652b0213e4410c5fbd5c9"
+  },
+  "hardware": {
+    "hostname": "b79068b2971a",
+    "user": "coder",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.41",
+    "device": "cuda",
+    "gpus": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "cuda": "13.0",
+    "driver": "595.112.07"
+  },
+  "job_environment": {
+    "CUDA_VISIBLE_DEVICES": "0"
+  },
+  "data": {
+    "bitbrains_fast_storage": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--Salesforce--GiftEval/snapshots/30841734ac5cfddbd0c3bad6d09d2b6b32becbb0/bitbrains_fast_storage/H/data-00000-of-00001.arrow",
+      "revision": "30841734ac5cfddbd0c3bad6d09d2b6b32becbb0",
+      "bytes": 25312312
+    },
+    "dominick": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/dominick",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "ecobici_2026": {
+      "path": "/home/coder/codec-ts/data/extra/ecobici_2026.parquet",
+      "revision": null,
+      "bytes": 1464619
+    },
+    "electricity_hourly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_electricity_hourly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "energinet_2026": {
+      "path": "/home/coder/codec-ts/data/extra/energinet_2026.parquet",
+      "revision": null,
+      "bytes": 1241621
+    },
+    "era5_2026": {
+      "path": "/home/coder/codec-ts/data/extra/era5_2026.parquet",
+      "revision": null,
+      "bytes": 1269204
+    },
+    "kdd_cup_2018": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_kdd_cup_2018",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "london_smart_meters": {
+      "path": "/home/coder/codec-ts/data/extra/london_smart_meters.parquet",
+      "revision": null,
+      "bytes": 47639719
+    },
+    "m4_hourly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/m4_hourly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "mexico_city_bikes": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/mexico_city_bikes",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "nyc_taxi_2026": {
+      "path": "/home/coder/codec-ts/data/extra/nyc_taxi_2026.parquet",
+      "revision": null,
+      "bytes": 695063
+    },
+    "pedestrian_counts": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_pedestrian_counts",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "pedestrian_counts_2026": {
+      "path": "/home/coder/codec-ts/data/extra/pedestrian_counts_2026.parquet",
+      "revision": null,
+      "bytes": 998733
+    },
+    "solar_1h": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/solar_1h",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "taxi_30min": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/taxi_30min",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "taxi_30min_2026": {
+      "path": "/home/coder/codec-ts/data/extra/taxi_30min_2026.parquet",
+      "revision": null,
+      "bytes": 1173009
+    },
+    "traffic": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_traffic",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "uber_tlc_hourly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/uber_tlc_hourly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "uber_tlc_hourly_2026": {
+      "path": "/home/coder/codec-ts/data/extra/uber_tlc_hourly_2026.parquet",
+      "revision": null,
+      "bytes": 2084924
+    },
+    "wind_farms_hourly_2026": {
+      "path": "/home/coder/codec-ts/data/extra/wind_farms_hourly_2026.parquet",
+      "revision": null,
+      "bytes": 8347453
+    }
+  },
+  "notes": {},
+  "error": null
+}

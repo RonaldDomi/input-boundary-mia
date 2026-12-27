@@ -1,0 +1,11 @@
+{
+  "out": "outputs/text_anchor_pythia160m",
+  "tag": "pythia-160m",
+  "model": "EleutherAI/pythia-160m",
+  "seeds": [0, 1, 2],
+  "lr_grid": [2e-5, 1e-5, 5e-6, 2e-6],
+  "n_per_ds": 500,
+  "max_bg_chunks": 120000,
+  "batch_size": 64,
+  "cooldown_steps": 50
+}

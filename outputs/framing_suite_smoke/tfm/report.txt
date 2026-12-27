@@ -1,0 +1,32 @@
+Framing-Lock Report: tfm (timesfm, seeds=[0], arms=['exact'])
+
+== arm: exact  (drift d0=+0.0560, leftout=+0.0835)
+dose                     1   4  16  64  d64_tpr1
+score                                           
+logd_ref               NaN NaN NaN NaN     0.958
+minkpp_raw             NaN NaN NaN NaN     0.958
+minkpp_ref             NaN NaN NaN NaN     0.708
+raw_loss               NaN NaN NaN NaN     0.875
+sawtooth_16_vs_32      NaN NaN NaN NaN     0.250
+sawtooth_16_vs_32_base NaN NaN NaN NaN     0.000
+shift_1                NaN NaN NaN NaN     1.000
+shift_16               NaN NaN NaN NaN     1.000
+shift_16_base          NaN NaN NaN NaN     0.083
+shift_1_base           NaN NaN NaN NaN     0.125
+shift_24               NaN NaN NaN NaN     1.000
+shift_24_base          NaN NaN NaN NaN     0.042
+shift_32               NaN NaN NaN NaN     1.000
+shift_32_base          NaN NaN NaN NaN     0.083
+shift_4                NaN NaN NaN NaN     1.000
+shift_48               NaN NaN NaN NaN     1.000
+shift_48_base          NaN NaN NaN NaN     0.083
+shift_4_base           NaN NaN NaN NaN     0.125
+shift_8                NaN NaN NaN NaN     1.000
+shift_8_base           NaN NaN NaN NaN     0.042
+snaive_loss            NaN NaN NaN NaN     0.875
+trace_logratio         NaN NaN NaN NaN     1.000
+trim_1                 NaN NaN NaN NaN     0.500
+trim_16                NaN NaN NaN NaN     0.750
+trim_32                NaN NaN NaN NaN     0.833
+trim_4                 NaN NaN NaN NaN     0.667
+

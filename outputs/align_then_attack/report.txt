@@ -1,0 +1,57 @@
+           model         arm  period  n_cycles          attack            alignment   auc    se  tpr1  phase_acc_mem  phase_acc_non  phase_chance
+ chronos-3-small       exact      16         4        raw_loss      naive_blind_cut 0.636 0.032 0.053          0.900          0.060         0.062
+ chronos-3-small       exact      16         4        raw_loss   phase_aligned_ours 0.895 0.019 0.267          0.900          0.060         0.062
+ chronos-3-small       exact      16         4        raw_loss oracle_phase_aligned 0.925 0.016 0.313          0.900          0.060         0.062
+ chronos-3-small       exact      16         4        raw_loss  oracle_exact_window 0.967 0.011 0.427          0.900          0.060         0.062
+ chronos-3-small       exact      16         4        raw_loss       multiphase_avg 0.649 0.032 0.027          0.900          0.060         0.062
+ chronos-3-small       exact      16         4 ref_loss_oracle      naive_blind_cut 0.708 0.030 0.220          0.900          0.060         0.062
+ chronos-3-small       exact      16         4 ref_loss_oracle   phase_aligned_ours 0.994 0.003 0.933          0.900          0.060         0.062
+ chronos-3-small       exact      16         4 ref_loss_oracle oracle_phase_aligned 0.997 0.001 0.940          0.900          0.060         0.062
+ chronos-3-small       exact      16         4 ref_loss_oracle  oracle_exact_window 1.000 0.000 1.000          0.900          0.060         0.062
+ chronos-3-small       exact      16         4 ref_loss_oracle       multiphase_avg 0.867 0.021 0.227          0.900          0.060         0.062
+ chronos-3-small       exact      16         4    shift1_probe      naive_blind_cut 0.438 0.034 0.073          0.900          0.060         0.062
+ chronos-3-small       exact      16         4    shift1_probe   phase_aligned_ours 0.918 0.021 0.860          0.900          0.060         0.062
+ chronos-3-small       exact      16         4    shift1_probe oracle_phase_aligned 0.986 0.007 0.920          0.900          0.060         0.062
+ chronos-3-small       exact      16         4    shift1_probe  oracle_exact_window 0.995 0.004 0.987          0.900          0.060         0.062
+ chronos-3-small random_crop      16         4        raw_loss      naive_blind_cut 0.739 0.028 0.040          0.073          0.040         0.062
+ chronos-3-small random_crop      16         4        raw_loss   phase_aligned_ours 0.743 0.028 0.027          0.073          0.040         0.062
+ chronos-3-small random_crop      16         4        raw_loss oracle_phase_aligned 0.748 0.028 0.040          0.073          0.040         0.062
+ chronos-3-small random_crop      16         4        raw_loss  oracle_exact_window 0.737 0.028 0.047          0.073          0.040         0.062
+ chronos-3-small random_crop      16         4        raw_loss       multiphase_avg 0.747 0.028 0.027          0.073          0.040         0.062
+ chronos-3-small random_crop      16         4 ref_loss_oracle      naive_blind_cut 0.917 0.016 0.373          0.073          0.040         0.062
+ chronos-3-small random_crop      16         4 ref_loss_oracle   phase_aligned_ours 0.904 0.017 0.340          0.073          0.040         0.062
+ chronos-3-small random_crop      16         4 ref_loss_oracle oracle_phase_aligned 0.913 0.016 0.360          0.073          0.040         0.062
+ chronos-3-small random_crop      16         4 ref_loss_oracle  oracle_exact_window 0.923 0.015 0.327          0.073          0.040         0.062
+ chronos-3-small random_crop      16         4 ref_loss_oracle       multiphase_avg 0.920 0.016 0.367          0.073          0.040         0.062
+ chronos-3-small random_crop      16         4    shift1_probe      naive_blind_cut 0.484 0.033 0.040          0.073          0.040         0.062
+ chronos-3-small random_crop      16         4    shift1_probe   phase_aligned_ours 0.515 0.034 0.020          0.073          0.040         0.062
+ chronos-3-small random_crop      16         4    shift1_probe oracle_phase_aligned 0.499 0.034 0.013          0.073          0.040         0.062
+ chronos-3-small random_crop      16         4    shift1_probe  oracle_exact_window 0.494 0.034 0.027          0.073          0.040         0.062
+timesfm-2.0-500m       exact      32         2        raw_loss      naive_blind_cut 0.580 0.033 0.007          0.567          0.013         0.031
+timesfm-2.0-500m       exact      32         2        raw_loss   phase_aligned_ours 0.737 0.029 0.060          0.567          0.013         0.031
+timesfm-2.0-500m       exact      32         2        raw_loss oracle_phase_aligned 0.815 0.025 0.147          0.567          0.013         0.031
+timesfm-2.0-500m       exact      32         2        raw_loss  oracle_exact_window 0.944 0.014 0.327          0.567          0.013         0.031
+timesfm-2.0-500m       exact      32         2        raw_loss       multiphase_avg 0.598 0.033 0.013          0.567          0.013         0.031
+timesfm-2.0-500m       exact      32         2 ref_loss_oracle      naive_blind_cut 0.648 0.032 0.027          0.567          0.013         0.031
+timesfm-2.0-500m       exact      32         2 ref_loss_oracle   phase_aligned_ours 0.836 0.025 0.160          0.567          0.013         0.031
+timesfm-2.0-500m       exact      32         2 ref_loss_oracle oracle_phase_aligned 0.945 0.015 0.320          0.567          0.013         0.031
+timesfm-2.0-500m       exact      32         2 ref_loss_oracle  oracle_exact_window 0.984 0.008 0.907          0.567          0.013         0.031
+timesfm-2.0-500m       exact      32         2 ref_loss_oracle       multiphase_avg 0.717 0.030 0.040          0.567          0.013         0.031
+timesfm-2.0-500m       exact      32         2    shift1_probe      naive_blind_cut 0.467 0.034 0.033          0.567          0.013         0.031
+timesfm-2.0-500m       exact      32         2    shift1_probe   phase_aligned_ours 0.746 0.030 0.387          0.567          0.013         0.031
+timesfm-2.0-500m       exact      32         2    shift1_probe oracle_phase_aligned 0.899 0.020 0.593          0.567          0.013         0.031
+timesfm-2.0-500m       exact      32         2    shift1_probe  oracle_exact_window 0.992 0.006 0.927          0.567          0.013         0.031
+timesfm-2.0-500m random_crop      32         2        raw_loss      naive_blind_cut 0.723 0.029 0.020          0.027          0.007         0.031
+timesfm-2.0-500m random_crop      32         2        raw_loss   phase_aligned_ours 0.728 0.029 0.020          0.027          0.007         0.031
+timesfm-2.0-500m random_crop      32         2        raw_loss oracle_phase_aligned 0.715 0.029 0.007          0.027          0.007         0.031
+timesfm-2.0-500m random_crop      32         2        raw_loss  oracle_exact_window 0.715 0.029 0.027          0.027          0.007         0.031
+timesfm-2.0-500m random_crop      32         2        raw_loss       multiphase_avg 0.727 0.029 0.047          0.027          0.007         0.031
+timesfm-2.0-500m random_crop      32         2 ref_loss_oracle      naive_blind_cut 0.831 0.023 0.127          0.027          0.007         0.031
+timesfm-2.0-500m random_crop      32         2 ref_loss_oracle   phase_aligned_ours 0.809 0.025 0.147          0.027          0.007         0.031
+timesfm-2.0-500m random_crop      32         2 ref_loss_oracle oracle_phase_aligned 0.831 0.023 0.147          0.027          0.007         0.031
+timesfm-2.0-500m random_crop      32         2 ref_loss_oracle  oracle_exact_window 0.833 0.023 0.093          0.027          0.007         0.031
+timesfm-2.0-500m random_crop      32         2 ref_loss_oracle       multiphase_avg 0.846 0.022 0.160          0.027          0.007         0.031
+timesfm-2.0-500m random_crop      32         2    shift1_probe      naive_blind_cut 0.436 0.033 0.000          0.027          0.007         0.031
+timesfm-2.0-500m random_crop      32         2    shift1_probe   phase_aligned_ours 0.473 0.033 0.000          0.027          0.007         0.031
+timesfm-2.0-500m random_crop      32         2    shift1_probe oracle_phase_aligned 0.513 0.034 0.013          0.027          0.007         0.031
+timesfm-2.0-500m random_crop      32         2    shift1_probe  oracle_exact_window 0.473 0.033 0.020          0.027          0.007         0.031

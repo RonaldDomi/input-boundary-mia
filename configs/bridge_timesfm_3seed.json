@@ -1,0 +1,13 @@
+{
+  "out": "outputs/bridge_timesfm_3seed",
+  "tag": "timesfm-2.0-500m",
+  "kind": "timesfm",
+  "model": "google/timesfm-2.0-500m-pytorch",
+  "seeds": [0, 1, 2],
+  "arms": ["exact", "crop", "tsmixup", "dilution_5pct_full"],
+  "batch_size": 64,
+  "lr_grid": [5e-6, 2e-6],
+  "max_drift": 0.05,
+  "cooldown_steps": 50,
+  "score_batch": 128
+}

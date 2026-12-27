@@ -1,0 +1,245 @@
+=== Statistical Repair & Audit Verification Summary ===
+
+== Part 1 (NH2 Chronos-T5-small) Dataset-Level Cluster Bootstrap 95% CI ==
+  source=outputs/nh2_analysis/dataset_scores.csv  N_m_datasets=20  N_n_datasets=23  AUC=0.763  95%-cluster-CI=[0.607, 0.898]
+
+== Part 1 Model-Free Blind Baseline (data/blind_baseline_summary.csv) ==
+                           score   AUC  perm p  caught at FPR 0/23  caught at FPR 1/23
+       share score (NH2 primary) 0.763     NaN                 7.0                10.0
+(a) blind, domain out  [primary] 0.559   0.220                 0.0                 0.0
+            (a) blind, domain in 0.724   0.012                 NaN                 NaN
+          (b) blind from windows 0.483   0.462                 NaN                 NaN
+           (c) residual of share 0.515   0.433                 NaN                 NaN
+
+== Released-Model Framing Audit (2026 Matched Twins — Matched Estimator & Per-Pair Range) ==
+  chronos-2-synth       pooled=0.508 ± 0.028 (SE=0.0144, N_m=825, N_n=801, win-MDE95=0.552) | pair_mean=0.504 (5 pairs: mexico_city_bikes=0.464, pedestrian_counts=0.498, taxi_30min=0.509, uber_tlc_hourly=0.550, wind_farms_hourly=0.498)
+  chronos-3-large       pooled=0.514 ± 0.028 (SE=0.0144, N_m=825, N_n=801, win-MDE95=0.552) | pair_mean=0.514 (5 pairs: mexico_city_bikes=0.488, pedestrian_counts=0.487, taxi_30min=0.514, uber_tlc_hourly=0.586, wind_farms_hourly=0.494)
+  chronos-bolt-base     pooled=0.494 ± 0.028 (SE=0.0144, N_m=825, N_n=801, win-MDE95=0.552) | pair_mean=0.505 (5 pairs: mexico_city_bikes=0.451, pedestrian_counts=0.564, taxi_30min=0.555, uber_tlc_hourly=0.411, wind_farms_hourly=0.543)
+  chronos-t5-large      pooled=0.525 ± 0.028 (SE=0.0144, N_m=825, N_n=801, win-MDE95=0.552) | pair_mean=0.531 (5 pairs: mexico_city_bikes=0.514, pedestrian_counts=0.561, taxi_30min=0.499, uber_tlc_hourly=0.529, wind_farms_hourly=0.552)
+  chronos-t5-small      pooled=0.521 ± 0.028 (SE=0.0143, N_m=825, N_n=801, win-MDE95=0.552) | pair_mean=0.535 (5 pairs: mexico_city_bikes=0.497, pedestrian_counts=0.606, taxi_30min=0.503, uber_tlc_hourly=0.525, wind_farms_hourly=0.546)
+  moirai-1.1-R-base     pooled=0.504 ± 0.039 (SE=0.0200, N_m=465, N_n=401, win-MDE95=0.572) | pair_mean=0.501 (3 pairs: pedestrian_counts=0.467, taxi_30min=0.487, uber_tlc_hourly=0.548)
+  timesfm-2.0-500m      pooled=0.500 ± 0.061 (SE=0.0313, N_m=200, N_n=150, win-MDE95=0.613) | pair_mean=0.500 (1 pairs: taxi_30min=0.500)
+
+== Section 2 Multi-Model Confound Collapse (sNaive-Calibrated Loss AUC, Exact DeLong 95% CIs) ==
+  chronos-t5-small      unmatched=0.444±0.029 | nonmem_vs_nonmem=0.582±0.041 | twins_matched=0.643±0.027
+  chronos-t5-large      unmatched=0.454±0.029 | nonmem_vs_nonmem=0.585±0.041 | twins_matched=0.650±0.027
+  chronos-bolt-base     unmatched=0.557±0.029 | nonmem_vs_nonmem=0.707±0.038 | twins_matched=0.502±0.028
+  chronos-3-large       unmatched=0.477±0.029 | nonmem_vs_nonmem=0.704±0.038 | twins_matched=0.460±0.028
+  timesfm-2.0-500m      unmatched=0.707±0.025 | nonmem_vs_nonmem=0.657±0.039 | twins_matched=0.511±0.062
+  moirai-1.1-R-base     unmatched=0.403±0.029 | nonmem_vs_nonmem=0.638±0.041 | twins_matched=0.495±0.039
+  chronos-2-synth       unmatched=0.440±0.029 | nonmem_vs_nonmem=0.703±0.038 | twins_matched=0.460±0.028
+
+== Tao & Shokri (2025) Per-Token Mean Delta-NLL (Chronos-T5, Paired Within-Series) ==
+ scale_pct  flip_pct  mem_delta_nll_unchanged  mem_delta_nll_flipped  non_delta_nll_unchanged  non_delta_nll_flipped
+    0.1000   13.3810                   0.3072                 0.2776                  -0.0413                -0.0387
+    0.2000   27.1627                   0.2764                 0.2411                  -0.0421                -0.0373
+    0.3000   39.0754                   0.2524                 0.2218                  -0.0379                -0.0422
+    0.5000   58.8254                   0.2117                 0.2054                  -0.0333                -0.0451
+    0.7500   74.1230                   0.1809                 0.1966                  -0.0315                -0.0456
+    1.0000   79.7817                   0.1627                 0.1827                  -0.0278                -0.0441
+    1.5000   83.2937                   0.1178                 0.1738                  -0.0310                -0.0420
+    2.0000   84.6587                   0.1049                 0.1624                  -0.0261                -0.0481
+    3.0000   86.2579                   0.0834                 0.1405                  -0.0299                -0.0469
+    5.0000   87.1111                   0.0670                 0.1143                  -0.0150                -0.0459
+
+== Controlled 3-Seed Architecture Ladder (Standardized auc_mean ± sd @ 64 copies) ==
+  -- Pythia-160M (Text) (source: outputs/text_control_pythia160m) --
+                score  auc_mean  auc_sd  tpr1_mean  ppl_d0
+     bpe_dropout_drop     0.920   0.012      0.270   1.008
+bpe_dropout_drop_base     0.490   0.019      0.014   1.008
+          codec_clean     0.762   0.034      0.076   1.008
+           minkpp_raw     0.998   0.003      0.927   1.008
+           minkpp_ref     0.999   0.001      1.000   1.008
+             raw_loss     0.979   0.010      0.349   1.008
+       trace_loss_ref     0.997   0.001      0.983   1.008
+       trim_dropbos_1     0.974   0.002      0.329   1.008
+       trim_dropbos_8     0.960   0.009      0.160   1.008
+       trim_keepbos_1     0.868   0.020      0.031   1.008
+      trim_keepbos_16     0.888   0.021      0.062   1.008
+ trim_keepbos_16_base     0.501   0.029      0.020   1.008
+  trim_keepbos_1_base     0.497   0.008      0.017   1.008
+       trim_keepbos_4     0.881   0.022      0.041   1.008
+  trim_keepbos_4_base     0.518   0.020      0.017   1.008
+       trim_keepbos_8     0.883   0.022      0.059   1.008
+  trim_keepbos_8_base     0.503   0.032      0.020   1.008
+
+  -- Pythia-410M (Text) (source: outputs/text_control_pythia410m_clean) --
+                score  auc_mean  auc_sd  tpr1_mean  ppl_d0
+     bpe_dropout_drop     0.868   0.018      0.167   1.019
+bpe_dropout_drop_base     0.481   0.006      0.012   1.019
+          codec_clean     0.724   0.016      0.069   1.019
+           minkpp_raw     0.998   0.002      0.776   1.019
+           minkpp_ref     0.998   0.002      0.997   1.019
+             raw_loss     0.970   0.008      0.335   1.019
+       trace_loss_ref     0.995   0.005      0.931   1.019
+       trim_dropbos_1     0.959   0.003      0.115   1.019
+       trim_dropbos_8     0.945   0.006      0.083   1.019
+       trim_keepbos_1     0.792   0.015      0.032   1.019
+      trim_keepbos_16     0.848   0.003      0.037   1.019
+ trim_keepbos_16_base     0.491   0.022      0.011   1.019
+  trim_keepbos_1_base     0.484   0.046      0.017   1.019
+       trim_keepbos_4     0.846   0.002      0.017   1.019
+  trim_keepbos_4_base     0.503   0.033      0.012   1.019
+       trim_keepbos_8     0.851   0.005      0.038   1.019
+  trim_keepbos_8_base     0.505   0.018      0.016   1.019
+
+  -- Qwen2.5-0.5B (Text) (source: outputs/text_control_qwen05b) --
+                score  auc_mean  auc_sd  tpr1_mean  ppl_d0
+     bpe_dropout_drop     0.921   0.009      0.608   1.956
+bpe_dropout_drop_base     0.490   0.016      0.011   1.956
+          codec_clean     0.346   0.026      0.001   1.956
+           minkpp_raw     0.998   0.004      0.996   1.956
+           minkpp_ref     0.998   0.004      0.911   1.956
+             raw_loss     1.000   0.000      0.976   1.956
+       trace_loss_ref     0.999   0.001      0.909   1.956
+       trim_dropbos_1     0.839   0.002      0.036   1.956
+       trim_dropbos_8     0.903   0.011      0.139   1.956
+       trim_keepbos_1     0.847   0.015      0.093   1.956
+      trim_keepbos_16     0.923   0.012      0.217   1.956
+ trim_keepbos_16_base     0.520   0.027      0.015   1.956
+  trim_keepbos_1_base     0.522   0.000      0.025   1.956
+       trim_keepbos_4     0.883   0.018      0.142   1.956
+  trim_keepbos_4_base     0.525   0.019      0.024   1.956
+       trim_keepbos_8     0.910   0.012      0.143   1.956
+  trim_keepbos_8_base     0.527   0.012      0.026   1.956
+
+  -- Chronos-T5-small (source: outputs/bridge_t5_3seed) --
+               score  auc_mean  auc_sd  tpr1_mean  drift_d0
+    alone_hscale_ref     0.722   0.010      0.072    -0.043
+       alone_own_ref     0.538   0.041      0.009    -0.043
+         codec_clean     0.479   0.042      0.008    -0.043
+    codec_clean_base     0.480   0.045      0.005    -0.043
+          raw_oracle     0.657   0.043      0.028    -0.043
+     scale_drop_0.5%     0.930   0.008      0.339    -0.043
+scale_drop_0.5%_base     0.493   0.022      0.007    -0.043
+       scale_drop_1%     0.957   0.003      0.490    -0.043
+  scale_drop_1%_base     0.510   0.012      0.016    -0.043
+       scale_drop_2%     0.966   0.005      0.483    -0.043
+  scale_drop_2%_base     0.507   0.041      0.007    -0.043
+       scale_drop_5%     0.976   0.006      0.674    -0.043
+  scale_drop_5%_base     0.509   0.012      0.008    -0.043
+       snaive_oracle     0.647   0.043      0.020    -0.043
+    trace_oracle_ref     0.999   0.000      0.986    -0.043
+         trim_drop_1     0.734   0.023      0.149    -0.043
+        trim_drop_16     0.861   0.021      0.301    -0.043
+   trim_drop_16_base     0.494   0.021      0.009    -0.043
+    trim_drop_1_base     0.490   0.022      0.007    -0.043
+        trim_drop_32     0.875   0.015      0.317    -0.043
+   trim_drop_32_base     0.500   0.016      0.007    -0.043
+         trim_drop_4     0.832   0.026      0.259    -0.043
+    trim_drop_4_base     0.503   0.014      0.016    -0.043
+
+  -- Chronos-Bolt-small (source: outputs/ladder_bolt) --
+                score  auc_mean  auc_sd  tpr1_mean  drift_d0
+             logd_ref     0.961   0.006      0.207     0.034
+           minkpp_raw     0.854   0.006      0.024     0.034
+           minkpp_ref     0.898   0.004      0.092     0.034
+             raw_loss     0.810   0.026      0.050     0.034
+     sawtooth_8_vs_16     0.558   0.043      0.021     0.034
+sawtooth_8_vs_16_base     0.507   0.018      0.020     0.034
+              shift_1     0.925   0.002      0.223     0.034
+             shift_12     0.948   0.010      0.208     0.034
+        shift_12_base     0.502   0.030      0.018     0.034
+             shift_16     0.927   0.004      0.143     0.034
+        shift_16_base     0.494   0.028      0.010     0.034
+         shift_1_base     0.485   0.039      0.011     0.034
+              shift_2     0.950   0.004      0.183     0.034
+             shift_24     0.892   0.006      0.086     0.034
+        shift_24_base     0.499   0.042      0.009     0.034
+         shift_2_base     0.490   0.014      0.009     0.034
+              shift_4     0.959   0.004      0.261     0.034
+         shift_4_base     0.485   0.048      0.010     0.034
+              shift_8     0.951   0.002      0.219     0.034
+         shift_8_base     0.516   0.036      0.013     0.034
+          snaive_loss     0.800   0.022      0.094     0.034
+       trace_logratio     0.989   0.002      0.602     0.034
+               trim_1     0.517   0.030      0.004     0.034
+              trim_16     0.583   0.015      0.012     0.034
+              trim_32     0.614   0.027      0.015     0.034
+               trim_4     0.557   0.015      0.009     0.034
+
+  -- Chronos-3-small (source: outputs/gated_ladder_c3) --
+                score  auc_mean  auc_sd  tpr1_mean  drift_d0
+          codec_clean     0.939   0.012      0.359     0.050
+     codec_clean_base     0.482   0.022      0.015     0.050
+             logd_ref     0.980   0.006      0.923     0.050
+           minkpp_raw     0.822   0.038      0.059     0.050
+           minkpp_ref     0.849   0.038      0.283     0.050
+             raw_loss     0.973   0.005      0.185     0.050
+     sawtooth_8_vs_16     0.955   0.006      0.761     0.050
+sawtooth_8_vs_16_base     0.472   0.012      0.011     0.050
+              shift_1     0.996   0.002      0.974     0.050
+             shift_12     0.996   0.002      0.855     0.050
+        shift_12_base     0.507   0.032      0.015     0.050
+             shift_16     0.960   0.004      0.179     0.050
+        shift_16_base     0.518   0.024      0.007     0.050
+         shift_1_base     0.514   0.008      0.009     0.050
+              shift_2     0.996   0.001      0.978     0.050
+             shift_24     0.992   0.003      0.638     0.050
+        shift_24_base     0.497   0.015      0.014     0.050
+         shift_2_base     0.506   0.011      0.010     0.050
+              shift_4     0.997   0.001      0.972     0.050
+         shift_4_base     0.495   0.013      0.015     0.050
+              shift_8     0.996   0.002      0.906     0.050
+         shift_8_base     0.497   0.018      0.014     0.050
+          snaive_loss     0.951   0.005      0.256     0.050
+       trace_logratio     1.000   0.000      0.995     0.050
+               trim_1     0.685   0.029      0.220     0.050
+              trim_16     0.869   0.008      0.427     0.050
+              trim_32     0.923   0.009      0.492     0.050
+               trim_4     0.788   0.018      0.263     0.050
+
+  -- TimesFM-2.0-500m (source: outputs/gated_ladder_timesfm) --
+                 score  auc_mean  auc_sd  tpr1_mean  drift_d0
+              logd_ref     0.957   0.009      0.030     0.059
+            minkpp_raw     0.944   0.006      0.270     0.059
+            minkpp_ref     0.911   0.010      0.024     0.059
+              raw_loss     0.973   0.008      0.366     0.059
+     sawtooth_16_vs_32     0.909   0.010      0.402     0.059
+sawtooth_16_vs_32_base     0.516   0.018      0.005     0.059
+               shift_1     0.992   0.001      0.913     0.059
+              shift_16     0.990   0.004      0.754     0.059
+         shift_16_base     0.493   0.021      0.016     0.059
+          shift_1_base     0.512   0.020      0.016     0.059
+              shift_24     0.984   0.004      0.419     0.059
+         shift_24_base     0.492   0.016      0.013     0.059
+              shift_32     0.970   0.003      0.303     0.059
+         shift_32_base     0.478   0.012      0.014     0.059
+               shift_4     0.994   0.002      0.910     0.059
+              shift_48     0.984   0.003      0.540     0.059
+         shift_48_base     0.489   0.019      0.012     0.059
+          shift_4_base     0.495   0.012      0.010     0.059
+               shift_8     0.992   0.003      0.877     0.059
+          shift_8_base     0.503   0.021      0.017     0.059
+           snaive_loss     0.956   0.008      0.368     0.059
+        trace_logratio     0.991   0.004      0.863     0.059
+                trim_1     0.742   0.038      0.139     0.059
+               trim_16     0.934   0.010      0.394     0.059
+               trim_32     0.971   0.005      0.626     0.059
+                trim_4     0.812   0.036      0.262     0.059
+
+  -- Moirai-1.1-R-base (source: outputs/gated_ladder_moirai) --
+                 score  auc_mean  auc_sd  tpr1_mean  drift_d0
+               raw_nll     0.746   0.016      0.019     0.021
+     sawtooth_16_vs_32     0.797   0.025      0.074     0.021
+sawtooth_16_vs_32_base     0.503   0.019      0.016     0.021
+               shift_1     0.855   0.010      0.039     0.021
+              shift_16     0.878   0.013      0.078     0.021
+         shift_16_base     0.511   0.012      0.007     0.021
+          shift_1_base     0.527   0.016      0.016     0.021
+              shift_24     0.860   0.023      0.043     0.021
+         shift_24_base     0.509   0.027      0.019     0.021
+              shift_32     0.737   0.007      0.035     0.021
+         shift_32_base     0.507   0.027      0.012     0.021
+               shift_4     0.900   0.023      0.151     0.021
+              shift_48     0.850   0.028      0.037     0.021
+         shift_48_base     0.501   0.010      0.007     0.021
+          shift_4_base     0.509   0.027      0.016     0.021
+               shift_8     0.894   0.005      0.065     0.021
+          shift_8_base     0.513   0.003      0.011     0.021
+         trace_nll_ref     0.947   0.015      0.298     0.021
+                trim_1     0.601   0.008      0.017     0.021
+               trim_16     0.671   0.015      0.016     0.021
+               trim_32     0.626   0.020      0.021     0.021
+                trim_4     0.624   0.016      0.028     0.021
+

@@ -1,0 +1,83 @@
+ICML Suite Report: t5 (t5, seeds=[0], arms=['scale_jitter', 'crop', 'tsmixup'])
+
+== arm: crop  (drift d0=-0.0090, leftout=-0.0182)
+dose                   1   4  16  64  d64_tpr1
+score                                         
+alone_hscale_ref     NaN NaN NaN NaN     0.625
+alone_own_ref        NaN NaN NaN NaN     0.208
+codec_clean          NaN NaN NaN NaN     0.167
+codec_clean_base     NaN NaN NaN NaN     0.167
+raw_oracle           NaN NaN NaN NaN     0.167
+scale_drop_0.5%      NaN NaN NaN NaN     0.083
+scale_drop_0.5%_base NaN NaN NaN NaN     0.083
+scale_drop_1%        NaN NaN NaN NaN     0.167
+scale_drop_1%_base   NaN NaN NaN NaN     0.000
+scale_drop_2%        NaN NaN NaN NaN     0.500
+scale_drop_2%_base   NaN NaN NaN NaN     0.042
+scale_drop_5%        NaN NaN NaN NaN     0.458
+scale_drop_5%_base   NaN NaN NaN NaN     0.042
+snaive_oracle        NaN NaN NaN NaN     0.000
+trace_oracle_ref     NaN NaN NaN NaN     1.000
+trim_drop_1          NaN NaN NaN NaN     0.042
+trim_drop_16         NaN NaN NaN NaN     0.083
+trim_drop_16_base    NaN NaN NaN NaN     0.042
+trim_drop_1_base     NaN NaN NaN NaN     0.000
+trim_drop_32         NaN NaN NaN NaN     0.167
+trim_drop_32_base    NaN NaN NaN NaN     0.042
+trim_drop_4          NaN NaN NaN NaN     0.083
+trim_drop_4_base     NaN NaN NaN NaN     0.000
+
+== arm: scale_jitter  (drift d0=-0.0176, leftout=-0.0292)
+dose                   1   4  16  64  d64_tpr1
+score                                         
+alone_hscale_ref     NaN NaN NaN NaN     0.500
+alone_own_ref        NaN NaN NaN NaN     0.167
+codec_clean          NaN NaN NaN NaN     0.250
+codec_clean_base     NaN NaN NaN NaN     0.167
+raw_oracle           NaN NaN NaN NaN     0.167
+scale_drop_0.5%      NaN NaN NaN NaN     0.083
+scale_drop_0.5%_base NaN NaN NaN NaN     0.083
+scale_drop_1%        NaN NaN NaN NaN     0.000
+scale_drop_1%_base   NaN NaN NaN NaN     0.000
+scale_drop_2%        NaN NaN NaN NaN     0.292
+scale_drop_2%_base   NaN NaN NaN NaN     0.042
+scale_drop_5%        NaN NaN NaN NaN     0.583
+scale_drop_5%_base   NaN NaN NaN NaN     0.042
+snaive_oracle        NaN NaN NaN NaN     0.000
+trace_oracle_ref     NaN NaN NaN NaN     1.000
+trim_drop_1          NaN NaN NaN NaN     0.000
+trim_drop_16         NaN NaN NaN NaN     0.042
+trim_drop_16_base    NaN NaN NaN NaN     0.042
+trim_drop_1_base     NaN NaN NaN NaN     0.000
+trim_drop_32         NaN NaN NaN NaN     0.208
+trim_drop_32_base    NaN NaN NaN NaN     0.042
+trim_drop_4          NaN NaN NaN NaN     0.042
+trim_drop_4_base     NaN NaN NaN NaN     0.000
+
+== arm: tsmixup  (drift d0=+0.0043, leftout=+0.0039)
+dose                   1   4  16  64  d64_tpr1
+score                                         
+alone_hscale_ref     NaN NaN NaN NaN     0.292
+alone_own_ref        NaN NaN NaN NaN     0.000
+codec_clean          NaN NaN NaN NaN     0.125
+codec_clean_base     NaN NaN NaN NaN     0.167
+raw_oracle           NaN NaN NaN NaN     0.125
+scale_drop_0.5%      NaN NaN NaN NaN     0.083
+scale_drop_0.5%_base NaN NaN NaN NaN     0.083
+scale_drop_1%        NaN NaN NaN NaN     0.000
+scale_drop_1%_base   NaN NaN NaN NaN     0.000
+scale_drop_2%        NaN NaN NaN NaN     0.042
+scale_drop_2%_base   NaN NaN NaN NaN     0.042
+scale_drop_5%        NaN NaN NaN NaN     0.000
+scale_drop_5%_base   NaN NaN NaN NaN     0.042
+snaive_oracle        NaN NaN NaN NaN     0.000
+trace_oracle_ref     NaN NaN NaN NaN     0.667
+trim_drop_1          NaN NaN NaN NaN     0.000
+trim_drop_16         NaN NaN NaN NaN     0.042
+trim_drop_16_base    NaN NaN NaN NaN     0.042
+trim_drop_1_base     NaN NaN NaN NaN     0.000
+trim_drop_32         NaN NaN NaN NaN     0.042
+trim_drop_32_base    NaN NaN NaN NaN     0.042
+trim_drop_4          NaN NaN NaN NaN     0.000
+trim_drop_4_base     NaN NaN NaN NaN     0.000
+

@@ -1,0 +1,12 @@
+{
+  "out": "outputs/ladder_bolt",
+  "tag": "chronos-bolt-small",
+  "kind": "bolt",
+  "model": "amazon/chronos-bolt-small",
+  "seeds": [0, 1, 2],
+  "arms": ["exact"],
+  "batch_size": 64,
+  "learning_rate": 5e-5,
+  "cooldown_steps": 50,
+  "score_batch": 256
+}

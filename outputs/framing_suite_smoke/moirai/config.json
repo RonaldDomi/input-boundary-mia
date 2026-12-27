@@ -1,0 +1,13 @@
+{
+  "out": "outputs/framing_suite_smoke/moirai",
+  "tag": "moirai",
+  "model": "Salesforce/moirai-1.1-R-base",
+  "seeds": [
+    0
+  ],
+  "max_per_dataset": 25,
+  "batch_size": 32,
+  "learning_rate": 5e-05,
+  "cooldown_steps": 2,
+  "score_batch": 64
+}

@@ -1,0 +1,66 @@
+Framing-Lock Report: c3 (c3, seeds=[0], arms=['patch_aligned_crop', 'dilution_5pct'])
+
+== arm: dilution_5pct  (drift d0=+0.0666, leftout=+0.0416)
+dose                    1   4  16  64  d64_tpr1
+score                                          
+codec_clean           NaN NaN NaN NaN     0.000
+codec_clean_base      NaN NaN NaN NaN     0.000
+logd_ref              NaN NaN NaN NaN     0.938
+minkpp_raw            NaN NaN NaN NaN     0.250
+minkpp_ref            NaN NaN NaN NaN     0.500
+raw_loss              NaN NaN NaN NaN     0.688
+sawtooth_8_vs_16      NaN NaN NaN NaN     0.938
+sawtooth_8_vs_16_base NaN NaN NaN NaN     0.000
+shift_1               NaN NaN NaN NaN     1.000
+shift_12              NaN NaN NaN NaN     1.000
+shift_12_base         NaN NaN NaN NaN     0.250
+shift_16              NaN NaN NaN NaN     0.312
+shift_16_base         NaN NaN NaN NaN     0.062
+shift_1_base          NaN NaN NaN NaN     0.125
+shift_2               NaN NaN NaN NaN     1.000
+shift_24              NaN NaN NaN NaN     1.000
+shift_24_base         NaN NaN NaN NaN     0.062
+shift_2_base          NaN NaN NaN NaN     0.062
+shift_4               NaN NaN NaN NaN     1.000
+shift_4_base          NaN NaN NaN NaN     0.062
+shift_8               NaN NaN NaN NaN     1.000
+shift_8_base          NaN NaN NaN NaN     0.062
+snaive_loss           NaN NaN NaN NaN     0.438
+trace_logratio        NaN NaN NaN NaN     1.000
+trim_1                NaN NaN NaN NaN     0.000
+trim_16               NaN NaN NaN NaN     0.375
+trim_32               NaN NaN NaN NaN     0.562
+trim_4                NaN NaN NaN NaN     0.188
+
+== arm: patch_aligned_crop  (drift d0=+0.1347, leftout=+0.2942)
+dose                    1   4  16  64  d64_tpr1
+score                                          
+codec_clean           NaN NaN NaN NaN     0.000
+codec_clean_base      NaN NaN NaN NaN     0.000
+logd_ref              NaN NaN NaN NaN     0.917
+minkpp_raw            NaN NaN NaN NaN     0.125
+minkpp_ref            NaN NaN NaN NaN     0.042
+raw_loss              NaN NaN NaN NaN     0.958
+sawtooth_8_vs_16      NaN NaN NaN NaN     1.000
+sawtooth_8_vs_16_base NaN NaN NaN NaN     0.000
+shift_1               NaN NaN NaN NaN     1.000
+shift_12              NaN NaN NaN NaN     1.000
+shift_12_base         NaN NaN NaN NaN     0.208
+shift_16              NaN NaN NaN NaN     0.000
+shift_16_base         NaN NaN NaN NaN     0.042
+shift_1_base          NaN NaN NaN NaN     0.125
+shift_2               NaN NaN NaN NaN     1.000
+shift_24              NaN NaN NaN NaN     1.000
+shift_24_base         NaN NaN NaN NaN     0.042
+shift_2_base          NaN NaN NaN NaN     0.083
+shift_4               NaN NaN NaN NaN     1.000
+shift_4_base          NaN NaN NaN NaN     0.042
+shift_8               NaN NaN NaN NaN     1.000
+shift_8_base          NaN NaN NaN NaN     0.042
+snaive_loss           NaN NaN NaN NaN     0.625
+trace_logratio        NaN NaN NaN NaN     1.000
+trim_1                NaN NaN NaN NaN     0.083
+trim_16               NaN NaN NaN NaN     0.708
+trim_32               NaN NaN NaN NaN     0.583
+trim_4                NaN NaN NaN NaN     0.250
+

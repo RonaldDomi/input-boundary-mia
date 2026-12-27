@@ -1,0 +1,29 @@
+Framing-Lock Report: chronos-t5-small (t5, seeds=[0, 1, 2], arms=['exact'])
+
+== arm: exact  (drift d0=-0.0423, leftout=-0.0373)
+dose                      1      4     16     64  d64_tpr1
+score                                                     
+alone_hscale_ref      0.494  0.525  0.583  0.723     0.066
+alone_own_ref         0.503  0.508  0.518  0.540     0.013
+codec_clean           0.481  0.478  0.469  0.478     0.009
+codec_clean_base      0.475  0.474  0.470  0.480     0.005
+raw_oracle            0.510  0.505  0.556  0.657     0.028
+scale_drop_0.5%       0.518  0.584  0.757  0.932     0.348
+scale_drop_0.5%_base  0.484  0.496  0.500  0.493     0.007
+scale_drop_1%         0.525  0.599  0.786  0.957     0.490
+scale_drop_1%_base    0.490  0.507  0.517  0.510     0.016
+scale_drop_2%         0.538  0.621  0.810  0.966     0.488
+scale_drop_2%_base    0.499  0.502  0.510  0.507     0.007
+scale_drop_5%         0.530  0.627  0.831  0.977     0.659
+scale_drop_5%_base    0.494  0.497  0.511  0.509     0.008
+snaive_oracle         0.512  0.507  0.547  0.647     0.020
+trace_oracle_ref      0.550  0.715  0.960  1.000     0.987
+trim_drop_1           0.489  0.539  0.616  0.735     0.157
+trim_drop_16          0.506  0.577  0.697  0.862     0.301
+trim_drop_16_base     0.486  0.503  0.502  0.494     0.009
+trim_drop_1_base      0.481  0.509  0.493  0.490     0.007
+trim_drop_32          0.522  0.588  0.732  0.875     0.309
+trim_drop_32_base     0.487  0.499  0.498  0.500     0.007
+trim_drop_4           0.531  0.570  0.688  0.833     0.254
+trim_drop_4_base      0.500  0.509  0.506  0.503     0.016
+

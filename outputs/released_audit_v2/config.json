@@ -1,0 +1,12 @@
+{
+  "script": "src/run_released_audit_v2.py",
+  "out": "outputs/released_audit_v2",
+  "models": [
+    "chronos-t5-small",
+    "chronos-t5-large",
+    "chronos-bolt-base",
+    "chronos-3-large",
+    "chronos-2-synth",
+    "timesfm-2.0-500m"
+  ]
+}

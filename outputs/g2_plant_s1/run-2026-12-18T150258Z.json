@@ -1,0 +1,109 @@
+{
+  "status": "completed",
+  "started_at": "2026-12-18T15:02:58+00:00",
+  "ended_at": "2026-12-18T15:10:06+00:00",
+  "duration_s": 427.8,
+  "script": "src/plant_text.py",
+  "working_dir": "/home/coder/codec-ts",
+  "config": {
+    "out": "outputs/g2_plant_s1",
+    "model": "EleutherAI/pythia-70m",
+    "datasets": [
+      "colonial_memories",
+      "global_news",
+      "gsm8k",
+      "amazon_reviews"
+    ],
+    "background": "full_pile",
+    "doses": [
+      0,
+      1,
+      4,
+      16,
+      64
+    ],
+    "n_targets": 1000,
+    "target_seed": 0,
+    "group_seed": 1,
+    "batch_size": 32,
+    "learning_rate": 0.0001,
+    "seed": 1
+  },
+  "code": {
+    "commit": "b838a13306aff3229d17c744445199fd95b7175d",
+    "branch": "master",
+    "uncommitted_changes": true,
+    "changed_files": [
+      "M docs/knowledge-base.html",
+      " M docs/missing-counterparts.md",
+      " M docs/presentation.html",
+      "?? docs/positioning.html",
+      "?? docs/review-icml2027.html",
+      "?? src/dn_es_analysis.py",
+      "?? src/g1c_analysis.py",
+      "?? src/negative_control.py"
+    ]
+  },
+  "software": {
+    "python": "3.12.14",
+    "packages": {
+      "torch": "2.14.0",
+      "transformers": "5.17.0",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6",
+      "pyarrow": "25.0.1",
+      "huggingface-hub": "1.33.0"
+    },
+    "uv_lock_sha256": "6f0d467c15670ed75c8e06efbcb7a46a82d863612ef652b0213e4410c5fbd5c9"
+  },
+  "hardware": {
+    "hostname": "b9945f2a716e",
+    "user": "coder",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.41",
+    "device": "cuda",
+    "gpus": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "cuda": "13.0",
+    "driver": "595.112.07"
+  },
+  "job_environment": {
+    "CUDA_VISIBLE_DEVICES": "0"
+  },
+  "data": {
+    "colonial_memories": {
+      "path": "/home/coder/codec-ts/data/pg75806.txt",
+      "revision": null,
+      "bytes": 447431
+    },
+    "global_news": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--NickyNicky--global-news-dataset/snapshots/28b8cc18fc69bf9af9187675e8d8dbced5c33f0a/data/train-00000-of-00001.parquet",
+      "revision": "28b8cc18fc69bf9af9187675e8d8dbced5c33f0a",
+      "bytes": 186302974
+    },
+    "gsm8k": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--openai--gsm8k/snapshots/740312add88f781978c0658806c59bc2815b9866/main/test-00000-of-00001.parquet",
+      "revision": "740312add88f781978c0658806c59bc2815b9866",
+      "bytes": 419088
+    },
+    "amazon_reviews": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--McAuley-Lab--Amazon-Reviews-2023/snapshots/2b6d039ed471f2ba5fd2acb718bf33b0a7e5598e/raw/review_categories/Subscription_Boxes.jsonl",
+      "revision": "2b6d039ed471f2ba5fd2acb718bf33b0a7e5598e",
+      "bytes": 8953020
+    },
+    "full_pile": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--iamgroot42--mimir/snapshots/02500d3b7cece0cb7628e939ba9fc93fdb6362ae/cache_100_200_10000_512/train/full_pile.jsonl",
+      "revision": "02500d3b7cece0cb7628e939ba9fc93fdb6362ae",
+      "bytes": 12309704
+    }
+  },
+  "notes": {
+    "planted_sequences": 62735,
+    "steps": 3921,
+    "background_docs": 10000,
+    "final_loss": 1.3299,
+    "train_minutes": 7.0,
+    "peak_gpu_memory_gib": 13.1
+  },
+  "error": null
+}

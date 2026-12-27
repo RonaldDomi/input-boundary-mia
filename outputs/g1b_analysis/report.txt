@@ -1,0 +1,7 @@
+G1b: planted minus base log-prob, AUC of dose-k vs held-out targets (mean of per-dataset AUCs; 0.5 = none)
+
+  dose          oracle          own64     other_hist   alone_hscale           none
+     1           0.546          0.529          0.499          0.504          0.505
+     4           0.689          0.628          0.518          0.542          0.519
+    16           0.854          0.751          0.584          0.604          0.510
+    64           0.928          0.861          0.660          0.724          0.540

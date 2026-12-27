@@ -1,0 +1,13 @@
+{
+  "out": "outputs/gated_ladder_c3",
+  "tag": "chronos-3-small",
+  "kind": "c3",
+  "model": "amazon/chronos-3-small",
+  "seeds": [0, 1, 2],
+  "arms": ["exact"],
+  "batch_size": 64,
+  "lr_grid": [3e-5, 1.5e-5, 1e-5, 5e-6],
+  "max_drift": 0.05,
+  "cooldown_steps": 50,
+  "score_batch": 256
+}

@@ -1,0 +1,23 @@
+{
+  "out": "outputs/text_control_pythia410m",
+  "tag": "pythia-410m",
+  "model": "EleutherAI/pythia-410m",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "arms": [
+    "exact"
+  ],
+  "lr_grid": [
+    5e-06,
+    2e-06,
+    1e-06
+  ],
+  "n_per_ds": 400,
+  "max_bg_chunks": 120000,
+  "batch_size": 32,
+  "score_batch": 32,
+  "cooldown_steps": 50
+}

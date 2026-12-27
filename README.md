@@ -1,49 +1,98 @@
-# codec-ts
+# codec-ts — Framing-Locked Memorization in Continuous Foundation Models
 
-Master's thesis (Ronald Domi, UZH / ETH Agentic Systems Lab): **membership inference for time-series foundation models**. Context-perturbation attacks (CoDeC, ReCaLL) separate member from non-member datasets almost perfectly on text LLMs; on time-series models the same scores are weaker and harder to trust. The thesis asks why, along two lines: the field's own evaluation standard (blind baselines, same-pool splits, matched references) applied to our time-series results, and the axes on which text and time-series models differ (tokeniser, objective, normalisation, context mechanism, data regime, the data itself).
+Master's thesis (Ronald Domi, UZH / ETH Agentic Systems Lab).
+**Core law:** Memorization in foundation models lives in input-encoding coordinates, not abstract semantic space — shift-invariant in discrete-token text, but locked to per-window scale, patch phase, and auxiliary scale tokens in dense continuous generative models (time-series foundation models and masked vision autoencoders).
 
-The project began as an adaptation of CoDeC (Zawalski et al. 2025, arXiv 2510.27055) to time-series models; that work, with a verified reproduction of the paper on Pythia, is the base the current question stands on.
+<p align="center">
+  <img src="figures/repo/hero_discovery.png" alt="1D Time-Series Patch Comb, Theorem 2 Dirichlet Re-Bounce, and 2D ViT-MAE Checkerboard" width="100%" />
+</p>
 
-## Start here
+## Quickstart & Setup
 
-- **`docs/presentation.html`** — the talk: the current state of the argument in eight chapters (question, the attack, the standard, time-series results, the exam, the modality, other modalities, verdict) plus an appendix of superseded slides; 67 slides, every borrowed figure sourced. `docs/presentation-old.html` is the 42-slide version from before the restructure of 2026-12-10, kept for comparison. Open in a browser; `#N` jumps to a slide; `P` presents.
-- **`docs/knowledge-base.html`** — every paper read, 167 cards in six chapters, with what each means for us.
-- `docs/literature-review.html`, `docs/literature-review-2.html` — the two literature passes (why CoDeC is weaker on time series; memorisation as usable information).
-- `docs/architecture-transfer.html` — does one time-series model speak for the modality.
-- `docs/open-questions.html` — the open list. `docs/compute-unlock-plan.html` — what dedicated GPUs would unlock (a counterfactual Chronos-T5 twin).
-- `docs/missing-counterparts.md` — the experiment menu: results that exist on one side (text vs time series, paper vs our runs) and not the other, with what each would take. Read it when planning the next run.
-- `docs/checks-plan.md` — the pre-registered plan for the blind baseline and the strict-end checks on the NH2 result (counterparts rows 2, 3, 12), with the three full designs as appendices.
-- `docs/STYLE.md` — rules for decks and reports. `CLAUDE.md` — notes for agents: framing, wording, environment, cluster.
-- The four story decks (`docs/mia-story.html`, `memorisation-story.html`, `timeseries-story.html`, `information-story.html`) retell knowledge-base chapters 1–4 as slides, one slide per paper with what it did, what it found and what it means for us.
+```bash
+# 1. Install main Python 3.12 environment (pinned via uv.lock)
+uv sync --frozen
 
-## Results, by experiment
+# 2. Optional: install separate Moirai-1.1 environment (uni2ts pins numpy 1.26)
+uv sync --project envs/uni2ts --frozen
 
-| page | what |
+# 3. Run the 2-second CPU sanity suite (11 regression tests)
+make test
+
+# 4. Pre-fetch Hugging Face weights/datasets and build the unseen 2026 series (online once)
+uv run python src/prefetch.py
+uv run python src/fetch_data.py
+
+# 5. Recompute DeLong CIs / cluster bootstraps and regenerate all 300-DPI figures locally
+make verify && make figures
+```
+
+> **Offline execution:** Every `jobs/*.sh` sets `HF_HUB_OFFLINE=1` for reproducibility after running step 4. Full GPU waves target a single 96 GB GPU (`cuda:0`); most single jobs complete in 15–90 min (13-size scaling laws take ~5.5 h).
+
+## Start Here (Single Source of Truth)
+
+- **[`docs/paper-blueprint.html`](docs/paper-blueprint.html)** — **P0 Master Draft.** Contains the Priority File Index, five citable claims, lean 8-page paper spine, all six 300-DPI figures, formal Theorems 1–3 with proofs, novelty defense, and live experiment table.
+- **[`docs/knowledge-base.html`](docs/knowledge-base.html)** — all read literature cards.
+- **[`docs/presentation.html`](docs/presentation.html)** — slide deck (`docs/STYLE.md` holds visual/colour rules).
+- **[`GEMINI.md`](GEMINI.md)** — project conventions, wording rules, and `wurm` cluster sync commands (`wpush` / `wpull` / `ws`).
+
+---
+
+## How Experiments and Jobs Work
+
+<p align="center">
+  <img src="figures/repo/repo_architecture.png" alt="Reproducible 4-Step Pipeline and Repository Folder Map" width="100%" />
+</p>
+
+1. **`configs/<name>.json` & `jobs/<name>.sh`** — Tracked JSON configs (`seeds`, `arms`, `lr_grid`, `effective_batch_size`, `tag`) paired with thin portable cluster wrappers submitted via `wrun submit --gpus 1 --time H:MM jobs/<name>.sh`. Because `wrun` passes no CLI args or environment variables, each `.sh` sets `HF_HUB_OFFLINE=1`, `TORCH_DISABLE_NATIVE_JIT=1`, and output paths, then invokes `uv run python src/<script>.py` (or `envs/uni2ts/.venv/bin/python` for Moirai).
+2. **`src/run_<name>.py`** — Self-contained experiment script. Imports shared helpers (`src/framing_pool.py`, `src/eval_utils.py`, `src/labels.py`, `src/text_utils.py`, `src/ts_data.py`), runs GPU training/scoring, and writes tabular results plus a `run-*.json` provenance record (`src/run_record.py`).
+3. **`outputs/<name>/`** — Immutable job outputs (`*.csv`, `*.parquet`, `report.txt`, `run-*.json`). All paper numbers come strictly from `outputs/`. Raw `logprobs/` and model checkpoints stay excluded from git.
+4. **`src/stats_repair.py`, `src/make_figures.py`, `src/make_repo_visuals.py`** — Pure local CPU scripts that compute exact DeLong CIs, cluster bootstraps, and 95%-power bounds (`outputs/stats_repair_summary.txt`) and render all 300-DPI plots (`figures/paper/` and `figures/repo/`) with zero hardcoded numbers.
+
+---
+
+## Paper Figures Preview (`figures/paper/`)
+
+| Input Geometry & Real Forecasts ([`fig1`](figures/paper/fig1_teaser.png)) | All 6 Models Across Shift 0→192 ([`fig3`](figures/paper/fig3_periodic_comb.png)) |
 |---|---|
-| `results.html`, `examples.html` (repo root) | all scores per target and the worked member example |
-| `docs/checks-plan.md` §6b–6d, `notebooks/tpr_low_fpr.ipynb`, `blind_baseline.ipynb`, `instance_recovery.ipynb` | the checks on NH2 (2026-12-16): strict end, matched non-members (`outputs/nh3_twelve_s5`), blind baseline, instance recovery IR1 (`outputs/ir1_small`); products in `data/` and `figures/` |
-| `docs/nh2-results.html`, `docs/nh2-sizes.html`, `docs/nohist-plan.md` | NH2: Chronos-T5 without own history, S1–S5 scaling, AUC 0.73–0.82 across sizes; pre-registration |
-| `docs/pm1-results.html`, `docs/prefix-mia-plan.md` | PM1: share score vs ReCaLL on 9 models, surrogate test, false alarms on new sources |
-| `docs/prefix-jobs-recap.html` | ReCaLL / Con-ReCall prefixes, placebo, prefix swap (jobs 1282–1289) |
-| `docs/q-findings.html`, `docs/quantile-plan.md` | Q1–Q4: Chronos-2, -Synth, TimesFM-2.5 |
-| `docs/t5-findings.html`, `docs/t5-all-results.html` | E1–E6: Chronos-T5 with own history (the earlier design, kept as record) |
-| `docs/finetuning-e4.html` | the E4 fine-tune test and why it looks weaker without own history |
-| `docs/project-overview.html` §4–5, `docs/inference-validation-plan.md` | the twin tests (TiRex 1.0 vs 1.1, Chronos-2 vs Synth, placebo) |
-| `docs/tsfmaudit-comparison.html` | head-to-head with TSFMAudit's released code |
-| `docs/other-models-plan.html` | the design-B pilot for forecasters (next run) |
-| `docs/context-perturbation-mia.html` | tutorial: CoDeC, ReCaLL, Con-ReCall in one 2×2 |
-| `docs/archive/` | superseded plans, recaps and drafts, with a note on what replaced each |
+| ![Fig 1 Teaser](figures/paper/fig1_teaser.png) | ![Fig 3 Periodic Comb](figures/paper/fig3_periodic_comb.png) |
+| **Reference-Free Gains & Pretraining Bridge ([`fig5`](figures/paper/fig5_ladder_and_bridge.png))** | **Clean Per-Model Released Audits ([`fig6`](figures/paper/fig6_released_audit.png))** |
+| ![Fig 5 Ladder and Bridge](figures/paper/fig5_ladder_and_bridge.png) | ![Fig 6 Released Audit](figures/paper/fig6_released_audit.png) |
 
-## Repo layout
+---
 
-- **`jobs/`** holds only jobs ready to launch: one `<name>.sh` per job, optionally `<name>.json`. Each starts with a comment: what it does, how long, the exact `wrun submit` line. Jobs run from the repo root.
-- **`outputs/`** holds only what jobs wrote, one folder per job with its `run-*.json` record (`src/run_record.py`). Nothing is edited by hand; notebooks only read it. Numbers for the thesis come from here and nowhere else. Raw `logprobs/` folders are git-ignored.
-- `src/` measurement and analysis code; `notebooks/` analysis and exploration (read `../outputs`, never measure); `data/` local caches; `figures/` rendered figures.
+## Reproduction Map (Paper Section → Job → Script → Output)
 
-## Workflow
+| Paper Section / Artifact | Cluster Job (`jobs/`) | Script (`src/`) | Output (`outputs/`) |
+|---|---|---|---|
+| **Sec. 2 & 6 · Released Audits (7 TSFMs + Blind Spots)** | `fix_released_and_blindspots.sh` | `run_released_audit_v2.py`, `run_released_audit_moirai.py`, `run_theory_and_blindspots.py` | `released_audit_v2/`, `theory_and_blindspots/` |
+| **Sec. 3 · Visual Probes, 0→192 Comb & FrameToken** | `visual_probes.sh`, `wave_e_highres_curves.sh` | `run_visual_probes.py`, `run_highres_curves.py` (+ `_moirai.py`) | `visual_probes/`, `highres_curves/` |
+| **Sec. 3 · Theorem 2 Dirichlet Crop-Width Sweep** | `wave_f_theory_and_blindspots.sh` | `run_theory_and_blindspots.py` | `theory_and_blindspots/` |
+| **Sec. 4 · Gated 3-Seed TSFM Ladder & Bridges** | `wave_b_gpu0.sh`, `wave_b_gpu1.sh` | `run_framing_tsfm.py`, `run_framing_moirai.py` | `gated_ladder_*`, `bridge_*_3seed/` |
+| **Sec. 4 · Text Controls (Pythia-160M/410M, Qwen2.5)** | `wave_b_gpu1.sh`, `fix_text_and_vitcls.sh` | `run_text_clean.py` | `text_control_pythia160m/`, `text_control_*_clean/` |
+| **Sec. 4 · Cross-Modal Vision (`ViT-MAE` vs. `ViT-cls`)** | `wave_d_cross_modal.sh`, `wave_e_cross_modal_deep.sh`, `fix_text_and_vitcls.sh` | `run_cross_modal_vision_audio.py`, `run_cross_modal_deep.py` | `cross_modal/`, `cross_modal_deep/` |
+| **Sec. 4 · Phase-Blind `FFT @ 1/P` & Align-Then-Attack** | `wave_d_spectral_audit.sh`, `fix_mech_and_align.sh` | `run_spectral_audit.py`, `run_align_then_attack.py` | `spectral_audit/`, `align_then_attack/` |
+| **Sec. 5 · From-Scratch 19M (Patched & Binned)** | `wave_c_patched.sh`, `wave_c_binned.sh` | `run_from_scratch.py` | `from_scratch/{patched,binned}/` |
+| **Sec. 5 · Combined Recipe + Multi-Phase Ensemble** | `fix_combined_recipe.sh` | `run_combined_recipe.py` | `combined_recipe_clean/` |
+| **Sec. 5 · 180× Scaling Laws (8.4M → 1.51B)** | `fix_scaling_laws.sh`, `wave_e_scaling_laws.sh` | `run_scaling_laws.py`, `run_scaling_laws_moirai.py` | `scaling_laws_clean/`, `scaling_laws/` |
+| **App. B–D · Layer Comb, LoRA, Conv-Stem & Shift Shield** | `wave_d_mech_security.sh`, `fix_mech_and_align.sh` | `run_mech_and_security.py` | `mech_and_security/` |
+| **CPU Stats & Figures** | *(local CPU)* | `stats_repair.py`, `make_figures.py`, `make_repo_visuals.py` | `outputs/stats_repair_summary.txt`, `figures/{paper,repo}/` |
 
-(1) Explore in a notebook on the Mac at tiny scale. (2) Promote the measurement into `src/measure_<name>.py` (functions plus a `main()` that reads a config and writes inside `RunRecord`). (3) Smoke-test the job locally with a tiny config, offline. (4) Commit, `wpush`, submit the smoke job on a GPU, then the full job; check the final status. (5) `wpull` the outputs. (6) Analyse in a notebook. Cluster details and sync helpers: `CLAUDE.md`.
+---
 
-## Text reproduction (CoDeC on Pythia)
+## Sanity Checks & Directory Layout
 
-Done for Fig. 1, 3, 8a and 9 (`notebooks/fig1.ipynb`, `fig3.ipynb`, `fig8a.ipynb`, `fig9.ipynb`; jobs `fig3.sh`, `fig9.sh`). CoDeC AUC 100% on Pythia-410M and 1.4B as in the paper; baselines 95 / 90 / 80 vs the paper's ~76 / 78 / 92, explained by our smaller dataset set. Method conventions that decide whether numbers match (tokenise parts separately, skip the first 10 predictions, separator as an explicit setting, float32) are in `CLAUDE.md`; the day-by-day record is in `docs/archive/recap-day1..4.md`.
+Run the fast (~2s) CPU test suite after any code edit:
+
+```bash
+uv run python tests/test_sanity.py
+```
+
+- `src/` — Active paper scripts and shared modules only (33 files; zero dead exploration scripts or legacy imports).
+- `jobs/` — Active portable cluster job wrappers only (17 `.sh` files).
+- `configs/` — Tracked JSON experiment configs only (12 `.json` files, schema-checked by `tests/test_sanity.py`).
+- `tests/` — Fast CPU sanity test suite guarding split hygiene, `cosine_lr` monotonicity, finite-mask normalization, per-model labels, step matching, config schemas, DeLong stats, and dynamic figure loading.
+- `scripts/` — Cluster helper (`gpu4_dispatcher.sh`, enforces a strict `<= 4` GPU cap on the shared 7-GPU node).
+- `metadata/` — Per-model documented training-corpus ground truth (`model_labels.csv`).
+- `legacy/` — Superseded Sep–Dec exploration scripts (`legacy/src/`), old jobs (`legacy/jobs/`), and early HTML dumps (`legacy/root_html/`), preserved untouched for history and git provenance.
+- `docs/` — Master blueprint (`paper-blueprint.html`), knowledge base, talk deck, and `docs/STYLE.md`.

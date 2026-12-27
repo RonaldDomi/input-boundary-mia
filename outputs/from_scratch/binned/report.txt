@@ -1,0 +1,23 @@
+From-Scratch Pretraining Report: binned (10000 steps, seeds=[0, 1])
+
+== recipe: fixed_window (leftout_loss=2.9328, leftout_mae=0.1277)
+dose                 1      4     16     64  d64_tpr1
+score                                                
+raw_loss         0.519  0.512  0.594  0.766     0.106
+scale_drop_0.5%  0.543  0.625  0.816  0.958     0.351
+scale_drop_2%    0.575  0.684  0.883  0.977     0.430
+
+== recipe: full_recipe (leftout_loss=2.8956, leftout_mae=0.1251)
+dose                 1      4     16     64  d64_tpr1
+score                                                
+raw_loss         0.515  0.487  0.523  0.608     0.034
+scale_drop_0.5%  0.486  0.501  0.495  0.513     0.012
+scale_drop_2%    0.525  0.529  0.562  0.688     0.040
+
+== recipe: random_crop (leftout_loss=2.9165, leftout_mae=0.1283)
+dose                 1      4     16     64  d64_tpr1
+score                                                
+raw_loss         0.511  0.495  0.540  0.644     0.054
+scale_drop_0.5%  0.493  0.520  0.547  0.645     0.075
+scale_drop_2%    0.517  0.575  0.672  0.799     0.240
+

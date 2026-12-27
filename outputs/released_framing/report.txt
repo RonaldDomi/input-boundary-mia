@@ -1,0 +1,84 @@
+Block C: Released-Model Framing-Shift Audit (0.50 = chance)
+
+== chronos-t5-small (twins_long, 2086 series, 12.7s)
+  scale_drop_2%         AUC=0.493  TPR@1%=0.004
+  trim_drop_4           AUC=0.477  TPR@1%=0.006
+  trim_drop_16          AUC=0.488  TPR@1%=0.013
+  raw_oracle            AUC=0.662  TPR@1%=0.039
+
+== chronos-t5-small (short_fixed, 1548 series, 7.9s)
+  scale_drop_2%         AUC=0.480  TPR@1%=0.000
+  trim_drop_4           AUC=0.460  TPR@1%=0.000
+  trim_drop_16          AUC=0.448  TPR@1%=0.000
+  raw_oracle            AUC=0.678  TPR@1%=0.002
+
+== chronos-t5-large (twins_long, 2086 series, 121.5s)
+  scale_drop_2%         AUC=0.537  TPR@1%=0.014
+  trim_drop_4           AUC=0.520  TPR@1%=0.010
+  trim_drop_16          AUC=0.501  TPR@1%=0.012
+  raw_oracle            AUC=0.687  TPR@1%=0.041
+
+== chronos-t5-large (short_fixed, 1548 series, 75.6s)
+  scale_drop_2%         AUC=0.474  TPR@1%=0.000
+  trim_drop_4           AUC=0.475  TPR@1%=0.000
+  trim_drop_16          AUC=0.462  TPR@1%=0.000
+  raw_oracle            AUC=0.669  TPR@1%=0.002
+
+== chronos-3-large (twins_long, 2086 series, 18.8s)
+  raw_loss              AUC=0.445  TPR@1%=0.027
+  shift_1               AUC=0.482  TPR@1%=0.022
+  shift_8               AUC=0.468  TPR@1%=0.014
+  shift_16              AUC=0.461  TPR@1%=0.015
+  sawtooth_8_vs_16      AUC=0.498  TPR@1%=0.019
+
+== chronos-3-large (short_fixed, 1548 series, 14.3s)
+  raw_loss              AUC=0.577  TPR@1%=0.011
+  shift_1               AUC=0.543  TPR@1%=0.022
+  shift_8               AUC=0.540  TPR@1%=0.002
+  shift_16              AUC=0.553  TPR@1%=0.015
+  sawtooth_8_vs_16      AUC=0.466  TPR@1%=0.057
+
+== chronos-bolt-base (twins_long, 2086 series, 2.1s)
+  raw_loss              AUC=0.494  TPR@1%=0.043
+  shift_1               AUC=0.464  TPR@1%=0.010
+  shift_8               AUC=0.491  TPR@1%=0.007
+  shift_16              AUC=0.474  TPR@1%=0.011
+  sawtooth_8_vs_16      AUC=0.523  TPR@1%=0.010
+
+== chronos-bolt-base (short_fixed, 1548 series, 1.8s)
+  raw_loss              AUC=0.613  TPR@1%=0.053
+  shift_1               AUC=0.535  TPR@1%=0.024
+  shift_8               AUC=0.566  TPR@1%=0.011
+  shift_16              AUC=0.600  TPR@1%=0.007
+  sawtooth_8_vs_16      AUC=0.419  TPR@1%=0.051
+
+== chronos-2-synth (twins_long, 2086 series, 2.0s)
+  raw_loss              AUC=0.440  TPR@1%=0.029
+  shift_1               AUC=0.509  TPR@1%=0.011
+  shift_8               AUC=0.489  TPR@1%=0.009
+  shift_16              AUC=0.480  TPR@1%=0.008
+  sawtooth_8_vs_16      AUC=0.503  TPR@1%=0.004
+
+== chronos-2-synth (short_fixed, 1548 series, 1.6s)
+  raw_loss              AUC=0.543  TPR@1%=0.013
+  shift_1               AUC=0.521  TPR@1%=0.018
+  shift_8               AUC=0.568  TPR@1%=0.009
+  shift_16              AUC=0.525  TPR@1%=0.002
+  sawtooth_8_vs_16      AUC=0.509  TPR@1%=0.035
+
+== timesfm-2.0-500m (twins_long, 2086 series, 16.0s)
+  raw_loss              AUC=0.424  TPR@1%=0.023
+  shift_1               AUC=0.501  TPR@1%=0.009
+  shift_8               AUC=0.478  TPR@1%=0.024
+  shift_16              AUC=0.488  TPR@1%=0.019
+  shift_32              AUC=0.489  TPR@1%=0.017
+  sawtooth_16_vs_32     AUC=0.494  TPR@1%=0.012
+
+== timesfm-2.0-500m (short_fixed, 1548 series, 12.0s)
+  raw_loss              AUC=0.209  TPR@1%=0.009
+  shift_1               AUC=0.469  TPR@1%=0.004
+  shift_8               AUC=0.481  TPR@1%=0.007
+  shift_16              AUC=0.495  TPR@1%=0.015
+  shift_32              AUC=0.476  TPR@1%=0.009
+  sawtooth_16_vs_32     AUC=0.535  TPR@1%=0.007
+

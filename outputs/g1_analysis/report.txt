@@ -1,0 +1,24 @@
+G1 planted series: outputs/g1_score, plan outputs/g1_plant; 7566 targets in 10 datasets; per dose 0: 1530, 1: 1505, 4: 1512, 16: 1527, 64: 1492
+
+== model chronos-t5-small
+  dose               loss             share              edit            oracle   share score k - 0
+     1      0.496 (0.510)     0.487 (0.496)     0.504 (0.500)     0.504 (0.504)   +0.001
+     4      0.495 (0.493)     0.487 (0.490)     0.505 (0.498)     0.492 (0.485)   -0.010
+    16      0.484 (0.487)     0.493 (0.503)     0.500 (0.496)     0.473 (0.479)   -0.004
+    64      0.498 (0.510)     0.465 (0.492)     0.495 (0.504)     0.498 (0.504)   -0.024
+
+== model g1_plant_final
+  dose               loss             share              edit            oracle   share score k - 0
+     1      0.496 (0.511)     0.487 (0.492)     0.492 (0.497)     0.510 (0.508)   -0.006
+     4      0.497 (0.494)     0.489 (0.496)     0.505 (0.500)     0.526 (0.508)   -0.003
+    16      0.484 (0.488)     0.488 (0.504)     0.500 (0.495)     0.562 (0.538)   +0.000
+    64      0.507 (0.513)     0.486 (0.490)     0.506 (0.511)     0.712 (0.653)   -0.009
+
+== reference-calibrated scores (planted minus base model, per target)
+  dose         oracle_ref          loss_ref         share_ref          edit_ref   readout of the trace: (AUC - 0.5) / (oracle_ref AUC - 0.5)
+     1              0.546             0.505             0.494             0.488   loss +0.10  share -0.14  edit -0.27
+     4              0.689             0.519             0.492             0.507   loss +0.10  share -0.04  edit +0.04
+    16              0.854             0.510             0.491             0.502   loss +0.03  share -0.03  edit +0.01
+    64              0.928             0.540             0.504             0.516   loss +0.09  share +0.01  edit +0.04
+
+AUC: dose-k targets vs held-out targets of the same datasets; mean of per-dataset AUCs (pooled in brackets); 0.5 = no difference. Base model = negative control (expected 0.5 everywhere). oracle = the training example itself, the planting check; oracle_ref = the stored trace.

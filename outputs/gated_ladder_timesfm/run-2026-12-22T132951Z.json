@@ -1,0 +1,237 @@
+{
+  "status": "completed",
+  "started_at": "2026-12-22T13:29:51+00:00",
+  "ended_at": "2026-12-22T13:56:18+00:00",
+  "duration_s": 1586.7,
+  "script": "src/run_framing_tsfm.py",
+  "working_dir": "/home/coder/codec-ts",
+  "config": {
+    "out": "outputs/gated_ladder_timesfm",
+    "tag": "timesfm-2.0-500m",
+    "kind": "timesfm",
+    "model": "google/timesfm-2.0-500m-pytorch",
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "arms": [
+      "exact"
+    ],
+    "batch_size": 64,
+    "lr_grid": [
+      1e-05,
+      5e-06,
+      2e-06
+    ],
+    "max_drift": 0.05,
+    "cooldown_steps": 50,
+    "score_batch": 128,
+    "learning_rate": 1e-05
+  },
+  "code": {
+    "commit": "b838a13306aff3229d17c744445199fd95b7175d",
+    "branch": "master",
+    "uncommitted_changes": true,
+    "changed_files": [
+      "D CLAUDE.md",
+      " M docs/knowledge-base.html",
+      " M docs/missing-counterparts.md",
+      " M docs/presentation.html",
+      "?? GEMINI.md",
+      "?? docs/paper-blueprint.html",
+      "?? docs/positioning.html",
+      "?? docs/review-icml2027.html",
+      "?? jobs/architecture_ladder.sh",
+      "?? jobs/bridge_c3_3seed.json",
+      "?? jobs/bridge_t5_3seed.json",
+      "?? jobs/bridge_timesfm_3seed.json",
+      "?? jobs/dilution_bridge.sh",
+      "?? jobs/dilution_c3.json",
+      "?? jobs/dilution_t5.json",
+      "?? jobs/framing_check.json",
+      "?? jobs/framing_check.sh",
+      "?? jobs/framing_suite_smoke.sh",
+      "?? jobs/gated_ladder_c3.json",
+      "?? jobs/gated_ladder_moirai.json",
+      "?? jobs/gated_ladder_timesfm.json",
+      "?? jobs/ladder_bolt.json",
+      "?? jobs/ladder_c3.json",
+      "?? jobs/ladder_moirai.json",
+      "?? jobs/ladder_t5.json",
+      "?? jobs/ladder_timesfm.json",
+      "?? jobs/moirai_ladder.sh",
+      "?? jobs/released_audit_v2.sh",
+      "?? jobs/released_framing.json",
+      "?? jobs/released_framing.sh",
+      "?? jobs/shift_knob.sh",
+      "?? jobs/text_anchor_pythia160m.json",
+      "?? jobs/text_and_timesfm.sh",
+      "?? jobs/text_control_pythia160m.json",
+      "?? jobs/text_control_pythia410m.json",
+      "?? jobs/visual_probes.sh",
+      "?? jobs/wave_b_gpu0.sh",
+      "?? jobs/wave_b_gpu1.sh",
+      "?? jobs/wave_c_binned.sh",
+      "?? jobs/wave_c_patched.sh",
+      "?? src/c3_analysis.py",
+      "?? src/dn_es_analysis.py",
+      "?? src/framing_check_analysis.py",
+      "?? src/framing_pool.py",
+      "?? src/g1c_analysis.py",
+      "?? src/make_figures.py",
+      "?? src/measure_framing_check.py",
+      "?? src/negative_control.py",
+      "?? src/run_framing_moirai.py",
+      "?? src/run_framing_released.py",
+      "?? src/run_framing_text.py",
+      "?? src/run_framing_tsfm.py",
+      "?? src/run_from_scratch.py",
+      "?? src/run_released_audit_moirai.py",
+      "?? src/run_released_audit_v2.py",
+      "?? src/run_shift_knob.py",
+      "?? src/run_text_clean.py",
+      "?? src/run_visual_probes.py",
+      "?? src/run_visual_probes_moirai.py",
+      "?? src/stats_repair.py"
+    ]
+  },
+  "software": {
+    "python": "3.12.14",
+    "packages": {
+      "torch": "2.14.0",
+      "transformers": "5.17.0",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6",
+      "pyarrow": "25.0.1",
+      "huggingface-hub": "1.33.0"
+    },
+    "uv_lock_sha256": "6f0d467c15670ed75c8e06efbcb7a46a82d863612ef652b0213e4410c5fbd5c9"
+  },
+  "hardware": {
+    "hostname": "b6df213f2c81",
+    "user": "coder",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.41",
+    "device": "cuda",
+    "gpus": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "cuda": "13.0",
+    "driver": "595.112.07"
+  },
+  "job_environment": {
+    "CUDA_VISIBLE_DEVICES": "0"
+  },
+  "data": {
+    "quitobench_hourly": {
+      "path": "/home/coder/codec-ts/data/extra/quitobench_hourly.parquet",
+      "revision": null,
+      "bytes": 29538119
+    },
+    "wind_farms_hourly_2026": {
+      "path": "/home/coder/codec-ts/data/extra/wind_farms_hourly_2026.parquet",
+      "revision": null,
+      "bytes": 8347453
+    },
+    "sg_carpark": {
+      "path": "/home/coder/codec-ts/data/extra/sg_carpark.parquet",
+      "revision": null,
+      "bytes": 2162109
+    },
+    "ecobici_2026": {
+      "path": "/home/coder/codec-ts/data/extra/ecobici_2026.parquet",
+      "revision": null,
+      "bytes": 1464619
+    },
+    "uber_tlc_hourly_2026": {
+      "path": "/home/coder/codec-ts/data/extra/uber_tlc_hourly_2026.parquet",
+      "revision": null,
+      "bytes": 2084924
+    },
+    "nyc_taxi_2026": {
+      "path": "/home/coder/codec-ts/data/extra/nyc_taxi_2026.parquet",
+      "revision": null,
+      "bytes": 695063
+    },
+    "taxi_30min_2026": {
+      "path": "/home/coder/codec-ts/data/extra/taxi_30min_2026.parquet",
+      "revision": null,
+      "bytes": 1173009
+    },
+    "era5_2026": {
+      "path": "/home/coder/codec-ts/data/extra/era5_2026.parquet",
+      "revision": null,
+      "bytes": 1269204
+    },
+    "pedestrian_counts_2026": {
+      "path": "/home/coder/codec-ts/data/extra/pedestrian_counts_2026.parquet",
+      "revision": null,
+      "bytes": 998733
+    },
+    "energinet_2026": {
+      "path": "/home/coder/codec-ts/data/extra/energinet_2026.parquet",
+      "revision": null,
+      "bytes": 1241621
+    },
+    "m4_hourly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/m4_hourly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "electricity_hourly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_electricity_hourly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "kdd_cup_2018": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_kdd_cup_2018",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "taxi_30min": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/taxi_30min",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "wind_farms_hourly": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/wind_farms_hourly",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "pedestrian_counts": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_pedestrian_counts",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "temperature_rain": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/monash_temperature_rain",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    },
+    "m5": {
+      "path": "/home/coder/.cache/huggingface/hub/datasets--autogluon--chronos_datasets/snapshots/eeecad0b82a8c237e212ce6f8d1abecb513e2cec/m5",
+      "revision": "eeecad0b82a8c237e212ce6f8d1abecb513e2cec",
+      "bytes": null
+    }
+  },
+  "notes": {
+    "train_min:_gate_lr1.0e-05_s0": 5.47,
+    "steps:_gate_lr1.0e-05_s0": 1080,
+    "health_gate_log": [
+      {
+        "lr": 1e-05,
+        "drift_d0": 0.04629065884587567,
+        "drift_leftout": -0.015559193659294823,
+        "passed": true
+      }
+    ],
+    "chosen_lr": 1e-05,
+    "train_min:exact_s0": 5.46,
+    "steps:exact_s0": 1080,
+    "train_min:exact_s1": 5.48,
+    "steps:exact_s1": 1080,
+    "train_min:exact_s2": 5.47,
+    "steps:exact_s2": 1080
+  },
+  "error": null
+}

@@ -1,0 +1,37 @@
+dose,score,auc,n_datasets
+1,trace: loss13 planted - base,0.598124338693175,7
+1,loss13 planted alone,0.5749652073483016,7
+1,logd planted - base,0.5636910504081366,7
+1,Min-K%++ planted - base,0.5710020729688633,7
+1,inst_rank planted alone,0.5792555370483556,7
+1,base model alone (control),0.5277796770759313,7
+1,CoDeC ctx delta planted,0.5791695084371286,7
+1,ctx delta planted - base,0.5698674221020654,7
+1,input edits planted - base,0.5171245387639527,7
+4,trace: loss13 planted - base,0.7417847055853242,7
+4,loss13 planted alone,0.6929155197440536,7
+4,logd planted - base,0.6900008371894442,7
+4,Min-K%++ planted - base,0.6998406315696525,7
+4,inst_rank planted alone,0.6473816466817613,7
+4,base model alone (control),0.5227393682398164,7
+4,CoDeC ctx delta planted,0.682589162135666,7
+4,ctx delta planted - base,0.6264674707395583,7
+4,input edits planted - base,0.5643134684010624,7
+16,trace: loss13 planted - base,0.8291439819002724,7
+16,loss13 planted alone,0.8182568711561032,7
+16,logd planted - base,0.8034785168080123,7
+16,Min-K%++ planted - base,0.7903625289394233,7
+16,inst_rank planted alone,0.7419490646371728,7
+16,base model alone (control),0.509440090350355,7
+16,CoDeC ctx delta planted,0.7474009056752807,7
+16,ctx delta planted - base,0.6559187864502063,7
+16,input edits planted - base,0.5772703670746494,7
+64,trace: loss13 planted - base,0.882953020622648,7
+64,loss13 planted alone,0.9398158118812551,7
+64,logd planted - base,0.9040869250322924,7
+64,Min-K%++ planted - base,0.859419859831977,7
+64,inst_rank planted alone,0.7633638594614737,7
+64,base model alone (control),0.5036920379069343,7
+64,CoDeC ctx delta planted,0.739090259642648,7
+64,ctx delta planted - base,0.6477312956965032,7
+64,input edits planted - base,0.6440372731317695,7

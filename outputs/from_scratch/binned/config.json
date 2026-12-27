@@ -1,0 +1,16 @@
+{
+  "arch": "binned",
+  "steps": 10000,
+  "bs": 128,
+  "lr": 0.0003,
+  "seeds": [
+    0,
+    1
+  ],
+  "recipes": [
+    "fixed_window",
+    "random_crop",
+    "full_recipe"
+  ],
+  "out": "outputs/from_scratch/binned"
+}

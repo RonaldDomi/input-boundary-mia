@@ -1,0 +1,72 @@
+Block C: Released-Model Framing-Shift Audit (0.50 = chance)
+
+== t5s (twins_long, 110 series, 1.4s)
+  scale_drop_2%         AUC=nan  TPR@1%=0.000
+  trim_drop_4           AUC=nan  TPR@1%=0.000
+  trim_drop_16          AUC=nan  TPR@1%=0.020
+  raw_oracle            AUC=nan  TPR@1%=0.000
+
+== t5s (short_fixed, 80 series, 0.6s)
+  scale_drop_2%         AUC=0.401  TPR@1%=0.033
+  trim_drop_4           AUC=0.509  TPR@1%=0.000
+  trim_drop_16          AUC=0.485  TPR@1%=0.000
+  raw_oracle            AUC=0.699  TPR@1%=0.000
+
+== c3l (twins_long, 110 series, 3.3s)
+  raw_loss              AUC=nan  TPR@1%=0.120
+  shift_1               AUC=nan  TPR@1%=0.040
+  shift_8               AUC=nan  TPR@1%=0.060
+  shift_16              AUC=nan  TPR@1%=0.060
+  sawtooth_8_vs_16      AUC=nan  TPR@1%=0.040
+
+== c3l (short_fixed, 80 series, 2.6s)
+  raw_loss              AUC=0.561  TPR@1%=0.033
+  shift_1               AUC=0.551  TPR@1%=0.033
+  shift_8               AUC=0.641  TPR@1%=0.000
+  shift_16              AUC=0.591  TPR@1%=0.067
+  sawtooth_8_vs_16      AUC=0.430  TPR@1%=0.067
+
+== bolt (twins_long, 110 series, 0.6s)
+  raw_loss              AUC=nan  TPR@1%=0.180
+  shift_1               AUC=nan  TPR@1%=0.080
+  shift_8               AUC=nan  TPR@1%=0.000
+  shift_16              AUC=nan  TPR@1%=0.000
+  sawtooth_8_vs_16      AUC=nan  TPR@1%=0.000
+
+== bolt (short_fixed, 80 series, 0.2s)
+  raw_loss              AUC=0.629  TPR@1%=0.067
+  shift_1               AUC=0.454  TPR@1%=0.133
+  shift_8               AUC=0.507  TPR@1%=0.100
+  shift_16              AUC=0.674  TPR@1%=0.000
+  sawtooth_8_vs_16      AUC=0.333  TPR@1%=0.033
+
+== c2s (twins_long, 110 series, 0.4s)
+  raw_loss              AUC=nan  TPR@1%=0.040
+  shift_1               AUC=nan  TPR@1%=0.020
+  shift_8               AUC=nan  TPR@1%=0.000
+  shift_16              AUC=nan  TPR@1%=0.020
+  sawtooth_8_vs_16      AUC=nan  TPR@1%=0.040
+
+== c2s (short_fixed, 80 series, 0.2s)
+  raw_loss              AUC=0.567  TPR@1%=0.033
+  shift_1               AUC=0.537  TPR@1%=0.033
+  shift_8               AUC=0.566  TPR@1%=0.000
+  shift_16              AUC=0.561  TPR@1%=0.000
+  sawtooth_8_vs_16      AUC=0.493  TPR@1%=0.000
+
+== tfm (twins_long, 110 series, 1.2s)
+  raw_loss              AUC=nan  TPR@1%=0.100
+  shift_1               AUC=nan  TPR@1%=0.020
+  shift_8               AUC=nan  TPR@1%=0.100
+  shift_16              AUC=nan  TPR@1%=0.040
+  shift_32              AUC=nan  TPR@1%=0.040
+  sawtooth_16_vs_32     AUC=nan  TPR@1%=0.000
+
+== tfm (short_fixed, 80 series, 1.2s)
+  raw_loss              AUC=0.157  TPR@1%=0.000
+  shift_1               AUC=0.463  TPR@1%=0.000
+  shift_8               AUC=0.475  TPR@1%=0.000
+  shift_16              AUC=0.451  TPR@1%=0.000
+  shift_32              AUC=0.469  TPR@1%=0.033
+  sawtooth_16_vs_32     AUC=0.516  TPR@1%=0.000
+

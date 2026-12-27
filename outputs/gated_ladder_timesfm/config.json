@@ -1,0 +1,24 @@
+{
+  "out": "outputs/gated_ladder_timesfm",
+  "tag": "timesfm-2.0-500m",
+  "kind": "timesfm",
+  "model": "google/timesfm-2.0-500m-pytorch",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "arms": [
+    "exact"
+  ],
+  "batch_size": 64,
+  "lr_grid": [
+    1e-05,
+    5e-06,
+    2e-06
+  ],
+  "max_drift": 0.05,
+  "cooldown_steps": 50,
+  "score_batch": 128,
+  "learning_rate": 1e-05
+}

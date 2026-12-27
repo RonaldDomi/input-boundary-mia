@@ -1,0 +1,24 @@
+  electricity: non-member from 2014-07-12 00:00:00, member until 2014-05-17 00:00:00
+  kdd_cup_2018: non-member from 2018-01-30 16:00:00, member until 2017-12-31 16:00:00
+  temperature_rain: non-member from 2017-01-26 00:00:00, member until 2016-12-27 00:00:00
+  solar: non-member from 2006-11-02 00:00:00, member until 2006-09-09 00:00:00
+  LOOP_SEATTLE: non-member from 2015-11-02 00:00:00, member until 2015-10-03 00:00:00
+  M_DENSE: non-member from 2019-10-03 00:00:00, member until 2019-09-03 00:00:00
+gift: 18444 windows
+dataset           side  tag   
+LOOP_SEATTLE      M     rdd        646
+                  N     test       646
+M_DENSE           M     rdd         90
+                        season      90
+                  N     test        90
+electricity       M     rdd       2521
+                        season    2403
+                  N     test      2577
+kdd_cup_2018      M     rdd        217
+                        season      25
+                  N     test       225
+solar             M     rdd        274
+                  N     test       274
+temperature_rain  M     rdd       3376
+                        season    1596
+                  N     test      3394

@@ -1,0 +1,12 @@
+{
+  "out": "outputs/ladder_t5",
+  "tag": "chronos-t5-small",
+  "kind": "t5",
+  "model": "amazon/chronos-t5-small",
+  "seeds": [0, 1, 2],
+  "arms": ["exact"],
+  "batch_size": 64,
+  "learning_rate": 0.0001,
+  "cooldown_steps": 50,
+  "score_batch": 256
+}

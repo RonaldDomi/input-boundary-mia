@@ -1,0 +1,17 @@
+{
+  "out": "outputs/framing_suite_smoke/tfm",
+  "tag": "tfm",
+  "kind": "timesfm",
+  "model": "google/timesfm-2.0-500m-pytorch",
+  "seeds": [
+    0
+  ],
+  "arms": [
+    "exact"
+  ],
+  "max_per_dataset": 25,
+  "batch_size": 32,
+  "learning_rate": 2e-05,
+  "cooldown_steps": 2,
+  "score_batch": 64
+}

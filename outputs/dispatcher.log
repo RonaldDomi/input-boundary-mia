@@ -1,0 +1,58 @@
+[2026-12-22T14:44:02Z] gpu4_dispatcher started (MAX_GPUS=4, 6 queued jobs)
+[2026-12-22T14:44:02Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_f_theory_and_blindspots.sh
+[2026-12-22T14:45:02Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_f_theory_and_blindspots.sh
+[2026-12-22T14:46:02Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_f_theory_and_blindspots.sh
+[2026-12-22T14:47:02Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_f_theory_and_blindspots.sh
+[2026-12-22T14:48:03Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_f_theory_and_blindspots.sh
+[2026-12-22T14:49:03Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_f_theory_and_blindspots.sh
+[2026-12-22T14:50:03Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_f_theory_and_blindspots.sh
+[2026-12-22T14:51:03Z] active=3 < 4 -> submitting jobs/wave_f_theory_and_blindspots.sh (--time 2:30)
+[2026-12-22T14:51:03Z] Job 3063 submitted (status: pending).
+Track it with: wrun logs 3063 --follow
+[2026-12-22T14:51:13Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_e_cross_modal_deep.sh
+[2026-12-22T14:52:13Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_e_cross_modal_deep.sh
+[2026-12-22T14:53:14Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_e_cross_modal_deep.sh
+[2026-12-22T14:54:14Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_e_cross_modal_deep.sh
+[2026-12-22T14:55:14Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_e_cross_modal_deep.sh
+[2026-12-22T14:56:14Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_e_cross_modal_deep.sh
+[2026-12-22T14:57:14Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_e_cross_modal_deep.sh
+[2026-12-22T14:58:14Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_e_cross_modal_deep.sh
+[2026-12-22T14:59:15Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_e_cross_modal_deep.sh
+[2026-12-22T15:00:15Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_e_cross_modal_deep.sh
+[2026-12-22T15:01:15Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_e_cross_modal_deep.sh
+[2026-12-22T15:02:15Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_e_cross_modal_deep.sh
+[2026-12-22T15:03:15Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_e_cross_modal_deep.sh
+[2026-12-22T15:04:15Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_e_cross_modal_deep.sh
+[2026-12-22T15:05:15Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_e_cross_modal_deep.sh
+[2026-12-22T15:06:16Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_e_cross_modal_deep.sh
+[2026-12-22T15:07:16Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_e_cross_modal_deep.sh
+[2026-12-22T15:08:16Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_e_cross_modal_deep.sh
+[2026-12-22T15:09:16Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_e_cross_modal_deep.sh
+[2026-12-22T15:10:16Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_e_cross_modal_deep.sh
+[2026-12-22T15:11:16Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_e_cross_modal_deep.sh
+[2026-12-22T15:12:17Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_e_cross_modal_deep.sh
+[2026-12-22T15:13:17Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_e_cross_modal_deep.sh
+[2026-12-22T15:14:17Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_e_cross_modal_deep.sh
+[2026-12-22T15:15:17Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_e_cross_modal_deep.sh
+[2026-12-22T15:16:17Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_e_cross_modal_deep.sh
+[2026-12-22T15:17:17Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_e_cross_modal_deep.sh
+[2026-12-22T15:18:17Z] active=3 < 4 -> submitting jobs/wave_e_cross_modal_deep.sh (--time 4:00)
+[2026-12-22T15:18:18Z] Job 3064 submitted (status: pending).
+Track it with: wrun logs 3064 --follow
+[2026-12-22T15:18:28Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_d_combined_recipe.sh
+[2026-12-22T15:19:28Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_d_combined_recipe.sh
+[2026-12-22T15:20:28Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_d_combined_recipe.sh
+[2026-12-22T15:21:28Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_d_combined_recipe.sh
+[2026-12-22T15:22:28Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_d_combined_recipe.sh
+[2026-12-22T15:23:28Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_d_combined_recipe.sh
+[2026-12-22T15:24:29Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_d_combined_recipe.sh
+[2026-12-22T15:25:29Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_d_combined_recipe.sh
+[2026-12-22T15:26:29Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_d_combined_recipe.sh
+[2026-12-22T15:27:29Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_d_combined_recipe.sh
+[2026-12-22T15:28:29Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_d_combined_recipe.sh
+[2026-12-22T15:29:29Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_d_combined_recipe.sh
+[2026-12-22T15:30:30Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_d_combined_recipe.sh
+[2026-12-22T15:31:30Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_d_combined_recipe.sh
+[2026-12-22T15:32:30Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_d_combined_recipe.sh
+[2026-12-22T15:33:30Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_d_combined_recipe.sh
+[2026-12-22T15:34:30Z] active=4 >= 4 -> waiting 60s before submitting jobs/wave_d_combined_recipe.sh

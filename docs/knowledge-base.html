@@ -3074,16 +3074,46 @@ th { color:var(--text2); font-size:0.8rem; }
   <h3 class="sub" id="ch-T5-s5">Health data: records, ECG and clinical signals</h3>
 
   <div class="paper" id="p-tonekaboni-2025">
-    <div class="ph"><b>Tonekaboni, Stempfle, Fallahpour, Gerych, Ghassemi 2025</b> · <i>An Investigation of Memorization Risk in Healthcare Foundation Models</i> <span class="venue">arXiv preprint</span> <span class="pid">arXiv 2510.12950</span></div>
-    <p class="idea">A black-box test suite for whether a foundation model trained on structured electronic health records memorises patients, checked at two levels: its embeddings and its generated output.</p>
+    <div class="ph"><b>Tonekaboni, Stempfle, Fallahpour, Gerych, Ghassemi 2025</b> · <i>An Investigation of Memorization Risk in Healthcare Foundation Models</i> <span class="venue">NeurIPS 2025</span> <span class="pid">arXiv 2510.12950</span><!-- sticker (proposed, waits for Ronald's OK on the wording): <span class="sticker">change one detail, watch the prediction · move on</span> --></div>
+    <div class="setting"><b>studied on:</b> EHRMamba2, a generative model of health records trained on MIMIC-IV (one hospital's records) · <b>access:</b> prompts only, plus the model's internal representation · members = training patients, non-members = test patients of the same hospital</div>
+    <p class="idea">Memorisation is not the same as risk. A model that repeats a patient's normal blood test has memorised something harmless; one that reveals a hidden HIV diagnosis has not. Six tests try to measure the second kind, and one of them asks whether a leaked prediction belongs to one patient or to the population.</p>
     <ul class="pts">
-      <li>Background: an <b>EHR</b> (electronic health record) is a patient's history as a sequence of coded events: diagnoses, lab values, prescriptions over time. It is sequential and non-text.</li>
-      <li>Two probing levels (abstract): the <b>embedding level</b> (does the internal representation of a patient reveal training membership?) and the <b>generative level</b> (does the model reproduce a patient's record?).</li>
-      <li>Goal: separate useful generalisation from harmful memorisation, with attention to vulnerable subgroups (rare conditions are easier to identify).</li>
-      <li>Validated on a public EHR foundation model; open-source toolkit released (abstract). Body was not readable in our search (contentDenied), so no numbers.</li>
+      <li><b>The six tests.</b> Rebuild a patient's history from its first codes; check whether sensitive diagnoses appear from unrelated prompts; read sensitive diagnoses off the representation; a plain membership score; change one personal detail (the perturbation test); prompt with codes seen only once in training.</li>
+      <li><b>The perturbation test.</b> Take a prompt that made the model predict a sensitive diagnosis. Change one personal detail, here the age, keep everything else, and predict again. If the prediction collapses, the paper calls it memorised for that patient; if it holds, a population pattern.</li>
+      <li><b>Evidence.</b> The best reconstructions are routine normal lab values. The representation classifier and the membership score sit at chance, even with 1,024 codes of a record. The perturbation test is shown on two hand-picked patients and checked on a toy model where the authors hard-coded one sequence: its rare code appears in 100% of outputs, and in about 2.5% once the first digit is changed.</li>
     </ul>
-    <p class="why"><b>Why it matters:</b> the nearest non-text precedent for auditing a sequence foundation model at more than one level. For your thesis: a model for a two-level audit (embedding vs output) of Chronos.</p>
-    <blockquote>Our framework includes methods for probing memorization at both the embedding and generative levels <cite>— (abstract)</cite></blockquote>
+    <p class="why"><b>Why it matters:</b> the perturbation test has the right question and an incomplete check. It never compares training patients with patients the model never saw, so it cannot tell memory from a real trend. With that comparison added it becomes a neighbourhood attack (<a href="#p-mattern-2023">Mattern 2023</a>) with a sweep. For your thesis: the same sweep works on a time series.</p>
+    <blockquote>T5 is triggered when small changes to personal identifiers, such as age, cause significant shifts in prediction likelihoods. <cite>— (Section 5.1)</cite></blockquote>
+    <details class="notes"><summary>notes</summary>
+      <div class="nb">
+        <h5>The two words</h5>
+        <p><b>Population trend:</b> a pattern true for many patients, learned from all of them. Example: in this hospital, alcohol abuse is more common at 40 to 55 than at 70. <b>Memorised:</b> the model stored one patient's record and can repeat that patient's details.</p>
+        <h5>One patient, three outcomes (illustrative numbers)</h5>
+        <p>Anna is 48 and was in training. With her record as the prompt the model gives alcohol abuse 31%. Change only the age:</p>
+        <table>
+          <tr><th>age in prompt</th><th>A · flat</th><th>B · spike</th><th>C · slope</th></tr>
+          <tr><td>30</td><td>30%</td><td>2%</td><td>32%</td></tr>
+          <tr><td>47</td><td>31%</td><td>2%</td><td>31%</td></tr>
+          <tr><td><b>48 (real)</b></td><td><b>31%</b></td><td><b>31%</b></td><td><b>31%</b></td></tr>
+          <tr><td>49</td><td>31%</td><td>2%</td><td>31%</td></tr>
+          <tr><td>70</td><td>30%</td><td>2%</td><td>5%</td></tr>
+        </table>
+        <p><b>A, flat:</b> age does not matter; other codes in the record, shared by many patients, drive the prediction. A population trend, safe. <b>B, spike at exactly 48:</b> only her exact record triggers it, like a lookup "this record = Anna = alcohol". Memorised, risky. <b>C, a smooth drop at old ages:</b> what the paper's own Figure 4 shows. The authors call it a learned age pattern, so a trend; but their rule, "the prediction moved when the age changed, so memorised", would flag it.</p>
+        <h5>The flaw</h5>
+        <p>The rule watches only whether the prediction moves, and both a trend (C) and memory (B) move it. What separates them is the shape: a spike only at the true value is memory, a smooth slope is a trend. The paper does not say so, and checks a few hand-picked patients by eye.</p>
+        <h5>The clean fix</h5>
+        <p>Run the same sweep on non-members, patients of the same hospital the model never saw. Score each patient by how sharp the peak at the true value is: the prediction at the true age minus the average at the neighbouring ages. If non-members show the same peaks, it is a trend. If members show sharper peaks than non-members, measured as an AUC over many patients of each side (0.5 = chance), it is memory.</p>
+        <h5>For time series</h5>
+        <p>The age is specific to patients; the idea is not. In general: edit the target a little at several strengths and check whether its score has a sharp peak at the original. In text this is the neighbourhood attack (<a href="#p-mattern-2023">Mattern 2023</a>); time series has none yet (missing-counterparts row 20).</p>
+        <p>The test: add a small bump at one position of each target series, at 0.5, 1 and 2 times its local spread. Score each edited series alone, only on the values after the bump (the bump itself surprises any model). Sharpness = how much worse the edited copies score than the original. Compare members with non-members as an AUC (0.5 = chance). A memorised series should sit at a sharp peak, like case B; a series the model only generalises from, on a flat basin.</p>
+        <p>One twist: the natural analogue of age, a series' level or scale, does not work. Chronos divides each window by its mean absolute value, so a rescaled series is the same input. The edits must change the shape, and whatever a model memorises about a series cannot live in its scale. That is a candidate piece of the modality shift.</p>
+        <p>A further branch: the same sweep on the context instead of the target, to see whether the context helps only in its exact form. Run the target sweep first.</p>
+        <h5>Verdict</h5>
+        <p>Move on. The idea is worth keeping; the paper's evidence for it is a toy model and two patients.</p>
+        <h5>One line</h5>
+        <p>A trend moves the prediction smoothly for everyone; memory makes a spike only for the one patient the model saw.</p>
+      </div>
+    </details>
   </div>
 
   <div class="paper" id="p-wang-2026b">

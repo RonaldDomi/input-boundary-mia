@@ -1,0 +1,19 @@
+{
+  "out": "outputs/icml_smoke/t5",
+  "tag": "t5",
+  "kind": "t5",
+  "model": "amazon/chronos-t5-small",
+  "seeds": [
+    0
+  ],
+  "arms": [
+    "scale_jitter",
+    "crop",
+    "tsmixup"
+  ],
+  "max_per_dataset": 25,
+  "batch_size": 32,
+  "learning_rate": 0.0001,
+  "cooldown_steps": 2,
+  "score_batch": 64
+}

@@ -18,10 +18,65 @@ import numpy as np
 import torch
 from chronos import ChronosPipeline
 
-from codec import codec_score, context_order, delta, pick_device  # noqa: F401  (re-exported for notebooks)
 from ts_data import OWN
 
 MAX_INPUT = 512   # Chronos-T5's encoder: at most 512 values, plus one end token
+
+
+def pick_device():
+    if torch.cuda.is_available():
+        return "cuda"
+    return "mps" if torch.backends.mps.is_available() else "cpu"
+
+
+def context_order(n, target_index, run):
+    """Random permutation of all other indices in 0..n-1 for a given target and run."""
+    others = [j for j in range(n) if j != target_index]
+    rng = np.random.default_rng([target_index, run])
+    return rng.permutation(others).tolist()
+
+
+def delta(context_logprobs, baseline_logprobs, skip=10):
+    """Change in mean confidence on one target: positive = the context helped."""
+    return float(np.mean(context_logprobs[skip:]) - np.mean(baseline_logprobs[skip:]))
+
+
+def codec_score(deltas):
+    """Fraction of targets whose confidence dropped with context."""
+    return float(np.mean(np.asarray(deltas) < 0))
+
+
+def clipped_share(tok, ids, mask):
+    """Share of real value tokens that fell into the lowest or highest bin (beyond +-15 x scale)."""
+    real = mask & (ids != tok.config.eos_token_id)
+    if not real.any():
+        return 0.0
+    lo, hi = tok.config.n_special_tokens, tok.config.n_tokens - 1
+    return float(np.mean((ids[real] == lo) | (ids[real] == hi)))
+
+
+def encode(tok, ctx, history, target, scale, ctx_len, ctx_scale=None):
+    """Encoder ids/mask for [ctx][history][end] and target labels, binned with a shared scale."""
+    eos = tok.config.eos_token_id
+    parts_ids, parts_mask = [], []
+    n_ctx = 0
+    if ctx is not None and len(ctx):
+        c = ctx[-ctx_len:]
+        ci, cm = bin_values(tok, c, scale if ctx_scale is None else ctx_scale)
+        parts_ids.append(ci)
+        parts_mask.append(cm)
+        n_ctx = int(cm.sum())
+        ctx_clip = clipped_share(tok, ci, cm)
+    else:
+        ctx_clip = 0.0
+    if history is not None and len(history):
+        hi, hm = bin_values(tok, history, scale)
+        parts_ids.append(hi)
+        parts_mask.append(hm)
+    ids = np.concatenate(parts_ids + [np.array([eos])]).astype(np.int64)
+    mask = np.concatenate(parts_mask + [np.array([True])]).astype(bool)
+    lab, lm = bin_values(tok, target, scale)
+    return ids, mask, lab.astype(np.int64), n_ctx, ctx_clip, clipped_share(tok, lab, lm)
 
 
 def load_model(name, device=None, dtype=torch.float32):

@@ -1,0 +1,18 @@
+{
+  "out": "outputs/framing_suite_smoke/c3",
+  "tag": "c3",
+  "kind": "c3",
+  "model": "amazon/chronos-3-small",
+  "seeds": [
+    0
+  ],
+  "arms": [
+    "patch_aligned_crop",
+    "dilution_5pct"
+  ],
+  "max_per_dataset": 25,
+  "batch_size": 32,
+  "learning_rate": 0.0001,
+  "cooldown_steps": 2,
+  "score_batch": 64
+}

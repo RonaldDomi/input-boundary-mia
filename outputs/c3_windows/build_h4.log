@@ -1,0 +1,75 @@
+Fetching 1 files:   0%|          | 0/1 [00:00<?, ?it/s]Fetching 1 files: 100%|██████████| 1/1 [00:00<00:00, 523.37it/s]
+Fetching 1 files:   0%|          | 0/1 [00:00<?, ?it/s]Fetching 1 files: 100%|██████████| 1/1 [00:00<00:00, 583.35it/s]
+Fetching 1 files:   0%|          | 0/1 [00:00<?, ?it/s]Fetching 1 files: 100%|██████████| 1/1 [00:00<00:00, 880.60it/s]
+Fetching 1 files:   0%|          | 0/1 [00:00<?, ?it/s]Fetching 1 files: 100%|██████████| 1/1 [00:00<00:00, 642.51it/s]
+Fetching 1 files:   0%|          | 0/1 [00:00<?, ?it/s]Fetching 1 files: 100%|██████████| 1/1 [00:00<00:00, 627.80it/s]
+Fetching 1 files:   0%|          | 0/1 [00:00<?, ?it/s]Fetching 1 files: 100%|██████████| 1/1 [00:00<00:00, 575.11it/s]
+Fetching 1 files:   0%|          | 0/1 [00:00<?, ?it/s]Fetching 1 files: 100%|██████████| 1/1 [00:00<00:00, 804.89it/s]
+Fetching 1 files:   0%|          | 0/1 [00:00<?, ?it/s]Fetching 1 files: 100%|██████████| 1/1 [00:00<00:00, 676.39it/s]
+Fetching 1 files:   0%|          | 0/1 [00:00<?, ?it/s]Fetching 1 files: 100%|██████████| 1/1 [00:00<00:00, 640.55it/s]
+Fetching 1 files:   0%|          | 0/1 [00:00<?, ?it/s]Fetching 1 files: 100%|██████████| 1/1 [00:00<00:00, 729.82it/s]
+Fetching 1 files:   0%|          | 0/1 [00:00<?, ?it/s]Fetching 1 files: 100%|██████████| 1/1 [00:00<00:00, 844.43it/s]
+Fetching 1 files:   0%|          | 0/1 [00:00<?, ?it/s]Fetching 1 files: 100%|██████████| 1/1 [00:00<00:00, 771.44it/s]
+Fetching 1 files:   0%|          | 0/1 [00:00<?, ?it/s]Fetching 1 files: 100%|██████████| 1/1 [00:00<00:00, 764.69it/s]
+Fetching 1 files:   0%|          | 0/1 [00:00<?, ?it/s]Fetching 1 files: 100%|██████████| 1/1 [00:00<00:00, 703.74it/s]
+Fetching 1 files:   0%|          | 0/1 [00:00<?, ?it/s]Fetching 1 files: 100%|██████████| 1/1 [00:00<00:00, 630.63it/s]
+Fetching 1 files:   0%|          | 0/1 [00:00<?, ?it/s]Fetching 1 files: 100%|██████████| 1/1 [00:00<00:00, 700.69it/s]
+Fetching 1 files:   0%|          | 0/1 [00:00<?, ?it/s]Fetching 1 files: 100%|██████████| 1/1 [00:00<00:00, 789.29it/s]
+Fetching 1 files:   0%|          | 0/1 [00:00<?, ?it/s]Fetching 1 files: 100%|██████████| 1/1 [00:00<00:00, 528.98it/s]
+Fetching 1 files:   0%|          | 0/1 [00:00<?, ?it/s]Fetching 1 files: 100%|██████████| 1/1 [00:00<00:00, 418.84it/s]
+Fetching 1 files:   0%|          | 0/1 [00:00<?, ?it/s]Fetching 1 files: 100%|██████████| 1/1 [00:00<00:00, 808.00it/s]
+Fetching 1 files:   0%|          | 0/1 [00:00<?, ?it/s]Fetching 1 files: 100%|██████████| 1/1 [00:00<00:00, 1030.54it/s]
+h4: 10268 windows
+dataset                 side  tag    
+australian_electricity  N     dataset      5
+bitbrains_fast_storage  N     dataset    238
+bitbrains_rnd           N     dataset    228
+bizitobs_service        N     dataset     20
+covid_deaths            N     dataset    179
+dominick                N     dataset    254
+ecobici_2026            N     dataset    300
+electricity_15min       M     dataset    300
+electricity_hourly      M     dataset    300
+electricity_weekly      M     dataset    299
+energinet_2026          N     dataset     33
+era5_2026               N     dataset    150
+ercot                   N     dataset      8
+ett1                    N     dataset      1
+ett2                    N     dataset      1
+hierarchical_sales      N     dataset    118
+kdd_cup_2018            M     dataset    246
+kdd_cup_london_2026     N     dataset     13
+london_smart_meters     M     dataset    300
+loop_seattle            N     dataset    300
+m3_monthly              N     dataset    235
+m4_daily                M     dataset    300
+m4_hourly               M     dataset    300
+m4_monthly              M     dataset    222
+m4_weekly               M     dataset    247
+m5                      N     dataset    281
+m_dense                 N     dataset     30
+mexico_city_bikes       M     dataset    297
+nn5_daily               N     dataset    111
+nyc_taxi_2026           N     dataset    150
+pedestrian_counts       M     dataset     65
+pedestrian_counts_2026  N     dataset     79
+quitobench_hourly       N     dataset    300
+restaurant              N     dataset    100
+saugeenday              N     dataset      1
+sg_carpark              N     dataset    300
+sz_taxi                 N     dataset    156
+taxi_30min              M     dataset    300
+taxi_30min_2026         N     dataset    150
+temperature_rain        M     dataset    300
+temperature_rain_2026   N     dataset    295
+tourism_monthly         N     dataset    300
+uber_tlc_daily_2026     N     dataset    258
+uber_tlc_hourly_2026    N     dataset    256
+usgs_discharge_2026     N     dataset      5
+ushcn_daily             M     dataset    300
+ushcn_daily_2026        N     dataset    295
+wiki_daily_100k         M     dataset    300
+wiki_pageviews_2026     N     dataset    300
+wind_farms_daily        M     dataset    234
+wind_farms_hourly       M     dataset    249
+wind_farms_hourly_2026  N     dataset    259

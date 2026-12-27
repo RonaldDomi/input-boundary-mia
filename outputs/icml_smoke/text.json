@@ -1,0 +1,1 @@
+{"out": "outputs/icml_smoke/text", "tag": "pythia160m", "model": "EleutherAI/pythia-160m", "seeds": [0], "learning_rate": 2e-05, "n_per_ds": 30, "max_bg_chunks": 2000, "batch_size": 32, "cooldown_steps": 2}

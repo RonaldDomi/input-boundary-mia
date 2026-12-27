@@ -1,0 +1,9 @@
+Chronos-3 study (docs/c3-plan.md). Member-ness: AUC > 0.5 = members look more like members.
+
+== P1 planted Chronos-3-mini: AUC dose k vs held-out (mean of per-dataset AUCs)
+  dose    trace: loss13 planted     loss13 planted alone     logd planted - base  Min-K%++ planted - bas  inst_rank planted alon  base model alone (cont  CoDeC ctx delta plante  ctx delta planted - ba  input edits planted - 
+     1                     0.598                   0.575                   0.564                   0.571                   0.579                   0.528                   0.579                   0.570                   0.517
+     4                     0.742                   0.693                   0.690                   0.700                   0.647                   0.523                   0.683                   0.626                   0.564
+    16                     0.829                   0.818                   0.803                   0.790                   0.742                   0.509                   0.747                   0.656                   0.577
+    64                     0.883                   0.940                   0.904                   0.859                   0.763                   0.504                   0.739                   0.648                   0.644
+

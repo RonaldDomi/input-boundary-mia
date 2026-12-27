@@ -1,0 +1,31 @@
+{
+  "out": "outputs/framing_suite_smoke/rel",
+  "max_series": 10,
+  "models": [
+    {
+      "tag": "t5s",
+      "kind": "t5",
+      "name": "amazon/chronos-t5-small"
+    },
+    {
+      "tag": "c3l",
+      "kind": "c3",
+      "name": "amazon/chronos-3-large"
+    },
+    {
+      "tag": "bolt",
+      "kind": "bolt",
+      "name": "amazon/chronos-bolt-base"
+    },
+    {
+      "tag": "c2s",
+      "kind": "c2",
+      "name": "autogluon/chronos-2-synth"
+    },
+    {
+      "tag": "tfm",
+      "kind": "timesfm",
+      "name": "google/timesfm-2.0-500m-pytorch"
+    }
+  ]
+}
